@@ -1109,6 +1109,36 @@ class AppLocalizationsSv extends AppLocalizations {
       'En sparad PDF är inte krypterad och lämnar appen.';
 
   @override
+  String get pdfPreviewTitle => 'Titta på boken';
+
+  @override
+  String pdfPreviewMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor saknar bild',
+      one: '1 sida saknar bild',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingPages(String pages) {
+    return 'Sidor: $pages';
+  }
+
+  @override
+  String get pdfPreviewTextOnlyNote =>
+      'Du kan spara boken med bara text på de sidorna.';
+
+  @override
+  String get pdfPreviewSaveTextOnly => 'Spara med bara text';
+
+  @override
+  String get pdfPreviewUnavailable =>
+      'Förhandsvisningen kunde inte visas, men PDF-filen är redo att sparas.';
+
+  @override
   String pdfForHero(String name) {
     return 'till $name';
   }

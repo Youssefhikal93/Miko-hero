@@ -1099,6 +1099,39 @@ class AppLocalizationsAr extends AppLocalizations {
       'ملف PDF المحفوظ غير مشفّر ويخرج من التطبيق.';
 
   @override
+  String get pdfPreviewTitle => 'تحقّق من الكتاب';
+
+  @override
+  String pdfPreviewMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة بلا صورة',
+      many: '$count صفحة بلا صورة',
+      few: '$count صفحات بلا صورة',
+      two: 'صفحتان بلا صورة',
+      one: 'صفحة واحدة بلا صورة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingPages(String pages) {
+    return 'الصفحات: $pages';
+  }
+
+  @override
+  String get pdfPreviewTextOnlyNote =>
+      'يمكنك حفظ الكتاب بالكلمات فقط في هذه الصفحات.';
+
+  @override
+  String get pdfPreviewSaveTextOnly => 'احفظ بالكلمات فقط';
+
+  @override
+  String get pdfPreviewUnavailable =>
+      'تعذّر عرض المعاينة، لكن ملف PDF جاهز للحفظ.';
+
+  @override
   String pdfForHero(String name) {
     return 'إلى $name';
   }
