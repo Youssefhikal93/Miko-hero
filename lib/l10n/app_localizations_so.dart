@@ -2923,6 +2923,19 @@ class AppLocalizationsSo extends AppLocalizations {
   String get picturesAbsent => 'Weli sawir ma jiro';
 
   @override
+  String get picturesCoverTitle => 'Jaldiga';
+
+  @override
+  String get picturesCoverDraw => 'Sawir jaldig';
+
+  @override
+  String get picturesCoverAnother => 'Sawir jaldig kale';
+
+  @override
+  String get picturesCoverAbsent =>
+      'Weli jaldig ma jiro. Hoygu wuxuu muujinayaa sawirka koowaad.';
+
+  @override
   String get picturesCurrent => 'Hadda';
 
   @override

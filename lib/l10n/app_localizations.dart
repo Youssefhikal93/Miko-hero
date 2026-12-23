@@ -5004,6 +5004,30 @@ abstract class AppLocalizations {
   /// **'No picture yet'**
   String get picturesAbsent;
 
+  /// No description provided for @picturesCoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get picturesCoverTitle;
+
+  /// No description provided for @picturesCoverDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a cover'**
+  String get picturesCoverDraw;
+
+  /// No description provided for @picturesCoverAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw another cover'**
+  String get picturesCoverAnother;
+
+  /// No description provided for @picturesCoverAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'No cover yet. The shelf shows the first picture.'**
+  String get picturesCoverAbsent;
+
   /// No description provided for @picturesCurrent.
   ///
   /// In en, this message translates to:

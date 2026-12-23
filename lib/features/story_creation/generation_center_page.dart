@@ -325,7 +325,7 @@ class _GenerationJobCard extends StatelessWidget {
                     Text(
                       text.generationPicturesDrawn(
                         picturesDrawn!,
-                        job.draft!.pages.length,
+                        job.draft!.pictureKeys.length,
                       ),
                       key: ValueKey<String>('job-pictures-${job.id}'),
                     ),

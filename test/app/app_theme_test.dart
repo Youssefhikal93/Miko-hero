@@ -31,7 +31,7 @@ void main() {
     expect(AppTheme.onCover, const Color(0xFFFFFFFF));
     expect(AppTheme.onCoverMuted, const Color(0xCCFFFFFF));
     expect(AppTheme.onCoverVeil, const Color(0x3DFFFFFF));
-    expect(AppTheme.coverShade, const Color(0x73000000));
+    expect(AppTheme.coverShade, const Color(0x8C000000));
     expect(AppTheme.coverPill, const Color(0x66000000));
     expect(AppTheme.danger, const Color(0xFFFF5252));
     expect(AppTheme.ready, const Color(0xFF69F0AE));

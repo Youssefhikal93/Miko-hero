@@ -137,7 +137,13 @@ class StoryPdfService {
     };
 
     final document = _document(book);
-    _addCover(document, book, _coverPhoto(coverPhotoBase64), illustrations);
+    _addCover(
+      document,
+      book,
+      _coverPhoto(coverPhotoBase64),
+      illustrations,
+      ownCover: _ownCover(story, illustrationBytesById),
+    );
     _addDedication(document, book);
     for (final page in story.content.pages) {
       _addStoryPage(document, book, page, illustrations[page.number]);
@@ -217,6 +223,24 @@ class StoryPdfService {
     }
   }
 
+  /// The book's dedicated cover picture, or null when it has none or it will
+  /// not decode; the cover then falls back to the first page's picture.
+  pw.MemoryImage? _ownCover(
+    StoryBook story,
+    Map<String, Uint8List> illustrationBytesById,
+  ) {
+    final bytes = illustrationBytesById[story.content.coverId];
+    if (bytes == null || bytes.isEmpty) return null;
+    try {
+      final picture = pw.MemoryImage(bytes);
+      return (picture.width ?? 0) > 0 && (picture.height ?? 0) > 0
+          ? picture
+          : null;
+    } on Object {
+      return null;
+    }
+  }
+
   /// Loads the body pair plus the one display face this language needs.
   ///
   /// Loads sequentially: concurrent [AssetBundle.load] calls combined with
@@ -268,17 +292,15 @@ class StoryPdfService {
     );
   }
 
-  /// Adds the cover: the story's own first picture, its title, and the hero.
-  ///
-  /// The bridge does not mark one illustration as the cover, so the first
-  /// drawn page is the cover picture — which is also the opening scene, and
-  /// therefore the right one.
+  /// Adds the cover: the book's drawn cover when it has one, else its first
+  /// picture (the opening scene), then its title and the hero.
   void _addCover(
     pw.Document document,
     _Book book,
     pw.MemoryImage? coverPhoto,
-    Map<int, pw.MemoryImage> illustrations,
-  ) {
+    Map<int, pw.MemoryImage> illustrations, {
+    pw.MemoryImage? ownCover,
+  }) {
     final cover = illustrations.isEmpty
         ? null
         : illustrations[book.story.content.pages.first.number] ??
@@ -289,7 +311,12 @@ class StoryPdfService {
           book,
           margin: const pw.EdgeInsets.fromLTRB(46, 42, 46, 38),
         ),
-        build: (_) => _cover(book, cover, coverPhoto),
+        build: (_) => _cover(
+          book,
+          ownCover ?? cover,
+          coverPhoto,
+          portrait: ownCover != null,
+        ),
       ),
     );
   }
@@ -298,8 +325,9 @@ class StoryPdfService {
   pw.Widget _cover(
     _Book book,
     pw.MemoryImage? cover,
-    pw.MemoryImage? coverPhoto,
-  ) {
+    pw.MemoryImage? coverPhoto, {
+    bool portrait = false,
+  }) {
     final pictureHeight = coverPhoto == null
         ? _coverPictureHeight
         : _coverPictureHeightWithPhoto;
@@ -309,7 +337,13 @@ class StoryPdfService {
         _brandMark(book),
         pw.SizedBox(height: 10),
         if (cover != null)
-          _framedPicture(book, cover, height: pictureHeight)
+          _framedPicture(
+            book,
+            cover,
+            height: pictureHeight,
+            // The drawn cover is 2:3, so it gets a portrait frame, not a crop.
+            width: portrait ? pictureHeight * 2 / 3 : null,
+          )
         else
           _coverOrnament(book, height: pictureHeight),
         pw.SizedBox(height: 30),
@@ -950,9 +984,10 @@ class StoryPdfService {
     _Book book,
     pw.MemoryImage picture, {
     required double height,
+    double? width,
   }) {
     return pw.Container(
-      width: double.infinity,
+      width: width ?? double.infinity,
       height: height,
       decoration: pw.BoxDecoration(
         color: book.palette.panel,

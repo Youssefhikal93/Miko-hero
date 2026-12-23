@@ -2891,6 +2891,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get picturesAbsent => 'No picture yet';
 
   @override
+  String get picturesCoverTitle => 'Cover';
+
+  @override
+  String get picturesCoverDraw => 'Draw a cover';
+
+  @override
+  String get picturesCoverAnother => 'Draw another cover';
+
+  @override
+  String get picturesCoverAbsent =>
+      'No cover yet. The shelf shows the first picture.';
+
+  @override
   String get picturesCurrent => 'Now';
 
   @override

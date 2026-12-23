@@ -485,7 +485,15 @@ class StoryContent {
     required this.pages,
     this.lookBook,
     this.plot,
+    this.coverId,
   });
+
+  /// Illustration-store key of this book's dedicated cover picture.
+  ///
+  /// Null for books written before covers were drawn, for demo books, and for
+  /// a book whose cover was never drawn; those show the first page's picture or
+  /// the bundled art. The key is a store identity, never a page's.
+  final String? coverId;
 
   /// The places, light, props and companions' looks fixed for every picture.
   ///
@@ -512,6 +520,7 @@ class StoryContent {
       'pages': pages.map((page) => page.toJson()).toList(),
       if (lookBook != null) 'lookBook': lookBook!.toJson(),
       if (plot != null) 'plot': plot!.toJson(),
+      'coverId': ?coverId,
     };
   }
 
@@ -543,8 +552,15 @@ class StoryContent {
       pages: decodedPages,
       lookBook: StoryLookBook.tryParse(json['lookBook']),
       plot: StoryPlot.tryParse(json['plot']),
+      coverId: _usableCoverId(json['coverId']),
     );
   }
+
+  /// A stored cover key, or null when it is absent or not a usable store key.
+  static String? _usableCoverId(Object? value) =>
+      value is String && RegExp(r'^[A-Za-z0-9-]{1,64}$').hasMatch(value)
+      ? value
+      : null;
 
   /// Returns the same content whose request points at another child profile.
   StoryContent withProfileId(String savedProfileId) {
@@ -554,6 +570,7 @@ class StoryContent {
       pages: pages,
       lookBook: lookBook,
       plot: plot,
+      coverId: coverId,
     );
   }
 }
@@ -724,6 +741,7 @@ class StoryBook {
         pages: revision.pages,
         lookBook: content.lookBook,
         plot: content.plot,
+        coverId: content.coverId,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -751,6 +769,7 @@ class StoryBook {
         pages: List<StoryPage>.unmodifiable(newPages),
         lookBook: content.lookBook,
         plot: content.plot,
+        coverId: content.coverId,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -783,6 +802,28 @@ class StoryBook {
         ],
         lookBook: content.lookBook,
         plot: content.plot,
+        coverId: content.coverId,
+      ),
+      reviewStatus: reviewStatus,
+      isFavorite: isFavorite,
+      collections: collections,
+      revisions: revisions,
+    );
+  }
+
+  /// Returns the same book whose dedicated cover lives in the store under
+  /// [coverId]. Everything else, versions included, is untouched.
+  StoryBook withCover(String coverId) {
+    return StoryBook(
+      id: id,
+      createdAt: createdAt,
+      content: StoryContent(
+        title: content.title,
+        request: content.request,
+        pages: content.pages,
+        lookBook: content.lookBook,
+        plot: content.plot,
+        coverId: coverId,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,

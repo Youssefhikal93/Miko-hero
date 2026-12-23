@@ -2,6 +2,7 @@ import {amounts, outputBudget, pacingLines, validMood} from "./pacing.mjs";
 import {cleanMemory, memoryLines, memoryPayload, validMemory} from "./memory.mjs";
 import {cleanLook, lookInstructions, lookTokens, sceneAddition} from "./scenes.mjs";
 import {choosePlot, cleanHistory, historyLine, historyPayload, plotLines} from "./plots.mjs";
+import {coverRequest, renderCover} from "./cover.mjs";
 import {appearanceQuestion, cleanAppearance, heroPrompt, pictureReferenceBrief, readReferences, validAppearance} from "./references.mjs";
 const languages = {en: "English", ar: "Arabic", sv: "Swedish", so: "Somali"};
 const styles = {
@@ -178,6 +179,14 @@ async function draw(ai, {style, scene, gender, photo, references, appearance, th
   return json({image});
 }
 
+/** One portrait cover per book; its prompt and size live in cover.mjs. */
+async function drawCover(ai, data) {
+  const cover = coverRequest(data, {styles, guidance, setting});
+  if (!cover) return json({error:"request"},400);
+  const image = await renderCover(ai, cover);
+  return image ? json({image}) : json({error:"image"},502);
+}
+
 export default {
   async fetch(request, env) {
     if (!await authorized(request,env.FAMILY_PASSWORD)) {
@@ -196,6 +205,7 @@ export default {
       if (url.pathname === "/api/appearance") return await describeLook(env.AI,data);
       if (url.pathname === "/api/hero") return await draw(env.AI,data,true);
       if (url.pathname === "/api/picture") return await draw(env.AI,data);
+      if (url.pathname === "/api/cover") return await drawCover(env.AI,data);
       return json({error:"missing"},404);
     } catch (error) {
       const message = String(error?.message ?? "");

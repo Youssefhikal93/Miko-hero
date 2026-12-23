@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
@@ -74,7 +75,103 @@ void main() {
       find.byKey(const ValueKey<String>('pictures-draw-missing')),
       findsOne,
     );
+    expect(find.byKey(const ValueKey<String>('pictures-cover')), findsOne);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey<String>('pictures-another-3')),
+      200,
+    );
+    expect(tester.takeException(), isNull);
     expect(find.byKey(const ValueKey<String>('pictures-another-3')), findsOne);
+  });
+
+  group('the cover', () {
+    test(
+      'a candidate leaves the current cover alone until it is kept',
+      () async {
+        final fixture = await _Fixture.open(
+          store: InMemoryIllustrationStore(),
+          holding: <int>[0, 1, 2],
+        );
+        await fixture.store.write('cloud-t-cover', oldBytes);
+
+        final candidate = await fixture.controller.drawCover(
+          fixture.story,
+          consent(),
+        );
+
+        expect(candidate, isNot(oldBytes));
+        expect(fixture.server.pictureCalls, ['s0']);
+        expect((await fixture.store.read('cloud-t-cover'))!.bytes, oldBytes);
+
+        await fixture.controller.keepCover(fixture.story, candidate);
+
+        expect((await fixture.store.read('cloud-t-cover'))!.bytes, candidate);
+        for (final index in [0, 1, 2]) {
+          expect(
+            (await fixture.store.read(fixture.key(index)))!.bytes,
+            oldBytes,
+          );
+        }
+      },
+    );
+
+    test('an older book gets a cover under its own key', () async {
+      final fixture = await _Fixture.open(
+        store: InMemoryIllustrationStore(),
+        holding: <int>[0, 1, 2],
+      );
+      final json = fixture.story.toJson();
+      (json['content']! as Map<String, Object?>).remove('coverId');
+      final older = StoryBook.fromJson(json);
+      expect(older.content.coverId, isNull);
+
+      final candidate = await fixture.controller.drawCover(older, consent());
+      await fixture.controller.keepCover(older, candidate);
+
+      final saved = fixture.container
+          .read(appControllerProvider)
+          .requireValue
+          .storyById('story-1')!;
+      expect(saved.content.coverId, 'story-1-cover');
+      expect((await fixture.store.read('story-1-cover'))!.bytes, candidate);
+      expect(
+        BridgeStoryProvenance.illustrationIdsOf(saved).last,
+        'story-1-cover',
+      );
+      expect(saved.content.pages.length, 3);
+    });
+
+    test('full storage keeps the current cover', () async {
+      final store = _FullStore();
+      final fixture = await _Fixture.open(store: store, holding: <int>[0]);
+      await store.write('cloud-t-cover', oldBytes);
+      final candidate = await fixture.controller.drawCover(
+        fixture.story,
+        consent(),
+      );
+      store.full = true;
+
+      await expectLater(
+        fixture.controller.keepCover(fixture.story, candidate),
+        throwsA(CloudFailure.storage),
+      );
+
+      expect((await store.read('cloud-t-cover'))!.bytes, oldBytes);
+    });
+
+    test('a refused cover changes nothing and says so', () async {
+      final fixture = await _Fixture.open(
+        store: InMemoryIllustrationStore(),
+        holding: <int>[0, 1, 2],
+      );
+      fixture.server.status = 502;
+
+      await expectLater(
+        fixture.controller.drawCover(fixture.story, consent()),
+        throwsA(CloudFailure.unavailable),
+      );
+      expect(fixture.store.holds('cloud-t-cover'), isFalse);
+    });
   });
 
   test('a candidate leaves the current picture and storage alone', () async {

@@ -294,7 +294,11 @@ abstract final class AppTheme {
   );
 
   /// Darkening blend laid over a drawn cover before content is printed on it.
-  static const coverShade = Color(0x73000000);
+  ///
+  /// 55 percent black: even a pure white picture falls to a level where the
+  /// white `onCover` ink keeps 4.5:1 with no scrim at all, so a long title
+  /// stays readable over whatever was drawn.
+  static const coverShade = Color(0x8C000000);
 
   /// Soft shadow under a small book cover on a big shelf.
   static const coverShadow = Color(0x40000000);

@@ -27,6 +27,7 @@ void main() {
         final calls = <String>[];
         var profile = child();
         var portraits = 0;
+        var covers = 0;
         final pageReferences = <String>[];
 
         final client = MockClient((request) async {
@@ -62,6 +63,16 @@ void main() {
             portraits++;
             return http.Response(jsonEncode({'image': calls.last}), 200);
           }
+          if (request.url.path == '/api/cover') {
+            // The cover is drawn from the same two references as the pages.
+            expect(references, hasLength(2));
+            expect(payload['scene'], 'a garden');
+            covers++;
+            return http.Response(
+              jsonEncode({'image': transparentPixelPhoto}),
+              200,
+            );
+          }
           pageReferences.add(calls.last);
           if (limited && calls.length == 4) return http.Response('', 429);
           return http.Response(
@@ -86,14 +97,18 @@ void main() {
           return;
         }
         final draft = await generator.generate(request);
-        expect(calls, hasLength(8));
+        expect(calls, hasLength(9));
+        expect(covers, 1);
         expect(pageReferences.toSet(), hasLength(1));
         expect(calls.first, startsWith('iVBOR'));
         expect(draft.content.title, 'Miko sings');
         expect(draft.reviewStatus, StoryReviewStatus.draft);
         expect(BridgeStoryProvenance.storyIdOf(draft), isNull);
         final ids = BridgeStoryProvenance.illustrationIdsOf(draft);
-        expect(ids, hasLength(6));
+        // Six pages, then the cover under its own key.
+        expect(ids, hasLength(7));
+        expect(ids.last, endsWith('-cover'));
+        expect(draft.content.coverId, ids.last);
         final images = <String, Uint8List>{
           for (final id in ids) id: (await store.read(id))!.bytes,
         };

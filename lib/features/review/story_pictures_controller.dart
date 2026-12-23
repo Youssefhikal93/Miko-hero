@@ -5,6 +5,7 @@ import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
+import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
@@ -105,6 +106,37 @@ class StoryPicturesController {
     return done;
   }
 
+  /// Asks for another cover without touching the current one.
+  ///
+  /// Draws a missing cover too: an older book has none until the parent asks.
+  /// Returns the candidate bytes, held only by the caller.
+  Future<Uint8List> drawCover(StoryBook story, CloudConsent consent) async {
+    return _generator(story, consent).drawCoverCandidate(
+      story.content.request,
+      scene: _provenance(story.content.pages.first).scene,
+      lookBook: story.content.lookBook,
+    );
+  }
+
+  /// Makes [bytes] the book's cover, replacing the old one only now.
+  ///
+  /// Stored under the book's own cover key, never a page's. A book that had no
+  /// cover gets one recorded; a full browser store leaves everything as it was
+  /// and reports [CloudFailure.storage].
+  Future<void> keepCover(StoryBook story, Uint8List bytes) async {
+    final key = story.content.coverId ?? coverKeyFor(story.id);
+    try {
+      await _ref.read(illustrationStoreProvider).write(key, bytes);
+    } on Object {
+      throw CloudFailure.storage;
+    }
+    _refresh(key);
+    if (story.content.coverId == key) return;
+    await _ref
+        .read(libraryTransactionProvider)
+        .updateStory(story.id, (current) => current.withCover(key));
+  }
+
   /// Makes [bytes] the picture of page [index], replacing the old one.
   ///
   /// The old picture stays until the new bytes are written; a full browser
@@ -158,4 +190,15 @@ class StoryPicturesController {
   }
 
   void _refresh(String key) => invalidateCachedIllustrations(_ref, [key]);
+}
+
+/// The store key a cover drawn later for the book [storyId] is kept under.
+///
+/// The book's own identity when that is a usable key, so one book never shares
+/// a cover with another; otherwise a time-based one.
+String coverKeyFor(String storyId) {
+  final key = '$storyId-cover';
+  return isUsableIllustrationId(key)
+      ? key
+      : 'cover-${DateTime.now().microsecondsSinceEpoch}';
 }

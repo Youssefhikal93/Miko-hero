@@ -84,7 +84,7 @@ class LiveBookDetails extends ConsumerWidget {
         const <Uint8List?>[];
     final current = ref.watch(cloudPictureProvider);
     final drawn = pictures.where((p) => p != null).length;
-    final total = job.draft?.pages.length ?? 0;
+    final total = job.draft?.pictureKeys.length ?? 0;
     final timings = ref.watch(pictureTimingsProvider).value ?? const <int>[];
     final left = running && current != null
         ? estimateRemaining(timings, total - drawn)

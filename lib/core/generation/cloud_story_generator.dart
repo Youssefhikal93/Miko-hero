@@ -403,18 +403,38 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       ],
     ]);
     final input = <String, Object>{
-      'references': <Object>[for (final image in references) image.toJson()],
-      if (reference.appearance.isNotEmpty) 'appearance': reference.appearance,
-      'gender': request.gender.name,
+      ..._referenceInput(request, reference, references),
       'theme': request.theme,
       'filters': request.prompt.filters.map((f) => f.name).toList(),
       'style': request.presentation.style.name,
       'scene': scene,
       ...shot.toJson(),
     };
+    return _postPicture('picture', input, run);
+  }
+
+  /// The references, appearance and gender every picture request starts from.
+  Map<String, Object> _referenceInput(
+    StoryRequest request,
+    _Look reference,
+    List<ReferenceImage> references,
+  ) {
+    return <String, Object>{
+      'references': <Object>[for (final image in references) image.toJson()],
+      if (reference.appearance.isNotEmpty) 'appearance': reference.appearance,
+      'gender': request.gender.name,
+    };
+  }
+
+  /// Asks [route] for one picture, retrying like every page picture does.
+  Future<Uint8List> _postPicture(
+    String route,
+    Map<String, Object> input,
+    int run,
+  ) async {
     for (var attempt = 1; ; attempt++) {
       try {
-        final picture = await _post('picture', input, run);
+        final picture = await _post(route, input, run);
         final bytes = base64Decode(picture['image'] as String);
         if (run != _run) throw CloudFailure.cancelled;
         return bytes;
@@ -428,6 +448,106 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       }
       await Future<void>.delayed(retryDelay * (1 << (attempt - 1)));
       if (run != _run) throw CloudFailure.cancelled;
+    }
+  }
+
+  /// Draws one cover and hands the bytes back, keeping nothing.
+  ///
+  /// The cover is one portrait picture composed around the story: the hero
+  /// large, the book's main place and one prop from [lookBook], room for a
+  /// title and no lettering. [scene] is the first page's scene, used when the
+  /// story has no look book. It shares the page pictures' retry, allowance and
+  /// cancellation limits, and leaves the current cover untouched, so a parent
+  /// can keep it until the new one is accepted.
+  Future<Uint8List> drawCoverCandidate(
+    StoryRequest request, {
+    required String scene,
+    StoryLookBook? lookBook,
+  }) async {
+    final run = _run;
+    final reference = await _reference(request, run);
+    return _coverBytes(request, reference, scene, lookBook, run);
+  }
+
+  /// Draws the cover for [key] and keeps it on this device.
+  Future<void> drawCover(
+    StoryRequest request, {
+    required String key,
+    required String scene,
+    StoryLookBook? lookBook,
+  }) async {
+    final run = _run;
+    final reference = await _reference(request, run);
+    await _saveCover(request, reference, key, scene, lookBook, run);
+  }
+
+  Future<void> _saveCover(
+    StoryRequest request,
+    _Look reference,
+    String key,
+    String scene,
+    StoryLookBook? lookBook,
+    int run,
+  ) async {
+    final bytes = await _coverBytes(request, reference, scene, lookBook, run);
+    await _save(key, bytes);
+    if (run != _run) {
+      await store.removeForStory([key]);
+      throw CloudFailure.cancelled;
+    }
+  }
+
+  Future<Uint8List> _coverBytes(
+    StoryRequest request,
+    _Look reference,
+    String scene,
+    StoryLookBook? lookBook,
+    int run,
+  ) {
+    final references = allocateReferences(<List<ReferenceImage>>[
+      <ReferenceImage>[
+        if (reference.face != null)
+          ReferenceImage(role: ReferenceRole.face, base64: reference.face!),
+        ReferenceImage(role: ReferenceRole.drawn, base64: reference.drawn),
+      ],
+    ]);
+    return _postPicture('cover', <String, Object>{
+      ..._referenceInput(request, reference, references),
+      'theme': request.theme,
+      'filters': request.prompt.filters.map((f) => f.name).toList(),
+      'style': request.presentation.style.name,
+      'scene': scene,
+      if (lookBook != null) 'look': lookBook.toJson(),
+    }, run);
+  }
+
+  /// Draws the cover of a book whose pages are done, never failing the book.
+  ///
+  /// A cover that cannot be drawn (allowance used up, refused, offline, no
+  /// room) leaves the book as it was: the shelf falls back to the first
+  /// picture or the bundled art. Only the parent stopping the run propagates.
+  Future<void> _drawBookCover(
+    StoryRequest request,
+    _Look reference,
+    CloudBookDraft book,
+    int run,
+  ) async {
+    if (await _hasPicture(book.coverKey)) return;
+    final count = book.pages.length;
+    onPicture(count + 1, count + 1);
+    try {
+      await _saveCover(
+        request,
+        reference,
+        book.coverKey,
+        book.pages.first.scene,
+        book.lookBook,
+        run,
+      );
+    } on Object catch (error) {
+      if (run != _run || error == CloudFailure.cancelled) {
+        throw CloudFailure.cancelled;
+      }
     }
   }
 
@@ -456,10 +576,11 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       for (final (index, page) in book.pages.indexed) {
         final key = book.pictureKey(index);
         if (await _hasPicture(key)) continue;
-        onPicture(index + 1, count);
+        onPicture(index + 1, count + 1);
         final shot = _Shot(index, count, book.lookBook);
         await _drawPage(request, reference, key, page.scene, run, shot);
       }
+      await _drawBookCover(request, reference, book, run);
       return book.toBook(request, profile.nameIn(language));
     } catch (error) {
       if (error is CloudFailure) rethrow;

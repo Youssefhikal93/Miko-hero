@@ -153,13 +153,26 @@ class _StoryPicturesSheetState extends ConsumerState<StoryPicturesSheet> {
     }, page: index);
   }
 
+  Future<void> _drawCover() {
+    return _request((story, consent) async {
+      final bytes = await _controller.drawCover(story, consent);
+      if (mounted) {
+        setState(() => _candidate = (index: coverCandidate, bytes: bytes));
+      }
+    }, page: coverCandidate);
+  }
+
   Future<void> _keepNew() async {
     final story = _story;
     final candidate = _candidate;
     if (story == null || candidate == null) return;
     final text = AppLocalizations.of(context);
     try {
-      await _controller.keep(story, candidate.index, candidate.bytes);
+      if (candidate.index == coverCandidate) {
+        await _controller.keepCover(story, candidate.bytes);
+      } else {
+        await _controller.keep(story, candidate.index, candidate.bytes);
+      }
       if (mounted) {
         setState(() {
           _candidate = null;
@@ -224,15 +237,23 @@ class _StoryPicturesSheetState extends ConsumerState<StoryPicturesSheet> {
           const SizedBox(height: 12),
           if (candidate != null)
             _Compare(
-              current: StoryArtwork.pageOf(
-                ref,
-                story.content.pages[candidate.index],
-              ),
+              current: candidate.index == coverCandidate
+                  ? StoryArtwork.ownCoverOf(ref, story)
+                  : StoryArtwork.pageOf(
+                      ref,
+                      story.content.pages[candidate.index],
+                    ),
               candidate: candidate.bytes,
+              portrait: candidate.index == coverCandidate,
               onKeepNew: _keepNew,
               onKeepCurrent: () => setState(() => _candidate = null),
             )
-          else
+          else ...<Widget>[
+            _CoverRow(
+              picture: StoryArtwork.ownCoverOf(ref, story),
+              waiting: _busy && _page == coverCandidate,
+              onDraw: _busy ? null : _drawCover,
+            ),
             for (final (index, page) in story.content.pages.indexed)
               _PageRow(
                 number: page.number,
@@ -240,6 +261,59 @@ class _StoryPicturesSheetState extends ConsumerState<StoryPicturesSheet> {
                 waiting: _busy && _page == index,
                 onAnother: _busy ? null : () => _drawAnother(index),
               ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Marks the cover as the thing a candidate replaces; pages are zero or more.
+const coverCandidate = -1;
+
+/// The cover: its picture, or a note that it has none, and the draw command.
+class _CoverRow extends StatelessWidget {
+  const _CoverRow({
+    required this.picture,
+    required this.waiting,
+    required this.onDraw,
+  });
+
+  final Uint8List? picture;
+  final bool waiting;
+  final VoidCallback? onDraw;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          _Thumb(bytes: picture, size: 108, portrait: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  text.picturesCoverTitle,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                if (picture == null) Text(text.picturesCoverAbsent),
+                const SizedBox(height: 6),
+                OutlinedButton(
+                  key: const ValueKey<String>('pictures-cover'),
+                  onPressed: onDraw,
+                  child: Text(
+                    picture == null
+                        ? text.picturesCoverDraw
+                        : text.picturesCoverAnother,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -295,12 +369,14 @@ class _Compare extends StatelessWidget {
   const _Compare({
     required this.current,
     required this.candidate,
+    required this.portrait,
     required this.onKeepNew,
     required this.onKeepCurrent,
   });
 
   final Uint8List? current;
   final Uint8List candidate;
+  final bool portrait;
   final VoidCallback onKeepNew;
   final VoidCallback onKeepCurrent;
 
@@ -312,7 +388,7 @@ class _Compare extends StatelessWidget {
         children: <Widget>[
           Text(label),
           const SizedBox(height: 6),
-          _Thumb(bytes: bytes, size: 160),
+          _Thumb(bytes: bytes, size: 160, portrait: portrait),
         ],
       ),
     );
@@ -349,10 +425,17 @@ class _Compare extends StatelessWidget {
 
 /// A square picture, or a plain frame while there is none.
 class _Thumb extends StatelessWidget {
-  const _Thumb({required this.bytes, required this.size});
+  const _Thumb({
+    required this.bytes,
+    required this.size,
+    this.portrait = false,
+  });
 
   final Uint8List? bytes;
   final double size;
+
+  /// Whether the frame is 2:3 (a cover) rather than square (a page).
+  final bool portrait;
 
   @override
   Widget build(BuildContext context) {
@@ -360,7 +443,7 @@ class _Thumb extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
-        width: size,
+        width: portrait ? size * 2 / 3 : size,
         height: size,
         child: bytes == null
             ? ColoredBox(
