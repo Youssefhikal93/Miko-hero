@@ -34,7 +34,15 @@ void main() {
           expect(request.headers['X-Hero-Consent'], 'portrait-v1');
           expect(request.body, isNot(contains('Miko')));
           final payload = jsonDecode(request.body) as Map<String, Object?>;
-          calls.add(payload['photo']! as String);
+          final references = (payload['references'] as List?)
+              ?.cast<Map<String, Object?>>();
+          // A hero is drawn from the face first; a page sends the drawn hero last.
+          final sent = references == null
+              ? payload['photo']! as String
+              : (request.url.path == '/api/hero'
+                    ? references.first['image']! as String
+                    : references.last['image']! as String);
+          calls.add(sent);
           if (request.url.path == '/api/story') {
             expect(payload['textAmount'], 'some');
             expect(payload.containsKey('mood'), isFalse);

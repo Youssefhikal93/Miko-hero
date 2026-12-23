@@ -36,7 +36,7 @@ export const lookInstructions = `Also return "look": {"places":[1 or 2 main plac
 // Wide, medium, action, expression close-up and detail shots, in an order that
 // never repeats a shot twice in a row, starts wide and ends warm.
 const shots = {
-  wide: "wide establishing shot, the whole place in view and the figures small in it",
+  wide: "wide establishing shot, the whole place in view with the hero's face still clear",
   medium: "medium shot, the hero from the knees up with the place behind",
   action: "dynamic action shot, the movement in the middle of the frame",
   close: "expression close-up, the hero's face large and clear, the place softly blurred behind",

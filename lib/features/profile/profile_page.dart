@@ -8,8 +8,11 @@ import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/ai_connection/bridge_models.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/features/profile/face_framer.dart';
+import 'package:miko_hero/features/profile/hero_look_section.dart';
 import 'package:miko_hero/features/profile/hero_sheet_controller.dart';
 import 'package:miko_hero/features/profile/name_spellings_section.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
@@ -193,6 +196,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   final _propController = TextEditingController();
   late final TextEditingController _nameController;
   String? _photoBase64;
+
+  /// The square the parent framed on the face; null keeps the automatic one.
+  FaceFrame? _faceFrame;
   DateTime? _birthDate;
   ChildGender? _gender;
   Map<AppLanguage, String> _nameSpellings = const <AppLanguage, String>{};
@@ -222,6 +228,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     super.initState();
     _nameController = TextEditingController(text: widget.initialProfile?.name);
     _photoBase64 = widget.initialProfile?.photoBase64;
+    _faceFrame = widget.initialProfile?.faceFrame;
     _birthDate = widget.initialProfile?.birthDate;
     _nameSpellings =
         widget.initialProfile?.nameSpellings ?? const <AppLanguage, String>{};
@@ -263,7 +270,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               photoBase64: _photoBase64,
               onPick: _pickPhoto,
               onRemove: _removePhoto,
+              onFrame: _frameFace,
             ),
+            if (cloudBooks) ...<Widget>[
+              const SizedBox(height: 16),
+              _heroLook(text),
+            ],
             const SizedBox(height: 24),
             TextFormField(
               controller: _nameController,
@@ -495,6 +507,25 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     return approximate.isAfter(latest) ? latest : approximate;
   }
 
+  /// The hero check, offered only for the photo and frame already saved.
+  Widget _heroLook(AppLocalizations text) {
+    final stored = widget.initialProfile;
+    if (stored == null ||
+        _photoBase64 != stored.photoBase64 ||
+        _faceFrame != stored.faceFrame) {
+      return Text(text.heroLookSaveFirst);
+    }
+    return HeroLookSection(profileId: stored.id);
+  }
+
+  /// Lets the parent frame the face in the photo being edited.
+  Future<void> _frameFace() async {
+    final photo = _photoBase64;
+    if (photo == null) return;
+    final frame = await showFaceFramer(context, photo, initial: _faceFrame);
+    if (frame != null && mounted) setState(() => _faceFrame = frame);
+  }
+
   /// Reads a gallery image, enforces the local limit, and keeps it unsaved.
   Future<void> _pickPhoto() async {
     final text = AppLocalizations.of(context);
@@ -510,7 +541,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         _showMessage(text.photoTooLarge);
         return;
       }
-      setState(() => _photoBase64 = base64Encode(bytes));
+      setState(() {
+        _photoBase64 = base64Encode(bytes);
+        // A new photo starts unframed; the framer opens straight away.
+        _faceFrame = null;
+      });
+      if (mounted) await _frameFace();
     } on Exception {
       _showMessage(text.photoReadFailed);
     }
@@ -518,7 +554,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 
   /// Removes only the unsaved photo buffer until the parent confirms save.
   void _removePhoto() {
-    setState(() => _photoBase64 = null);
+    setState(() {
+      _photoBase64 = null;
+      _faceFrame = null;
+    });
   }
 
   /// Persists validated fields and returns to the complete profile list.
@@ -558,6 +597,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               photoBase64: photoBase64,
               gender: gender,
               nameSpellings: _nameSpellings,
+              faceFrame: _faceFrame,
+              // The words are saved by the hero check, not by this form: keep
+              // whatever is stored now rather than the value the page opened with.
+              appearance: _storedProfile?.appearance ?? '',
             ),
           );
       // The PC's half of the save, and only its own failure is reported: the
@@ -574,6 +617,13 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       setState(() => _saving = false);
       _showMessage(text.somethingWentWrong);
     }
+  }
+
+  ChildProfile? get _storedProfile {
+    final id = widget.initialProfile?.id;
+    return id == null
+        ? null
+        : ref.read(appControllerProvider).value?.profileById(id);
   }
 
   /// Presents recoverable form feedback without exposing storage details.
@@ -788,11 +838,13 @@ class _PhotoEditor extends StatelessWidget {
     required this.photoBase64,
     required this.onPick,
     required this.onRemove,
+    required this.onFrame,
   });
 
   final String? photoBase64;
   final VoidCallback onPick;
   final VoidCallback onRemove;
+  final VoidCallback onFrame;
 
   @override
   /// Shows private bytes only in memory and never resolves a public URL.
@@ -827,6 +879,12 @@ class _PhotoEditor extends StatelessWidget {
                               : text.replacePhoto,
                         ),
                       ),
+                      if (photoBase64 != null)
+                        OutlinedButton(
+                          key: const ValueKey<String>('frame-face'),
+                          onPressed: onFrame,
+                          child: Text(text.frameFaceButton),
+                        ),
                       if (photoBase64 != null)
                         TextButton.icon(
                           onPressed: onRemove,

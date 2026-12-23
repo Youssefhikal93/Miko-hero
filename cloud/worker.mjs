@@ -2,6 +2,7 @@ import {amounts, outputBudget, pacingLines, validMood} from "./pacing.mjs";
 import {cleanMemory, memoryLines, memoryPayload, validMemory} from "./memory.mjs";
 import {cleanLook, lookInstructions, lookTokens, sceneAddition} from "./scenes.mjs";
 import {choosePlot, cleanHistory, historyLine, historyPayload, plotLines} from "./plots.mjs";
+import {appearanceQuestion, cleanAppearance, heroPrompt, pictureReferenceBrief, readReferences, validAppearance} from "./references.mjs";
 const languages = {en: "English", ar: "Arabic", sv: "Swedish", so: "Somali"};
 const styles = {
   pictureBook: "gouache picture book, expressive ink outlines and rich colors",
@@ -135,23 +136,40 @@ Return only a JSON object {"text":"the new page in ${languages[language]}"}.`;
   return json({text:answer.text.trim()});
 }
 
-async function draw(ai, {style, scene, gender, photo, theme="", filters=[], look, page, pages}, hero=false) {
+async function describeLook(ai, {photo, gender}) {
+  if (!validPortrait(photo) || !["girl","boy"].includes(gender)) return json({error:"request"},400);
+  const look = await ai.run("@cf/meta/llama-4-scout-17b-16e-instruct",{
+    messages:[{role:"user", content:[
+      {type:"image_url",image_url:{url:"data:image/png;base64,"+photo}},
+      {type:"text",text:appearanceQuestion}
+    ]}],max_tokens:80
+  });
+  const appearance = cleanAppearance(look.response);
+  return appearance ? json({appearance}) : json({error:"appearance"},502);
+}
+
+async function draw(ai, {style, scene, gender, photo, references, appearance, theme="", filters=[], look, page, pages}, hero=false) {
   if(typeof theme!=="string" || theme.length>600 || !Array.isArray(filters) || filters.length>4 || !filters.every(f=>typeof f==="string" && Object.hasOwn(guidance,f))) return json({error:"request"},400);
   if(hero){
     scene="portrait";
     style="colorful3d";
   }
+  // An older app bundle sends one `photo`: for a hero that is the real photo, for a page the drawn hero.
+  const refs = readReferences({references, photo});
+  if (refs && hero && references === undefined) refs[0].role = "photo";
   if (!Object.hasOwn(styles,style) || !text(scene,900) || !["girl","boy"].includes(gender)
-      || !validPortrait(photo)) return json({error:"request"},400);
+      || !refs || !validAppearance(appearance)) return json({error:"request"},400);
   const prompt = hero
-    ? `Illustrate only the same ${gender} as an original 3D picture book hero. Keep the distinctive facial proportions, eyes, hair, skin tone, glasses or head covering and outfit colors of the reference. Single full-body standing pose, front view, modest fully clothed outfit and shoes. Neutral light backdrop, no props, no writing. Soft modeled clay and friendly expression.`
-    : `Completely change the backdrop and pose. Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit. Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} ${sceneAddition({look, scene, page, pages})} New scene: ${scene.replaceAll("HERO","the child")}. Create a fresh children's book illustration, ${styles[style]}. Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors. Gentle, fully clothed, family friendly, no lettering or captions.`;
+    ? heroPrompt({gender, appearance, references:refs})
+    : `${pictureReferenceBrief({gender, appearance, references:refs})} Draw a new backdrop and pose for this scene, never those of the reference images. Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit. Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} ${sceneAddition({look, scene, page, pages})} New scene: ${scene.replaceAll("HERO","the child")}. Create a fresh children's book illustration, ${styles[style]}. Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors. Gentle, fully clothed, family friendly, no lettering or captions.`;
   const form = new FormData();
   form.set("prompt",prompt);
   form.set("width",hero ? "512":"768");
   form.set("height",hero ? "512":"768");
-  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(photo) : Uint8Array.from(atob(photo), c => c.charCodeAt(0));
-  form.set("input_image_0", new Blob([bytes],{type:"image/png"}),"hero.png");
+  refs.forEach(({image}, index) => {
+    const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(image) : Uint8Array.from(atob(image), c => c.charCodeAt(0));
+    form.set("input_image_"+index, new Blob([bytes],{type:"image/png"}),"reference"+index+".png");
+  });
   const encoded = new Response(form);
   const {image} = await ai.run("@cf/black-forest-labs/flux-2-klein-4b",{
     multipart:{body:encoded.body,contentType:encoded.headers.get("content-type")}
@@ -169,12 +187,13 @@ export default {
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (request.headers.get("X-Hero-Consent") !== "portrait-v1" || request.method !== "POST" || request.headers.get("Origin") !== url.origin
         || request.headers.get("Content-Type")?.split(";")[0] !== "application/json") return json({error:"forbidden"},403);
-    if (Number(request.headers.get("Content-Length") ?? Infinity) > 1650000) return json({error:"size"},413);
+    if (Number(request.headers.get("Content-Length") ?? Infinity) > 3300000) return json({error:"size"},413);
     const data = await request.json().catch(() => null);
     if (!data || typeof data !== "object") return json({error:"request"},400);
     try {
       if (url.pathname === "/api/story") return await writeStory(env.AI,data);
       if (url.pathname === "/api/rewrite") return await rewritePage(env.AI,data);
+      if (url.pathname === "/api/appearance") return await describeLook(env.AI,data);
       if (url.pathname === "/api/hero") return await draw(env.AI,data,true);
       if (url.pathname === "/api/picture") return await draw(env.AI,data);
       return json({error:"missing"},404);

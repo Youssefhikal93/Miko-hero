@@ -2519,7 +2519,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI receives a resized photo, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.';
+      'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.';
 
   @override
   String get cloudAccept => 'Allow for this book';
@@ -2740,7 +2740,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A new photo creates a new hero on the next story.';
+      'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A close-up of the face and a short description of how the hero looks go with every picture. A new photo creates a new hero on the next story.';
 
   @override
   String get nameSpellingsBodyUnnamed =>
@@ -2823,6 +2823,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get picturesFailed =>
       'The picture could not be drawn. The current picture was kept.';
+
+  @override
+  String get faceFramerTitle => 'Frame the face';
+
+  @override
+  String get faceFramerHint =>
+      'Drag and pinch until the face fills the square.';
+
+  @override
+  String get faceTipOnePerson => 'Only one person in the photo.';
+
+  @override
+  String get faceTipFacing => 'Facing the camera, in good light.';
+
+  @override
+  String get faceTipNoCovering => 'No hat or sunglasses.';
+
+  @override
+  String get faceFramerUse => 'Use this frame';
+
+  @override
+  String get frameFaceButton => 'Frame the face';
+
+  @override
+  String get heroLookTitle => 'How the hero looks';
+
+  @override
+  String get heroLookOpen => 'Check the hero';
+
+  @override
+  String get heroLookSaveFirst =>
+      'Save the profile first, then check the hero.';
+
+  @override
+  String get heroLookPhoto => 'Photo';
+
+  @override
+  String get heroLookHero => 'Hero';
+
+  @override
+  String get heroLookNoHero =>
+      'No hero drawn yet. The first book draws one, or draw it now.';
+
+  @override
+  String get heroLookWordsLabel =>
+      'What can be seen: hair, eyes, skin, glasses';
+
+  @override
+  String get heroLookReadPhoto => 'Read from the photo';
+
+  @override
+  String get heroLookSaveWords => 'Save the words';
+
+  @override
+  String get heroLookWordsSaved => 'Words saved. The next hero uses them.';
+
+  @override
+  String get heroLookDescribed =>
+      'Check the words and correct them if needed, then save.';
+
+  @override
+  String get heroLookDraw => 'Draw the hero';
+
+  @override
+  String get heroLookAnother => 'Another version';
+
+  @override
+  String get heroLookDrawing => 'Drawing the hero. This can take a minute.';
+
+  @override
+  String get heroLookKept =>
+      'Kept. Every book uses this hero until the photo or words change.';
 
   @override
   String get picturesStopped => 'Stopped. Nothing was changed.';

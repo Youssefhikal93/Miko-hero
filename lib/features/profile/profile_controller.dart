@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
@@ -47,6 +48,18 @@ class ProfileController {
     await _library.mutateProfiles(
       (profiles) => profiles,
       activeProfileId: profileId,
+    );
+  }
+
+  /// Saves the face frame and the words that describe how the hero looks.
+  Future<void> setHeroLook(
+    String profileId, {
+    FaceFrame? frame,
+    required String appearance,
+  }) async {
+    final profile = _requireProfile(_currentState, profileId);
+    await _saveProfile(
+      profile.withHeroLook(frame: frame, appearance: appearance),
     );
   }
 
@@ -206,6 +219,8 @@ class ProfileController {
       photoBase64: draft.photoBase64,
       gender: draft.gender,
       nameSpellings: validChildNameSpellings(draft.nameSpellings),
+      faceFrame: draft.faceFrame,
+      appearance: validChildAppearance(draft.appearance),
       themeColorValue: customTheme
           ? existingProfile!.themeColorValue
           : defaultProfileThemeColorValue(draft.gender),

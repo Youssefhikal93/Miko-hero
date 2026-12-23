@@ -346,7 +346,12 @@ class _Server {
           200,
         );
       case '/api/hero':
-        return http.Response(jsonEncode({'image': payload['photo']}), 200);
+        return http.Response(
+          jsonEncode({
+            'image': ((payload['references'] as List).first as Map)['image'],
+          }),
+          200,
+        );
     }
     final scene = payload['scene']! as String;
     final attempt = pictureCalls.update(scene, (n) => n + 1, ifAbsent: () => 1);

@@ -494,7 +494,12 @@ Future<ProviderContainer> _realContainer(Completer<void> gate) async {
           200,
         );
       case '/api/hero':
-        return http.Response(jsonEncode({'image': payload['photo']}), 200);
+        return http.Response(
+          jsonEncode({
+            'image': ((payload['references'] as List).first as Map)['image'],
+          }),
+          200,
+        );
     }
     if (payload['scene'] == 's2') await gate.future;
     return http.Response(jsonEncode({'image': transparentPixelPhoto}), 200);
