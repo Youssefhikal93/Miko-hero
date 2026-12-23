@@ -100,7 +100,9 @@ final List<AppRoute> appRoutes = <AppRoute>[
   AppRoute(
     path: '/create',
     paintsOwnHeader: true,
-    builder: (context, state) => const StoryCreationPage(),
+    builder: (context, state) => StoryCreationPage(
+      continueFromId: state.uri.queryParameters[continueStoryQueryParameter],
+    ),
   ),
   AppRoute(
     path: '/generation',

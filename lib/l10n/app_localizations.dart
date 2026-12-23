@@ -2208,6 +2208,66 @@ abstract class AppLocalizations {
   /// **'Manage collections'**
   String get manageCollections;
 
+  /// No description provided for @seriesBookLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {number}'**
+  String seriesBookLabel(int number);
+
+  /// No description provided for @continueStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue this story'**
+  String get continueStory;
+
+  /// No description provided for @moreOfThisStory.
+  ///
+  /// In en, this message translates to:
+  /// **'More of this story'**
+  String get moreOfThisStory;
+
+  /// No description provided for @moreOfThisStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 book in this story} other{{count} books in this story}}'**
+  String moreOfThisStoryTitle(int count);
+
+  /// No description provided for @seriesContinuityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {number} after “{title}”'**
+  String seriesContinuityTitle(int number, String title);
+
+  /// No description provided for @seriesContinuityIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'These parts of the earlier book are told to the writer. Switch off or change anything you do not want.'**
+  String get seriesContinuityIntro;
+
+  /// No description provided for @seriesPeopleHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Who comes back'**
+  String get seriesPeopleHeading;
+
+  /// No description provided for @seriesPlacesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it happens'**
+  String get seriesPlacesHeading;
+
+  /// No description provided for @seriesEventsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened before'**
+  String get seriesEventsHeading;
+
+  /// No description provided for @seriesEventField.
+  ///
+  /// In en, this message translates to:
+  /// **'Something that happened'**
+  String get seriesEventField;
+
   /// No description provided for @collectionsHint.
   ///
   /// In en, this message translates to:

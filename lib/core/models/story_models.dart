@@ -5,6 +5,7 @@ import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_plot.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
+import 'package:miko_hero/core/models/story_series.dart';
 
 /// Supported story sizes and their exact number of illustrated pages.
 enum StoryLength {
@@ -322,7 +323,12 @@ class StoryRequest {
     required this.hero,
     required this.prompt,
     required this.presentation,
+    this.series,
   });
+
+  /// Where this book stands in a numbered series; null for a book that is not
+  /// a sequel, and for every book written before series existed.
+  final StorySeries? series;
 
   /// Selected child identity, name, and Girl/Boy story context.
   final StoryHero hero;
@@ -354,6 +360,7 @@ class StoryRequest {
       ...hero.toJson(),
       'prompt': prompt.toJson(),
       'presentation': presentation.toJson(),
+      if (series != null) 'series': series!.toJson(),
     };
   }
 
@@ -378,6 +385,7 @@ class StoryRequest {
           ? StoryPrompt.fromLegacyJson(json)
           : StoryPrompt.fromJson(_storyPromptJson(encodedPrompt)),
       presentation: StoryPresentation.fromJson(presentation),
+      series: StorySeries.tryParse(json['series']),
     );
   }
 
@@ -387,6 +395,7 @@ class StoryRequest {
       hero: hero.withProfileId(savedProfileId),
       prompt: prompt,
       presentation: presentation,
+      series: series,
     );
   }
 }
@@ -579,6 +588,9 @@ class StoryBook {
 
   /// Title, generation request, and reader pages.
   final StoryContent content;
+
+  /// Where the book stands in a numbered series; null when it is not a sequel.
+  StorySeries? get series => content.request.series;
 
   /// Whether this book still needs review or is visible to the child.
   final StoryReviewStatus reviewStatus;

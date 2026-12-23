@@ -12,6 +12,7 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_series_index.dart';
 import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
@@ -19,6 +20,7 @@ import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 import 'package:miko_hero/features/story_creation/live_book_view.dart';
+import 'package:miko_hero/features/story_creation/series_continuity_section.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/features/story_creation/story_memory_section.dart';
 import 'package:miko_hero/features/story_creation/story_request_draft.dart';
@@ -36,18 +38,30 @@ import 'package:miko_hero/shared/new_story_button.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Query parameter of `/create` naming the approved book to continue.
+const String continueStoryQueryParameter = 'continue';
+
 /// Tap-first story request form backed by the parent's selected generator.
 class StoryCreationPage extends ConsumerWidget {
   /// Creates the routed story-creation destination.
-  const StoryCreationPage({super.key});
+  const StoryCreationPage({this.continueFromId, super.key});
+
+  /// Id of the approved book whose next volume is being written, if any.
+  final String? continueFromId;
 
   @override
   /// Observes persisted state and delegates transient states to one boundary.
   Widget build(BuildContext context, WidgetRef ref) {
     return AppStateBoundary(
       state: ref.watch(appControllerProvider),
-      builder: (snapshot) =>
-          _StoryForm(profiles: snapshot.profiles, locale: snapshot.locale),
+      builder: (snapshot) => _StoryForm(
+        profiles: snapshot.profiles,
+        locale: snapshot.locale,
+        continuing: continueFromId == null
+            ? null
+            : snapshot.storyById(continueFromId!),
+        library: snapshot.stories,
+      ),
     );
   }
 }
@@ -75,10 +89,21 @@ enum _StoryStep {
 /// Temporary form state retained until a request is generated or abandoned.
 class _StoryForm extends ConsumerStatefulWidget {
   /// Creates a form using available profiles and the current interface locale.
-  const _StoryForm({required this.profiles, required this.locale});
+  const _StoryForm({
+    required this.profiles,
+    required this.locale,
+    this.continuing,
+    this.library = const <StoryBook>[],
+  });
 
   final List<ChildProfile> profiles;
   final Locale locale;
+
+  /// The approved book this form continues, when it was opened from one.
+  final StoryBook? continuing;
+
+  /// The whole library, to number the new volume.
+  final List<StoryBook> library;
 
   @override
   /// Creates isolated controls so incomplete ideas are not persisted.
@@ -105,6 +130,20 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     _draft = StoryRequestDraft(
       language: AppLanguage.fromCode(widget.locale.languageCode),
     );
+    final earlier = widget.continuing;
+    final child = earlier == null
+        ? null
+        : _profileById(earlier.content.request.profileId);
+    if (earlier != null &&
+        child != null &&
+        earlier.reviewStatus == StoryReviewStatus.approved) {
+      _draft = StoryRequestDraft.continuing(
+        earlier,
+        child,
+        StorySeriesIndex(widget.library),
+      );
+      _step = _StoryStep.adventure;
+    }
   }
 
   @override
@@ -205,6 +244,17 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       _worldChoices(text),
       const SizedBox(height: 18),
       _themeField(text),
+      if (_draft.series?.recap case final recap?) ...<Widget>[
+        const SizedBox(height: 24),
+        SeriesContinuitySection(
+          key: ValueKey<String>('series-${_draft.series!.previousBookId}'),
+          volume: _draft.series!.volume,
+          recap: recap,
+          enabled: _draft.acceptsInput,
+          onChanged: (edited) =>
+              setState(() => _draft = _draft.withRecap(edited)),
+        ),
+      ],
       if (cloudBooks) ...<Widget>[
         const SizedBox(height: 24),
         _sectionTitle(text.storyFlavors),

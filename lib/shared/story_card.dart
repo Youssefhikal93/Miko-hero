@@ -39,8 +39,13 @@ class StoryCard extends StatelessWidget {
     required this.story,
     required this.actions,
     this.variant = StoryCardVariant.large,
+    this.seriesVolume,
     super.key,
   });
+
+  /// Volume number printed as a small "Book N" label; null for a book that is
+  /// not part of a series.
+  final int? seriesVolume;
 
   /// Story represented by the tile.
   final StoryBook story;
@@ -85,10 +90,10 @@ class StoryCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Stack(
               children: <Widget>[
-                if (_isDemo)
-                  const Align(
+                if (_isDemo || seriesVolume != null)
+                  Align(
                     alignment: AlignmentDirectional.topStart,
-                    child: StoryDemoBadge(),
+                    child: _badges(),
                   ),
                 Align(
                   alignment: AlignmentDirectional.topEnd,
@@ -170,7 +175,7 @@ class StoryCard extends StatelessWidget {
               end: 2,
               child: Row(
                 children: <Widget>[
-                  if (_isDemo) const StoryDemoBadge(),
+                  _badges(),
                   const Spacer(),
                   if (story.isFavorite) const _FavoriteHeart(size: 20),
                   _StoryOverflowMenu(
@@ -228,6 +233,12 @@ class StoryCard extends StatelessWidget {
                             start: 10,
                             child: _FavoriteHeart(size: 18),
                           ),
+                        if (seriesVolume != null)
+                          PositionedDirectional(
+                            top: 8,
+                            start: 12,
+                            child: SeriesVolumeLabel(volume: seriesVolume!),
+                          ),
                         if (_hasSecondaryActions)
                           PositionedDirectional(
                             top: 2,
@@ -261,6 +272,18 @@ class StoryCard extends StatelessWidget {
     );
   }
 
+  /// The small labels printed on a cover: Demo and the series volume.
+  Widget _badges() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (_isDemo) const StoryDemoBadge(),
+        if (_isDemo && seriesVolume != null) const SizedBox(width: 6),
+        if (seriesVolume != null) SeriesVolumeLabel(volume: seriesVolume!),
+      ],
+    );
+  }
+
   /// Corner radius of a compact cover.
   static const double compactCoverRadius = 12;
 
@@ -290,7 +313,15 @@ class StoryCardActions {
     this.collections,
     this.share,
     this.illustrate,
+    this.continueStory,
+    this.series,
   });
+
+  /// Starts the next volume of the story when the parent surface allows it.
+  final VoidCallback? continueStory;
+
+  /// Lists every book of the story's series when it has more than one.
+  final VoidCallback? series;
 
   /// Opens the approved reader or parent draft review.
   final VoidCallback open;
@@ -325,6 +356,13 @@ class StoryCardActions {
           kind: StoryCardCommandKind.collections,
           run: collections!,
         ),
+      if (series != null)
+        StoryCardCommand(kind: StoryCardCommandKind.series, run: series!),
+      if (continueStory != null)
+        StoryCardCommand(
+          kind: StoryCardCommandKind.continueStory,
+          run: continueStory!,
+        ),
       if (illustrate != null)
         StoryCardCommand(
           kind: StoryCardCommandKind.illustrate,
@@ -346,6 +384,12 @@ enum StoryCardCommandKind {
   /// Opens the parent-gated collection editor.
   collections,
 
+  /// Lists the books of this story's series.
+  series,
+
+  /// Opens the story form for the next volume, behind the parent gate.
+  continueStory,
+
   /// Asks the paired PC for this story's pictures.
   illustrate,
 
@@ -361,7 +405,7 @@ class StoryCardCommand {
   /// Pairs a command kind with the callback its feature supplied.
   const StoryCardCommand({required this.kind, required this.run});
 
-  /// Which of the five secondary commands this entry is.
+  /// Which of the secondary commands this entry is.
   final StoryCardCommandKind kind;
 
   /// The feature's callback, run unchanged so gating stays where it lives.
@@ -427,6 +471,8 @@ class _StoryOverflowMenu extends StatelessWidget {
       StoryCardCommandKind.favorite =>
         story.isFavorite ? AppIcons.favourite : AppIcons.notFavourite,
       StoryCardCommandKind.collections => AppIcons.collection,
+      StoryCardCommandKind.series => AppIcons.stories,
+      StoryCardCommandKind.continueStory => AppIcons.sparkle,
       StoryCardCommandKind.illustrate => AppIcons.illustrate,
       StoryCardCommandKind.share => AppIcons.storyFile,
       StoryCardCommandKind.delete => AppIcons.delete,
@@ -439,6 +485,8 @@ class _StoryOverflowMenu extends StatelessWidget {
       StoryCardCommandKind.favorite =>
         story.isFavorite ? text.removeFavorite : text.addFavorite,
       StoryCardCommandKind.collections => text.manageCollections,
+      StoryCardCommandKind.series => text.moreOfThisStory,
+      StoryCardCommandKind.continueStory => text.continueStory,
       StoryCardCommandKind.illustrate => text.illustrateStory,
       StoryCardCommandKind.share => text.shareStoryFile,
       StoryCardCommandKind.delete => text.delete,
@@ -526,6 +574,32 @@ class _FavoriteHeart extends StatelessWidget {
           padding: EdgeInsets.all(size * 0.28),
           child: Icon(AppIcons.favourite, size: size, color: AppTheme.onCover),
         ),
+      ),
+    );
+  }
+}
+
+/// The small "Book N" label a cover carries when its story is a series.
+class SeriesVolumeLabel extends StatelessWidget {
+  /// Creates the label for volume [volume].
+  const SeriesVolumeLabel({required this.volume, super.key});
+
+  /// One-based volume number.
+  final int volume;
+
+  @override
+  /// Renders the localized label on the same dark pill as the Demo badge.
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('series-volume-label'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppTheme.coverPill,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        AppLocalizations.of(context).seriesBookLabel(volume),
+        style: AppTheme.badgeLabel,
       ),
     );
   }

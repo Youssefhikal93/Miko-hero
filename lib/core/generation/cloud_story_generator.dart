@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
+import 'package:miko_hero/core/generation/series_request.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/hero_illustration_key.dart';
 import 'package:miko_hero/core/illustrations/illustration_store.dart';
@@ -473,6 +474,10 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
         'memory': request.prompt.memory.toJson(),
       'seed': plotSeed ?? Random().nextInt(1 << 30),
       ..._history(request.profileId),
+      ...seriesRequestJson(request.series, <String>{
+        request.heroName,
+        profile.nameIn(request.presentation.language),
+      }),
     }, run);
     final raw = (result['pages'] as List).cast<Map<String, Object?>>();
     if (raw.length != count) throw CloudFailure.unavailable;
