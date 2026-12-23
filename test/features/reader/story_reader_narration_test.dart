@@ -113,6 +113,30 @@ void main() {
     expect(find.text('Off'), findsOneWidget);
     expect(find.text('10 min'), findsOneWidget);
   });
+
+  testWidgets('choosing to take turns starts over from this page', (
+    tester,
+  ) async {
+    final voice = _FakeVoice();
+    await _pumpReader(tester, voice);
+    await tester.tap(find.byTooltip('Play narration'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Sleep timer'));
+    await tester.pumpAndSettle();
+    final turns = find.byKey(
+      const ValueKey<String>('read-together-take-turns'),
+    );
+    await tester.ensureVisible(turns);
+    await tester.tap(turns);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    // The old queue would have read the reader's own page aloud.
+    expect(find.byTooltip('Play narration'), findsOneWidget);
+    expect(_highlighted(tester), isNull);
+  });
 }
 
 /// Opens the reader on the seeded story with a controllable device voice.

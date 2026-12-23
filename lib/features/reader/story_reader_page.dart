@@ -444,7 +444,9 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
       onApplyTap: _narration.primeAudio,
     );
     if (selected == null || !mounted) return;
-    final requeue = selected.scope != _narration.scope;
+    final requeue =
+        selected.scope != _narration.scope ||
+        selected.takeTurns != _narration.takeTurns;
     _sleepTimerChosen = _sleepTimerChosen || selected.sleepTimerChosen;
     _narration
       ..setSpeed(selected.speed)
