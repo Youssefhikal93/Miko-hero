@@ -870,6 +870,42 @@ abstract class AppLocalizations {
   /// **'Colorful 3D'**
   String get threeDStyle;
 
+  /// No description provided for @classicWatercolorStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic watercolor'**
+  String get classicWatercolorStyle;
+
+  /// No description provided for @paperCutoutStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper cutout'**
+  String get paperCutoutStyle;
+
+  /// No description provided for @coloredPencilStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colored pencil'**
+  String get coloredPencilStyle;
+
+  /// No description provided for @cozy3dStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy 3D'**
+  String get cozy3dStyle;
+
+  /// No description provided for @scandinavianStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scandinavian'**
+  String get scandinavianStyle;
+
+  /// No description provided for @arabicStorybookStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic storybook'**
+  String get arabicStorybookStyle;
+
   /// No description provided for @demoModeNotice.
   ///
   /// In en, this message translates to:

@@ -72,6 +72,68 @@ enum IllustrationStyle {
 
   /// Bright, dimensional animated-film-inspired art.
   colorful3d,
+
+  /// Vintage storybook watercolor with pencil underdrawing and paper left bare.
+  ///
+  /// Under evaluation: not in [offered] until its sample picture exists.
+  classicWatercolor,
+
+  /// Layered colored-paper collage with crisp edges and soft shadows.
+  ///
+  /// Under evaluation: not in [offered] until its sample picture exists.
+  paperCutout,
+
+  /// Hand-drawn colored pencil with visible hatching on cream paper.
+  ///
+  /// Under evaluation: not in [offered] until its sample picture exists.
+  coloredPencil,
+
+  /// Soft needle-felted wool and plush toys under warm lamplight.
+  ///
+  /// Under evaluation: not in [offered] until its sample picture exists.
+  cozy3d,
+
+  /// Flat mid-century Nordic shapes in a muted palette with print grain.
+  ///
+  /// Under evaluation: not in [offered] until its sample picture exists.
+  scandinavian,
+
+  /// Jewel-toned storybook art with arabesque pattern and fine line detail.
+  ///
+  /// Under evaluation: not in [offered] until its sample picture exists.
+  arabicStorybook;
+
+  /// The styles a parent may choose, in the order they are shown.
+  ///
+  /// The one list that decides it. Turning a style on is adding it here, after
+  /// its sample picture has been cut into `assets/brand/styles.png` at the
+  /// tile numbered [index] and the atlas size in `CoverAtlas.styles` is
+  /// updated. Palettes, names and the Worker description already exist.
+  static const List<IllustrationStyle> offered = <IllustrationStyle>[
+    pictureBook,
+    watercolor,
+    colorful3d,
+  ];
+
+  /// The style [name] spells, or null when this build does not know it.
+  ///
+  /// Names come from stored books, drafts, backups and story files, which an
+  /// older or a newer build may have written.
+  static IllustrationStyle? tryName(Object? name) =>
+      name is String ? values.asNameMap()[name] : null;
+
+  /// The style [name] spells, or [pictureBook] when it is unknown or absent.
+  static IllustrationStyle fromName(Object? name) =>
+      tryName(name) ?? pictureBook;
+
+  /// Whether parents can choose this style today.
+  bool get isOffered => offered.contains(this);
+
+  /// This style when it is offered, else the picture-book default.
+  ///
+  /// What the sample artwork and the bridge, which only know the offered
+  /// looks, are asked for.
+  IllustrationStyle get offeredOrDefault => isOffered ? this : pictureBook;
 }
 
 /// Parent review state controlling child-library visibility.
@@ -143,7 +205,8 @@ class StoryPresentation {
       return StoryPresentation(
         language: AppLanguage.requireCode(language),
         length: StoryLength.values.byName(length),
-        style: IllustrationStyle.values.byName(style),
+        // A style from an older or newer build is shown as the default.
+        style: IllustrationStyle.fromName(style),
         textAmount: StoryTextAmount.values.byName(textAmount),
         // Requests saved before the choice existed carry none.
         mood: StoryMood.values.asNameMap()[json['mood']],

@@ -768,12 +768,12 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
   Widget _styleField(AppLocalizations text) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: IllustrationStyle.values
+      children: IllustrationStyle.offered
           .map((style) {
             return Expanded(
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
-                  end: style == IllustrationStyle.values.last ? 0 : 10,
+                  end: style == IllustrationStyle.offered.last ? 0 : 10,
                 ),
                 child: StorySample(
                   isStyle: true,
@@ -939,6 +939,12 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       IllustrationStyle.pictureBook => text.pictureBookStyle,
       IllustrationStyle.watercolor => text.watercolorStyle,
       IllustrationStyle.colorful3d => text.threeDStyle,
+      IllustrationStyle.classicWatercolor => text.classicWatercolorStyle,
+      IllustrationStyle.paperCutout => text.paperCutoutStyle,
+      IllustrationStyle.coloredPencil => text.coloredPencilStyle,
+      IllustrationStyle.cozy3d => text.cozy3dStyle,
+      IllustrationStyle.scandinavian => text.scandinavianStyle,
+      IllustrationStyle.arabicStorybook => text.arabicStorybookStyle,
     };
   }
 }

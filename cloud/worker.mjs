@@ -4,13 +4,9 @@ import {cleanLook, lookInstructions, lookTokens, sceneAddition} from "./scenes.m
 import {birthdayLines, birthdayPayload, cleanBirthday, validBirthday} from "./birthday.mjs";
 import {cleanSeries, mergeLook, seriesLines, seriesPayload, validSeries} from "./series.mjs";
 import {choosePlot, cleanHistory, historyLine, historyPayload, plotLines} from "./plots.mjs";
+import {styleDirection} from "./styles.mjs";
 import {appearanceQuestion, cleanAppearance, heroPrompt, pictureReferenceBrief, readReferences, validAppearance} from "./references.mjs";
 const languages = {en: "English", ar: "Arabic", sv: "Swedish", so: "Somali"};
-const styles = {
-  pictureBook: "gouache picture book, expressive ink outlines and rich colors",
-  watercolor: "delicate watercolor on cold press paper, soft luminous colors",
-  colorful3d: "playful three-dimensional clay miniatures, soft cinematic lighting"
-};
 const guidance = {
   islamic: "Show Islamic values through everyday Muslim family life and kindness. No fabricated scripture, religious rulings, depictions of Allah or prophets. Use modest clothing.",
   funny: "Include light playful humor, never ridicule.",
@@ -161,11 +157,11 @@ async function draw(ai, {style, scene, gender, photo, references, appearance, th
   // An older app bundle sends one `photo`: for a hero that is the real photo, for a page the drawn hero.
   const refs = readReferences({references, photo});
   if (refs && hero && references === undefined) refs[0].role = "photo";
-  if (!Object.hasOwn(styles,style) || !text(scene,900) || !["girl","boy"].includes(gender)
+  if (!text(scene,900) || !["girl","boy"].includes(gender)
       || !refs || !validAppearance(appearance)) return json({error:"request"},400);
   const prompt = hero
     ? heroPrompt({gender, appearance, references:refs})
-    : `${pictureReferenceBrief({gender, appearance, references:refs})} Draw a new backdrop and pose for this scene, never those of the reference images. Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit. Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} ${sceneAddition({look, scene, page, pages})} New scene: ${scene.replaceAll("HERO","the child")}. Create a fresh children's book illustration, ${styles[style]}. Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors. Gentle, fully clothed, family friendly, no lettering or captions.`;
+    : `${pictureReferenceBrief({gender, appearance, references:refs})} Draw a new backdrop and pose for this scene, never those of the reference images. Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit. Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} ${sceneAddition({look, scene, page, pages})} New scene: ${scene.replaceAll("HERO","the child")}. Create a fresh children's book illustration, ${styleDirection(style)}. Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors. Gentle, fully clothed, family friendly, no lettering or captions.`;
   const form = new FormData();
   form.set("prompt",prompt);
   form.set("width",hero ? "512":"768");

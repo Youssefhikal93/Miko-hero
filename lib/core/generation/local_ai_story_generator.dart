@@ -145,7 +145,7 @@ class LocalAiStoryGenerator implements CancellableStoryGenerator {
       pageCount: request.presentation.length.pageCount,
       // The usual amount goes unsaid, so a PC not yet updated sees no change.
       textAmount: amount == StoryTextAmount.some ? '' : amount.name,
-      illustrationStyle: request.presentation.style.name,
+      illustrationStyle: request.presentation.style.offeredOrDefault.name,
       favoriteTopics: request.prompt.preferences.favoriteThings,
       recurringWorld: request.prompt.preferences.recurringWorld,
     );
