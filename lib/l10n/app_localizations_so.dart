@@ -1467,6 +1467,108 @@ class AppLocalizationsSo extends AppLocalizations {
   String get coloringBookFailed => 'Lama samayn karin buug midabayn';
 
   @override
+  String get pdfVolumeContents => 'Tusmada';
+
+  @override
+  String pdfVolumeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sheeko',
+      one: '1 sheeko',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingInBook(String title, String pages) {
+    return '$title: boggag $pages';
+  }
+
+  @override
+  String get familyBookAction => 'Samee buugga qoyska';
+
+  @override
+  String get familyBookDialogTitle => 'Buugga qoyska';
+
+  @override
+  String get familyBookExplain =>
+      'Buugaagta la ansixiyey ee ilmo kasta ku ururi hal PDF si aad u daabacdo ama u keydsato.';
+
+  @override
+  String get familyBookChosenHeading => 'Buugga ku jira, nidaamka';
+
+  @override
+  String get familyBookAvailableHeading =>
+      'Buugaag la ansixiyey oo lagu dari karo';
+
+  @override
+  String get familyBookNoBooks =>
+      'Weli ma jiraan buugaag la ansixiyey. Qabyada lama darayo marnaba.';
+
+  @override
+  String familyBookChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buug ayaa la doortay',
+      one: '1 buug ayaa la doortay',
+      zero: 'Dooro ugu yaraan hal buug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyBookTitleLabel => 'Cinwaanka buugga qoyska';
+
+  @override
+  String get familyBookDefaultTitle => 'Buuggeenna qoyska';
+
+  @override
+  String get familyBookDedicationLabel => 'Hadiyad (ikhtiyaari)';
+
+  @override
+  String get familyBookPhotos =>
+      'Ku daabac sawirka ilmo kasta bogga ugu horreeya ee sheekadiisa';
+
+  @override
+  String familyBookLimit(int max) {
+    return 'Buugga qoysku wuxuu qaadaa ilaa $max buug, si faylku ugu yaraado qalabkan.';
+  }
+
+  @override
+  String familyBookTooLong(int max) {
+    return 'Buugaagtan isku darkood aad bay u dheer yihiin. Buugga qoysku wuxuu qaadaa ilaa $max bog oo sheeko ah.';
+  }
+
+  @override
+  String get familyBookMoveUp => 'Kor u dhaaf';
+
+  @override
+  String get familyBookMoveDown => 'Hoos u dhaaf';
+
+  @override
+  String get familyBookRemove => 'Ka saar buugga';
+
+  @override
+  String get familyBookAdd => 'Ku dar buugga';
+
+  @override
+  String get familyBookMake => 'Samee buugga';
+
+  @override
+  String familyBookWorking(int current, int total) {
+    return 'Waxaa la darayaa buugga $current ee $total…';
+  }
+
+  @override
+  String get familyBookFailed => 'Lama samayn karin buugga qoyska';
+
+  @override
+  String get familyBookTooBig =>
+      'Buugga dhammaaday aad buu u dheeraan lahaa. Dooro buugaag yar.';
+
+  @override
   String get pdfQuestionsHeading => 'Aan ka sheekaysanno sheekada';
 
   @override

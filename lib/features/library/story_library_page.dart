@@ -8,6 +8,7 @@ import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/features/library/family_volume_flow.dart';
 import 'package:miko_hero/features/library/shelf_view.dart';
 import 'package:miko_hero/features/library/story_collections_dialog.dart';
 import 'package:miko_hero/features/library/story_delete_actions.dart';
@@ -180,7 +181,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
 ///
 /// Kept to one line on purpose, so the first thing a child sees on this page
 /// is a book.
-class _ShelfHeader extends StatelessWidget {
+class _ShelfHeader extends ConsumerWidget {
   /// Creates the header around the shared title search field.
   const _ShelfHeader({
     required this.state,
@@ -198,7 +199,7 @@ class _ShelfHeader extends StatelessWidget {
 
   @override
   /// Prints the review action only while there is something to review.
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final draftCount = state.draftStories.length;
     return Column(
@@ -209,6 +210,17 @@ class _ShelfHeader extends StatelessWidget {
             const DuoIcon(AppDuoIcon.library, size: 48),
             const SizedBox(width: 12),
             Expanded(child: SectionHeading(title: text.libraryTitle)),
+            if (state.approvedStories.isNotEmpty) ...<Widget>[
+              // Parent-only: the PIN is asked before anything is chosen.
+              IconButton.filledTonal(
+                key: const ValueKey<String>('family-book-action'),
+                onPressed: () => startFamilyVolume(context, ref),
+                tooltip: text.familyBookAction,
+                iconSize: 26,
+                icon: const Icon(AppIcons.stories),
+              ),
+              const SizedBox(width: 8),
+            ],
             IconButton.filledTonal(
               key: const ValueKey<String>('shelf-search-toggle'),
               onPressed: onSearchToggled,

@@ -2568,6 +2568,150 @@ abstract class AppLocalizations {
   /// **'Could not make the coloring book'**
   String get coloringBookFailed;
 
+  /// No description provided for @pdfVolumeContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get pdfVolumeContents;
+
+  /// No description provided for @pdfVolumeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 story} other{{count} stories}}'**
+  String pdfVolumeCount(int count);
+
+  /// No description provided for @pdfPreviewMissingInBook.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: pages {pages}'**
+  String pdfPreviewMissingInBook(String title, String pages);
+
+  /// No description provided for @familyBookAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a family book'**
+  String get familyBookAction;
+
+  /// No description provided for @familyBookDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family book'**
+  String get familyBookDialogTitle;
+
+  /// No description provided for @familyBookExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Put approved books of any child into one PDF to print or keep.'**
+  String get familyBookExplain;
+
+  /// No description provided for @familyBookChosenHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'In the book, in order'**
+  String get familyBookChosenHeading;
+
+  /// No description provided for @familyBookAvailableHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved books to add'**
+  String get familyBookAvailableHeading;
+
+  /// No description provided for @familyBookNoBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no approved books yet. Drafts are never included.'**
+  String get familyBookNoBooks;
+
+  /// No description provided for @familyBookChosenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose at least one book} =1{1 book chosen} other{{count} books chosen}}'**
+  String familyBookChosenCount(int count);
+
+  /// No description provided for @familyBookTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title of the family book'**
+  String get familyBookTitleLabel;
+
+  /// No description provided for @familyBookDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our family book'**
+  String get familyBookDefaultTitle;
+
+  /// No description provided for @familyBookDedicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedication (optional)'**
+  String get familyBookDedicationLabel;
+
+  /// No description provided for @familyBookPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Print each child\'s photo on their story\'s first page'**
+  String get familyBookPhotos;
+
+  /// No description provided for @familyBookLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A family book holds up to {max} books, so the file stays small enough for this device.'**
+  String familyBookLimit(int max);
+
+  /// No description provided for @familyBookTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Together these books are too long. A family book holds up to {max} story pages.'**
+  String familyBookTooLong(int max);
+
+  /// No description provided for @familyBookMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get familyBookMoveUp;
+
+  /// No description provided for @familyBookMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get familyBookMoveDown;
+
+  /// No description provided for @familyBookRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the book'**
+  String get familyBookRemove;
+
+  /// No description provided for @familyBookAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the book'**
+  String get familyBookAdd;
+
+  /// No description provided for @familyBookMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the book'**
+  String get familyBookMake;
+
+  /// No description provided for @familyBookWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding book {current} of {total}…'**
+  String familyBookWorking(int current, int total);
+
+  /// No description provided for @familyBookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the family book'**
+  String get familyBookFailed;
+
+  /// No description provided for @familyBookTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The finished book would be too long. Choose fewer books.'**
+  String get familyBookTooBig;
+
   /// No description provided for @pdfQuestionsHeading.
   ///
   /// In en, this message translates to:

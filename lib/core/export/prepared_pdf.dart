@@ -18,13 +18,21 @@ enum PdfPictureGapReason {
 /// One story page whose picture is absent from the printable document.
 class PdfPictureGap {
   /// Creates a gap for story page [pageNumber] (1-based, as the child sees it).
-  const PdfPictureGap({required this.pageNumber, required this.reason});
+  const PdfPictureGap({
+    required this.pageNumber,
+    required this.reason,
+    this.bookTitle,
+  });
 
   /// The story page number, matching the "Page x of y" the child reads.
   final int pageNumber;
 
   /// Whether the picture was never here or could not be read.
   final PdfPictureGapReason reason;
+
+  /// The book this page belongs to when one document holds several (the family
+  /// volume), so the preview can list gaps per book; null for a single book.
+  final String? bookTitle;
 }
 
 /// A finished, ready-to-save PDF together with what is known about it.

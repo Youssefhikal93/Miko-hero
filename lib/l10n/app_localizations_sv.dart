@@ -1462,6 +1462,107 @@ class AppLocalizationsSv extends AppLocalizations {
   String get coloringBookFailed => 'Kunde inte göra målarboken';
 
   @override
+  String get pdfVolumeContents => 'Innehåll';
+
+  @override
+  String pdfVolumeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sagor',
+      one: '1 saga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingInBook(String title, String pages) {
+    return '$title: sidor $pages';
+  }
+
+  @override
+  String get familyBookAction => 'Gör en familjebok';
+
+  @override
+  String get familyBookDialogTitle => 'Familjebok';
+
+  @override
+  String get familyBookExplain =>
+      'Samla godkända böcker från alla barn i en PDF att skriva ut eller spara.';
+
+  @override
+  String get familyBookChosenHeading => 'I boken, i ordning';
+
+  @override
+  String get familyBookAvailableHeading => 'Godkända böcker att lägga till';
+
+  @override
+  String get familyBookNoBooks =>
+      'Det finns inga godkända böcker än. Utkast tas aldrig med.';
+
+  @override
+  String familyBookChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count böcker valda',
+      one: '1 bok vald',
+      zero: 'Välj minst en bok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyBookTitleLabel => 'Familjebokens titel';
+
+  @override
+  String get familyBookDefaultTitle => 'Vår familjebok';
+
+  @override
+  String get familyBookDedicationLabel => 'Dedikation (valfritt)';
+
+  @override
+  String get familyBookPhotos =>
+      'Skriv ut varje barns foto på sagans första sida';
+
+  @override
+  String familyBookLimit(int max) {
+    return 'En familjebok rymmer upp till $max böcker, så att filen går att hantera på den här enheten.';
+  }
+
+  @override
+  String familyBookTooLong(int max) {
+    return 'Tillsammans är böckerna för långa. En familjebok rymmer upp till $max sagosidor.';
+  }
+
+  @override
+  String get familyBookMoveUp => 'Flytta upp';
+
+  @override
+  String get familyBookMoveDown => 'Flytta ner';
+
+  @override
+  String get familyBookRemove => 'Ta bort ur boken';
+
+  @override
+  String get familyBookAdd => 'Lägg till i boken';
+
+  @override
+  String get familyBookMake => 'Gör boken';
+
+  @override
+  String familyBookWorking(int current, int total) {
+    return 'Lägger till bok $current av $total…';
+  }
+
+  @override
+  String get familyBookFailed => 'Kunde inte göra familjeboken';
+
+  @override
+  String get familyBookTooBig =>
+      'Den färdiga boken skulle bli för lång. Välj färre böcker.';
+
+  @override
   String get pdfQuestionsHeading => 'Låt oss prata om sagan';
 
   @override
