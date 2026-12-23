@@ -567,11 +567,19 @@ class StoryContent {
     this.lookBook,
     this.plot,
     this.translations = const <StoryTranslation>[],
+    this.coverId,
   });
 
   /// Second-language versions a parent added; at most one per language, never
   /// the story's own. Empty for every book saved before translations existed.
   final List<StoryTranslation> translations;
+
+  /// Illustration-store key of this book's dedicated cover picture.
+  ///
+  /// Null for books written before covers were drawn, for demo books, and for
+  /// a book whose cover was never drawn; those show the first page's picture or
+  /// the bundled art. The key is a store identity, never a page's.
+  final String? coverId;
 
   /// The places, light, props and companions' looks fixed for every picture.
   ///
@@ -600,6 +608,7 @@ class StoryContent {
       if (plot != null) 'plot': plot!.toJson(),
       if (translations.isNotEmpty)
         'translations': translations.map((entry) => entry.toJson()).toList(),
+      'coverId': ?coverId,
     };
   }
 
@@ -632,20 +641,19 @@ class StoryContent {
       lookBook: StoryLookBook.tryParse(json['lookBook']),
       plot: StoryPlot.tryParse(json['plot']),
       translations: StoryTranslation.tryParseAll(json['translations']),
+      coverId: _usableCoverId(json['coverId']),
     );
   }
 
+  /// A stored cover key, or null when it is absent or not a usable store key.
+  static String? _usableCoverId(Object? value) =>
+      value is String && RegExp(r'^[A-Za-z0-9-]{1,64}$').hasMatch(value)
+      ? value
+      : null;
+
   /// Returns the same content whose request points at another child profile.
-  StoryContent withProfileId(String savedProfileId) {
-    return StoryContent(
-      title: title,
-      request: request.withProfileId(savedProfileId),
-      pages: pages,
-      lookBook: lookBook,
-      plot: plot,
-      translations: translations,
-    );
-  }
+  StoryContent withProfileId(String savedProfileId) =>
+      copyWith(request: request.withProfileId(savedProfileId));
 
   /// The translation into [language], or null when there is none.
   StoryTranslation? translationFor(AppLanguage language) {
@@ -686,13 +694,27 @@ class StoryContent {
     translations.where((entry) => entry.language != language).toList(),
   );
 
-  StoryContent _withTranslations(List<StoryTranslation> next) => StoryContent(
-    title: title,
-    request: request,
-    pages: pages,
+  StoryContent _withTranslations(List<StoryTranslation> next) =>
+      copyWith(translations: List<StoryTranslation>.unmodifiable(next));
+
+  /// The same content with the given parts replaced.
+  ///
+  /// The one place a book's content is copied, so a part added later is never
+  /// forgotten by an edit, an older version, a new picture or a new cover.
+  StoryContent copyWith({
+    String? title,
+    StoryRequest? request,
+    List<StoryPage>? pages,
+    List<StoryTranslation>? translations,
+    String? coverId,
+  }) => StoryContent(
+    title: title ?? this.title,
+    request: request ?? this.request,
+    pages: pages ?? this.pages,
     lookBook: lookBook,
     plot: plot,
-    translations: List<StoryTranslation>.unmodifiable(next),
+    translations: translations ?? this.translations,
+    coverId: coverId ?? this.coverId,
   );
 }
 
@@ -859,14 +881,7 @@ class StoryBook {
     return StoryBook(
       id: id,
       createdAt: createdAt,
-      content: StoryContent(
-        title: revision.title,
-        request: content.request,
-        pages: revision.pages,
-        lookBook: content.lookBook,
-        plot: content.plot,
-        translations: content.translations,
-      ),
+      content: content.copyWith(title: revision.title, pages: revision.pages),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
       collections: collections,
@@ -887,13 +902,9 @@ class StoryBook {
     return StoryBook(
       id: id,
       createdAt: createdAt,
-      content: StoryContent(
+      content: content.copyWith(
         title: newTitle,
-        request: content.request,
         pages: List<StoryPage>.unmodifiable(newPages),
-        lookBook: content.lookBook,
-        plot: content.plot,
-        translations: content.translations,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -917,17 +928,26 @@ class StoryBook {
     return StoryBook(
       id: id,
       createdAt: createdAt,
-      content: StoryContent(
-        title: content.title,
-        request: content.request,
+      content: content.copyWith(
         pages: <StoryPage>[
           for (final (i, page) in pages.indexed)
             i == index ? page.withPictureConfirmed() : page,
         ],
-        lookBook: content.lookBook,
-        plot: content.plot,
-        translations: content.translations,
       ),
+      reviewStatus: reviewStatus,
+      isFavorite: isFavorite,
+      collections: collections,
+      revisions: revisions,
+    );
+  }
+
+  /// Returns the same book whose dedicated cover lives in the store under
+  /// [coverId]. Everything else, versions included, is untouched.
+  StoryBook withCover(String coverId) {
+    return StoryBook(
+      id: id,
+      createdAt: createdAt,
+      content: content.copyWith(coverId: coverId),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
       collections: collections,

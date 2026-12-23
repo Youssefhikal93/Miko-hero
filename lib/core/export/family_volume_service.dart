@@ -446,7 +446,16 @@ class FamilyVolumeService {
       child: pw.ClipRRect(
         horizontalRadius: 16,
         verticalRadius: 16,
-        child: pw.SizedBox.expand(child: pw.Image(image, fit: pw.BoxFit.cover)),
+        child: pw.SizedBox.expand(
+          child: pw.Image(
+            image,
+            fit: pw.BoxFit.cover,
+            // A drawn cover has the face near its top, so the crop keeps that.
+            alignment: (image.height ?? 0) > (image.width ?? 0)
+                ? const pw.Alignment(0, 0.5)
+                : pw.Alignment.center,
+          ),
+        ),
       ),
     );
     pw.Widget row(List<pw.MemoryImage> images) => pw.Expanded(

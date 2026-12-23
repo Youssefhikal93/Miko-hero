@@ -159,6 +159,97 @@ void main() {
     expect(server.pictureCalls.keys, ['s0', 's1']);
   });
 
+  group('the cover', () {
+    test('is drawn last and counted in the progress', () async {
+      final server = _Server();
+      final store = InMemoryIllustrationStore();
+      final progress = <(int, int)>[];
+      final generator = CloudStoryGenerator(
+        client: MockClient(server.handle),
+        store: store,
+        profileFor: (_) => child(),
+        origin: Uri.parse('https://fiction.test'),
+        onPicture: (done, total) => progress.add((done, total)),
+        retryDelay: Duration.zero,
+      );
+
+      final book = await generator.generate(_request());
+
+      expect(server.pictureCalls.keys, [for (var i = 0; i < 6; i++) 's$i']);
+      expect(server.coverCalls, 1);
+      expect(progress.last, (7, 7));
+      expect(book.content.coverId, isNotNull);
+      expect(store.holds(book.content.coverId!), isTrue);
+      expect(BridgeIds.of(book), isNot(contains(book.content.coverId)));
+    });
+
+    for (final answer in ['refuse', 'quota', 'daily']) {
+      test('a $answer answer never fails the book', () async {
+        final server = _Server()..coverAnswer = answer;
+        final store = InMemoryIllustrationStore();
+
+        final book = await server.generator(store).generate(_request());
+
+        expect(book.content.pages, hasLength(6));
+        expect(BridgeIds.of(book).every(store.holds), isTrue);
+        expect(store.holds(book.content.coverId!), isFalse);
+        expect(
+          server.coverCalls,
+          answer == 'refuse' ? cloudPictureAttempts : 1,
+        );
+      });
+    }
+
+    test('a stopped run is still a stopped run', () async {
+      final server = _Server()..coverAnswer = 'refuse';
+      final generator = server.generator(InMemoryIllustrationStore());
+      server.onCover = generator.cancelActiveGeneration;
+
+      await expectLater(
+        generator.generate(_request()),
+        throwsA(CloudFailure.cancelled),
+      );
+    });
+
+    test(
+      'a resumed book draws only what is missing, the cover included',
+      () async {
+        final server = _Server()..coverAnswer = 'refuse';
+        final store = InMemoryIllustrationStore();
+        final generator = server.generator(store);
+        CloudBookDraft? saved;
+        await generator.resume(_request(), onDraft: (d) async => saved = d);
+        expect(store.holds(saved!.coverKey), isFalse);
+
+        server
+          ..coverAnswer = 'ok'
+          ..pictureCalls.clear()
+          ..coverCalls = 0;
+        await generator.resume(_request(), draft: saved, onDraft: (_) async {});
+
+        expect(server.pictureCalls, isEmpty);
+        expect(server.coverCalls, 1);
+        expect(store.holds(saved!.coverKey), isTrue);
+        expect(saved!.pictureKeys.last, saved!.coverKey);
+      },
+    );
+
+    test('a candidate keeps nothing in the store', () async {
+      final server = _Server();
+      final store = InMemoryIllustrationStore();
+
+      final bytes = await server
+          .generator(store)
+          .drawCoverCandidate(_request(), scene: 's0');
+
+      expect(bytes, isNotEmpty);
+      expect(
+        store.illustrationIds.where((id) => id.endsWith('-cover')),
+        isEmpty,
+      );
+    });
+  });
+
   group('through the queue', () {
     test(
       'a stopped book survives a restart and finishes by drawing the rest',
@@ -313,6 +404,11 @@ class _FullStore extends InMemoryIllustrationStore {
 class _Server {
   int storyCalls = 0;
   final Map<String, int> pictureCalls = {};
+  int coverCalls = 0;
+  Future<void> Function()? onCover;
+
+  /// What the cover route answers: 'ok', 'refuse', 'quota' or 'daily'.
+  String coverAnswer = 'ok';
   String? failScene;
   String? failOnce;
   String? quotaScene;
@@ -321,7 +417,7 @@ class _Server {
 
   CloudStoryGenerator generator(IllustrationStore store) {
     return CloudStoryGenerator(
-      client: MockClient(_handle),
+      client: MockClient(handle),
       store: store,
       profileFor: (_) => child(),
       origin: Uri.parse('https://fiction.test'),
@@ -330,7 +426,7 @@ class _Server {
     );
   }
 
-  Future<http.Response> _handle(http.Request request) async {
+  Future<http.Response> handle(http.Request request) async {
     final payload = jsonDecode(request.body) as Map<String, Object?>;
     switch (request.url.path) {
       case '/api/story':
@@ -352,6 +448,15 @@ class _Server {
           }),
           200,
         );
+      case '/api/cover':
+        coverCalls++;
+        await onCover?.call();
+        return switch (coverAnswer) {
+          'refuse' => http.Response('', 502),
+          'quota' => http.Response('', 429),
+          'daily' => http.Response(jsonEncode({'error': 'daily'}), 429),
+          _ => http.Response(jsonEncode({'image': transparentPixelPhoto}), 200),
+        };
     }
     final scene = payload['scene']! as String;
     final attempt = pictureCalls.update(scene, (n) => n + 1, ifAbsent: () => 1);

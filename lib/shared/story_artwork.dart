@@ -140,12 +140,23 @@ abstract final class StoryArtwork {
 
   /// Cached bytes of [story]'s cover picture, or null while it has none.
   ///
-  /// The cover is the first page's picture: a book the PC has not illustrated,
-  /// and every demo book, resolves to no bytes and keeps its gradient.
+  /// The book's dedicated cover when one was drawn and is on this device, else
+  /// the first page's picture. A book with neither (older books, demo books, a
+  /// cover that failed) resolves to no bytes and keeps its bundled art.
   static Uint8List? coverOf(WidgetRef ref, StoryBook story) {
+    final drawn = ownCoverOf(ref, story);
+    if (drawn != null) return drawn;
     final pages = story.content.pages;
     if (pages.isEmpty) return null;
     return pageOf(ref, pages.first);
+  }
+
+  /// Cached bytes of [story]'s dedicated cover only, or null when it has none
+  /// here: no fallback to a page, so a parent sees what really is the cover.
+  static Uint8List? ownCoverOf(WidgetRef ref, StoryBook story) {
+    final coverId = story.content.coverId;
+    if (coverId == null) return null;
+    return ref.watch(illustrationBytesProvider(coverId)).value;
   }
 
   /// Cached bytes of one page's picture, or null while it has none.

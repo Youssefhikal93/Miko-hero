@@ -3357,6 +3357,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get picturesAbsent => 'لا توجد صورة بعد';
 
   @override
+  String get picturesCoverTitle => 'الغلاف';
+
+  @override
+  String get picturesCoverDraw => 'ارسم غلافًا';
+
+  @override
+  String get picturesCoverAnother => 'ارسم غلافًا آخر';
+
+  @override
+  String get picturesCoverAbsent => 'لا يوجد غلاف بعد. يعرض الرف أول صورة.';
+
+  @override
   String get picturesCurrent => 'الحالية';
 
   @override

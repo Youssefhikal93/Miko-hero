@@ -37,7 +37,7 @@ class CloudDraftPage {
 /// The written half of a cloud book, saved the moment the story arrives.
 ///
 /// It holds only text and the story's look book. Each picture lives in the illustration store under
-/// [pictureKey], so "which pages still need drawing" is answered by asking the
+/// [pictureKey] (the cover under [coverKey]), so "which pages still need drawing" is answered by asking the
 /// store, and a crash between a picture and any bookkeeping can never lose or
 /// duplicate one. No photo, name or request is kept here.
 class CloudBookDraft {
@@ -105,9 +105,16 @@ class CloudBookDraft {
   /// Store key of the picture for the zero-based page [index].
   String pictureKey(int index) => '$id-$index';
 
-  /// Store keys of every page's picture, finished or not.
+  /// Store key of the book's dedicated cover; never a page's key.
+  String get coverKey => '$id-cover';
+
+  /// Store keys of every page's picture, then the cover's, finished or not.
+  ///
+  /// Counting, previews, removal of a dropped draft and backups all read this
+  /// one list, so the cover is never forgotten and never left behind.
   List<String> get pictureKeys => List<String>.unmodifiable(<String>[
     for (var index = 0; index < pages.length; index++) pictureKey(index),
+    coverKey,
   ]);
 
   /// Converts the draft to local JSON.
@@ -136,6 +143,7 @@ class CloudBookDraft {
         request: request,
         lookBook: lookBook,
         plot: plot,
+        coverId: coverKey,
         pages: <StoryPage>[
           for (final (index, page) in pages.indexed)
             StoryPage(

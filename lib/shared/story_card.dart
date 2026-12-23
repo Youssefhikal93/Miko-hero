@@ -743,6 +743,7 @@ class StoryCoverArt extends ConsumerWidget {
   /// Paints the cached page image over its stable fallback gradient.
   Widget build(BuildContext context, WidgetRef ref) {
     final cover = StoryArtwork.coverOf(ref, story);
+    final portrait = StoryArtwork.ownCoverOf(ref, story) != null;
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -750,7 +751,7 @@ class StoryCoverArt extends ConsumerWidget {
           decoration: BoxDecoration(gradient: StoryArtwork.gradientOf(story)),
         ),
         if (cover != null)
-          _coverImage(cover)
+          _coverImage(cover, portrait: portrait)
         else
           // No drawn picture yet: the book's own bundled cover stands in.
           // Positioned, so a tile measuring its natural height skips it.
@@ -764,11 +765,16 @@ class StoryCoverArt extends ConsumerWidget {
   }
 
   /// Paints the drawn cover behind the tile content, dimmed for readability.
-  Widget _coverImage(Uint8List bytes) {
+  ///
+  /// A dedicated cover is a 2:3 portrait with the hero's face about a quarter
+  /// of the way down, so a wide tile that shows only a band of it is aimed at
+  /// the face rather than the middle.
+  Widget _coverImage(Uint8List bytes, {required bool portrait}) {
     return Image.memory(
       bytes,
       key: const ValueKey<String>('story-cover-image'),
       fit: BoxFit.cover,
+      alignment: portrait ? const Alignment(0, -0.5) : Alignment.center,
       color: shaded ? AppTheme.coverShade : null,
       colorBlendMode: shaded ? BlendMode.darken : null,
       gaplessPlayback: true,

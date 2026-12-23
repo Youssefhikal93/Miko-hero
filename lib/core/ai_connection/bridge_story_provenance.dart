@@ -79,16 +79,22 @@ class BridgeStoryProvenance {
     return fromSceneDescription(pages.first.sceneDescription)?.storyId;
   }
 
-  /// Master-library illustration identities of every page of [story].
+  /// Master-library illustration identities of every page of [story], then
+  /// its dedicated cover's store key when it has one.
   ///
   /// The single source of truth for "which pictures belong to this book": the
-  /// cache, the download loop, and both deletion paths all read it here rather
-  /// than keeping a second mapping that could drift from the stored pages.
+  /// cache, the download loop, backups, story files and both deletion paths all
+  /// read it here rather than keeping a second mapping that could drift from
+  /// the stored pages. The cover is last and is never a page.
   static List<String> illustrationIdsOf(StoryBook story) {
     final illustrationIds = <String>[];
     for (final page in story.content.pages) {
       final provenance = fromSceneDescription(page.sceneDescription);
       if (provenance != null) illustrationIds.add(provenance.illustrationId);
+    }
+    final cover = story.content.coverId;
+    if (cover != null && !illustrationIds.contains(cover)) {
+      illustrationIds.add(cover);
     }
     return List<String>.unmodifiable(illustrationIds);
   }

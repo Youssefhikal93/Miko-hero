@@ -3369,6 +3369,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get picturesAbsent => 'Ingen bild än';
 
   @override
+  String get picturesCoverTitle => 'Omslag';
+
+  @override
+  String get picturesCoverDraw => 'Rita ett omslag';
+
+  @override
+  String get picturesCoverAnother => 'Rita ett nytt omslag';
+
+  @override
+  String get picturesCoverAbsent =>
+      'Inget omslag än. Hyllan visar första bilden.';
+
+  @override
   String get picturesCurrent => 'Nu';
 
   @override

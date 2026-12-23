@@ -26,7 +26,7 @@ class RemappedStory {
   final Map<String, String> renamed;
 }
 
-/// Gives every page of an imported [story] a new, unguessable picture identity.
+/// Gives every page, and the cover, of an imported [story] a new, unguessable picture identity.
 ///
 /// A file is untrusted: its page identities could equal those of another book
 /// or of a child's hero on this device, and storing under them would overwrite
@@ -54,9 +54,17 @@ RemappedStory remapStoryPictures(StoryBook story, {Random? random}) {
       },
   ];
   final json = story.toJson();
+  final cover = story.content.coverId;
   json['content'] = <String, Object?>{
     ...json['content']! as Map<String, Object?>,
     'pages': remapPages(story.content.pages),
+    // The cover is renamed like a page, so it can never show, or overwrite,
+    // another book's picture.
+    if (cover != null)
+      'coverId': renamed.putIfAbsent(
+        cover,
+        () => 'imp-$prefix-${renamed.length}',
+      ),
   };
   if (story.revisions.isNotEmpty) {
     json['revisions'] = <Object?>[
