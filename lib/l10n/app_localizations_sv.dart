@@ -1109,6 +1109,70 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get rewriteButton => 'Skriv om en sida';
+
+  @override
+  String get rewriteTitle => 'Skriv om en sida';
+
+  @override
+  String get rewriteChoosePage => 'Vilken sida ska skrivas om?';
+
+  @override
+  String rewriteEndingPage(int number) {
+    return 'Sida $number, slutet';
+  }
+
+  @override
+  String get rewriteShorter => 'Kortare';
+
+  @override
+  String get rewriteSimpler => 'Enklare';
+
+  @override
+  String get rewriteFunnier => 'Roligare';
+
+  @override
+  String get rewriteOwn => 'Mina egna ord';
+
+  @override
+  String get rewriteOwnLabel => 'Vad ska ändras?';
+
+  @override
+  String get rewriteGo => 'Skriv om sidan';
+
+  @override
+  String get rewriteOtherPage => 'Välj en annan sida';
+
+  @override
+  String get rewriteWorking => 'Sidan skrivs. Det kan ta en minut.';
+
+  @override
+  String get rewriteCurrent => 'Nu';
+
+  @override
+  String get rewriteNew => 'Ny';
+
+  @override
+  String get rewriteKeepNew => 'Behåll de nya orden';
+
+  @override
+  String get rewriteKeepCurrent => 'Behåll orden jag har';
+
+  @override
+  String get rewriteSaved =>
+      'Sidan ändrades. Den tidigare versionen finns under Tidigare versioner.';
+
+  @override
+  String get rewriteQuota =>
+      'Den gratis skrivgränsen är slut för tillfället. Inget ändrades. Försök igen senare.';
+
+  @override
+  String get rewriteFailed => 'Sidan kunde inte skrivas om. Inget ändrades.';
+
+  @override
+  String get rewriteStopped => 'Stoppad. Inget ändrades.';
+
+  @override
   String reviewVersionSaved(String when) {
     return 'Sparad $when';
   }

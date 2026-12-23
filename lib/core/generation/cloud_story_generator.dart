@@ -31,6 +31,21 @@ enum CloudFailure implements Exception {
   storage,
 }
 
+/// The ways a parent can ask for one page to be written again.
+enum CloudRewriteKind {
+  /// Fewer words, same events.
+  shorter,
+
+  /// Easier words and sentences.
+  simpler,
+
+  /// Lighter and more playful.
+  funnier,
+
+  /// Whatever the parent typed, within the story's safety rules.
+  custom,
+}
+
 /// Re-encode pixels so camera metadata stays on the device.
 Future<String> resizedPortrait(String source) async {
   final buffer = await ui.ImmutableBuffer.fromUint8List(base64Decode(source));
@@ -60,6 +75,9 @@ Future<String> resizedPortrait(String source) async {
 
 /// Times one picture is asked for before the book is left for the parent.
 const cloudPictureAttempts = 3;
+
+/// Times one page rewrite is asked for before the parent is told it failed.
+const cloudRewriteAttempts = 2;
 
 /// The controller requires a fresh parent confirmation for each attempt.
 /// The browser supplies the site's HTTP authentication on same-origin requests.
@@ -287,6 +305,64 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     } catch (error) {
       if (error is CloudFailure) rethrow;
       throw CloudFailure.unavailable;
+    }
+  }
+
+  /// Asks for page [index] of [pages] to be written again and returns the
+  /// words, keeping nothing.
+  ///
+  /// Only that page, the pages either side of it, the lesson, the hero's name,
+  /// the language and the pacing go to the Worker. [instruction] is a parent's
+  /// own note when [kind] is [CloudRewriteKind.custom]; the Worker treats it as
+  /// untrusted. Shares the picture requests' allowance and cancellation limits:
+  /// a used-up allowance stops at once, and an answer that arrives after a
+  /// cancel is dropped.
+  Future<String> rewritePage(
+    StoryRequest request, {
+    required List<String> pages,
+    required int index,
+    required CloudRewriteKind kind,
+    String instruction = '',
+  }) async {
+    final run = _run;
+    final input = <String, Object>{
+      'kind': kind.name,
+      if (kind == CloudRewriteKind.custom) 'instruction': instruction.trim(),
+      'page': pages[index],
+      'before': index > 0 ? pages[index - 1] : '',
+      'after': index < pages.length - 1 ? pages[index + 1] : '',
+      'ending': index == pages.length - 1,
+      'number': index + 1,
+      'count': pages.length,
+      'age': profileFor(request.profileId).age,
+      'language': request.presentation.language.code,
+      'heroName': request.heroName,
+      'moral': request.moral,
+      'exclude': profileFor(
+        request.profileId,
+      ).storyPreferences.excludedTopics.map((topic) => topic.name).toList(),
+      'filters': request.prompt.filters.map((f) => f.name).toList(),
+      if (request.presentation.mood != null)
+        'mood': request.presentation.mood!.name,
+    };
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final answer = await _post('rewrite', input, run);
+        final words = answer['text'];
+        if (words is! String || words.trim().isEmpty) {
+          throw CloudFailure.unavailable;
+        }
+        return words.trim();
+      } on CloudFailure catch (failure) {
+        if (failure != CloudFailure.unavailable ||
+            attempt >= cloudRewriteAttempts) {
+          rethrow;
+        }
+      } on Exception {
+        if (attempt >= cloudRewriteAttempts) throw CloudFailure.unavailable;
+      }
+      await Future<void>.delayed(retryDelay);
+      if (run != _run) throw CloudFailure.cancelled;
     }
   }
 

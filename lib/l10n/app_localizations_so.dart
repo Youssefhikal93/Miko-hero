@@ -1109,6 +1109,72 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get rewriteButton => 'Dib u qor bogga';
+
+  @override
+  String get rewriteTitle => 'Dib u qor bogga';
+
+  @override
+  String get rewriteChoosePage => 'Bogga kee ayaa dib loo qoraa?';
+
+  @override
+  String rewriteEndingPage(int number) {
+    return 'Bogga $number, dhammaadka';
+  }
+
+  @override
+  String get rewriteShorter => 'Gaabnaan';
+
+  @override
+  String get rewriteSimpler => 'Fudud';
+
+  @override
+  String get rewriteFunnier => 'Qosol badan';
+
+  @override
+  String get rewriteOwn => 'Ereyadayda';
+
+  @override
+  String get rewriteOwnLabel => 'Maxaa isbeddelaya?';
+
+  @override
+  String get rewriteGo => 'Dib u qor bogga';
+
+  @override
+  String get rewriteOtherPage => 'Dooro bog kale';
+
+  @override
+  String get rewriteWorking =>
+      'Bogga waa la qorayaa. Daqiiqad ayay qaadan kartaa.';
+
+  @override
+  String get rewriteCurrent => 'Hadda';
+
+  @override
+  String get rewriteNew => 'Cusub';
+
+  @override
+  String get rewriteKeepNew => 'Ilaali ereyada cusub';
+
+  @override
+  String get rewriteKeepCurrent => 'Ilaali ereyada aan haysto';
+
+  @override
+  String get rewriteSaved =>
+      'Bogga waa la beddelay. Nooca hore waxaa ku jira Noocyadii hore.';
+
+  @override
+  String get rewriteQuota =>
+      'Xadka qorista bilaashka ah waa dhammaaday hadda. Waxba lama beddelin. Dib u isku day.';
+
+  @override
+  String get rewriteFailed =>
+      'Bogga dib looma qori karin. Waxba lama beddelin.';
+
+  @override
+  String get rewriteStopped => 'Waa la joojiyay. Waxba lama beddelin.';
+
+  @override
   String reviewVersionSaved(String when) {
     return 'La kaydiyay $when';
   }

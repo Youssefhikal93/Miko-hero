@@ -1102,6 +1102,71 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rewriteButton => 'Rewrite a page';
+
+  @override
+  String get rewriteTitle => 'Rewrite a page';
+
+  @override
+  String get rewriteChoosePage => 'Which page should be written again?';
+
+  @override
+  String rewriteEndingPage(int number) {
+    return 'Page $number, the ending';
+  }
+
+  @override
+  String get rewriteShorter => 'Shorter';
+
+  @override
+  String get rewriteSimpler => 'Simpler';
+
+  @override
+  String get rewriteFunnier => 'Funnier';
+
+  @override
+  String get rewriteOwn => 'My own words';
+
+  @override
+  String get rewriteOwnLabel => 'What should change?';
+
+  @override
+  String get rewriteGo => 'Rewrite this page';
+
+  @override
+  String get rewriteOtherPage => 'Choose another page';
+
+  @override
+  String get rewriteWorking => 'Writing the page. This can take a minute.';
+
+  @override
+  String get rewriteCurrent => 'Now';
+
+  @override
+  String get rewriteNew => 'New';
+
+  @override
+  String get rewriteKeepNew => 'Keep the new words';
+
+  @override
+  String get rewriteKeepCurrent => 'Keep the words I have';
+
+  @override
+  String get rewriteSaved =>
+      'The page was changed. The earlier version is under Earlier versions.';
+
+  @override
+  String get rewriteQuota =>
+      'The free writing limit is used up for now. Nothing was changed. Try again later.';
+
+  @override
+  String get rewriteFailed =>
+      'The page could not be rewritten. Nothing was changed.';
+
+  @override
+  String get rewriteStopped => 'Stopped. Nothing was changed.';
+
+  @override
   String reviewVersionSaved(String when) {
     return 'Saved $when';
   }
