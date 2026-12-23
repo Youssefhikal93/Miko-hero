@@ -146,6 +146,7 @@ class ChildProfile {
     this.storyPreferences = const ChildStoryPreferences(),
     this.kingdomTheme = const KingdomTheme(),
     this.readingSettings = const ChildReadingSettings(),
+    this.bookmarks = const <String, int>{},
     this.finishedStoryIds = const <String>[],
   });
 
@@ -207,6 +208,25 @@ class ChildProfile {
   /// never counts twice and a deleted story stops counting on this device.
   final List<String> finishedStoryIds;
 
+  /// Unfinished page indices in order of last reading, most recent last.
+  final Map<String, int> bookmarks;
+
+  /// Ignore stale positions so a shortened book cannot award a badge on open.
+  int resumeIndex(String id, int pageCount) {
+    final index = bookmarks[id] ?? 0;
+    return index > 0 && index < pageCount - 1 && !finishedStoryIds.contains(id)
+        ? index
+        : 0;
+  }
+
+  /// Returning to page one removes the saved position.
+  ChildProfile withBookmark(String storyId, int index) {
+    if (finishedStoryIds.contains(storyId)) return this;
+    final next = Map<String, int>.of(bookmarks)..remove(storyId);
+    if (index > 0) next[storyId] = index;
+    return _copy(bookmarks: Map.unmodifiable(next));
+  }
+
   /// User-facing personalized label requested for profile selection and tabs.
   ///
   /// Written with the name as the parent typed it. Prefer [heroNameIn] on any
@@ -256,6 +276,7 @@ class ChildProfile {
       'storyPreferences': storyPreferences.toJson(),
       'kingdomTheme': kingdomTheme.toJson(),
       'readingSettings': readingSettings.toJson(),
+      if (bookmarks.isNotEmpty) 'bookmarks': bookmarks,
       'finishedStoryIds': finishedStoryIds,
     };
   }
@@ -329,6 +350,9 @@ class ChildProfile {
     if (storyId.trim().isEmpty) throw ArgumentError.value(storyId, 'storyId');
     if (finishedStoryIds.contains(storyId)) return this;
     return _copy(
+      bookmarks: Map.unmodifiable(
+        Map<String, int>.of(bookmarks)..remove(storyId),
+      ),
       finishedStoryIds: List<String>.unmodifiable(<String>[
         ...finishedStoryIds,
         storyId,
@@ -338,8 +362,14 @@ class ChildProfile {
 
   /// Returns the same identity after a story no longer exists on this device.
   ChildProfile withoutFinishedStory(String storyId) {
-    if (!finishedStoryIds.contains(storyId)) return this;
+    if (!finishedStoryIds.contains(storyId) &&
+        !bookmarks.containsKey(storyId)) {
+      return this;
+    }
     return _copy(
+      bookmarks: Map.unmodifiable(
+        Map<String, int>.of(bookmarks)..remove(storyId),
+      ),
       finishedStoryIds: List<String>.unmodifiable(
         finishedStoryIds.where((identity) => identity != storyId),
       ),
@@ -358,6 +388,7 @@ class ChildProfile {
     ChildStoryPreferences? storyPreferences,
     KingdomTheme? kingdomTheme,
     ChildReadingSettings? readingSettings,
+    Map<String, int>? bookmarks,
     List<String>? finishedStoryIds,
   }) {
     return ChildProfile(
@@ -373,6 +404,7 @@ class ChildProfile {
       storyPreferences: storyPreferences ?? this.storyPreferences,
       kingdomTheme: kingdomTheme ?? this.kingdomTheme,
       readingSettings: readingSettings ?? this.readingSettings,
+      bookmarks: bookmarks ?? this.bookmarks,
       finishedStoryIds: finishedStoryIds ?? this.finishedStoryIds,
     );
   }
@@ -398,6 +430,15 @@ ChildProfile _validatedProfile({
   final storyPreferences = _decodedStoryPreferences(json['storyPreferences']);
   final kingdomTheme = _decodedKingdomTheme(json['kingdomTheme']);
   final readingSettings = _decodedReadingSettings(json['readingSettings']);
+  final raw = json['bookmarks'];
+  final bookmarks = <String, int>{};
+  if (raw is Map<String, Object?>) {
+    for (final entry in raw.entries) {
+      if (entry.value case final int index when index > 0) {
+        bookmarks[entry.key] = index;
+      }
+    }
+  }
   final finishedStoryIds = _decodedFinishedStoryIds(json['finishedStoryIds']);
   if (profileId is! String || profileId.trim().isEmpty) {
     throw const FormatException('Malformed child profile identity.');
@@ -425,6 +466,7 @@ ChildProfile _validatedProfile({
     storyPreferences: storyPreferences,
     kingdomTheme: kingdomTheme,
     readingSettings: readingSettings,
+    bookmarks: Map.unmodifiable(bookmarks),
     finishedStoryIds: finishedStoryIds,
   );
 }

@@ -18,6 +18,22 @@ void main() {
     );
   });
 
+  testWidgets('restart resumes a paused book and finishing clears its page', (
+    tester,
+  ) async {
+    await pumpApp(tester, route: '/story/story-1');
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpApp(tester, route: '/story/story-1');
+    expect(find.text('Page 2 of 3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpApp(tester, route: '/story/story-1');
+    expect(find.text('Page 1 of 3'), findsOneWidget);
+  });
+
   testWidgets('turning a page with the button moves the counter and the dot', (
     tester,
   ) async {

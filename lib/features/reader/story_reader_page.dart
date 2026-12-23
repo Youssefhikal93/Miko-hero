@@ -40,7 +40,8 @@ class StoryReaderPage extends ConsumerStatefulWidget {
 
 /// Controls reader page position and active platform narration.
 class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
-  final _pageController = PageController();
+  PageController? _pageController;
+  Future<void> _progress = Future<void>.value();
   late final NarrationController _narration;
   int _pageIndex = 0;
   bool _exporting = false;
@@ -64,7 +65,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     _narration
       ..removeListener(_narrationChanged)
       ..dispose();
-    _pageController.dispose();
+    _pageController?.dispose();
     super.dispose();
   }
 
@@ -102,6 +103,13 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     final profile = state.profileById(story.content.request.profileId);
     final readingSettings =
         profile?.readingSettings ?? const ChildReadingSettings();
+    if (_pageController == null) {
+      _pageIndex = profile?.resumeIndex(story.id, pages.length) ?? 0;
+      _pageController = PageController(
+        initialPage: _pageIndex,
+        keepPage: false,
+      );
+    }
     _scheduleFinishCheck(story);
     return Column(
       children: <Widget>[
@@ -162,6 +170,20 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   void _changePage(int pageIndex, StoryBook story) {
     unawaited(_narration.handlePageChange(pageIndex));
     setState(() => _pageIndex = pageIndex);
+    if (!_finishRecorded && pageIndex < story.content.pages.length - 1) {
+      final profiles = ref.read(profileControllerProvider);
+      _progress = _progress.then((_) async {
+        try {
+          await profiles.saveBookmark(
+            story.content.request.profileId,
+            story.id,
+            pageIndex,
+          );
+        } on Exception {
+          // A storage failure must not block reading or later page turns.
+        }
+      });
+    }
     _noteFinishedStory(story, pageIndex);
   }
 
@@ -181,15 +203,20 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   void _noteFinishedStory(StoryBook story, int pageIndex) {
     if (_finishRecorded || pageIndex != story.content.pages.length - 1) return;
     _finishRecorded = true;
-    unawaited(_recordFinishedStory(story));
+    final profiles = ref.read(profileControllerProvider);
+    _progress = _progress.then((_) => _recordFinishedStory(story, profiles));
   }
 
   /// Persists the finished story and celebrates a badge the moment it is earned.
-  Future<void> _recordFinishedStory(StoryBook story) async {
+  Future<void> _recordFinishedStory(
+    StoryBook story,
+    ProfileController profiles,
+  ) async {
     try {
-      final badge = await ref
-          .read(profileControllerProvider)
-          .recordFinishedStory(story.content.request.profileId, story.id);
+      final badge = await profiles.recordFinishedStory(
+        story.content.request.profileId,
+        story.id,
+      );
       if (badge == null || !mounted) return;
       final text = AppLocalizations.of(context);
       reportActionOutcome(
@@ -223,8 +250,9 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
 
   /// Turns the book to one page, the single animation every page turn uses.
   Future<void> _turnTo(int pageIndex) async {
-    if (!mounted || !_pageController.hasClients) return;
-    await _pageController.animateToPage(
+    final controller = _pageController;
+    if (!mounted || controller == null || !controller.hasClients) return;
+    await controller.animateToPage(
       pageIndex,
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeOut,

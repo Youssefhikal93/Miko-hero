@@ -80,6 +80,13 @@ class ProfileController {
     await _saveProfile(profile.withReadingSettings(validatedSettings));
   }
 
+  /// Stores the last open page with the same child as the reading rewards.
+  Future<void> saveBookmark(String profileId, String storyId, int page) async {
+    final profile = _requireProfile(_currentState, profileId);
+    final next = profile.withBookmark(storyId, page);
+    if (!identical(next, profile)) await _saveProfile(next);
+  }
+
   /// Counts one story as finished and reports a badge earned by doing so.
   ///
   /// Returns the badge the child just reached, or null when the story was
@@ -173,6 +180,10 @@ class ProfileController {
           ChildStoryPreferences(
             defaultLanguage: AppLanguage.fromCode(current.locale.languageCode),
           ),
+      bookmarks: existingProfile?.bookmarks ?? const <String, int>{},
+      finishedStoryIds: existingProfile?.finishedStoryIds ?? const <String>[],
+      readingSettings:
+          existingProfile?.readingSettings ?? const ChildReadingSettings(),
       kingdomTheme: existingProfile?.kingdomTheme ?? const KingdomTheme(),
     );
   }

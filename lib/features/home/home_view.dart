@@ -103,11 +103,7 @@ class HomeView {
 
   /// The book Home offers to keep reading, or null when there is none.
   ///
-  /// The newest approved story on the active child's own shelf that this
-  /// device has not recorded as read to its last page. Nothing about a reading
-  /// position is stored, so a shelf where every book is finished, an empty
-  /// shelf, and a family with no active child all resolve to null rather than
-  /// to a book the child already closed.
+  /// The most recently paused book or the newest unfinished one.
   final StoryBook? keepReading;
 
   /// The covers under "On the shelf", newest first and at most six.
@@ -131,9 +127,17 @@ class HomeView {
   /// Which of the three lines goes under the greeting.
   final HomeGreetingLine greetingLine;
 
-  /// The newest book on [profile]'s shelf this device has not finished.
+  /// The last paused or newest book this device has not finished.
   static StoryBook? _keepReading(List<StoryBook> shelf, ChildProfile? profile) {
     if (profile == null) return null;
+    final byId = {for (final story in shelf) story.id: story};
+    for (final id in profile.bookmarks.keys.toList().reversed) {
+      final story = byId[id];
+      if (story != null &&
+          profile.resumeIndex(id, story.content.pages.length) > 0) {
+        return story;
+      }
+    }
     for (final story in shelf) {
       if (!profile.finishedStoryIds.contains(story.id)) return story;
     }
