@@ -1936,7 +1936,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI får ett förminskat foto för berättelsen och varje bild samt ålder, kön, idéer, önskemål och ämnen att undvika. Namnet läggs till på enheten. Undvik privata detaljer i texten. Böcker sparas i den här webbläsaren.';
+      'Cloudflare AI får ett förminskat foto, ålder, kön, idéer, önskemål och ämnen att undvika. Namnet läggs till lokalt. Undvik privata detaljer. Böckerna sparas i webbläsaren.';
 
   @override
   String get cloudAccept => 'Tillåt för denna bok';
@@ -1947,4 +1947,80 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get cloudFailed =>
       'Boken kunde inte slutföras. Kontrollera anslutningen och försök igen.';
+
+  @override
+  String get storyFlavors => 'Berättelsens stil';
+
+  @override
+  String get islamicFlavor => 'Islamisk';
+
+  @override
+  String get funnyFlavor => 'Rolig';
+
+  @override
+  String get learningFlavor => 'Lärorik';
+
+  @override
+  String get bedtimeFlavor => 'Godnattsaga';
+
+  @override
+  String get surpriseBook => 'Överraska mig';
+
+  @override
+  String get ramadanWorld => 'Ramadan';
+
+  @override
+  String get spaceWorld => 'Rymden';
+
+  @override
+  String get oceanWorld => 'Havet';
+
+  @override
+  String get dinoWorld => 'Dinosaurier';
+
+  @override
+  String get castleWorld => 'Slott';
+
+  @override
+  String get dreamWorld => 'Drömmar';
+
+  @override
+  String get ramadanIdea => 'Ramadankvällar i Egypten';
+
+  @override
+  String get spaceIdea => 'En raketresa till Saturnus';
+
+  @override
+  String get oceanIdea => 'En gömd stad under havet';
+
+  @override
+  String get dinoIdea => 'Ett äventyr med en liten dinosaurie';
+
+  @override
+  String get castleIdea => 'Ett slott ovanför molnen';
+
+  @override
+  String get dreamIdea => 'En sömnig räv på månen';
+
+  @override
+  String get kindLesson => 'Vänlighet';
+
+  @override
+  String get shareLesson => 'Dela med sig';
+
+  @override
+  String get braveLesson => 'Mod';
+
+  @override
+  String get patientLesson => 'Tålamod';
+
+  @override
+  String get gratefulLesson => 'Tacksamhet';
+
+  @override
+  String get yourBook => 'Din bok';
+
+  @override
+  String get heroReuse =>
+      'Fotot används för att skriva sagan och skapa en tecknad hjälte. Figuren sparas i webbläsaren och används för varje bild. Ett nytt foto skapar en ny figur i nästa saga.';
 }

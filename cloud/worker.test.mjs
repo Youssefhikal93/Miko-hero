@@ -46,3 +46,39 @@ test('provider failures keep prompts out of responses',async()=>{
   assert.equal(result.status,429);
   assert.deepEqual(await result.json(),{error:'quota'});
 });
+
+test('Ramadan settings and filters guide writing and each independently drawn page', async()=>{
+  for (const theme of ['Ramadan nights in Egypt','ليالي رمضان في مصر','Ramadankvällar i Egypten','Habeennada Ramadaanka ee Masar']) {
+    const input={...data,theme,filters:['islamic','bedtime']};
+    const story=await post(input,async(_,args)=>{
+      if(args.messages.length===1)return {response:'yellow hat'};
+      const instructions=args.messages[0].content;
+      assert.match(instructions,/fanous/);
+      assert.match(instructions,/Islamic values/);
+      assert.match(instructions,/restful/);
+      assert.match(instructions,/violence/);
+      return {response:{title:'HERO shares',pages:Array(6).fill({scene:'HERO at dusk',text:'HERO shares.'})}};
+    });
+    assert.equal(story.status,200);
+    const drawn=await post({...input,style:'watercolor',scene:'HERO at dusk'},async(_,args)=>{
+      const form=await new Response(args.multipart.body,{headers:{'Content-Type':args.multipart.contentType}}).formData();
+      assert.match(form.get('prompt'),/Egyptian neighborhood/);
+      assert.match(form.get('prompt'),/khayamiya/);
+      assert.match(form.get('prompt'),/reference hero exactly once/);
+      assert.match(form.get('prompt'),/contrasting clothes/);
+      return {image:photo};
+    },headers,'picture');
+    assert.equal(drawn.status,200);
+  }
+  assert.equal((await post({...data,filters:['invalid']},()=>{})).status,400);
+});
+test('a neutral hero is drawn once from a photo without scene details',async()=>{
+  const result=await post({photo,gender:'girl'},async(_,args)=>{
+    const form=await new Response(args.multipart.body,{headers:{'Content-Type':args.multipart.contentType}}).formData();
+    assert.match(form.get('prompt'),/Neutral light backdrop/);
+    assert.equal(form.get('width'),'512');
+    assert.equal(form.get('input_image_0').type,'image/png');
+    return {image:photo};
+  },headers,'hero');
+  assert.equal(result.status,200);
+});

@@ -143,7 +143,7 @@ class _Greeting extends StatelessWidget {
           TextSpan(text: '${_greeting(text)}\n'),
           TextSpan(
             text: _line(text),
-            style: const TextStyle(color: AppTheme.mutedDeep),
+            style: const TextStyle(color: AppTheme.frost),
           ),
         ],
       ),

@@ -88,12 +88,16 @@ flutter:
 
   assets:
     - assets/brand/generated/brand_logo.png
+    - assets/brand/generated/app_icon_foreground.png
+    - assets/brand/adventures.png
+    - assets/brand/styles.png
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoNaskhArabic-Regular.ttf
     # Storybook display faces used only by the offline PDF export: Baloo 2 for
     # the Latin story languages, Amiri Bold for Arabic. See
     # assets/fonts/README.md for why two faces rather than one.
     - assets/fonts/Baloo2-Variable.ttf
+    - assets/fonts/Baloo2-Hero-ExtraBold.ttf
     - assets/fonts/Amiri-Bold.ttf
 
   fonts:

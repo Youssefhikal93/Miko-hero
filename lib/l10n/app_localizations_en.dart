@@ -1914,7 +1914,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI receives a resized photo for the story and each picture, plus age, gender, story ideas, preferences and exclusions. Names are added on this device. Avoid private details in your prompts. Books are saved in this browser.';
+      'Cloudflare AI receives a resized photo, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.';
 
   @override
   String get cloudAccept => 'Allow for this book';
@@ -1926,4 +1926,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cloudFailed =>
       'Could not finish this book. Check your connection and retry the saved request.';
+
+  @override
+  String get storyFlavors => 'Story flavors';
+
+  @override
+  String get islamicFlavor => 'Islamic';
+
+  @override
+  String get funnyFlavor => 'Funny';
+
+  @override
+  String get learningFlavor => 'Learn';
+
+  @override
+  String get bedtimeFlavor => 'Bedtime';
+
+  @override
+  String get surpriseBook => 'Surprise me';
+
+  @override
+  String get ramadanWorld => 'Ramadan';
+
+  @override
+  String get spaceWorld => 'Space';
+
+  @override
+  String get oceanWorld => 'Ocean';
+
+  @override
+  String get dinoWorld => 'Dinosaurs';
+
+  @override
+  String get castleWorld => 'Castle';
+
+  @override
+  String get dreamWorld => 'Dreams';
+
+  @override
+  String get ramadanIdea => 'Ramadan nights in Egypt';
+
+  @override
+  String get spaceIdea => 'A rocket trip to Saturn';
+
+  @override
+  String get oceanIdea => 'A hidden city under the sea';
+
+  @override
+  String get dinoIdea => 'An adventure with a baby dinosaur';
+
+  @override
+  String get castleIdea => 'A castle above the clouds';
+
+  @override
+  String get dreamIdea => 'A sleepy fox on the moon';
+
+  @override
+  String get kindLesson => 'Kindness';
+
+  @override
+  String get shareLesson => 'Sharing';
+
+  @override
+  String get braveLesson => 'Courage';
+
+  @override
+  String get patientLesson => 'Patience';
+
+  @override
+  String get gratefulLesson => 'Gratitude';
+
+  @override
+  String get yourBook => 'Your book';
+
+  @override
+  String get heroReuse =>
+      'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A new photo creates a new hero on the next story.';
 }

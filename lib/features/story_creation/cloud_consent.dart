@@ -32,7 +32,7 @@ class CloudConsent {
       builder: (context) => AlertDialog(
         scrollable: true,
         title: Text(text.cloudConsentTitle(name)),
-        content: Text(text.cloudNotice),
+        content: Text('${text.cloudNotice}\n\n${text.heroReuse}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

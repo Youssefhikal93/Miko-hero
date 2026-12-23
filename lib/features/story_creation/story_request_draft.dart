@@ -193,7 +193,7 @@ class StoryRequestDraft {
   ///
   /// Throws [IncompleteStoryRequestException] rather than inventing a hero or
   /// an empty adventure; [gap] names what is missing before it is called.
-  StoryRequest toRequest() {
+  StoryRequest toRequest({Set<StoryFilter> filters = const {}}) {
     final missing = gap;
     if (missing != null) throw IncompleteStoryRequestException(missing);
     final chosen = hero!;
@@ -203,6 +203,7 @@ class StoryRequestDraft {
         theme: theme.trim(),
         moral: moral.trim(),
         preferences: chosen.storyPreferences,
+        filters: Set.unmodifiable(filters),
       ),
       presentation: StoryPresentation(
         language: language,

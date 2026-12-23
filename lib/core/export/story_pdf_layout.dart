@@ -22,6 +22,12 @@ class StoryPdfLayout {
   pw.TextDirection get textDirection =>
       isRtl ? pw.TextDirection.rtl : pw.TextDirection.ltr;
 
+  /// Alternate illustrated sheets. Keep long passages in the wider stacked layout.
+  bool useSpread(StoryPage page) =>
+      page.number.isEven &&
+      page.text.runes.length <= 280 &&
+      page.text.split('\n').length <= 4;
+
   /// Corner the page-number badge sits in: the side reading starts from.
   pw.Alignment get badgeAlignment =>
       isRtl ? pw.Alignment.topRight : pw.Alignment.topLeft;

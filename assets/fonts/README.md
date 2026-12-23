@@ -2,6 +2,13 @@
 
 Every bundled font is distributed under the SIL Open Font License 1.1.
 
+## PDF wordmark
+
+`Baloo2-Hero-ExtraBold.ttf` contains the letters of “Iam Hero”. It is a static
+weight-800 instance of the bundled Baloo 2 variable font, generated with
+FontTools (`instantiateVariableFont` then `subset`). The PDF renderer embeds
+the rounded extra-bold outlines directly. See `OFL-Baloo2.txt`.
+
 ## Interface typeface
 
 `Outfit-Variable.ttf` is the typeface the application chrome speaks in:

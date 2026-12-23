@@ -14,7 +14,7 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-const _brandName = 'Iam - hero';
+const _brandName = 'Iam Hero';
 const _bodyLatinAsset = 'assets/fonts/NotoSans-Regular.ttf';
 const _bodyArabicAsset = 'assets/fonts/NotoNaskhArabic-Regular.ttf';
 const _displayLatinAsset = 'assets/fonts/Baloo2-Variable.ttf';
@@ -151,6 +151,9 @@ class StoryPdfService {
   /// Loads sequentially: concurrent [AssetBundle.load] calls combined with
   /// `Future.wait` resolve to an empty list under the Flutter test binding.
   Future<_StoryPdfFonts> _loadFonts(AppLanguage language) async {
+    final wordmark = await _assetBundle.load(
+      'assets/fonts/Baloo2-Hero-ExtraBold.ttf',
+    );
     final bodyLatin = await _assetBundle.load(_bodyLatinAsset);
     final bodyArabic = await _assetBundle.load(_bodyArabicAsset);
     final isArabic = language == AppLanguage.arabic;
@@ -158,6 +161,7 @@ class StoryPdfService {
       isArabic ? _displayArabicAsset : _displayLatinAsset,
     );
     return _StoryPdfFonts(
+      wordmark: pw.Font.ttf(wordmark),
       bodyLatin: pw.Font.ttf(bodyLatin),
       bodyArabic: pw.Font.ttf(bodyArabic),
       display: pw.Font.ttf(display),
@@ -180,9 +184,13 @@ class StoryPdfService {
   }
 
   /// The page theme every sheet of the book shares.
-  pw.PageTheme _pageTheme(_Book book, {required pw.EdgeInsets margin}) {
+  pw.PageTheme _pageTheme(
+    _Book book, {
+    required pw.EdgeInsets margin,
+    bool spread = false,
+  }) {
     return pw.PageTheme(
-      pageFormat: PdfPageFormat.a4,
+      pageFormat: spread ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
       margin: margin,
       textDirection: book.layout.textDirection,
       buildBackground: (_) => pw.Container(color: book.palette.wash),
@@ -228,7 +236,7 @@ class StoryPdfService {
       crossAxisAlignment: pw.CrossAxisAlignment.center,
       children: <pw.Widget>[
         _brandMark(book),
-        pw.SizedBox(height: 24),
+        pw.SizedBox(height: 10),
         if (cover != null)
           _framedPicture(book, cover, height: pictureHeight)
         else
@@ -348,7 +356,7 @@ class StoryPdfService {
     );
   }
 
-  /// Adds one story page: picture above, prose in a soft panel below.
+  /// Alternates stacked and side-by-side illustrated sheets.
   ///
   /// Still a [pw.MultiPage], so prose longer than one sheet continues rather
   /// than being clipped — a demo story's pages can be much longer than the two
@@ -359,24 +367,42 @@ class StoryPdfService {
     StoryPage page,
     pw.MemoryImage? illustration,
   ) {
+    final spread = illustration != null && book.layout.useSpread(page);
     document.addPage(
       pw.MultiPage(
         pageTheme: _pageTheme(
           book,
-          margin: const pw.EdgeInsets.fromLTRB(40, 44, 40, 44),
+          spread: spread,
+          margin: spread
+              ? const pw.EdgeInsets.symmetric(horizontal: 32, vertical: 28)
+              : const pw.EdgeInsets.fromLTRB(40, 44, 40, 44),
         ),
         header: (_) => _pageBadge(book, page),
         footer: (context) => _footer(book, context),
         build: (_) => <pw.Widget>[
-          if (illustration != null) ...<pw.Widget>[
-            _framedPicture(
-              book,
-              illustration,
-              height: _storyPictureHeight(illustration),
-            ),
-            pw.SizedBox(height: 22),
+          if (spread)
+            // Row follows the page text direction, including the picture position.
+            pw.Row(
+              children: [
+                pw.SizedBox(
+                  width: 416,
+                  child: _framedPicture(book, illustration, height: 416),
+                ),
+                pw.SizedBox(width: 24),
+                pw.Expanded(child: _prosePanel(book, page, illustrated: true)),
+              ],
+            )
+          else ...[
+            if (illustration != null) ...<pw.Widget>[
+              _framedPicture(
+                book,
+                illustration,
+                height: _storyPictureHeight(illustration),
+              ),
+              pw.SizedBox(height: 22),
+            ],
+            _prosePanel(book, page, illustrated: illustration != null),
           ],
-          _prosePanel(book, page, illustrated: illustration != null),
         ],
       ),
     );
@@ -591,26 +617,54 @@ class StoryPdfService {
   }
 
   /// The small app mark, printed without any child information.
-  pw.Widget _brandMark(_Book book) {
-    return pw.Text(
-      _brandName,
-      style: pw.TextStyle(
-        font: book.fonts.display,
-        fontFallback: book.fonts.fallbacks,
-        fontSize: 12,
-        color: book.palette.accent,
+  pw.Widget _brandMark(_Book book, {double size = 34}) {
+    const colors = [
+      PdfColor.fromInt(0xFF653CCB),
+      PdfColor.fromInt(0xFFD4386D),
+      PdfColor.fromInt(0xFF087F8A),
+      PdfColor.fromInt(0xFFE46213),
+      PdfColor.fromInt(0xFF7442C9),
+      PdfColor.fromInt(0xFF027C99),
+      PdfColor.fromInt(0xFFC52F65),
+    ];
+    // The Latin brand always reads left to right, even inside Arabic pages.
+    return pw.Directionality(
+      textDirection: pw.TextDirection.ltr,
+      child: pw.Row(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          for (final (index, letter)
+              in _brandName.replaceAll(' ', '').split('').indexed) ...[
+            if (index == 3) pw.SizedBox(width: size * .19),
+            pw.Text(
+              letter,
+              style: pw.TextStyle(
+                font: book.fonts.wordmark,
+                fontSize: size,
+                color: colors[index],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  /// Marks generated sheets without adding child profile information.
+  /// Keep the mark small enough to leave the page illustration in focus.
   pw.Widget _footer(_Book book, pw.Context context) {
     return pw.Container(
       alignment: pw.Alignment.center,
-      margin: const pw.EdgeInsets.only(top: 14),
-      child: pw.Text(
-        '$_brandName  •  ${context.pageNumber}',
-        style: pw.TextStyle(fontSize: 9, color: book.palette.accent),
+      margin: const pw.EdgeInsets.only(top: 12),
+      child: pw.Row(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          _brandMark(book, size: 13),
+          pw.SizedBox(width: 8),
+          pw.Text(
+            '${context.pageNumber}',
+            style: pw.TextStyle(fontSize: 10, color: book.palette.ink),
+          ),
+        ],
       ),
     );
   }
@@ -663,12 +717,14 @@ void _ensureDateFormatting() {
 /// Fonts loaded once for a single local PDF build operation.
 class _StoryPdfFonts {
   const _StoryPdfFonts({
+    required this.wordmark,
     required this.bodyLatin,
     required this.bodyArabic,
     required this.display,
     required this.isArabic,
   });
 
+  final pw.Font wordmark;
   final pw.Font bodyLatin;
   final pw.Font bodyArabic;
   final pw.Font display;

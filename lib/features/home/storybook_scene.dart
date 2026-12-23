@@ -66,6 +66,18 @@ class _StorybookSceneState extends State<StorybookScene>
                 ),
               ),
               Positioned.fill(child: _readingScrim(compact)),
+              PositionedDirectional(
+                bottom: compact ? 8 : 18,
+                end: compact
+                    ? constraints.maxWidth * .15
+                    : constraints.maxWidth * .05,
+                width: constraints.maxWidth * (compact ? 0.70 : 0.40),
+                height: compact ? 192 : 300,
+                child: Image.asset(
+                  'assets/brand/generated/app_icon_foreground.png',
+                  excludeFromSemantics: true,
+                ),
+              ),
               _welcomeContent(compact),
             ],
           ),
@@ -98,13 +110,13 @@ class _StorybookSceneState extends State<StorybookScene>
 
   Widget _welcomeContent(bool compact) {
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: compact ? 0 : 560),
+      constraints: BoxConstraints(minHeight: compact ? 0 : 340),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           compact ? 24 : 40,
           compact ? 32 : 64,
           compact ? 24 : 40,
-          compact ? 320 : 64,
+          compact ? 198 : 64,
         ),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
@@ -169,8 +181,8 @@ class _CastlePainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppTheme.castleSkyTop,
-            AppTheme.castleHorizon,
+            AppTheme.storySky,
+            AppTheme.violet,
             AppTheme.castleSkyBottom,
           ],
         ).createShader(bounds),

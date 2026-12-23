@@ -3435,7 +3435,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudNotice.
   ///
   /// In en, this message translates to:
-  /// **'Cloudflare AI receives a resized photo for the story and each picture, plus age, gender, story ideas, preferences and exclusions. Names are added on this device. Avoid private details in your prompts. Books are saved in this browser.'**
+  /// **'Cloudflare AI receives a resized photo, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.'**
   String get cloudNotice;
 
   /// No description provided for @cloudAccept.
@@ -3455,6 +3455,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not finish this book. Check your connection and retry the saved request.'**
   String get cloudFailed;
+
+  /// No description provided for @storyFlavors.
+  ///
+  /// In en, this message translates to:
+  /// **'Story flavors'**
+  String get storyFlavors;
+
+  /// No description provided for @islamicFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic'**
+  String get islamicFlavor;
+
+  /// No description provided for @funnyFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Funny'**
+  String get funnyFlavor;
+
+  /// No description provided for @learningFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get learningFlavor;
+
+  /// No description provided for @bedtimeFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime'**
+  String get bedtimeFlavor;
+
+  /// No description provided for @surpriseBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get surpriseBook;
+
+  /// No description provided for @ramadanWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get ramadanWorld;
+
+  /// No description provided for @spaceWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get spaceWorld;
+
+  /// No description provided for @oceanWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get oceanWorld;
+
+  /// No description provided for @dinoWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinosaurs'**
+  String get dinoWorld;
+
+  /// No description provided for @castleWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Castle'**
+  String get castleWorld;
+
+  /// No description provided for @dreamWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Dreams'**
+  String get dreamWorld;
+
+  /// No description provided for @ramadanIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan nights in Egypt'**
+  String get ramadanIdea;
+
+  /// No description provided for @spaceIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A rocket trip to Saturn'**
+  String get spaceIdea;
+
+  /// No description provided for @oceanIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A hidden city under the sea'**
+  String get oceanIdea;
+
+  /// No description provided for @dinoIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'An adventure with a baby dinosaur'**
+  String get dinoIdea;
+
+  /// No description provided for @castleIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A castle above the clouds'**
+  String get castleIdea;
+
+  /// No description provided for @dreamIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A sleepy fox on the moon'**
+  String get dreamIdea;
+
+  /// No description provided for @kindLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Kindness'**
+  String get kindLesson;
+
+  /// No description provided for @shareLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get shareLesson;
+
+  /// No description provided for @braveLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Courage'**
+  String get braveLesson;
+
+  /// No description provided for @patientLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Patience'**
+  String get patientLesson;
+
+  /// No description provided for @gratefulLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude'**
+  String get gratefulLesson;
+
+  /// No description provided for @yourBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book'**
+  String get yourBook;
+
+  /// No description provided for @heroReuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A new photo creates a new hero on the next story.'**
+  String get heroReuse;
 }
 
 class _AppLocalizationsDelegate

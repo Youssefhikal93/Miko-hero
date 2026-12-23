@@ -158,6 +158,21 @@ class StoryHero {
   }
 }
 
+/// Optional directions a parent can combine with any setting.
+enum StoryFilter {
+  /// Everyday Islamic values and traditions.
+  islamic,
+
+  /// Playful humor.
+  funny,
+
+  /// A fact to discover.
+  learning,
+
+  /// A calm ending.
+  bedtime,
+}
+
 /// Parent idea plus the selected child's saved prompt and safety context.
 class StoryPrompt {
   /// Creates immutable prompt context for one generated story.
@@ -165,7 +180,11 @@ class StoryPrompt {
     required this.theme,
     required this.moral,
     required this.preferences,
+    this.filters = const <StoryFilter>{},
   });
+
+  /// The choices that travel with a saved or retried request.
+  final Set<StoryFilter> filters;
 
   /// Parent-entered setting or adventure idea.
   final String theme;
@@ -182,6 +201,7 @@ class StoryPrompt {
       'theme': theme,
       'moral': moral,
       'preferences': preferences.toJson(),
+      if (filters.isNotEmpty) 'filters': filters.map((f) => f.name).toList(),
     };
   }
 
@@ -190,6 +210,11 @@ class StoryPrompt {
     final theme = json['theme'];
     final moral = json['moral'];
     final preferences = json['preferences'];
+    final names = json['filters'] ?? const [];
+    if (names is! List ||
+        names.any((name) => !StoryFilter.values.any((f) => f.name == name))) {
+      throw const FormatException('Unknown story filter.');
+    }
     if (theme is! String ||
         theme.trim().isEmpty ||
         moral is! String ||
@@ -201,6 +226,9 @@ class StoryPrompt {
       theme: theme.trim(),
       moral: moral.trim(),
       preferences: ChildStoryPreferences.fromJson(preferences),
+      filters: Set.unmodifiable(
+        StoryFilter.values.where((f) => names.contains(f.name)),
+      ),
     );
   }
 

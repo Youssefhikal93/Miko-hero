@@ -1895,7 +1895,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'يتلقى Cloudflare AI صورة مصغرة للقصة ولكل رسمة، بالإضافة إلى العمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يُضاف الاسم على جهازك. تجنب التفاصيل الخاصة في طلبك. تُحفظ الكتب في هذا المتصفح.';
+      'يتلقى Cloudflare AI صورة مصغرة والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يُضاف الاسم محليًا. تجنب التفاصيل الخاصة. تُحفظ الكتب في هذا المتصفح.';
 
   @override
   String get cloudAccept => 'السماح لهذا الكتاب';
@@ -1907,4 +1907,80 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get cloudFailed =>
       'تعذر إكمال الكتاب. تحقق من اتصالك وأعد محاولة الطلب المحفوظ.';
+
+  @override
+  String get storyFlavors => 'طابع القصة';
+
+  @override
+  String get islamicFlavor => 'إسلامية';
+
+  @override
+  String get funnyFlavor => 'مضحكة';
+
+  @override
+  String get learningFlavor => 'تعليمية';
+
+  @override
+  String get bedtimeFlavor => 'قبل النوم';
+
+  @override
+  String get surpriseBook => 'فاجئني';
+
+  @override
+  String get ramadanWorld => 'رمضان';
+
+  @override
+  String get spaceWorld => 'الفضاء';
+
+  @override
+  String get oceanWorld => 'البحر';
+
+  @override
+  String get dinoWorld => 'الديناصورات';
+
+  @override
+  String get castleWorld => 'القلعة';
+
+  @override
+  String get dreamWorld => 'الأحلام';
+
+  @override
+  String get ramadanIdea => 'ليالي رمضان في مصر';
+
+  @override
+  String get spaceIdea => 'رحلة صاروخية إلى زحل';
+
+  @override
+  String get oceanIdea => 'مدينة مخفية تحت البحر';
+
+  @override
+  String get dinoIdea => 'مغامرة مع ديناصور صغير';
+
+  @override
+  String get castleIdea => 'قلعة فوق السحاب';
+
+  @override
+  String get dreamIdea => 'ثعلب نعسان على القمر';
+
+  @override
+  String get kindLesson => 'اللطف';
+
+  @override
+  String get shareLesson => 'المشاركة';
+
+  @override
+  String get braveLesson => 'الشجاعة';
+
+  @override
+  String get patientLesson => 'الصبر';
+
+  @override
+  String get gratefulLesson => 'الشكر';
+
+  @override
+  String get yourBook => 'كتابك';
+
+  @override
+  String get heroReuse =>
+      'تُستخدم صورة البطل لكتابة القصة وإنشاء شخصية مرسومة تُحفظ في هذا المتصفح وتُستخدم في كل رسمة. عند تغيير الصورة تتجدد الشخصية في القصة التالية.';
 }

@@ -1935,7 +1935,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI waxay helaysaa sawir la yareeyay oo loogu talagalay sheekada iyo sawir kasta, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca waxaa lagu daraa qalabkan. Ha qorin xog gaar ah. Buuggu wuxuu ku kaydsan yahay biraawsarkan.';
+      'Cloudflare AI waxay helaysaa sawir la yareeyay, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca waxaa lagu daraa qalabkan. Ka fogow xog gaar ah. Buugaagtu waxay ku kaydsan yihiin biraawsarkan.';
 
   @override
   String get cloudAccept => 'U oggolow buuggan';
@@ -1947,4 +1947,80 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get cloudFailed =>
       'Buuggu ma dhammaan. Hubi internetka oo mar kale isku day.';
+
+  @override
+  String get storyFlavors => 'Nooca sheekada';
+
+  @override
+  String get islamicFlavor => 'Islaami';
+
+  @override
+  String get funnyFlavor => 'Qosol';
+
+  @override
+  String get learningFlavor => 'Waxbarasho';
+
+  @override
+  String get bedtimeFlavor => 'Hurdo';
+
+  @override
+  String get surpriseBook => 'I yaabi';
+
+  @override
+  String get ramadanWorld => 'Ramadan';
+
+  @override
+  String get spaceWorld => 'Hawada';
+
+  @override
+  String get oceanWorld => 'Badda';
+
+  @override
+  String get dinoWorld => 'Diinosoor';
+
+  @override
+  String get castleWorld => 'Qasri';
+
+  @override
+  String get dreamWorld => 'Riyooyin';
+
+  @override
+  String get ramadanIdea => 'Habeennada Ramadaanka ee Masar';
+
+  @override
+  String get spaceIdea => 'Safar gantaal oo loo aado meeraha Saturn';
+
+  @override
+  String get oceanIdea => 'Magaalo qarsoon oo badda hoosteeda ah';
+
+  @override
+  String get dinoIdea => 'Tacabur la socda diinosoor yar';
+
+  @override
+  String get castleIdea => 'Qasri daruuraha korkooda ah';
+
+  @override
+  String get dreamIdea => 'Dawaco hurdoon oo dayaxa saaran';
+
+  @override
+  String get kindLesson => 'Naxariis';
+
+  @override
+  String get shareLesson => 'Wadaag';
+
+  @override
+  String get braveLesson => 'Geesinimo';
+
+  @override
+  String get patientLesson => 'Dulqaad';
+
+  @override
+  String get gratefulLesson => 'Mahadnaq';
+
+  @override
+  String get yourBook => 'Buuggaaga';
+
+  @override
+  String get heroReuse =>
+      'Sawirka waxaa loo isticmaalaa qorista sheekada iyo abuurista halyeey la sawiray. Halyeeyga waxaa lagu kaydiyaa biraawsarkan oo loo adeegsadaa sawir kasta. Sawir cusub ayaa beddelaya halyeeyga sheekada xigta.';
 }

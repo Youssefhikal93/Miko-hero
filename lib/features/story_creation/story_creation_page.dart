@@ -15,6 +15,7 @@ import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/features/story_creation/story_request_draft.dart';
+import 'package:miko_hero/features/story_creation/story_sample.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/accent_choice_chip.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -23,7 +24,6 @@ import 'package:miko_hero/shared/gender_selector.dart';
 import 'package:miko_hero/shared/hero_face.dart';
 import 'package:miko_hero/shared/local_ai_messages.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
-import 'package:miko_hero/shared/story_artwork.dart';
 
 /// Tap-first story request form backed by the parent's selected generator.
 class StoryCreationPage extends ConsumerWidget {
@@ -64,6 +64,7 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
   final _themeController = TextEditingController();
   final _moralController = TextEditingController();
   late StoryRequestDraft _draft;
+  final _filters = <StoryFilter>{};
 
   @override
   /// Defaults story language to the parent's current interface language.
@@ -92,7 +93,13 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         .value
         ?.usesLocalAi;
     return ScreenLayout(
-      maxWidth: 820,
+      maxWidth: 860,
+      backgroundGradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [AppTheme.storySky, AppTheme.night, AppTheme.sunken],
+        stops: [0, .5, 1],
+      ),
       child: Form(
         key: _formKey,
         child: Column(
@@ -114,10 +121,33 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
               ),
             ],
             const SizedBox(height: 26),
-            _sectionTitle(text.whatHappens),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 14,
+              children: [
+                _sectionTitle(text.whatHappens),
+                TextButton.icon(
+                  onPressed: _draft.isGenerating ? null : () => _surprise(text),
+                  icon: const Icon(AppIcons.sparkle),
+                  label: Text(text.surpriseBook),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _worldChoices(text),
+            const SizedBox(height: 8),
             const SizedBox(height: 10),
             _themeField(text),
             const SizedBox(height: 10),
+            if (cloudBooks) ...[
+              _sectionTitle(text.storyFlavors),
+              _filterChoices(text),
+              const SizedBox(height: 18),
+            ],
+            _sectionTitle(text.moral),
+            _lessonChoices(text),
+            const SizedBox(height: 8),
             _moralField(text),
             const SizedBox(height: 26),
             _sectionTitle(text.howLong),
@@ -131,9 +161,16 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
             _languageField(text),
             if (selectedProfile != null) ...<Widget>[
               const SizedBox(height: 24),
+              _summary(text, selectedProfile),
               _SavedPreferencesNotice(profile: selectedProfile),
             ],
             const SizedBox(height: 14),
+            if (cloudBooks) ...[
+              Center(
+                child: _GeneratorPill(text: text, usesLocalAi: usesLocalAi),
+              ),
+              const SizedBox(height: 10),
+            ],
             _writeButton(text, generatorKnown: usesLocalAi != null),
             if (_draft.isGenerating) ...<Widget>[
               const SizedBox(height: 22),
@@ -145,15 +182,8 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     );
   }
 
-  /// Names one section in the quiet uppercase label the redesign uses.
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: Theme.of(
-        context,
-      ).textTheme.labelLarge?.merge(AppTheme.sectionLabel),
-    );
-  }
+  Widget _sectionTitle(String title) =>
+      Text(title, style: Theme.of(context).textTheme.titleLarge);
 
   /// Requires the parent to tap the child who will star in this story.
   Widget _heroField(AppLocalizations text) {
@@ -252,6 +282,7 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       key: const ValueKey<String>('story-theme'),
       controller: _themeController,
       enabled: !_draft.isGenerating,
+      onChanged: (_) => setState(() {}),
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(hintText: text.themeHint),
       validator: (theme) =>
@@ -265,6 +296,7 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       key: const ValueKey<String>('story-moral'),
       controller: _moralController,
       enabled: !_draft.isGenerating,
+      onChanged: (_) => setState(() {}),
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(hintText: text.lessonHint),
       validator: (moral) =>
@@ -272,33 +304,139 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     );
   }
 
-  /// Offers the three page counts the generator contract already accepts.
-  Widget _lengthField(AppLocalizations text) {
-    return Row(
-      children: StoryLength.values
-          .map((length) {
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: length == StoryLength.values.last ? 0 : 10,
-                ),
-                child: _LengthSegment(
-                  key: ValueKey<String>('story-length-${length.name}'),
-                  pageCount: length.pageCount,
-                  pagesLabel: text.pages,
-                  selected: _draft.length == length,
-                  enabled: !_draft.isGenerating,
-                  onTap: () =>
-                      setState(() => _draft = _draft.withLength(length)),
-                ),
+  List<(String, String)> _worlds(AppLocalizations t) => [
+    (t.ramadanWorld, t.ramadanIdea),
+    (t.spaceWorld, t.spaceIdea),
+    (t.oceanWorld, t.oceanIdea),
+    (t.dinoWorld, t.dinoIdea),
+    (t.castleWorld, t.castleIdea),
+    (t.dreamWorld, t.dreamIdea),
+  ];
+
+  List<String> _lessons(AppLocalizations t) => [
+    t.kindLesson,
+    t.shareLesson,
+    t.braveLesson,
+    t.patientLesson,
+    t.gratefulLesson,
+  ];
+
+  void _surprise(AppLocalizations t) {
+    final choices = _worlds(t)..shuffle();
+    final lessons = _lessons(t)..shuffle();
+    setState(() {
+      _themeController.text = choices
+          .firstWhere((w) => w.$2 != _themeController.text)
+          .$2;
+      _moralController.text = lessons.first;
+    });
+  }
+
+  Widget _worldChoices(AppLocalizations t) => LayoutBuilder(
+    builder: (context, box) {
+      final columns = box.maxWidth >= 680
+          ? 6
+          : box.maxWidth < 300
+          ? 2
+          : 3;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 14,
+        children: [
+          for (final (index, world) in _worlds(t).indexed)
+            SizedBox(
+              width: (box.maxWidth - (columns - 1) * 10) / columns,
+              child: StorySample(
+                key: ValueKey('world-$index'),
+                index: index,
+                label: world.$1,
+                selected: _themeController.text == world.$2,
+                onTap: _draft.isGenerating
+                    ? null
+                    : () => setState(() => _themeController.text = world.$2),
               ),
-            );
-          })
-          .toList(growable: false),
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _filterChoices(AppLocalizations t) => Wrap(
+    spacing: 8,
+    runSpacing: 4,
+    children: [
+      for (final filter in StoryFilter.values)
+        FilterChip(
+          key: ValueKey('filter-${filter.name}'),
+          label: Text(filter.label(t)),
+          selected: _filters.contains(filter),
+          onSelected: _draft.isGenerating
+              ? null
+              : (value) => setState(() {
+                  if (value) {
+                    _filters.add(filter);
+                  } else {
+                    _filters.remove(filter);
+                  }
+                }),
+        ),
+    ],
+  );
+
+  Widget _lessonChoices(AppLocalizations t) => Wrap(
+    spacing: 8,
+    runSpacing: 4,
+    children: [
+      for (final lesson in _lessons(t))
+        AccentChoiceChip(
+          label: Text(lesson),
+          selected: _moralController.text == lesson,
+          onSelected: _draft.isGenerating
+              ? null
+              : () => setState(() => _moralController.text = lesson),
+        ),
+    ],
+  );
+
+  Widget _lengthField(AppLocalizations t) => Wrap(
+    spacing: 8,
+    runSpacing: 4,
+    children: [
+      for (final length in StoryLength.values)
+        ChoiceChip(
+          key: ValueKey('story-length-${length.name}'),
+          label: Text('${length.pageCount} ${t.pages}'),
+          selected: _draft.length == length,
+          onSelected: _draft.isGenerating
+              ? null
+              : (_) => setState(() => _draft = _draft.withLength(length)),
+        ),
+    ],
+  );
+
+  Widget _summary(AppLocalizations t, ChildProfile hero) {
+    final parts = [
+      hero.nameIn(_draft.language),
+      ..._filters.map((f) => f.label(t)),
+      '${_draft.length.pageCount} ${t.pages}',
+      _styleName(t, _draft.style),
+      _storyLanguageName(t, _draft.language),
+    ];
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: HeroFace(profile: hero, size: 46),
+      title: Text(t.yourBook),
+      subtitle: Text(
+        [
+          parts.join(' · '),
+          _themeController.text.trim(),
+          _moralController.text.trim(),
+        ].where((item) => item.isNotEmpty).join('\n'),
+      ),
     );
   }
 
-  /// Offers each illustration direction under the swatch it produces.
+  /// Compares each style with the same fox.
   Widget _styleField(AppLocalizations text) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,13 +447,15 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
                 padding: EdgeInsetsDirectional.only(
                   end: style == IllustrationStyle.values.last ? 0 : 10,
                 ),
-                child: _StyleCard(
+                child: StorySample(
+                  isStyle: true,
                   key: ValueKey<String>('story-style-${style.name}'),
                   label: _styleName(text, style),
-                  swatch: _styleSwatch(style),
+                  index: style.index,
                   selected: _draft.style == style,
-                  enabled: !_draft.isGenerating,
-                  onTap: () => setState(() => _draft = _draft.withStyle(style)),
+                  onTap: _draft.isGenerating
+                      ? null
+                      : () => setState(() => _draft = _draft.withStyle(style)),
                 ),
               ),
             );
@@ -389,7 +529,10 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       await ref.read(profileControllerProvider).selectProfile(hero.id, gender);
       final story = await ref
           .read(storyControllerProvider)
-          .createStory(submitted.toRequest(), consent: consent);
+          .createStory(
+            submitted.toRequest(filters: _filters),
+            consent: consent,
+          );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).storyCreated)),
@@ -460,14 +603,6 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       IllustrationStyle.colorful3d => text.threeDStyle,
     };
   }
-
-  /// Suggests one illustration direction with color alone, never a photo.
-  ///
-  /// Reads the shared artwork table for the hero chosen so far, so the card a
-  /// parent taps carries the colours the finished story will actually wear.
-  List<Color> _styleSwatch(IllustrationStyle style) {
-    return StoryArtwork.swatchFor(style, _draft.gender);
-  }
 }
 
 /// Back control, screen name, and generator identity for the request in hand.
@@ -481,23 +616,39 @@ class _StoryHeader extends StatelessWidget {
   @override
   /// Keeps the title beside the pill naming the generator that will run.
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        IconButton.filledTonal(
-          onPressed: () => _leave(context),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: const Icon(AppIcons.back),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          colors: [AppTheme.violet, AppTheme.mediaWell],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text.createStoryTitle,
-            style: Theme.of(context).textTheme.titleLarge,
+      ),
+      child: Row(
+        children: <Widget>[
+          IconButton.filledTonal(
+            onPressed: () => _leave(context),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: const Icon(AppIcons.back),
           ),
-        ),
-        const SizedBox(width: 10),
-        _GeneratorPill(text: text, usesLocalAi: usesLocalAi),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text.createStoryTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Image.asset(
+            'assets/brand/generated/app_icon_foreground.png',
+            width: 72,
+            height: 72,
+            scale: 1,
+            excludeFromSemantics: true,
+          ),
+          if (!cloudBooks) _GeneratorPill(text: text, usesLocalAi: usesLocalAi),
+        ],
+      ),
     );
   }
 
@@ -692,138 +843,6 @@ class _AddHeroCard extends StatelessWidget {
                 style: Theme.of(
                   context,
                 ).textTheme.labelMedium?.copyWith(color: AppTheme.mutedDeep),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One page count in the exact 6/8/10 request contract.
-class _LengthSegment extends StatelessWidget {
-  /// Creates a segment showing the pages this option produces.
-  const _LengthSegment({
-    required this.pageCount,
-    required this.pagesLabel,
-    required this.selected,
-    required this.enabled,
-    required this.onTap,
-    super.key,
-  });
-
-  final int pageCount;
-  final String pagesLabel;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  /// Prints the number itself, because the count is the whole choice.
-  Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          height: 72,
-          decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.12) : null,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? accent : AppTheme.hairline),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Text(
-                '$pageCount',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: selected ? accent : AppTheme.muted,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-              Text(
-                pagesLabel,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: selected ? accent : AppTheme.mutedDeep,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Illustration-style choice shown as the colors it will draw in.
-class _StyleCard extends StatelessWidget {
-  /// Creates a style card above its localized name.
-  const _StyleCard({
-    required this.label,
-    required this.swatch,
-    required this.selected,
-    required this.enabled,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final List<Color> swatch;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  /// Shows the swatch first so the choice reads without knowing the words.
-  Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppTheme.tile,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? accent : AppTheme.hairline),
-          ),
-          child: Column(
-            children: <Widget>[
-              Container(
-                height: 44,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: swatch),
-                ),
-              ),
-              SizedBox(
-                height: 48,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: selected ? AppTheme.light : AppTheme.muted,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),

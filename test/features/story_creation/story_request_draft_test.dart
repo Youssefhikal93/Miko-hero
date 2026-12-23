@@ -7,6 +7,26 @@ import 'package:miko_hero/features/story_creation/story_request_draft.dart';
 
 /// Verifies the decisions the creation form used to make between its fields.
 void main() {
+  test(
+    'optional filters survive a stored request and do not change the setting',
+    () {
+      final draft = const StoryRequestDraft(language: AppLanguage.english)
+          .withHero(_profile(gender: ChildGender.girl))
+          .withTheme('Ramadan nights in Egypt')
+          .withMoral('sharing');
+      final request = draft.toRequest(
+        filters: {StoryFilter.islamic, StoryFilter.bedtime},
+      );
+      final restored = StoryRequest.fromJson(request.toJson());
+      expect(restored.prompt.filters, request.prompt.filters);
+      expect(restored.theme, 'Ramadan nights in Egypt');
+      expect(
+        StoryRequest.fromJson(draft.toRequest().toJson()).prompt.filters,
+        isEmpty,
+      );
+    },
+  );
+
   test('an empty draft opens in the language the form was opened in', () {
     const draft = StoryRequestDraft(language: AppLanguage.arabic);
 

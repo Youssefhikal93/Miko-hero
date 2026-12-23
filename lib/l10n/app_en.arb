@@ -633,7 +633,7 @@
   "nameSpellingsNeedPc": "Connect the family PC to have these filled in for you.",
   "nameSpellingTooLong": "That is too long for a name.",
   "cloudConsentTitle": "Use the photo of {name}?",
-  "cloudNotice": "Cloudflare AI receives a resized photo for the story and each picture, plus age, gender, story ideas, preferences and exclusions. Names are added on this device. Avoid private details in your prompts. Books are saved in this browser.",
+  "cloudNotice": "Cloudflare AI receives a resized photo, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.",
   "cloudAccept": "Allow for this book",
   "cloudQuota": "The AI limit was reached. Retry the saved request later.",
   "cloudFailed": "Could not finish this book. Check your connection and retry the saved request.",
@@ -643,5 +643,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "storyFlavors": "Story flavors",
+  "islamicFlavor": "Islamic",
+  "funnyFlavor": "Funny",
+  "learningFlavor": "Learn",
+  "bedtimeFlavor": "Bedtime",
+  "surpriseBook": "Surprise me",
+  "ramadanWorld": "Ramadan",
+  "spaceWorld": "Space",
+  "oceanWorld": "Ocean",
+  "dinoWorld": "Dinosaurs",
+  "castleWorld": "Castle",
+  "dreamWorld": "Dreams",
+  "ramadanIdea": "Ramadan nights in Egypt",
+  "spaceIdea": "A rocket trip to Saturn",
+  "oceanIdea": "A hidden city under the sea",
+  "dinoIdea": "An adventure with a baby dinosaur",
+  "castleIdea": "A castle above the clouds",
+  "dreamIdea": "A sleepy fox on the moon",
+  "kindLesson": "Kindness",
+  "shareLesson": "Sharing",
+  "braveLesson": "Courage",
+  "patientLesson": "Patience",
+  "gratefulLesson": "Gratitude",
+  "yourBook": "Your book",
+  "heroReuse": "Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A new photo creates a new hero on the next story."
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -24,6 +25,10 @@ void main() {
         final store = InMemoryIllustrationStore();
         final request = book(profileId: 'miko').content.request;
         final calls = <String>[];
+        var profile = child();
+        var portraits = 0;
+        final pageReferences = <String>[];
+
         final client = MockClient((request) async {
           expect(request.url.origin, 'https://fiction.test');
           expect(request.headers['X-Hero-Consent'], 'portrait-v1');
@@ -42,7 +47,12 @@ void main() {
               200,
             );
           }
-          if (limited && calls.length == 3) return http.Response('', 429);
+          if (request.url.path == '/api/hero') {
+            portraits++;
+            return http.Response(jsonEncode({'image': calls.last}), 200);
+          }
+          pageReferences.add(calls.last);
+          if (limited && calls.length == 4) return http.Response('', 429);
           return http.Response(
             jsonEncode({'image': transparentPixelPhoto}),
             200,
@@ -51,7 +61,7 @@ void main() {
         final generator = CloudStoryGenerator(
           client: client,
           store: store,
-          profileFor: (_) => child(),
+          profileFor: (_) => profile,
           origin: Uri.parse('https://fiction.test'),
           onPicture: (_, _) {},
         );
@@ -60,12 +70,12 @@ void main() {
             generator.generate(request),
             throwsA(CloudFailure.quota),
           );
-          expect(store.illustrationIds, isEmpty);
+          expect(store.illustrationIds.single, startsWith('hero-'));
           return;
         }
         final draft = await generator.generate(request);
-        expect(calls, hasLength(7));
-        expect(calls.toSet(), hasLength(1));
+        expect(calls, hasLength(8));
+        expect(pageReferences.toSet(), hasLength(1));
         expect(calls.first, startsWith('iVBOR'));
         expect(draft.content.title, 'Miko sings');
         expect(draft.reviewStatus, StoryReviewStatus.draft);
@@ -80,6 +90,23 @@ void main() {
           illustrationBytesById: images,
         );
         expect(ascii.decode(pdf.take(4).toList()), '%PDF');
+        await generator.generate(request);
+        expect(portraits, 1);
+        expect(pageReferences.toSet(), hasLength(1));
+        final newPhoto = await rootBundle.load(
+          'assets/brand/generated/brand_logo.png',
+        );
+        profile = child(
+          photoBase64: base64Encode(newPhoto.buffer.asUint8List()),
+        );
+        await generator.generate(request);
+        expect(portraits, 2);
+        expect(pageReferences.last, isNot(pageReferences.first));
+        expect(pageReferences.skip(12).toSet(), hasLength(1));
+        expect(
+          store.illustrationIds.where((id) => id.startsWith('hero-')),
+          hasLength(1),
+        );
       },
     );
   }

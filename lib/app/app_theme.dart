@@ -106,6 +106,9 @@ abstract final class AppTheme {
   static const castleGateDark = Color(0xFF08131B);
 
   /// Sky Top in the decorative Home castle.
+  static const storySky = Color(0xFF322565);
+
+  /// Twilight behind the hero.
   static const castleSkyTop = Color(0xFF09131E);
 
   /// Sky Bottom in the decorative Home castle.

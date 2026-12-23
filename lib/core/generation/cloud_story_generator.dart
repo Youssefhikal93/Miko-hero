@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
+import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
@@ -105,6 +106,29 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
+  /// A stable slot per profile. A new source photo replaces only this slot.
+  Future<String> _illustratedHero(
+    ChildProfile profile,
+    Map<String, String> input,
+    int run,
+  ) async {
+    final digest = Sha256();
+    final id = await digest.hash(utf8.encode(profile.id));
+    final key =
+        'hero-${id.bytes.take(24).map((b) => b.toRadixString(16).padLeft(2, '0')).join()}';
+    final source = await digest.hash(base64Decode(profile.photoBase64));
+    final version = 'v1-${input['gender']}-${base64Url.encode(source.bytes)}';
+    final cached = await store.read(key);
+    if (cached != null && cached.eTag == version) {
+      return base64Encode(cached.bytes);
+    }
+    final image = await _post('hero', input, run);
+    final png = await resizedPortrait(image['image'] as String);
+    if (run != _run) throw CloudFailure.cancelled;
+    await store.write(key, base64Decode(png), eTag: version);
+    return png;
+  }
+
   @override
   Future<StoryBook> generate(StoryRequest request) async {
     final run = ++_run;
@@ -118,7 +142,9 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
         'photo': await resizedPortrait(profile.photoBase64),
         'gender': request.gender.name,
       };
+      final filters = request.prompt.filters.map((f) => f.name).toList();
       final result = await _post('story', {
+        'filters': filters,
         ...common,
         'age': profile.age,
         'language': language.code,
@@ -133,6 +159,7 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
       }, run);
       final raw = (result['pages'] as List).cast<Map<String, Object?>>();
       if (raw.length != count) throw CloudFailure.unavailable;
+      final reference = await _illustratedHero(profile, common, run);
       final now = DateTime.now().toUtc();
       final id = 'cloud-${now.microsecondsSinceEpoch}';
       final pages = <StoryPage>[];
@@ -142,7 +169,10 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
         final scene = page['scene'] as String;
         onPicture(index + 1, count);
         final picture = await _post('picture', {
-          ...common,
+          'photo': reference,
+          'gender': request.gender.name,
+          'theme': request.theme,
+          'filters': filters,
           'style': request.presentation.style.name,
           'scene': scene,
         }, run);
