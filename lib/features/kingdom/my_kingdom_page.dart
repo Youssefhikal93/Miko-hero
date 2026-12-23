@@ -9,7 +9,6 @@ import 'package:miko_hero/features/kingdom/kingdom_decorations.dart';
 import 'package:miko_hero/features/kingdom/kingdom_scenery_view.dart';
 import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
 import 'package:miko_hero/features/kingdom/reading_rewards_card.dart';
-import 'package:miko_hero/features/kingdom/story_preferences_card.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -45,7 +44,7 @@ class _KingdomContent extends ConsumerWidget {
   final AppState state;
 
   @override
-  /// Hero first, then rewards, then the look, then what a parent decides.
+  /// Hero first, then rewards, then the look: only what a child chooses.
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final activeProfile = state.activeProfile;
@@ -87,8 +86,6 @@ class _KingdomContent extends ConsumerWidget {
               ReadingRewardsCard(profile: activeProfile),
               const SizedBox(height: 18),
               KingdomStyleCard(profile: activeProfile),
-              const SizedBox(height: 18),
-              StoryPreferencesCard(profile: activeProfile),
             ],
           ],
         ],

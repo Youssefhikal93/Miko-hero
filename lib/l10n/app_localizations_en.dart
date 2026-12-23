@@ -2032,10 +2032,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSafetyBody =>
-      'The parent PIN and the topics stories stay away from.';
-
-  @override
-  String get settingsSafetyTopicsBody => 'Chosen for each child in My Kingdom.';
+      'The parent PIN, and each child\'s story language, ideas and topics to avoid.';
 
   @override
   String get settingsDataTitle => 'Your data';

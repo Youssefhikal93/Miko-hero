@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_edition.dart';
 import 'package:miko_hero/core/models/app_state.dart';
+import 'package:miko_hero/features/settings/child_scoped_section.dart';
 import 'package:miko_hero/features/settings/settings_group_page.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
-import 'package:miko_hero/shared/empty_state.dart';
 import 'package:miko_hero/shared/reading_comfort_controls.dart';
 
 /// How story pages look for each child, and where reading aloud is decided.
@@ -27,7 +26,8 @@ class ReadingSettingsPage extends ConsumerWidget {
   }
 }
 
-/// One reading-comfort block per child, then the note about narration.
+/// The reading-comfort block of the chosen child, then the note about
+/// narration.
 class _ReadingSettings extends ConsumerWidget {
   /// Creates the group from one immutable state snapshot.
   const _ReadingSettings({required this.state});
@@ -43,31 +43,21 @@ class _ReadingSettings extends ConsumerWidget {
       title: text.settingsReadingTitle,
       subtitle: text.settingsReadingBody,
       children: <Widget>[
-        if (state.profiles.isEmpty)
-          Padding(
+        ChildScopedSection(
+          profiles: state.profiles,
+          initialProfileId: state.activeProfile?.id,
+          keyPrefix: 'reading-child',
+          builder: (context, profile) => Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: EmptyState(
-              icon: AppIcons.heroPortrait,
-              title: text.settingsNoHeroes,
-              action: FilledButton.icon(
-                onPressed: () => context.go('/profiles/new'),
-                icon: const Icon(AppIcons.addHero),
-                label: Text(text.setUpProfile),
+            child: Card(
+              key: ValueKey<String>('reading-comfort-${profile.id}'),
+              child: Padding(
+                padding: const EdgeInsets.all(22),
+                child: ReadingComfortControls(profile: profile),
               ),
             ),
-          )
-        else
-          for (final profile in state.profiles)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Card(
-                key: ValueKey<String>('reading-comfort-${profile.id}'),
-                child: Padding(
-                  padding: const EdgeInsets.all(22),
-                  child: ReadingComfortControls(profile: profile),
-                ),
-              ),
-            ),
+          ),
+        ),
         if (!ref.watch(cloudEditionProvider))
           Card(
             child: Padding(
