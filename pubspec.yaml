@@ -40,6 +40,10 @@ dependencies:
   flutter_tts: ^4.2.3
   go_router: ^16.0.0
   http: ^1.6.0
+  # Decodes and encodes pictures for the colouring-book line art; already
+  # resolved through pdf, declared so it can be imported. Pure Dart, works on
+  # the web.
+  image: ^4.9.1
   image_picker: ^1.1.2
   intl: any
   # Joins cache paths for the file-backed illustration store on desktop and

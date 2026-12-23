@@ -103,6 +103,7 @@ void main() {
         'Choose a page',
         'Text size',
         'Save PDF',
+        'Make a coloring book',
       ]) {
         final rect = tester.getRect(find.byTooltip(tooltip));
         expect(rect.left, greaterThanOrEqualTo(0), reason: tooltip);

@@ -203,6 +203,19 @@ void main() {
       expect(exported, 1);
     });
 
+    testWidgets('the coloring book is offered only when it can be made', (
+      tester,
+    ) async {
+      await _pumpControls(tester, actions: _actions());
+      expect(find.byTooltip('Make a coloring book'), findsNothing);
+
+      var made = 0;
+      await _pumpControls(tester, actions: _actions(coloring: () => made++));
+      await _tap(tester, find.byTooltip('Make a coloring book'));
+
+      expect(made, 1);
+    });
+
     testWidgets('a PDF being written cannot be asked for again', (
       tester,
     ) async {
@@ -287,6 +300,7 @@ ReaderActions _actions({
   VoidCallback narrationSettings = _ignore,
   VoidCallback? textSize = _ignore,
   VoidCallback export = _ignore,
+  VoidCallback? coloring,
 }) {
   return ReaderActions(
     navigation: navigation,
@@ -295,6 +309,7 @@ ReaderActions _actions({
     narrationSettings: narrationSettings,
     textSize: textSize,
     export: export,
+    coloring: coloring,
   );
 }
 

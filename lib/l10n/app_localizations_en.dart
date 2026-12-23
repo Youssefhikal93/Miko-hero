@@ -1380,6 +1380,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfTheEnd => 'The End';
 
   @override
+  String get pdfColoringBook => 'Coloring book';
+
+  @override
+  String get pdfColoringDrawHere => 'Draw your own picture here!';
+
+  @override
+  String get coloringBookTooltip => 'Make a coloring book';
+
+  @override
+  String get coloringBookDialogTitle => 'Coloring book';
+
+  @override
+  String get coloringBookExplain =>
+      'Every picture becomes black lines on white paper, ready for crayons.';
+
+  @override
+  String get coloringBookCaptions => 'Print the story words under each picture';
+
+  @override
+  String get coloringBookMake => 'Make it';
+
+  @override
+  String coloringBookWorking(int done, int total) {
+    return 'Drawing page $done of $total…';
+  }
+
+  @override
+  String get coloringBookFailed => 'Could not make the coloring book';
+
+  @override
   String get narrationSettings => 'Narration settings';
 
   @override

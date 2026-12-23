@@ -2466,6 +2466,60 @@ abstract class AppLocalizations {
   /// **'The End'**
   String get pdfTheEnd;
 
+  /// No description provided for @pdfColoringBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Coloring book'**
+  String get pdfColoringBook;
+
+  /// No description provided for @pdfColoringDrawHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw your own picture here!'**
+  String get pdfColoringDrawHere;
+
+  /// No description provided for @coloringBookTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a coloring book'**
+  String get coloringBookTooltip;
+
+  /// No description provided for @coloringBookDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coloring book'**
+  String get coloringBookDialogTitle;
+
+  /// No description provided for @coloringBookExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Every picture becomes black lines on white paper, ready for crayons.'**
+  String get coloringBookExplain;
+
+  /// No description provided for @coloringBookCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Print the story words under each picture'**
+  String get coloringBookCaptions;
+
+  /// No description provided for @coloringBookMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it'**
+  String get coloringBookMake;
+
+  /// No description provided for @coloringBookWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing page {done} of {total}…'**
+  String coloringBookWorking(int done, int total);
+
+  /// No description provided for @coloringBookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the coloring book'**
+  String get coloringBookFailed;
+
   /// No description provided for @narrationSettings.
   ///
   /// In en, this message translates to:

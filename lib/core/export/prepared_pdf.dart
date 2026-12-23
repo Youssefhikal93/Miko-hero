@@ -7,6 +7,12 @@ enum PdfPictureGapReason {
 
   /// A stored picture exists but could not be read.
   unreadable,
+
+  /// The picture is one flat tone, so no lines could be drawn from it.
+  blank,
+
+  /// The picture is too pale or soft for clear lines.
+  lowContrast,
 }
 
 /// One story page whose picture is absent from the printable document.

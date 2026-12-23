@@ -1387,6 +1387,36 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pdfTheEnd => 'Slut';
 
   @override
+  String get pdfColoringBook => 'Målarbok';
+
+  @override
+  String get pdfColoringDrawHere => 'Rita din egen bild här!';
+
+  @override
+  String get coloringBookTooltip => 'Gör en målarbok';
+
+  @override
+  String get coloringBookDialogTitle => 'Målarbok';
+
+  @override
+  String get coloringBookExplain =>
+      'Varje bild blir svarta linjer på vitt papper, redo för färgkritor.';
+
+  @override
+  String get coloringBookCaptions => 'Skriv ut sagans ord under varje bild';
+
+  @override
+  String get coloringBookMake => 'Gör den';
+
+  @override
+  String coloringBookWorking(int done, int total) {
+    return 'Ritar sida $done av $total…';
+  }
+
+  @override
+  String get coloringBookFailed => 'Kunde inte göra målarboken';
+
+  @override
   String get narrationSettings => 'Berättarinställningar';
 
   @override

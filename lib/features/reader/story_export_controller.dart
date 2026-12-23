@@ -49,7 +49,7 @@ class StoryExportController {
         .buildWithGaps(
           story,
           coverPhotoBase64: includePhoto ? _coverPhoto(story) : null,
-          illustrationBytesById: await _illustrations(story),
+          illustrationBytesById: await illustrations(story),
           kingdomSymbol: _kingdomSymbol(story),
         );
     return PreparedPdf(
@@ -103,7 +103,7 @@ class StoryExportController {
   /// refuses one identity yields no bytes for that page instead of failing:
   /// losing a picture may cost a text-only page, never the export. Stories with
   /// no bridge identities — every demo book — resolve to no pictures at all.
-  Future<Map<String, Uint8List>> _illustrations(StoryBook story) async {
+  Future<Map<String, Uint8List>> illustrations(StoryBook story) async {
     final illustrationIds = BridgeStoryProvenance.illustrationIdsOf(story);
     if (illustrationIds.isEmpty) return const <String, Uint8List>{};
     final store = _ref.read(illustrationStoreProvider);

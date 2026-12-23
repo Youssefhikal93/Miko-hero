@@ -54,6 +54,7 @@ class ReaderActions {
     required this.textSize,
     required this.export,
     this.pages,
+    this.coloring,
   });
 
   /// Page turns, each absent at the end of the book it points past.
@@ -76,6 +77,9 @@ class ReaderActions {
 
   /// Opens the page picker, absent where a reader offers none.
   final VoidCallback? pages;
+
+  /// Asks the parent for a coloring book of the open book; absent hides it.
+  final VoidCallback? coloring;
 }
 
 /// Optional page movement commands grouped for the reader control bar.
@@ -423,6 +427,13 @@ class ReaderControls extends StatelessWidget {
           busy: status.exporting,
           onPressed: status.exporting ? null : actions.export,
         ),
+        if (actions.coloring != null)
+          _toolButton(
+            context: context,
+            tooltip: text.coloringBookTooltip,
+            icon: AppIcon3D.palette,
+            onPressed: status.exporting ? null : actions.coloring,
+          ),
       ],
     );
   }
@@ -435,23 +446,26 @@ class ReaderControls extends StatelessWidget {
     required VoidCallback? onPressed,
     bool busy = false,
   }) {
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      style: IconButton.styleFrom(
-        backgroundColor: AppSurfaces.of(context).tile,
-        disabledBackgroundColor: AppSurfaces.of(context).tile,
-        minimumSize: const Size(60, 48),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+    // Shares the row, so six tools still fit side by side on a small phone.
+    return Flexible(
+      child: IconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        style: IconButton.styleFrom(
+          backgroundColor: AppSurfaces.of(context).tile,
+          disabledBackgroundColor: AppSurfaces.of(context).tile,
+          minimumSize: const Size(60, 48),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
         ),
+        icon: busy
+            ? const SizedBox.square(
+                dimension: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon3D(icon, size: 32, dimmed: onPressed == null),
       ),
-      icon: busy
-          ? const SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Icon3D(icon, size: 32, dimmed: onPressed == null),
     );
   }
 

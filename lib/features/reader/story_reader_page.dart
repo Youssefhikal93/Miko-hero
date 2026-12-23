@@ -16,6 +16,7 @@ import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
+import 'package:miko_hero/features/reader/coloring_book_flow.dart';
 import 'package:miko_hero/features/reader/narration_controller.dart';
 import 'package:miko_hero/features/reader/reader_controls.dart';
 import 'package:miko_hero/features/reader/reader_dialogs.dart';
@@ -214,6 +215,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
               textSize: profile == null ? null : () => _changeTextSize(profile),
               export: () => _exportStory(story, profile),
               pages: () => unawaited(_pickPage(story)),
+              coloring: () => unawaited(startColoringBook(context, ref, story)),
             ),
           ),
       ],
