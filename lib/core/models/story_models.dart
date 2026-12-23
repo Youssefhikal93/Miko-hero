@@ -3,6 +3,7 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
+import 'package:miko_hero/core/models/story_plot.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 
 /// Supported story sizes and their exact number of illustrated pages.
@@ -483,12 +484,16 @@ class StoryContent {
     required this.request,
     required this.pages,
     this.lookBook,
+    this.plot,
   });
 
   /// The places, light, props and companions' looks fixed for every picture.
   ///
   /// Absent for stories written before it existed; those are drawn as before.
   final StoryLookBook? lookBook;
+
+  /// Plot kinds the story was written with; null for older or non-cloud books.
+  final StoryPlot? plot;
 
   /// Localized title shown on the cover and in the library.
   final String title;
@@ -506,6 +511,7 @@ class StoryContent {
       'request': request.toJson(),
       'pages': pages.map((page) => page.toJson()).toList(),
       if (lookBook != null) 'lookBook': lookBook!.toJson(),
+      if (plot != null) 'plot': plot!.toJson(),
     };
   }
 
@@ -536,6 +542,7 @@ class StoryContent {
       ),
       pages: decodedPages,
       lookBook: StoryLookBook.tryParse(json['lookBook']),
+      plot: StoryPlot.tryParse(json['plot']),
     );
   }
 
@@ -546,6 +553,7 @@ class StoryContent {
       request: request.withProfileId(savedProfileId),
       pages: pages,
       lookBook: lookBook,
+      plot: plot,
     );
   }
 }
@@ -715,6 +723,7 @@ class StoryBook {
         request: content.request,
         pages: revision.pages,
         lookBook: content.lookBook,
+        plot: content.plot,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -741,6 +750,7 @@ class StoryBook {
         request: content.request,
         pages: List<StoryPage>.unmodifiable(newPages),
         lookBook: content.lookBook,
+        plot: content.plot,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -772,6 +782,7 @@ class StoryBook {
             i == index ? page.withPictureConfirmed() : page,
         ],
         lookBook: content.lookBook,
+        plot: content.plot,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,

@@ -52,3 +52,4 @@ app.*.map.json
 .dev.vars*
 .env*
 /output/playwright/
+/tool/out/

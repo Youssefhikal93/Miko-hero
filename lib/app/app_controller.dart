@@ -66,6 +66,12 @@ final storyGeneratorProvider = Provider<StoryGenerator>((ref) {
       origin: Uri.base,
       profileFor: (id) =>
           ref.read(appControllerProvider).requireValue.profileById(id)!,
+      recentBooks: (id) => [
+        for (final book
+            in ref.read(appControllerProvider).value?.stories ??
+                const <StoryBook>[])
+          if (book.content.request.profileId == id) book,
+      ],
       onPicture: (index, total) =>
           ref.read(cloudPictureProvider.notifier).report(index, total),
     );

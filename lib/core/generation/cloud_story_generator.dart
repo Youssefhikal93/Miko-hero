@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:cryptography/cryptography.dart';
@@ -11,6 +12,7 @@ import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_plot.dart';
 
 /// Only the authenticated same-origin web build enables cloud generation.
 const cloudBooks = bool.fromEnvironment('CLOUD_BOOKS');
@@ -75,6 +77,11 @@ Future<String> resizedPortrait(String source) async {
   }
 }
 
+/// Most earlier books summarised for the writer.
+const maximumHistoryBooks = 5;
+
+List<StoryBook> _noBooks(String _) => const <StoryBook>[];
+
 /// Times one picture is asked for before the book is left for the parent.
 const cloudPictureAttempts = 3;
 
@@ -91,6 +98,8 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     required this.profileFor,
     required this.origin,
     required this.onPicture,
+    this.recentBooks = _noBooks,
+    this.plotSeed,
     this.retryDelay = const Duration(seconds: 2),
   });
 
@@ -108,6 +117,14 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
 
   /// Reports the one-based page number and total.
   final void Function(int, int) onPicture;
+
+  /// This child's books, newest first, for avoiding repeated plots.
+  ///
+  /// Only books of the given profile are ever used.
+  final List<StoryBook> Function(String profileId) recentBooks;
+
+  /// Seed for choosing the plot kinds; null picks a fresh one each time.
+  final int? plotSeed;
 
   /// Pause before the second attempt at a picture; doubled for the third.
   final Duration retryDelay;
@@ -392,6 +409,42 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     }
   }
 
+  /// A short summary of this child's last books, or nothing when there are none.
+  ///
+  /// At most [maximumHistoryBooks], same child only, with each field cut to the
+  /// lengths the Worker accepts. The Worker keeps none of it.
+  Map<String, Object> _history(String profileId) {
+    final books = <Map<String, Object>>[];
+    for (final book in recentBooks(profileId)) {
+      if (books.length >= maximumHistoryBooks) break;
+      if (book.content.request.profileId != profileId) continue;
+      // The writer never learns the child's name, in earlier titles either.
+      final names = <String>{
+        book.content.request.heroName,
+        profileFor(
+          profileId,
+        ).nameIn(book.content.request.presentation.language),
+      }.where((name) => name.trim().isNotEmpty);
+      String nameless(String value) =>
+          names.fold(value, (text, name) => text.replaceAll(name, 'HERO'));
+      final title = _cut(nameless(book.content.title), 80);
+      final theme = _cut(nameless(book.content.request.theme), 120);
+      if (title.isEmpty || theme.isEmpty) continue;
+      final plot = book.content.plot;
+      books.add({
+        'title': title,
+        'theme': theme,
+        if (plot != null) ...plot.toJson(),
+      });
+    }
+    return books.isEmpty ? const {} : {'history': books};
+  }
+
+  static String _cut(String value, int most) {
+    final one = value.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return one.length <= most ? one : one.substring(0, most).trimRight();
+  }
+
   /// Asks for the story text and saves it before any picture is drawn.
   Future<CloudBookDraft> _write(
     StoryRequest request,
@@ -418,6 +471,8 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'exclude': preferences.excludedTopics.map((topic) => topic.name).toList(),
       if (!request.prompt.memory.isEmpty)
         'memory': request.prompt.memory.toJson(),
+      'seed': plotSeed ?? Random().nextInt(1 << 30),
+      ..._history(request.profileId),
     }, run);
     final raw = (result['pages'] as List).cast<Map<String, Object?>>();
     if (raw.length != count) throw CloudFailure.unavailable;
@@ -426,6 +481,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       id: 'cloud-${now.microsecondsSinceEpoch}',
       createdAt: now,
       title: result['title'] as String,
+      plot: StoryPlot.tryParse(result['plot']),
       pages: [
         for (final page in raw)
           CloudDraftPage(
