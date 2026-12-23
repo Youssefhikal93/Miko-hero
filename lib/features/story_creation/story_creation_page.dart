@@ -226,6 +226,20 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       _sectionTitle(text.textPerPage),
       const SizedBox(height: 10),
       _textAmountField(text),
+      if (_draft.readingMinutes case final minutes?) ...<Widget>[
+        const SizedBox(height: 8),
+        Text(
+          text.readingMinutes(minutes),
+          key: const ValueKey<String>('story-reading-time'),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.muted),
+        ),
+      ],
+      const SizedBox(height: 24),
+      _sectionTitle(text.storyMood),
+      const SizedBox(height: 10),
+      _moodChoices(text),
       const SizedBox(height: 24),
       _sectionTitle(text.lookAndLanguage),
       const SizedBox(height: 10),
@@ -491,6 +505,31 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
           onTap: () => _choose(() {
             if (!_filters.remove(filter)) _filters.add(filter);
           }),
+        ),
+    ],
+  );
+
+  /// Three feelings by picture; tapping the chosen one again gives it up.
+  Widget _moodChoices(AppLocalizations t) => _PictureChoices(
+    children: [
+      for (final mood in StoryMood.values)
+        _PictureChoice(
+          key: ValueKey('story-mood-${mood.name}'),
+          icon: switch (mood) {
+            StoryMood.calm => AppIcon3D.themeMeadow,
+            StoryMood.cheerful => AppIcon3D.sparkles,
+            StoryMood.adventurous => AppIcon3D.rocket,
+          },
+          label: switch (mood) {
+            StoryMood.calm => t.moodCalm,
+            StoryMood.cheerful => t.moodCheerful,
+            StoryMood.adventurous => t.moodAdventurous,
+          },
+          selected: _draft.mood == mood,
+          onTap: () {
+            if (!_draft.acceptsInput) return;
+            setState(() => _draft = _draft.withMood(mood));
+          },
         ),
     ],
   );

@@ -202,6 +202,43 @@ void main() {
     expect(unchanged.hero?.id, 'miko');
     expect(unchanged.toRequest().heroName, 'Miko');
   });
+
+  test(
+    'a hero seeds the text amount for their age, and the parent may change it',
+    () {
+      const draft = StoryRequestDraft(language: AppLanguage.english);
+      final toddler = draft.withHero(
+        _profile(gender: ChildGender.girl, age: 2),
+      );
+      final older = draft.withHero(_profile(gender: ChildGender.boy, age: 11));
+
+      expect(toddler.textAmount, StoryTextAmount.little);
+      expect(older.textAmount, StoryTextAmount.lots);
+      expect(
+        older.withTextAmount(StoryTextAmount.some).textAmount,
+        StoryTextAmount.some,
+      );
+    },
+  );
+
+  test(
+    'reading time follows the page count and amount, and a mood toggles',
+    () {
+      final draft = _complete();
+      final longer = draft.withLength(StoryLength.long);
+
+      expect(
+        const StoryRequestDraft(language: AppLanguage.english).readingMinutes,
+        isNull,
+      );
+      expect(longer.readingMinutes!, greaterThan(draft.readingMinutes!));
+      expect(draft.toRequest().presentation.mood, isNull);
+      final calm = draft.withMood(StoryMood.calm);
+      expect(calm.toRequest().presentation.mood, StoryMood.calm);
+      expect(calm.withMood(StoryMood.cheerful).mood, StoryMood.cheerful);
+      expect(calm.withMood(StoryMood.calm).mood, isNull);
+    },
+  );
 }
 
 /// Builds the smallest draft that can be turned into a request.
@@ -218,11 +255,12 @@ ChildProfile _profile({
   String id = 'miko',
   String name = 'Miko',
   AppLanguage language = AppLanguage.english,
+  int age = 7,
 }) {
   return ChildProfile(
     id: id,
     name: name,
-    legacyAge: 7,
+    legacyAge: age,
     photoBase64: '',
     gender: gender,
     themeColorValue: defaultProfileThemeColorValue(gender),

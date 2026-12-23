@@ -94,3 +94,32 @@ test('the chosen amount of text sets the sentences and the answer budget',async(
   }
   assert.equal((await post({...data,textAmount:'toString'},()=>{})).status,400);
 });
+test('age and mood shape the writing; an app without them still works',async()=>{
+  const seen=[];
+  const run=async(_,args)=>{
+    if(args.messages.length===1)return {response:'yellow hat'};
+    seen.push(args.messages[0].content);
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+  };
+  assert.equal((await post({...data,age:2,mood:'calm'},run)).status,200);
+  assert.equal((await post({...data,age:11,mood:'adventurous'},run)).status,200);
+  assert.equal((await post(data,run)).status,200);
+  assert.match(seen[0],/at most 6 words/);
+  assert.match(seen[0],/calm and cosy/);
+  assert.match(seen[1],/at most 20 words/);
+  assert.match(seen[1],/adventurous/);
+  assert.doesNotMatch(seen[2],/Keep the mood/);
+});
+test('a bedtime story ignores a lively mood and unknown moods are refused',async()=>{
+  let prompt='';
+  const ok=await post({...data,filters:['bedtime'],mood:'adventurous'},async(_,args)=>{
+    if(args.messages.length===1)return {response:'yellow hat'};
+    prompt=args.messages[0].content;
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+  });
+  assert.equal(ok.status,200);
+  assert.doesNotMatch(prompt,/Keep the mood adventurous/);
+  for (const mood of ['scary','toString',7,null,['calm']]) {
+    assert.equal((await post({...data,mood},()=>{throw new Error('reached AI')})).status,400);
+  }
+});

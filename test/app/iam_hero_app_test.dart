@@ -372,6 +372,13 @@ void main() {
     await tester.ensureVisible(lots);
     await tester.tap(lots);
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('story-reading-time')), findsOne);
+    final adventurous = find.byKey(
+      const ValueKey<String>('story-mood-adventurous'),
+    );
+    await tester.ensureVisible(adventurous);
+    await tester.tap(adventurous);
+    await tester.pumpAndSettle();
     final swedish = find.byKey(const ValueKey<String>('story-language-sv'));
     await tester.ensureVisible(swedish);
     await tester.tap(swedish);
@@ -390,6 +397,7 @@ void main() {
     expect(request.moral, 'kindness');
     expect(request.presentation.length, StoryLength.medium);
     expect(request.presentation.textAmount, StoryTextAmount.lots);
+    expect(request.presentation.mood, StoryMood.adventurous);
     expect(request.presentation.language, AppLanguage.swedish);
     expect(request.presentation.style, IllustrationStyle.pictureBook);
   });

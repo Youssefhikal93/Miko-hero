@@ -237,6 +237,29 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get storyMood => 'Känslan';
+
+  @override
+  String get moodCalm => 'Lugn';
+
+  @override
+  String get moodCheerful => 'Glad';
+
+  @override
+  String get moodAdventurous => 'Äventyrlig';
+
+  @override
+  String readingMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cirka $count minuter att läsa',
+      one: 'Cirka en minut att läsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lookAndLanguage => 'Utseende och språk';
 
   @override

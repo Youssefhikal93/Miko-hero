@@ -234,6 +234,31 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get storyMood => 'الإحساس';
+
+  @override
+  String get moodCalm => 'هادئة';
+
+  @override
+  String get moodCheerful => 'مبهجة';
+
+  @override
+  String get moodAdventurous => 'مغامرة';
+
+  @override
+  String readingMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count دقيقة للقراءة',
+      few: 'نحو $count دقائق للقراءة',
+      two: 'نحو دقيقتين للقراءة',
+      one: 'نحو دقيقة للقراءة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lookAndLanguage => 'الشكل واللغة';
 
   @override

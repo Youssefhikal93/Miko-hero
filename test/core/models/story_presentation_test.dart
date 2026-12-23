@@ -31,4 +31,26 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test('a mood survives storage, and a missing or unknown one means none', () {
+    for (final mood in StoryMood.values) {
+      final restored = StoryPresentation.fromJson(
+        StoryPresentation(
+          language: AppLanguage.english,
+          length: StoryLength.short,
+          style: IllustrationStyle.pictureBook,
+          mood: mood,
+        ).toJson(),
+      );
+      expect(restored.mood, mood);
+    }
+    final saved = <String, Object?>{
+      'language': 'en',
+      'length': 'short',
+      'style': 'pictureBook',
+    };
+    expect(StoryPresentation.fromJson(saved).mood, isNull);
+    expect(StoryPresentation.fromJson(saved..['mood'] = 'gloomy').mood, isNull);
+    expect(StoryPresentation.fromJson(saved..['mood'] = 3).mood, isNull);
+  });
 }

@@ -522,6 +522,36 @@ abstract class AppLocalizations {
   /// **'{min}–{max} sentences'**
   String sentencesPerPage(int min, int max);
 
+  /// No description provided for @storyMood.
+  ///
+  /// In en, this message translates to:
+  /// **'How it feels'**
+  String get storyMood;
+
+  /// No description provided for @moodCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get moodCalm;
+
+  /// No description provided for @moodCheerful.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheerful'**
+  String get moodCheerful;
+
+  /// No description provided for @moodAdventurous.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventurous'**
+  String get moodAdventurous;
+
+  /// No description provided for @readingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{About one minute to read} other{About {count} minutes to read}}'**
+  String readingMinutes(int count);
+
   /// No description provided for @lookAndLanguage.
   ///
   /// In en, this message translates to:
