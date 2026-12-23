@@ -816,6 +816,132 @@ abstract class AppLocalizations {
   /// **'No compatible voice is installed for this language.'**
   String get narrationUnavailable;
 
+  /// No description provided for @narrationRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your voice'**
+  String get narrationRecordTitle;
+
+  /// No description provided for @narrationRecordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Read each page aloud. Recordings stay on this device. They are never uploaded, printed in the PDF or saved in a story file.'**
+  String get narrationRecordIntro;
+
+  /// No description provided for @narrationRecordedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No pages recorded yet} =1{1 page recorded} other{{count} pages recorded}}'**
+  String narrationRecordedCount(int count);
+
+  /// No description provided for @narrationRecordingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording... {seconds} s'**
+  String narrationRecordingNow(int seconds);
+
+  /// No description provided for @narrationRecordReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, then keep it or try again.'**
+  String get narrationRecordReview;
+
+  /// No description provided for @narrationRecordOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The page words changed. Record it again.'**
+  String get narrationRecordOutdated;
+
+  /// No description provided for @narrationRecordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded. Your voice reads this page.'**
+  String get narrationRecordSaved;
+
+  /// No description provided for @narrationRecordNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No recording. The device voice reads this page.'**
+  String get narrationRecordNone;
+
+  /// No description provided for @narrationRecordStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get narrationRecordStart;
+
+  /// No description provided for @narrationRecordReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get narrationRecordReplace;
+
+  /// No description provided for @narrationRecordStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get narrationRecordStop;
+
+  /// No description provided for @narrationRecordKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get narrationRecordKeep;
+
+  /// No description provided for @narrationRecordListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get narrationRecordListen;
+
+  /// No description provided for @narrationRecordRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get narrationRecordRetry;
+
+  /// No description provided for @narrationRecordDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get narrationRecordDelete;
+
+  /// No description provided for @narrationRecordDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is blocked. Allow it in the browser settings, then try again.'**
+  String get narrationRecordDenied;
+
+  /// No description provided for @narrationRecordNoMic.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone was found on this device.'**
+  String get narrationRecordNoMic;
+
+  /// No description provided for @narrationRecordUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser cannot record here. Open the app in Safari, Chrome or Firefox over a secure link.'**
+  String get narrationRecordUnsupported;
+
+  /// No description provided for @narrationRecordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording did not work. Please try again.'**
+  String get narrationRecordFailed;
+
+  /// No description provided for @narrationRecordSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording could not be saved on this device.'**
+  String get narrationRecordSaveFailed;
+
+  /// No description provided for @narrationRecordEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your voice'**
+  String get narrationRecordEntry;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:

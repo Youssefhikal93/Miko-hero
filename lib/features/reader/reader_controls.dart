@@ -100,8 +100,12 @@ class ReaderTopRow extends StatelessWidget {
     required this.onBedtime,
     this.controlsVisible = true,
     this.onToggleControls,
+    this.onRecordNarration,
     super.key,
   });
+
+  /// Opens the parent-only page for recording this story in a parent's voice.
+  final VoidCallback? onRecordNarration;
 
   /// Hero of the open story, absent once their profile has left this device.
   final ChildProfile? profile;
@@ -136,6 +140,14 @@ class ReaderTopRow extends StatelessWidget {
           children: <Widget>[
             if (controlsVisible) _HeroAvatar(profile: profile),
             const Spacer(),
+            if (controlsVisible && onRecordNarration != null)
+              IconButton(
+                onPressed: onRecordNarration,
+                tooltip: text.narrationRecordEntry,
+                iconSize: 28,
+                color: AppTheme.light,
+                icon: const Icon(AppIcons.recordNarration),
+              ),
             if (onToggleControls != null)
               IconButton(
                 onPressed: onToggleControls,

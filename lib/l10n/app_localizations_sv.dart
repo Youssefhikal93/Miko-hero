@@ -398,6 +398,89 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ingen kompatibel röst är installerad för språket.';
 
   @override
+  String get narrationRecordTitle => 'Spela in din röst';
+
+  @override
+  String get narrationRecordIntro =>
+      'Läs varje sida högt. Inspelningarna stannar på den här enheten. De laddas aldrig upp, skrivs inte ut i PDF:en och sparas inte i någon sagofil.';
+
+  @override
+  String narrationRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor inspelade',
+      one: '1 sida inspelad',
+      zero: 'Ingen sida inspelad än',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String narrationRecordingNow(int seconds) {
+    return 'Spelar in... $seconds s';
+  }
+
+  @override
+  String get narrationRecordReview =>
+      'Lyssna och behåll den eller försök igen.';
+
+  @override
+  String get narrationRecordOutdated =>
+      'Sidans ord har ändrats. Spela in den igen.';
+
+  @override
+  String get narrationRecordSaved => 'Inspelad. Din röst läser den här sidan.';
+
+  @override
+  String get narrationRecordNone =>
+      'Ingen inspelning. Enhetens röst läser den här sidan.';
+
+  @override
+  String get narrationRecordStart => 'Spela in';
+
+  @override
+  String get narrationRecordReplace => 'Spela in igen';
+
+  @override
+  String get narrationRecordStop => 'Stopp';
+
+  @override
+  String get narrationRecordKeep => 'Behåll';
+
+  @override
+  String get narrationRecordListen => 'Lyssna';
+
+  @override
+  String get narrationRecordRetry => 'Försök igen';
+
+  @override
+  String get narrationRecordDelete => 'Ta bort inspelning';
+
+  @override
+  String get narrationRecordDenied =>
+      'Mikrofonen är blockerad. Tillåt den i webbläsarens inställningar och försök igen.';
+
+  @override
+  String get narrationRecordNoMic =>
+      'Ingen mikrofon hittades på den här enheten.';
+
+  @override
+  String get narrationRecordUnsupported =>
+      'Den här webbläsaren kan inte spela in här. Öppna appen i Safari, Chrome eller Firefox via en säker länk.';
+
+  @override
+  String get narrationRecordFailed =>
+      'Inspelningen fungerade inte. Försök igen.';
+
+  @override
+  String get narrationRecordSaveFailed =>
+      'Inspelningen kunde inte sparas på den här enheten.';
+
+  @override
+  String get narrationRecordEntry => 'Spela in din röst';
+
+  @override
   String get settingsTitle => 'Inställningar och integritet';
 
   @override

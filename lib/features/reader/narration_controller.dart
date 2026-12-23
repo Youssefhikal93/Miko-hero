@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:miko_hero/core/models/app_language.dart';
+import 'package:miko_hero/core/narration/clips/clip_audio.dart';
+import 'package:miko_hero/core/narration/clips/narration_clip.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/core/narration/narration_service.dart';
 import 'package:miko_hero/core/narration/sentence_splitter.dart';
@@ -29,6 +31,7 @@ class NarrationCue {
     required this.pageIndex,
     required this.sentenceIndex,
     required this.text,
+    this.clip,
   });
 
   /// Zero-based page the sentence belongs to.
@@ -38,7 +41,15 @@ class NarrationCue {
   final int sentenceIndex;
 
   /// Sentence prose handed to the device voice unchanged.
+  ///
+  /// For a recorded page this is the whole page, spoken by the device voice
+  /// only if the recording itself cannot be played.
   final String text;
+
+  /// The parent's recording of this page, or null for a device-voice sentence.
+  ///
+  /// A recorded page is one cue that plays the whole recording.
+  final NarrationClip? clip;
 }
 
 /// Speaks a story one sentence at a time and owns the reader's queue position.
@@ -57,10 +68,17 @@ class NarrationController extends ChangeNotifier {
     this._service, {
     NarrationTimerFactory? scheduleSleepTimer,
     DateTime Function()? clock,
-  }) : _scheduleSleepTimer = scheduleSleepTimer ?? Timer.new,
+    this._player,
+    NarrationClipStore? clips,
+  }) : _clipStore = clips,
+       _scheduleSleepTimer = scheduleSleepTimer ?? Timer.new,
        _clock = clock ?? DateTime.now;
 
   final NarrationService _service;
+  final ClipPlayer? _player;
+  final NarrationClipStore? _clipStore;
+  Map<int, NarrationClip> _pageClips = const <int, NarrationClip>{};
+  String? _clipSignature;
   final NarrationTimerFactory _scheduleSleepTimer;
   final DateTime Function() _clock;
 
@@ -94,6 +112,44 @@ class NarrationController extends ChangeNotifier {
   /// only withdraws narration on a definite no.
   bool? get voiceAvailable => _voiceAvailable;
 
+  /// Whether at least one page of the open story has a current recording.
+  bool get hasClips => _pageClips.isNotEmpty;
+
+  /// Loads the open story's recordings, keeping only those that still match.
+  ///
+  /// A recording made for different words than the page now has is left out,
+  /// so an edited page is read by the device voice instead of the old voice.
+  /// Repeating the call for unchanged text costs nothing. A store that cannot
+  /// be read simply means no recordings.
+  Future<void> loadClips(String storyId, List<String> pageTexts) async {
+    final store = _clipStore;
+    if (store == null) return;
+    final signature =
+        '$storyId|${pageTexts.map(narrationTextFingerprint).join(',')}';
+    if (signature == _clipSignature) return;
+    _clipSignature = signature;
+    final loaded = <int, NarrationClip>{};
+    for (var page = 0; page < pageTexts.length; page++) {
+      try {
+        final clip = await store.read(storyId, page);
+        if (clip != null && clip.matches(pageTexts[page])) loaded[page] = clip;
+      } on Exception {
+        // An unreadable recording is the same as none: the voice reads it.
+      }
+    }
+    if (_disposed || signature != _clipSignature) return;
+    _pageClips = loaded;
+    _notify();
+  }
+
+  /// Forgets what was loaded so the next [loadClips] reads the store again.
+  void invalidateClips() {
+    _clipSignature = null;
+  }
+
+  /// Unlocks audio output; call synchronously from the tap that starts playback.
+  void primeAudio() => _player?.prime();
+
   /// Whether narration is either speaking or paused on a remembered sentence.
   bool get isActive => _playback != NarrationPlayback.idle;
 
@@ -125,7 +181,8 @@ class NarrationController extends ChangeNotifier {
   /// Sentence to highlight on [pageIndex], or null when that page is silent.
   int? highlightedSentence(int pageIndex) {
     final cue = currentCue;
-    return cue != null && cue.pageIndex == pageIndex ? cue.sentenceIndex : null;
+    if (cue == null || cue.clip != null) return null;
+    return cue.pageIndex == pageIndex ? cue.sentenceIndex : null;
   }
 
   /// Asks the device once whether it has a voice for the story's [language].
@@ -151,7 +208,8 @@ class NarrationController extends ChangeNotifier {
     final cues = _buildQueue(pageTexts, pageIndex);
     if (cues.isEmpty) return;
     final token = _generation;
-    if (!await _hasVoice(language)) {
+    final needsVoice = cues.any((cue) => cue.clip == null);
+    if (needsVoice && !await _hasVoice(language)) {
       if (token == _generation) onUnavailable?.call();
       return;
     }
@@ -175,7 +233,7 @@ class NarrationController extends ChangeNotifier {
     _generation++;
     _playback = NarrationPlayback.paused;
     _notify();
-    await _service.stop();
+    await _silence();
   }
 
   /// Continues the queue by speaking the paused sentence again from its start.
@@ -196,7 +254,7 @@ class NarrationController extends ChangeNotifier {
     _playback = NarrationPlayback.idle;
     _cancelSleepCountdown();
     if (wasActive) _notify();
-    await _service.stop();
+    await _silence();
   }
 
   /// Ends narration when the reader shows a page the queue did not ask for.
@@ -240,7 +298,8 @@ class NarrationController extends ChangeNotifier {
     _disposed = true;
     _generation++;
     _cancelSleepCountdown();
-    unawaited(_service.stop());
+    unawaited(_silence());
+    _player?.dispose();
     super.dispose();
   }
 
@@ -251,9 +310,7 @@ class NarrationController extends ChangeNotifier {
       final cue = _cues[_position];
       _announce(cue);
       try {
-        await _service.speak(
-          NarrationRequest(text: cue.text, language: _language, speed: _speed),
-        );
+        await _speakCue(cue, token);
       } on Exception {
         if (token != _generation) return;
         await stop();
@@ -264,6 +321,34 @@ class NarrationController extends ChangeNotifier {
       _position++;
     }
     await stop();
+  }
+
+  /// Plays a page's recording, or speaks a sentence with the device voice.
+  ///
+  /// A recording that cannot be played falls back to the device voice reading
+  /// the same page, so a broken clip never leaves the child in silence.
+  Future<void> _speakCue(NarrationCue cue, int token) async {
+    final clip = cue.clip;
+    final player = _player;
+    if (clip != null && player != null) {
+      try {
+        await player.play(clip);
+        return;
+      } on Exception {
+        if (token != _generation) return;
+        if (!await _hasVoice(_language)) rethrow;
+      }
+    }
+    if (token != _generation) return;
+    await _service.speak(
+      NarrationRequest(text: cue.text, language: _language, speed: _speed),
+    );
+  }
+
+  /// Silences both the device voice and any playing recording.
+  Future<void> _silence() async {
+    await _player?.stop();
+    await _service.stop();
   }
 
   /// Publishes the active sentence and asks the reader to follow a page turn.
@@ -285,6 +370,18 @@ class NarrationController extends ChangeNotifier {
         : pageTexts.length - 1;
     final cues = <NarrationCue>[];
     for (var page = pageIndex; page <= lastPage; page++) {
+      final clip = _pageClips[page];
+      if (clip != null && clip.matches(pageTexts[page])) {
+        cues.add(
+          NarrationCue(
+            pageIndex: page,
+            sentenceIndex: 0,
+            text: pageTexts[page],
+            clip: clip,
+          ),
+        );
+        continue;
+      }
       final sentences = splitIntoSentences(pageTexts[page]);
       for (var index = 0; index < sentences.length; index++) {
         cues.add(

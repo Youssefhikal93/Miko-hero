@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/core/models/app_language.dart';
@@ -6,9 +7,12 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
+import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/narration_clip_fakes.dart';
 
 /// Verifies that commands aimed at deleted content stay recoverable.
 ///
@@ -50,6 +54,20 @@ void main() {
     );
   });
 
+  test('deleting a story deletes only its own recordings', () async {
+    final clips = InMemoryNarrationClipStore();
+    await clips.write('story-moon', 0, clipFor('x'));
+    await clips.write('story-sun', 0, clipFor('x'));
+    final container = await _familyContainer(
+      stories: <StoryBook>[_story()],
+      overrides: <Override>[
+        narrationClipStoreProvider.overrideWithValue(clips),
+      ],
+    );
+    await container.read(storyControllerProvider).deleteStory('story-moon');
+    expect(clips.keys, <String>['story-sun_0']);
+  });
+
   test('favouriting a deleted story is recoverable', () async {
     final container = await _familyContainer(stories: <StoryBook>[_story()]);
     final controller = container.read(storyControllerProvider);
@@ -79,6 +97,7 @@ void main() {
 /// Opens a container over real persisted state with one saved child profile.
 Future<ProviderContainer> _familyContainer({
   List<StoryBook> stories = const <StoryBook>[],
+  List<Override> overrides = const <Override>[],
 }) async {
   final repository = await LocalRepository.open();
   await repository.saveProfiles(const <ChildProfile>[
@@ -93,7 +112,7 @@ Future<ProviderContainer> _familyContainer({
     ),
   ]);
   await repository.saveStories(stories);
-  final container = ProviderContainer();
+  final container = ProviderContainer(overrides: overrides);
   addTearDown(container.dispose);
   await container.read(appControllerProvider.future);
   return container;

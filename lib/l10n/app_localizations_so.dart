@@ -400,6 +400,89 @@ class AppLocalizationsSo extends AppLocalizations {
       'Cod ku habboon luqaddan kuma rakibna qalabka.';
 
   @override
+  String get narrationRecordTitle => 'Duub codkaaga';
+
+  @override
+  String get narrationRecordIntro =>
+      'Bog kasta kor ugu akhri. Duubisyadu waxay ku hadaan qalabkan. Marnaba lama soo geliyo internetka, PDF-ka lagama daabaco, faylka sheekadana lagama keydiyo.';
+
+  @override
+  String narrationRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bog ayaa la duubay',
+      one: '1 bog ayaa la duubay',
+      zero: 'Weli bog lama duubin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String narrationRecordingNow(int seconds) {
+    return 'Waa la duubayaa... $seconds ilbiriqsi';
+  }
+
+  @override
+  String get narrationRecordReview =>
+      'Dhegayso, ka dibna keydi ama mar kale isku day.';
+
+  @override
+  String get narrationRecordOutdated =>
+      'Erayada bogga waa isbeddeleen. Mar kale duub.';
+
+  @override
+  String get narrationRecordSaved =>
+      'Waa la duubay. Codkaagu wuxuu akhriyaa bogga.';
+
+  @override
+  String get narrationRecordNone =>
+      'Duub ma jiro. Codka qalabku wuxuu akhriyaa bogga.';
+
+  @override
+  String get narrationRecordStart => 'Duub';
+
+  @override
+  String get narrationRecordReplace => 'Mar kale duub';
+
+  @override
+  String get narrationRecordStop => 'Jooji';
+
+  @override
+  String get narrationRecordKeep => 'Keydi';
+
+  @override
+  String get narrationRecordListen => 'Dhegayso';
+
+  @override
+  String get narrationRecordRetry => 'Mar kale isku day';
+
+  @override
+  String get narrationRecordDelete => 'Tirtir duubista';
+
+  @override
+  String get narrationRecordDenied =>
+      'Makarafoonka waa la xannibay. Ka ogolow dejinta daalacashada, kadibna mar kale isku day.';
+
+  @override
+  String get narrationRecordNoMic => 'Makarafoon laguma helin qalabkan.';
+
+  @override
+  String get narrationRecordUnsupported =>
+      'Daalacashadan ma duubi karto halkan. Ku fur appka Safari, Chrome ama Firefox isku xirka ammaanka ah.';
+
+  @override
+  String get narrationRecordFailed =>
+      'Duubistu ma shaqayn. Fadlan mar kale isku day.';
+
+  @override
+  String get narrationRecordSaveFailed =>
+      'Duubista lagama keydin karo qalabkan.';
+
+  @override
+  String get narrationRecordEntry => 'Duub codkaaga';
+
+  @override
   String get settingsTitle => 'Dejinta iyo gaar ahaanshaha';
 
   @override

@@ -394,6 +394,89 @@ class AppLocalizationsAr extends AppLocalizations {
   String get narrationUnavailable => 'لا يوجد صوت متوافق مثبت لهذه اللغة.';
 
   @override
+  String get narrationRecordTitle => 'سجّل صوتك';
+
+  @override
+  String get narrationRecordIntro =>
+      'اقرأ كل صفحة بصوت عالٍ. تبقى التسجيلات على هذا الجهاز ولا تُرفع ولا تُطبع في ملف PDF ولا تُحفظ في ملف القصة.';
+
+  @override
+  String narrationRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سُجّلت $count صفحة',
+      many: 'سُجّلت $count صفحة',
+      few: 'سُجّلت $count صفحات',
+      two: 'سُجّلت صفحتان',
+      one: 'سُجّلت صفحة واحدة',
+      zero: 'لم تُسجَّل أي صفحة بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String narrationRecordingNow(int seconds) {
+    return 'جارٍ التسجيل... $seconds ث';
+  }
+
+  @override
+  String get narrationRecordReview =>
+      'استمع ثم احتفظ بالتسجيل أو أعد المحاولة.';
+
+  @override
+  String get narrationRecordOutdated => 'تغيّرت كلمات الصفحة. سجّلها من جديد.';
+
+  @override
+  String get narrationRecordSaved => 'تم التسجيل. صوتك يقرأ هذه الصفحة.';
+
+  @override
+  String get narrationRecordNone =>
+      'لا يوجد تسجيل. صوت الجهاز يقرأ هذه الصفحة.';
+
+  @override
+  String get narrationRecordStart => 'سجّل';
+
+  @override
+  String get narrationRecordReplace => 'سجّل مرة أخرى';
+
+  @override
+  String get narrationRecordStop => 'إيقاف';
+
+  @override
+  String get narrationRecordKeep => 'احتفظ';
+
+  @override
+  String get narrationRecordListen => 'استمع';
+
+  @override
+  String get narrationRecordRetry => 'حاول مرة أخرى';
+
+  @override
+  String get narrationRecordDelete => 'احذف التسجيل';
+
+  @override
+  String get narrationRecordDenied =>
+      'الميكروفون محظور. اسمح به من إعدادات المتصفح ثم حاول مرة أخرى.';
+
+  @override
+  String get narrationRecordNoMic =>
+      'لم يتم العثور على ميكروفون في هذا الجهاز.';
+
+  @override
+  String get narrationRecordUnsupported =>
+      'لا يستطيع هذا المتصفح التسجيل هنا. افتح التطبيق في Safari أو Chrome أو Firefox عبر رابط آمن.';
+
+  @override
+  String get narrationRecordFailed => 'لم ينجح التسجيل. حاول مرة أخرى.';
+
+  @override
+  String get narrationRecordSaveFailed => 'تعذّر حفظ التسجيل على هذا الجهاز.';
+
+  @override
+  String get narrationRecordEntry => 'سجّل صوتك';
+
+  @override
   String get settingsTitle => 'الإعدادات والخصوصية';
 
   @override

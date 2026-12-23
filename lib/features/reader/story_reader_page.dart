@@ -11,6 +11,7 @@ import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/reader/narration_controller.dart';
@@ -61,10 +62,15 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   /// Builds the sentence queue around the provider-owned speech service.
   void initState() {
     super.initState();
-    _narration = NarrationController(ref.read(narrationServiceProvider))
-      ..onPageChanged = _followNarratedPage
-      ..onUnavailable = _showNarrationUnavailable
-      ..addListener(_narrationChanged);
+    _narration =
+        NarrationController(
+            ref.read(narrationServiceProvider),
+            player: ref.read(clipPlayerFactoryProvider)(),
+            clips: ref.read(narrationClipStoreProvider),
+          )
+          ..onPageChanged = _followNarratedPage
+          ..onUnavailable = _showNarrationUnavailable
+          ..addListener(_narrationChanged);
   }
 
   @override
@@ -122,6 +128,13 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     unawaited(
       _narration.checkVoice(story.content.request.presentation.language),
     );
+    // A page's own recording wins; an edited page's old recording is dropped.
+    unawaited(
+      _narration.loadClips(
+        story.id,
+        pages.map((page) => page.text).toList(growable: false),
+      ),
+    );
     final finishOutcome = _finishOutcome;
     final book = Column(
       children: <Widget>[
@@ -132,6 +145,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
           onBedtime: _toggleBedtime,
           controlsVisible: _controlsVisible,
           onToggleControls: _toggleControls,
+          onRecordNarration: () => _recordNarration(story),
         ),
         Expanded(
           child: Stack(
@@ -178,7 +192,8 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
               pageCount: pages.length,
               playback: _narration.playback,
               exporting: _exporting,
-              canNarrate: _narration.voiceAvailable != false,
+              canNarrate:
+                  _narration.voiceAvailable != false || _narration.hasClips,
             ),
             actions: ReaderActions(
               navigation: ReaderNavigation(
@@ -368,6 +383,8 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
 
   /// Plays, pauses, or resumes sentence-by-sentence narration.
   Future<void> _toggleNarration(StoryBook story) async {
+    // iPhone Safari only allows sound that starts inside the tap itself.
+    _narration.primeAudio();
     switch (_narration.playback) {
       case NarrationPlayback.playing:
         await _narration.pause();
@@ -383,6 +400,15 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
           language: story.content.request.presentation.language,
         );
     }
+  }
+
+  /// Opens the parent-gated recording page, then picks up what was recorded.
+  Future<void> _recordNarration(StoryBook story) async {
+    await _narration.stop();
+    if (!mounted) return;
+    await context.push('/narration/${story.id}');
+    _narration.invalidateClips();
+    if (mounted) setState(() {});
   }
 
   /// Opens session narration choices and requeues only when the scope changes.

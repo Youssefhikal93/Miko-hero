@@ -205,6 +205,9 @@ abstract final class AppIcons {
   /// Ending narration.
   static const IconData narrationStop = Icons.stop_rounded;
 
+  /// Recording a parent's voice for a story page.
+  static const IconData recordNarration = Icons.mic_rounded;
+
   // --- Reading rewards and Kingdom decorations ---
 
   /// A reading badge, and the rewards it is counted towards.
