@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
+import 'package:miko_hero/core/export/story_pdf_options.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
@@ -13,6 +14,7 @@ import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/reader/narration_controller.dart';
+import 'package:miko_hero/features/reader/pdf_options_sheet.dart';
 import 'package:miko_hero/features/reader/reader_controls.dart';
 import 'package:miko_hero/features/reader/reader_dialogs.dart';
 import 'package:miko_hero/features/reader/reader_spread.dart';
@@ -382,30 +384,28 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   /// otherwise the photo-free cover is the only possible result.
   Future<void> _exportStory(StoryBook story, ChildProfile? profile) async {
     if (_exporting) return;
-    await runParentGatedAction<bool, bool>(
+    await runParentGatedAction<StoryPdfOptions, bool>(
       context,
       ref,
-      confirm: (context) => _chooseCover(context, profile),
-      run: (context, includePhoto) =>
-          _savePdf(story, includePhoto: includePhoto),
+      confirm: (context) => _chooseOptions(context, story, profile),
+      run: (context, options) => _savePdf(story, options: options),
       report: (text, saved) => saved ? text.pdfSaved : text.pdfSaveCancelled,
       onFailure: (text, failure) => text.pdfExportFailed,
     );
   }
 
-  /// Asks about the cover photo only while the hero still has one.
-  ///
-  /// Parents expect the hero's face, so the question starts already answered
-  /// yes and only a deliberate change leaves it off the cover.
-  Future<bool?> _chooseCover(
+  /// Asks how this PDF should look; the photo is offered only while the hero
+  /// still has one, and starts off.
+  Future<StoryPdfOptions?> _chooseOptions(
     BuildContext context,
+    StoryBook story,
     ChildProfile? profile,
-  ) async {
-    if (profile == null || profile.photoBase64.isEmpty) return false;
-    return showExportOptionsDialog(
+  ) {
+    return showPdfOptionsSheet(
       context,
-      current: true,
-      childName: profile.name,
+      current: const StoryPdfOptions(),
+      heroName: story.content.request.heroName,
+      canIncludePhoto: profile != null && profile.photoBase64.isNotEmpty,
     );
   }
 
@@ -413,13 +413,16 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   ///
   /// The preview and the save use the same prepared bytes. Cancelling at the
   /// preview or at the save dialog is a normal "not saved" answer.
-  Future<bool> _savePdf(StoryBook story, {required bool includePhoto}) async {
+  Future<bool> _savePdf(
+    StoryBook story, {
+    required StoryPdfOptions options,
+  }) async {
     final text = AppLocalizations.of(context);
     final controller = ref.read(storyExportControllerProvider);
     setState(() => _exporting = true);
     final PreparedPdf pdf;
     try {
-      pdf = await controller.prepare(story, includePhoto: includePhoto);
+      pdf = await controller.prepare(story, options: options);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }

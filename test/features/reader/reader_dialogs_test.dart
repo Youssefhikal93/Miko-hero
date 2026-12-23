@@ -13,77 +13,6 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('export options', () {
-    testWidgets('confirming keeps the photo the question started on', (
-      tester,
-    ) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: true, childName: 'Miko'),
-        (tester) async {
-          expect(
-            find.text("Include Miko's photo on the cover"),
-            findsOneWidget,
-          );
-          await tester.tap(find.text('Save PDF'));
-        },
-      );
-
-      expect(answer, isTrue);
-    });
-
-    testWidgets('clearing the checkbox returns a photo-free cover', (
-      tester,
-    ) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: true, childName: 'Miko'),
-        (tester) async {
-          await tester.tap(find.byType(CheckboxListTile));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Save PDF'));
-        },
-      );
-
-      expect(answer, isFalse);
-    });
-
-    testWidgets('a question that starts off stays off until it is ticked', (
-      tester,
-    ) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: false, childName: 'Miko'),
-        (tester) async {
-          expect(_checkbox(tester).value, isFalse);
-          await tester.tap(find.byType(CheckboxListTile));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Save PDF'));
-        },
-      );
-
-      expect(answer, isTrue);
-    });
-
-    testWidgets('cancelling returns nothing at all', (tester) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: true, childName: 'Miko'),
-        (tester) async {
-          await tester.tap(find.byType(CheckboxListTile));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Cancel'));
-        },
-      );
-
-      expect(answer, isNull);
-    });
-  });
-
   group('text size', () {
     testWidgets('the saved size is the one marked when the chooser opens', (
       tester,
@@ -272,11 +201,6 @@ Future<T?> _answerOf<T>(
   await tester.pumpAndSettle();
 
   return answer;
-}
-
-/// The one cover-photo checkbox the export question is asked through.
-CheckboxListTile _checkbox(WidgetTester tester) {
-  return tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
 }
 
 /// The chip standing for one prose size.

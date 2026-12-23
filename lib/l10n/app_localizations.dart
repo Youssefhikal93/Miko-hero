@@ -2100,6 +2100,144 @@ abstract class AppLocalizations {
   /// **'The End'**
   String get pdfTheEnd;
 
+  /// No description provided for @pdfQuestionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s talk about the story'**
+  String get pdfQuestionsHeading;
+
+  /// No description provided for @pdfQuestionFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'What was your favourite part of the story?'**
+  String get pdfQuestionFavourite;
+
+  /// No description provided for @pdfQuestionKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Who was kind or brave in this story, and what did they do?'**
+  String get pdfQuestionKind;
+
+  /// No description provided for @pdfQuestionFeeling.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you think {name} felt at the end?'**
+  String pdfQuestionFeeling(String name);
+
+  /// No description provided for @pdfQuestionYou.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you have done in the story?'**
+  String get pdfQuestionYou;
+
+  /// No description provided for @pdfActivityHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'My story page'**
+  String get pdfActivityHeading;
+
+  /// No description provided for @pdfActivityDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw your favourite part'**
+  String get pdfActivityDraw;
+
+  /// No description provided for @pdfActivityWord.
+  ///
+  /// In en, this message translates to:
+  /// **'My favourite word from the story'**
+  String get pdfActivityWord;
+
+  /// No description provided for @pdfActivityRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'One thing I will remember'**
+  String get pdfActivityRemember;
+
+  /// No description provided for @pdfCertificateHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Certificate'**
+  String get pdfCertificateHeading;
+
+  /// No description provided for @pdfCertificateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'read \"{title}\" from the first page to the last. Well done!'**
+  String pdfCertificateBody(String title);
+
+  /// No description provided for @pdfCertificateDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get pdfCertificateDate;
+
+  /// No description provided for @pdfCertificateSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get pdfCertificateSigned;
+
+  /// No description provided for @pdfOptionsCoverHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get pdfOptionsCoverHeading;
+
+  /// No description provided for @pdfOptionsShowHeroOnCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Show \"for {name}\" on the cover'**
+  String pdfOptionsShowHeroOnCover(String name);
+
+  /// No description provided for @pdfOptionsDedicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A message for the dedication page'**
+  String get pdfOptionsDedicationLabel;
+
+  /// No description provided for @pdfOptionsDedicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: With love, Grandma'**
+  String get pdfOptionsDedicationHint;
+
+  /// No description provided for @pdfOptionsShowDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the date'**
+  String get pdfOptionsShowDate;
+
+  /// No description provided for @pdfOptionsPagesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra pages'**
+  String get pdfOptionsPagesHeading;
+
+  /// No description provided for @pdfOptionsQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions to talk about'**
+  String get pdfOptionsQuestions;
+
+  /// No description provided for @pdfOptionsActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity page'**
+  String get pdfOptionsActivity;
+
+  /// No description provided for @pdfOptionsCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading certificate'**
+  String get pdfOptionsCertificate;
+
+  /// No description provided for @pdfOptionsOnlyThisBook.
+  ///
+  /// In en, this message translates to:
+  /// **'These choices are for this PDF only. The story does not change.'**
+  String get pdfOptionsOnlyThisBook;
+
   /// No description provided for @narrationSettings.
   ///
   /// In en, this message translates to:

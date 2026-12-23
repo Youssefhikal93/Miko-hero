@@ -1159,6 +1159,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfTheEnd => 'The End';
 
   @override
+  String get pdfQuestionsHeading => 'Let\'s talk about the story';
+
+  @override
+  String get pdfQuestionFavourite =>
+      'What was your favourite part of the story?';
+
+  @override
+  String get pdfQuestionKind =>
+      'Who was kind or brave in this story, and what did they do?';
+
+  @override
+  String pdfQuestionFeeling(String name) {
+    return 'How do you think $name felt at the end?';
+  }
+
+  @override
+  String get pdfQuestionYou => 'What would you have done in the story?';
+
+  @override
+  String get pdfActivityHeading => 'My story page';
+
+  @override
+  String get pdfActivityDraw => 'Draw your favourite part';
+
+  @override
+  String get pdfActivityWord => 'My favourite word from the story';
+
+  @override
+  String get pdfActivityRemember => 'One thing I will remember';
+
+  @override
+  String get pdfCertificateHeading => 'Reading Certificate';
+
+  @override
+  String pdfCertificateBody(String title) {
+    return 'read \"$title\" from the first page to the last. Well done!';
+  }
+
+  @override
+  String get pdfCertificateDate => 'Date';
+
+  @override
+  String get pdfCertificateSigned => 'Signed';
+
+  @override
+  String get pdfOptionsCoverHeading => 'Cover';
+
+  @override
+  String pdfOptionsShowHeroOnCover(String name) {
+    return 'Show \"for $name\" on the cover';
+  }
+
+  @override
+  String get pdfOptionsDedicationLabel => 'A message for the dedication page';
+
+  @override
+  String get pdfOptionsDedicationHint => 'For example: With love, Grandma';
+
+  @override
+  String get pdfOptionsShowDate => 'Show the date';
+
+  @override
+  String get pdfOptionsPagesHeading => 'Extra pages';
+
+  @override
+  String get pdfOptionsQuestions => 'Questions to talk about';
+
+  @override
+  String get pdfOptionsActivity => 'Activity page';
+
+  @override
+  String get pdfOptionsCertificate => 'Reading certificate';
+
+  @override
+  String get pdfOptionsOnlyThisBook =>
+      'These choices are for this PDF only. The story does not change.';
+
+  @override
   String get narrationSettings => 'Narration settings';
 
   @override
