@@ -19,7 +19,7 @@ void main() {
   for (final limited in [false, true]) {
     test(
       limited
-          ? 'quota failure removes partial drawings'
+          ? 'quota failure keeps the finished drawings for resuming'
           : 'each page uses the portrait and the approved book prints',
       () async {
         final store = InMemoryIllustrationStore();
@@ -71,7 +71,8 @@ void main() {
             generator.generate(request),
             throwsA(CloudFailure.quota),
           );
-          expect(store.illustrationIds.single, startsWith('hero-'));
+          expect(store.illustrationIds, hasLength(2));
+          expect(store.illustrationIds.first, startsWith('hero-'));
           return;
         }
         final draft = await generator.generate(request);

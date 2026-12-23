@@ -644,6 +644,10 @@
   "cloudAccept": "Allow for this book",
   "cloudQuota": "The AI limit was reached. Retry the saved request later.",
   "cloudFailed": "Could not finish this book. Check your connection and retry the saved request.",
+  "cloudStorageFull": "This device has no room left for the pictures. Finished pages are kept. Free some space, then continue.",
+  "generationPicturesDrawn": "{done} of {total, plural, =1{1 picture} other{{total} pictures}} drawn",
+  "@generationPicturesDrawn": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "keepWithoutPictures": "Keep without the missing pictures",
   "@cloudConsentTitle": {
     "placeholders": {
       "name": {

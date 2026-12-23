@@ -87,7 +87,11 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
               progressMessage: _activeJobId == job.id && progress != null
                   ? localAiProgressMessage(text, progress)
                   : null,
+              picturesDrawn: job.draft == null
+                  ? null
+                  : ref.watch(cloudDraftPicturesProvider(job.id)).value,
               onRetry: () => _retry(job),
+              onKeep: () => _keep(job),
               onCancel: () => _cancel(job),
             ),
           )
@@ -117,6 +121,19 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
       if (!mounted) return;
       _showError(error);
       setState(() => _activeJobId = null);
+    }
+  }
+
+  /// Keeps an unfinished book without its missing pictures and opens it.
+  Future<void> _keep(GenerationJob job) async {
+    if (_activeJobId != null) return;
+    try {
+      final story = await ref
+          .read(storyControllerProvider)
+          .keepUnfinishedStory(job.id);
+      if (mounted) context.go('/review/${story.id}');
+    } on Exception catch (error) {
+      if (mounted) _showError(error);
     }
   }
 
@@ -161,6 +178,8 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
           content: Text(
             error == CloudFailure.quota
                 ? text.cloudQuota
+                : error == CloudFailure.storage
+                ? text.cloudStorageFull
                 : error is CloudFailure
                 ? text.cloudFailed
                 : localAiFailureMessage(text, error),
@@ -264,14 +283,22 @@ class _GenerationJobCard extends StatelessWidget {
     required this.job,
     required this.isBusy,
     required this.progressMessage,
+    required this.picturesDrawn,
     required this.onRetry,
+    required this.onKeep,
     required this.onCancel,
   });
 
   final GenerationJob job;
   final bool isBusy;
   final String? progressMessage;
+
+  /// Pictures already kept on this device for an unfinished book, else null.
+  final int? picturesDrawn;
   final VoidCallback onRetry;
+
+  /// Keeps the book as a draft without the pictures still missing.
+  final VoidCallback onKeep;
   final VoidCallback onCancel;
 
   @override
@@ -296,6 +323,22 @@ class _GenerationJobCard extends StatelessWidget {
                   ),
                   Text(job.request.theme),
                   Text(_statusName(text, job.status)),
+                  if (picturesDrawn != null)
+                    Text(
+                      text.generationPicturesDrawn(
+                        picturesDrawn!,
+                        job.draft!.pages.length,
+                      ),
+                      key: ValueKey<String>('job-pictures-${job.id}'),
+                    ),
+                  if (picturesDrawn != null &&
+                      !isBusy &&
+                      job.status != GenerationJobStatus.running)
+                    TextButton(
+                      key: ValueKey<String>('job-keep-${job.id}'),
+                      onPressed: onKeep,
+                      child: Text(text.keepWithoutPictures),
+                    ),
                   if (progressMessage != null)
                     Semantics(
                       liveRegion: true,

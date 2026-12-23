@@ -70,7 +70,45 @@ class StoryController {
     final queue = await _queueController();
     queue.jobById(jobId);
     if (jobId == _runningJobId) await _cancelRemoteGeneration();
+    final draft = queue.jobById(jobId).draft;
+    // Pictures go first: if they cannot be removed the request stays listed,
+    // so nothing is ever left in storage with no request pointing at it.
+    if (draft != null) {
+      await _ref
+          .read(illustrationStoreProvider)
+          .removeForStory(draft.pictureKeys);
+    }
     await queue.remove(jobId);
+  }
+
+  /// Keeps an unfinished cloud book as a draft without its missing pictures.
+  ///
+  /// The written pages and every picture drawn so far are kept; a page with no
+  /// picture shows the plain placeholder until one is added. The book is an
+  /// unapproved draft, so it stays off the child's shelf until a parent
+  /// approves it. A book that is still being drawn cannot be kept.
+  Future<StoryBook> keepUnfinishedStory(String jobId) async {
+    final queue = await _queueController();
+    final job = queue.jobById(jobId);
+    final draft = job.draft;
+    if (draft == null || jobId == _runningJobId) {
+      throw const UnknownEntityException('unfinished book');
+    }
+    final storyId = 'story-${job.id}';
+    final existing = _currentState.storyById(storyId);
+    if (existing != null) {
+      await queue.remove(jobId);
+      return existing;
+    }
+    _validateRequest(job.request);
+    final profile = _currentState.profileById(job.request.profileId)!;
+    final story = draft
+        .toBook(job.request, profile.nameIn(job.request.presentation.language))
+        .withId(storyId)
+        .withReviewStatus(StoryReviewStatus.draft);
+    await _library.mutateStories((stories) => <StoryBook>[story, ...stories]);
+    await queue.remove(jobId);
+    return story;
   }
 
   /// Permanently removes one story while preserving every other local book.
@@ -163,7 +201,13 @@ class StoryController {
         ? generator
         : null;
     try {
-      final generated = await generator.generate(job.request);
+      final generated = generator is ResumableStoryGenerator
+          ? await generator.resume(
+              job.request,
+              draft: job.draft,
+              onDraft: (draft) => queue.saveDraft(job.id, draft),
+            )
+          : await generator.generate(job.request);
       final story = generated
           .withId(storyId)
           .withReviewStatus(StoryReviewStatus.draft);

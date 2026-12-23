@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/generation/cloud_book_draft.dart';
+import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/local_identity.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -64,6 +66,23 @@ class GenerationQueueController extends AsyncNotifier<List<GenerationJob>> {
   /// Marks one queued or failed request as actively generating.
   Future<GenerationJob> markRunning(String jobId) {
     return _replaceStatus(jobId, GenerationJobStatus.running);
+  }
+
+  /// Saves the written half of a cloud book on its job, before any picture.
+  ///
+  /// A request already removed elsewhere raises [UnknownEntityException].
+  Future<void> saveDraft(String jobId, CloudBookDraft draft) async {
+    final jobs = state.requireValue;
+    var found = false;
+    final savedJobs = jobs
+        .map((job) {
+          if (job.id != jobId) return job;
+          found = true;
+          return job.withDraft(draft);
+        })
+        .toList(growable: false);
+    if (!found) throw const UnknownEntityException('generation job');
+    await _persist(savedJobs);
   }
 
   /// Marks one unsuccessful attempt as safely retryable.
@@ -137,3 +156,24 @@ class GenerationQueueController extends AsyncNotifier<List<GenerationJob>> {
     return true;
   }
 }
+
+/// How many pictures of one unfinished book this device already holds.
+///
+/// Counted from the illustration store, the same place resuming looks, so the
+/// number a parent reads is the number that will not be drawn again.
+final cloudDraftPicturesProvider = FutureProvider.autoDispose
+    .family<int, String>((ref, jobId) async {
+      final jobs = await ref.watch(generationQueueControllerProvider.future);
+      final draft = jobs.where((job) => job.id == jobId).firstOrNull?.draft;
+      if (draft == null) return 0;
+      final store = ref.watch(illustrationStoreProvider);
+      var drawn = 0;
+      for (final key in draft.pictureKeys) {
+        try {
+          if (await store.read(key) != null) drawn++;
+        } on Exception {
+          // An unreadable picture counts as not drawn yet.
+        }
+      }
+      return drawn;
+    });

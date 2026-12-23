@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
-import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/generation/cloud_book_draft.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
@@ -21,6 +23,9 @@ enum CloudFailure implements Exception {
 
   /// The parent stopped generation.
   cancelled,
+
+  /// This device has no room to keep the work.
+  storage,
 }
 
 /// Re-encode pixels so camera metadata stays on the device.
@@ -50,9 +55,12 @@ Future<String> resizedPortrait(String source) async {
   }
 }
 
+/// Times one picture is asked for before the book is left for the parent.
+const cloudPictureAttempts = 3;
+
 /// The controller requires a fresh parent confirmation for each attempt.
 /// The browser supplies the site's HTTP authentication on same-origin requests.
-class CloudStoryGenerator implements CancellableStoryGenerator {
+class CloudStoryGenerator implements ResumableStoryGenerator {
   /// Creates a generator for this browser session.
   CloudStoryGenerator({
     required this.client,
@@ -60,6 +68,7 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
     required this.profileFor,
     required this.origin,
     required this.onPicture,
+    this.retryDelay = const Duration(seconds: 2),
   });
 
   /// Authenticated same-origin transport.
@@ -76,6 +85,9 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
 
   /// Reports the one-based page number and total.
   final void Function(int, int) onPicture;
+
+  /// Pause before the second attempt at a picture; doubled for the third.
+  final Duration retryDelay;
   int _run = 0;
 
   @override
@@ -106,6 +118,15 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
+  /// Keeps bytes on this device, or says there is no room for them.
+  Future<void> _save(String key, List<int> bytes, {String? eTag}) async {
+    try {
+      await store.write(key, Uint8List.fromList(bytes), eTag: eTag);
+    } on Object {
+      throw CloudFailure.storage;
+    }
+  }
+
   /// A stable slot per profile. A new source photo replaces only this slot.
   Future<String> _illustratedHero(
     ChildProfile profile,
@@ -125,88 +146,162 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
     final image = await _post('hero', input, run);
     final png = await resizedPortrait(image['image'] as String);
     if (run != _run) throw CloudFailure.cancelled;
-    await store.write(key, base64Decode(png), eTag: version);
+    await _save(key, base64Decode(png), eTag: version);
     return png;
   }
 
+  /// The hero picture every page of this child's books is drawn from.
+  Future<String> _reference(StoryRequest request, int run) async {
+    final profile = profileFor(request.profileId);
+    return _illustratedHero(profile, {
+      'photo': await resizedPortrait(profile.photoBase64),
+      'gender': request.gender.name,
+    }, run);
+  }
+
+  /// Draws the picture for [key] from [scene] and keeps it on this device.
+  ///
+  /// This is the one place a single page picture is asked for, so drawing the
+  /// pages of a new book, finishing a stopped one, or drawing one page again
+  /// all share its limits: a failed attempt is tried at most
+  /// [cloudPictureAttempts] times in all, and a used-up allowance stops it
+  /// at once. A picture that arrives after the run was cancelled is not kept.
+  Future<void> drawPage(
+    StoryRequest request, {
+    required String key,
+    required String scene,
+  }) async {
+    final run = _run;
+    await _drawPage(request, await _reference(request, run), key, scene, run);
+  }
+
+  Future<void> _drawPage(
+    StoryRequest request,
+    String reference,
+    String key,
+    String scene,
+    int run,
+  ) async {
+    final input = <String, Object>{
+      'photo': reference,
+      'gender': request.gender.name,
+      'theme': request.theme,
+      'filters': request.prompt.filters.map((f) => f.name).toList(),
+      'style': request.presentation.style.name,
+      'scene': scene,
+    };
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final picture = await _post('picture', input, run);
+        final bytes = base64Decode(picture['image'] as String);
+        if (run != _run) throw CloudFailure.cancelled;
+        await _save(key, bytes);
+        if (run != _run) {
+          await store.removeForStory([key]);
+          throw CloudFailure.cancelled;
+        }
+        return;
+      } on CloudFailure catch (failure) {
+        if (failure != CloudFailure.unavailable ||
+            attempt >= cloudPictureAttempts) {
+          rethrow;
+        }
+      } on Exception {
+        if (attempt >= cloudPictureAttempts) throw CloudFailure.unavailable;
+      }
+      await Future<void>.delayed(retryDelay * (1 << (attempt - 1)));
+      if (run != _run) throw CloudFailure.cancelled;
+    }
+  }
+
   @override
-  Future<StoryBook> generate(StoryRequest request) async {
+  Future<StoryBook> generate(StoryRequest request) {
+    return resume(request, onDraft: (_) async {});
+  }
+
+  @override
+  Future<StoryBook> resume(
+    StoryRequest request, {
+    CloudBookDraft? draft,
+    required CloudDraftSaver onDraft,
+  }) async {
     final run = ++_run;
     final profile = profileFor(request.profileId);
     final language = request.presentation.language;
     final count = request.presentation.length.pageCount;
-    final preferences = request.prompt.preferences;
-    final written = <String>[];
     try {
-      final common = {
-        'photo': await resizedPortrait(profile.photoBase64),
-        'gender': request.gender.name,
-      };
-      final filters = request.prompt.filters.map((f) => f.name).toList();
-      final result = await _post('story', {
-        'filters': filters,
-        ...common,
-        'age': profile.age,
-        'language': language.code,
-        'count': count,
-        'textAmount': request.presentation.textAmount.name,
-        'theme': request.theme,
-        'moral': request.moral,
-        'favorites': preferences.favoriteThings,
-        'world': preferences.recurringWorld,
-        'exclude': preferences.excludedTopics
-            .map((topic) => topic.name)
-            .toList(),
-      }, run);
-      final raw = (result['pages'] as List).cast<Map<String, Object?>>();
-      if (raw.length != count) throw CloudFailure.unavailable;
-      final reference = await _illustratedHero(profile, common, run);
-      final now = DateTime.now().toUtc();
-      final id = 'cloud-${now.microsecondsSinceEpoch}';
-      final pages = <StoryPage>[];
-      String personalized(String value) =>
-          value.replaceAll('HERO', profile.nameIn(language));
-      for (final (index, page) in raw.indexed) {
-        final scene = page['scene'] as String;
-        onPicture(index + 1, count);
-        final picture = await _post('picture', {
-          'photo': reference,
-          'gender': request.gender.name,
-          'theme': request.theme,
-          'filters': filters,
-          'style': request.presentation.style.name,
-          'scene': scene,
-        }, run);
-        final key = '$id-$index';
-        await store.write(key, base64Decode(picture['image'] as String));
-        written.add(key);
-        if (run != _run) throw CloudFailure.cancelled;
-        pages.add(
-          StoryPage(
-            number: index + 1,
-            text: personalized(page['text'] as String),
-            sceneDescription: BridgeStoryProvenance(
-              scene: scene.replaceAll(bridgeProvenanceSeparator, ' - '),
-              storyId: id,
-              illustrationId: key,
-            ).toSceneDescription(),
-          ),
-        );
+      var book = draft;
+      if (book != null && book.pages.length != count) {
+        throw CloudFailure.unavailable;
       }
-      return StoryBook(
-        id: id,
-        createdAt: now,
-        reviewStatus: StoryReviewStatus.draft,
-        content: StoryContent(
-          title: personalized(result['title'] as String),
-          request: request,
-          pages: pages,
-        ),
-      );
+      book ??= await _write(request, profile, run, onDraft);
+      final reference = await _reference(request, run);
+      for (final (index, page) in book.pages.indexed) {
+        final key = book.pictureKey(index);
+        if (await _hasPicture(key)) continue;
+        onPicture(index + 1, count);
+        await _drawPage(request, reference, key, page.scene, run);
+      }
+      return book.toBook(request, profile.nameIn(language));
     } catch (error) {
-      if (written.isNotEmpty) await store.removeForStory(written);
       if (error is CloudFailure) rethrow;
       throw CloudFailure.unavailable;
     }
+  }
+
+  /// Whether this device already holds the picture for [key].
+  Future<bool> _hasPicture(String key) async {
+    try {
+      return await store.read(key) != null;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Asks for the story text and saves it before any picture is drawn.
+  Future<CloudBookDraft> _write(
+    StoryRequest request,
+    ChildProfile profile,
+    int run,
+    CloudDraftSaver onDraft,
+  ) async {
+    final preferences = request.prompt.preferences;
+    final count = request.presentation.length.pageCount;
+    final result = await _post('story', {
+      'filters': request.prompt.filters.map((f) => f.name).toList(),
+      'photo': await resizedPortrait(profile.photoBase64),
+      'gender': request.gender.name,
+      'age': profile.age,
+      'language': request.presentation.language.code,
+      'count': count,
+      'textAmount': request.presentation.textAmount.name,
+      'theme': request.theme,
+      'moral': request.moral,
+      'favorites': preferences.favoriteThings,
+      'world': preferences.recurringWorld,
+      'exclude': preferences.excludedTopics.map((topic) => topic.name).toList(),
+    }, run);
+    final raw = (result['pages'] as List).cast<Map<String, Object?>>();
+    if (raw.length != count) throw CloudFailure.unavailable;
+    final now = DateTime.now().toUtc();
+    final draft = CloudBookDraft(
+      id: 'cloud-${now.microsecondsSinceEpoch}',
+      createdAt: now,
+      title: result['title'] as String,
+      pages: [
+        for (final page in raw)
+          CloudDraftPage(
+            text: page['text'] as String,
+            scene: page['scene'] as String,
+          ),
+      ],
+    );
+    if (run != _run) throw CloudFailure.cancelled;
+    try {
+      await onDraft(draft);
+    } on Object {
+      throw CloudFailure.storage;
+    }
+    return draft;
   }
 }
