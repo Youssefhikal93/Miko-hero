@@ -513,14 +513,19 @@ class _FavoriteHeart extends StatelessWidget {
   final double size;
 
   @override
-  /// Shows state only; favouriting itself lives in the overflow menu.
+  /// White on the same dark disc as the menu, so it reads on any cover.
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 4),
-      child: Icon(
-        AppIcons.favourite,
-        size: size,
-        color: Theme.of(context).colorScheme.primary,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppTheme.coverPill,
+          shape: BoxShape.circle,
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(size * 0.28),
+          child: Icon(AppIcons.favourite, size: size, color: AppTheme.onCover),
+        ),
       ),
     );
   }
@@ -661,15 +666,9 @@ class StoryCoverArt extends ConsumerWidget {
         ),
         if (cover != null)
           _coverImage(cover)
-        else if (!shaded)
-          // Nothing is printed over this cover, so the book itself fills it.
-          const Center(
-            child: Icon(
-              AppIcons.stories,
-              size: 72,
-              color: AppTheme.onCoverMuted,
-            ),
-          ),
+        else
+          // No drawn picture yet: the book's own bundled cover stands in.
+          StoryPlaceholderArt(art: StoryArtwork.placeholderArtOf(story)),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,7 @@ import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/l10n/app_localizations.dart';
 
 /// Every story's artwork: the picture the PC drew, or the colours standing in.
 ///
@@ -66,6 +68,84 @@ abstract final class StoryArtwork {
     return placeholderColors(style, gender ?? ChildGender.unspecified);
   }
 
+  /// The bundled picture a book without drawn pictures wears as its cover.
+  ///
+  /// The one decision, shared by every surface that shows a cover: the world
+  /// the story is set in when it can be recognised (its theme text is one of
+  /// the six world ideas in any interface language, or it is flavoured
+  /// bedtime or Islamic), else the style tile of a non-default illustration
+  /// style, else one of the six worlds picked by a stable hash of the id. A
+  /// hash of the id also tilts the colours and may mirror the picture, so
+  /// books of one world still differ, and the same book never changes.
+  static CoverPlaceholder placeholderArtOf(StoryBook story) {
+    final request = story.content.request;
+    final hash = _stableHash(story.id);
+    final world =
+        _worldOfTheme(request.prompt.theme) ??
+        (request.prompt.filters.contains(StoryFilter.bedtime)
+            ? 5
+            : request.prompt.filters.contains(StoryFilter.islamic)
+            ? 0
+            : null);
+    final style = request.presentation.style;
+    final CoverAtlas atlas;
+    final int tile;
+    if (world != null) {
+      atlas = CoverAtlas.adventures;
+      tile = world;
+    } else if (style != IllustrationStyle.pictureBook) {
+      atlas = CoverAtlas.styles;
+      tile = style.index;
+    } else {
+      atlas = CoverAtlas.adventures;
+      tile = hash % 6;
+    }
+    const hues = <double>[0, 28, -28, 56, -56];
+    final variant = hash ~/ 6;
+    return CoverPlaceholder(
+      atlas: atlas,
+      tile: tile,
+      hueDegrees: hues[variant % hues.length],
+      mirrored: (variant ~/ hues.length).isOdd,
+    );
+  }
+
+  /// FNV-1a over the id, so a book keeps its cover on every device and run.
+  static int _stableHash(String id) {
+    var hash = 0x811c9dc5;
+    for (final unit in id.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0x7fffffff;
+    }
+    return hash;
+  }
+
+  static List<List<String>>? _worldIdeas;
+
+  /// Index of the adventure world whose idea sentence is [theme], in any
+  /// language the app ships, or null for a theme a parent typed.
+  static int? _worldOfTheme(String theme) {
+    final wanted = theme.trim();
+    if (wanted.isEmpty) return null;
+    final ideas = _worldIdeas ??= <List<String>>[
+      for (final locale in AppLocalizations.supportedLocales)
+        _ideasIn(lookupAppLocalizations(locale)),
+    ];
+    for (final language in ideas) {
+      final index = language.indexOf(wanted);
+      if (index >= 0) return index;
+    }
+    return null;
+  }
+
+  static List<String> _ideasIn(AppLocalizations t) => <String>[
+    t.ramadanIdea,
+    t.spaceIdea,
+    t.oceanIdea,
+    t.dinoIdea,
+    t.castleIdea,
+    t.dreamIdea,
+  ];
+
   /// Cached bytes of [story]'s cover picture, or null while it has none.
   ///
   /// The cover is the first page's picture: a book the PC has not illustrated,
@@ -88,5 +168,149 @@ abstract final class StoryArtwork {
     return ref
         .watch(illustrationBytesProvider(provenance.illustrationId))
         .value;
+  }
+}
+
+/// Which bundled atlas a picture-less cover is cut from.
+enum CoverAtlas {
+  /// Six adventure worlds, three across and two down.
+  adventures('assets/brand/adventures.png', 1536, 1024, 3),
+
+  /// The same fox in the three illustration styles, side by side.
+  styles('assets/brand/styles.png', 2172, 724, 3);
+
+  const CoverAtlas(this.asset, this.width, this.height, this.columns);
+
+  /// Bundled image path.
+  final String asset;
+
+  /// Pixel width of the whole atlas.
+  final int width;
+
+  /// Pixel height of the whole atlas.
+  final int height;
+
+  /// Square tiles per row.
+  final int columns;
+
+  /// Side of one square tile in atlas pixels.
+  double get tileSide => width / columns;
+}
+
+/// One stable choice of bundled cover picture; see
+/// [StoryArtwork.placeholderArtOf].
+class CoverPlaceholder {
+  /// Creates the choice of [tile] in [atlas] with its tint and mirroring.
+  const CoverPlaceholder({
+    required this.atlas,
+    required this.tile,
+    this.hueDegrees = 0,
+    this.mirrored = false,
+  });
+
+  /// Atlas the picture is cut from.
+  final CoverAtlas atlas;
+
+  /// Tile number, row by row from the top left.
+  final int tile;
+
+  /// Hue turn applied so books of one world differ.
+  final double hueDegrees;
+
+  /// Whether the picture is flipped left to right.
+  final bool mirrored;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CoverPlaceholder &&
+      other.atlas == atlas &&
+      other.tile == tile &&
+      other.hueDegrees == hueDegrees &&
+      other.mirrored == mirrored;
+
+  @override
+  int get hashCode => Object.hash(atlas, tile, hueDegrees, mirrored);
+}
+
+/// Paints a [CoverPlaceholder] to fill its box, cropped from the middle of
+/// its square tile so a wide or tall cover never shows a neighbouring tile.
+class StoryPlaceholderArt extends StatelessWidget {
+  /// Creates the picture for [art].
+  const StoryPlaceholderArt({required this.art, super.key});
+
+  /// Which tile, tint and orientation to paint.
+  final CoverPlaceholder art;
+
+  @override
+  /// Scales the atlas so the tile covers the box, then crops to the box.
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final atlas = art.atlas;
+        final side = math.max(box.maxWidth, box.maxHeight);
+        final scale = side / atlas.tileSide;
+        final column = art.tile % atlas.columns;
+        final row = art.tile ~/ atlas.columns;
+        final picture = ClipRect(
+          child: Stack(
+            children: <Widget>[
+              Positioned(
+                left: (box.maxWidth - side) / 2 - column * side,
+                top: (box.maxHeight - side) / 2 - row * side,
+                width: atlas.width * scale,
+                height: atlas.height * scale,
+                child: Image.asset(
+                  atlas.asset,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.high,
+                  excludeFromSemantics: true,
+                  errorBuilder: (context, error, stack) =>
+                      const SizedBox.shrink(),
+                ),
+              ),
+            ],
+          ),
+        );
+        Widget result = art.hueDegrees == 0
+            ? picture
+            : ColorFiltered(
+                colorFilter: ColorFilter.matrix(_hueMatrix(art.hueDegrees)),
+                child: picture,
+              );
+        if (art.mirrored) {
+          result = Transform.flip(flipX: true, child: result);
+        }
+        return result;
+      },
+    );
+  }
+
+  /// Colour matrix turning every hue by [degrees], brightness preserved.
+  static List<double> _hueMatrix(double degrees) {
+    final r = degrees * math.pi / 180;
+    final c = math.cos(r);
+    final s = math.sin(r);
+    return <double>[
+      0.213 + c * 0.787 - s * 0.213,
+      0.715 - c * 0.715 - s * 0.715,
+      0.072 - c * 0.072 + s * 0.928,
+      0,
+      0,
+      0.213 - c * 0.213 + s * 0.143,
+      0.715 + c * 0.285 + s * 0.140,
+      0.072 - c * 0.072 - s * 0.283,
+      0,
+      0,
+      0.213 - c * 0.213 - s * 0.787,
+      0.715 - c * 0.715 + s * 0.715,
+      0.072 + c * 0.928 + s * 0.072,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ];
   }
 }
