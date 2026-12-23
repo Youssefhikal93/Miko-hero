@@ -2254,7 +2254,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI waxay helaysaa sawir la yareeyay, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca waxaa lagu daraa qalabkan. Ka fogow xog gaar ah. Buugaagtu waxay ku kaydsan yihiin biraawsarkan.';
+      'Cloudflare AI waxay helaysaa sawir la yareeyay, sawir dhow oo wejiga ah, sharaxaad gaaban oo ku saabsan muuqaalka halyeeyga, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca waxaa lagu daraa qalabkan. Ka fogow xog gaar ah. Buugaagtu waxay ku kaydsan yihiin biraawsarkan.';
 
   @override
   String get cloudAccept => 'U oggolow buuggan';
@@ -2402,7 +2402,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'Sawirka waxaa loo isticmaalaa qorista sheekada iyo abuurista halyeey la sawiray. Halyeeyga waxaa lagu kaydiyaa biraawsarkan oo loo adeegsadaa sawir kasta. Sawir cusub ayaa beddelaya halyeeyga sheekada xigta.';
+      'Sawirka waxaa loo isticmaalaa qorista sheekada iyo abuurista halyeey la sawiray. Halyeeyga waxaa lagu kaydiyaa biraawsarkan oo loo adeegsadaa sawir kasta, iyadoo la socota sawir dhow oo wejiga ah iyo sharaxaad gaaban oo muuqaalka ah. Sawir cusub ayaa beddelaya halyeeyga sheekada xigta.';
 
   @override
   String get nameSpellingsBodyUnnamed =>
@@ -2485,6 +2485,80 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get picturesFailed =>
       'Sawirka lama sawiri karin. Sawirka hadda jira waa la hayay.';
+
+  @override
+  String get faceFramerTitle => 'Ku qaab wejiga';
+
+  @override
+  String get faceFramerHint =>
+      'Jiid oo weyni ilaa wejigu buuxiyo afargeesoodka.';
+
+  @override
+  String get faceTipOnePerson => 'Hal qof oo keliya ayaa sawirka ku jira.';
+
+  @override
+  String get faceTipFacing => 'Kamarada u jeeda, iftiin wanaagsan.';
+
+  @override
+  String get faceTipNoCovering => 'Koofiyad ama muraayad qorrax la\'aan.';
+
+  @override
+  String get faceFramerUse => 'Isticmaal qaabkan';
+
+  @override
+  String get frameFaceButton => 'Ku qaab wejiga';
+
+  @override
+  String get heroLookTitle => 'Sida halyeeygu u eg yahay';
+
+  @override
+  String get heroLookOpen => 'Hubi halyeeyga';
+
+  @override
+  String get heroLookSaveFirst =>
+      'Marka hore kaydi astaanta, kadibna hubi halyeeyga.';
+
+  @override
+  String get heroLookPhoto => 'Sawir';
+
+  @override
+  String get heroLookHero => 'Halyeey';
+
+  @override
+  String get heroLookNoHero =>
+      'Weli lama sawirin halyeey. Buugga ugu horreeya ayaa sawiraya, ama hadda sawir.';
+
+  @override
+  String get heroLookWordsLabel =>
+      'Waxa muuqda: timaha, indhaha, maqaarka, muraayadaha';
+
+  @override
+  String get heroLookReadPhoto => 'Ka akhri sawirka';
+
+  @override
+  String get heroLookSaveWords => 'Kaydi erayada';
+
+  @override
+  String get heroLookWordsSaved =>
+      'Erayada waa la kaydiyay. Halyeeyga soo socda ayaa isticmaalaya.';
+
+  @override
+  String get heroLookDescribed =>
+      'Hubi erayada, ka saxo haddii loo baahdo, kadibna kaydi.';
+
+  @override
+  String get heroLookDraw => 'Sawir halyeeyga';
+
+  @override
+  String get heroLookAnother => 'Nuqul kale';
+
+  @override
+  String get heroLookDrawing =>
+      'Waa la sawirayaa halyeeyga. Wuxuu qaadan karaa daqiiqad.';
+
+  @override
+  String get heroLookKept =>
+      'Waa la hayay. Buug kasta wuxuu isticmaalayaa halyeeygan ilaa sawirka ama erayadu is beddelaan.';
 
   @override
   String get picturesStopped => 'Waa la joojiyay. Waxba lama beddelin.';

@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/illustrations/illustration_store.dart';
+import 'package:miko_hero/core/illustrations/person_reference.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
@@ -58,6 +59,33 @@ Future<String> resizedPortrait(String source) async {
   }
 }
 
+/// Which pictures go along with every page.
+enum PageReferenceMode {
+  /// Only the drawn hero, as before face framing existed.
+  drawnOnly,
+
+  /// The real face close-up and the drawn hero.
+  ///
+  /// The default: the face is the part the drawn hero loses most, and one more
+  /// small input costs 5.37 Neurons against about 64 to 110 for the picture.
+  faceAndDrawn,
+}
+
+/// What every page of one book is drawn from, resolved once per book.
+class _Look {
+  const _Look({
+    required this.gender,
+    required this.drawn,
+    required this.face,
+    required this.appearance,
+  });
+
+  final String gender;
+  final String drawn;
+  final String? face;
+  final String appearance;
+}
+
 /// Times one picture is asked for before the book is left for the parent.
 const cloudPictureAttempts = 3;
 
@@ -72,7 +100,11 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     required this.origin,
     required this.onPicture,
     this.retryDelay = const Duration(seconds: 2),
+    this.referenceMode = PageReferenceMode.faceAndDrawn,
   });
+
+  /// Which reference pictures accompany every page.
+  final PageReferenceMode referenceMode;
 
   /// Authenticated same-origin transport.
   final http.Client client;
@@ -144,36 +176,120 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     }
   }
 
-  /// A stable slot per profile. A new source photo replaces only this slot.
-  Future<String> _illustratedHero(
-    ChildProfile profile,
-    Map<String, String> input,
-    int run,
-  ) async {
-    final digest = Sha256();
-    final id = await digest.hash(utf8.encode(profile.id));
-    final key =
-        'hero-${id.bytes.take(24).map((b) => b.toRadixString(16).padLeft(2, '0')).join()}';
-    final source = await digest.hash(base64Decode(profile.photoBase64));
-    final version = 'v1-${input['gender']}-${base64Url.encode(source.bytes)}';
+  PersonReference _person(ChildProfile profile, String gender) {
+    return PersonReference(
+      id: profile.id,
+      photoBase64: profile.photoBase64,
+      gender: gender,
+      faceFrame: profile.faceFrame,
+      appearance: profile.appearance,
+    );
+  }
+
+  /// The hero request: the framed face large, plus the whole photo for the
+  /// outfit. Photo pixels leave the device only here, after consent.
+  Future<Map<String, Object>> _heroInput(PersonReference person) async {
+    final face = ReferenceImage(
+      role: ReferenceRole.face,
+      base64: await faceCropPng(person.photoBase64, person.faceFrame),
+    );
+    final whole = ReferenceImage(
+      role: ReferenceRole.photo,
+      base64: await resizedPortrait(person.photoBase64),
+    );
+    return <String, Object>{
+      'gender': person.gender,
+      if (person.appearance.isNotEmpty) 'appearance': person.appearance,
+      'references': <Object>[face.toJson(), whole.toJson()],
+    };
+  }
+
+  /// Draws the hero once, without storing it.
+  Future<Uint8List> _drawHero(PersonReference person, int run) async {
+    final image = await _post('hero', await _heroInput(person), run);
+    final png = await resizedPortrait(image['image'] as String);
+    if (run != _run) throw CloudFailure.cancelled;
+    return base64Decode(png);
+  }
+
+  /// A stable slot per person. A changed photo, frame, gender or wording
+  /// replaces only this slot, and an older hero is replaced once.
+  Future<String> _illustratedHero(PersonReference person, int run) async {
+    final key = await person.heroKey();
+    final version = await person.heroVersion();
     final cached = await store.read(key);
     if (cached != null && cached.eTag == version) {
       return base64Encode(cached.bytes);
     }
-    final image = await _post('hero', input, run);
-    final png = await resizedPortrait(image['image'] as String);
-    if (run != _run) throw CloudFailure.cancelled;
-    await _save(key, base64Decode(png), eTag: version);
-    return png;
+    final bytes = await _drawHero(person, run);
+    await _save(key, bytes, eTag: version);
+    return base64Encode(bytes);
   }
 
-  /// The hero picture every page of this child's books is drawn from.
-  Future<String> _reference(StoryRequest request, int run) async {
+  /// The hero the parent kept, or the one made automatically for the current
+  /// photo, words and frame; null when none matches them.
+  Future<Uint8List?> keptHero(ChildProfile profile) async {
+    final person = _person(profile, profile.gender.name);
+    final cached = await store.read(await person.heroKey());
+    if (cached == null || cached.eTag != await person.heroVersion()) {
+      return null;
+    }
+    return cached.bytes;
+  }
+
+  /// Draws another version of [profile]'s hero and keeps nothing.
+  ///
+  /// The candidate lives only in memory until [keepHero] is called.
+  Future<Uint8List> drawHeroCandidate(ChildProfile profile) async {
+    if (!profile.gender.isSpecified) throw CloudFailure.unavailable;
+    return _drawHero(_person(profile, profile.gender.name), _run);
+  }
+
+  /// Makes [bytes] the hero every book of [profile] is drawn from, until the
+  /// photo, the frame or the words change.
+  Future<void> keepHero(ChildProfile profile, Uint8List bytes) async {
+    final person = _person(profile, profile.gender.name);
+    await _save(
+      await person.heroKey(),
+      bytes,
+      eTag: await person.heroVersion(),
+    );
+  }
+
+  /// Asks the vision model for the visible features in the framed face.
+  ///
+  /// Returns plain words for the parent to correct before they are saved.
+  Future<String> describeAppearance(ChildProfile profile) async {
+    if (!profile.gender.isSpecified) throw CloudFailure.unavailable;
+    final result = await _post('appearance', <String, Object>{
+      'photo': await faceCropPng(profile.photoBase64, profile.faceFrame),
+      'gender': profile.gender.name,
+    }, _run);
+    final words = result['appearance'];
+    if (words is! String || words.trim().isEmpty) {
+      throw CloudFailure.unavailable;
+    }
+    return validChildAppearance(
+      words.length > maximumChildAppearanceLength
+          ? words.substring(0, maximumChildAppearanceLength)
+          : words,
+    );
+  }
+
+  /// The pictures every page of this child's books is drawn from.
+  Future<_Look> _reference(StoryRequest request, int run) async {
     final profile = profileFor(request.profileId);
-    return _illustratedHero(profile, {
-      'photo': await resizedPortrait(profile.photoBase64),
-      'gender': request.gender.name,
-    }, run);
+    final person = _person(profile, request.gender.name);
+    final drawn = await _illustratedHero(person, run);
+    final face = referenceMode == PageReferenceMode.faceAndDrawn
+        ? await faceCropPng(person.photoBase64, person.faceFrame)
+        : null;
+    return _Look(
+      gender: person.gender,
+      drawn: drawn,
+      face: face,
+      appearance: person.appearance,
+    );
   }
 
   /// Draws the picture for [key] from [scene] and keeps it on this device.
@@ -209,7 +325,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
 
   Future<void> _drawPage(
     StoryRequest request,
-    String reference,
+    _Look reference,
     String key,
     String scene,
     int run,
@@ -224,12 +340,20 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
 
   Future<Uint8List> _drawBytes(
     StoryRequest request,
-    String reference,
+    _Look reference,
     String scene,
     int run,
   ) async {
+    final references = allocateReferences(<List<ReferenceImage>>[
+      <ReferenceImage>[
+        if (reference.face != null)
+          ReferenceImage(role: ReferenceRole.face, base64: reference.face!),
+        ReferenceImage(role: ReferenceRole.drawn, base64: reference.drawn),
+      ],
+    ]);
     final input = <String, Object>{
-      'photo': reference,
+      'references': <Object>[for (final image in references) image.toJson()],
+      if (reference.appearance.isNotEmpty) 'appearance': reference.appearance,
       'gender': request.gender.name,
       'theme': request.theme,
       'filters': request.prompt.filters.map((f) => f.name).toList(),

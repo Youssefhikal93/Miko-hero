@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
@@ -106,7 +107,15 @@ class ChildProfileDraft {
     required this.photoBase64,
     required this.gender,
     this.nameSpellings = const <AppLanguage, String>{},
+    this.faceFrame,
+    this.appearance = '',
   });
+
+  /// The square the parent framed around the face, or null for none.
+  final FaceFrame? faceFrame;
+
+  /// The child's visible features in words, as the parent confirmed them.
+  final String appearance;
 
   /// Child name inserted into stories.
   final String name;
@@ -148,7 +157,18 @@ class ChildProfile {
     this.readingSettings = const ChildReadingSettings(),
     this.bookmarks = const <String, int>{},
     this.finishedStoryIds = const <String>[],
+    this.faceFrame,
+    this.appearance = '',
   });
+
+  /// The square the parent framed around the face, absent on profiles saved
+  /// before framing existed (their photo is then cut automatically).
+  final FaceFrame? faceFrame;
+
+  /// The child's visible features in words (hair, eyes, skin tone, glasses,
+  /// head covering, freckles), confirmed by the parent and repeated in every
+  /// picture request. Empty when none were written.
+  final String appearance;
 
   /// Stable local identity used to associate stories with this child.
   final String id;
@@ -270,6 +290,8 @@ class ChildProfile {
         },
       if (birth != null) 'birthDate': formatChildBirthDate(birth),
       'photoBase64': photoBase64,
+      if (faceFrame != null) 'faceFrame': faceFrame!.toJson(),
+      if (appearance.isNotEmpty) 'appearance': appearance,
       'gender': gender.name,
       'themeColorValue': themeColorValue,
       'hasCustomThemeColor': hasCustomThemeColor,
@@ -317,6 +339,17 @@ class ChildProfile {
     return _copy(
       themeColorValue: selectedColorValue,
       hasCustomThemeColor: true,
+    );
+  }
+
+  /// Saves how the face is framed and how the hero looks in words.
+  ///
+  /// A null [frame] means "none", and the words are trimmed and bounded.
+  ChildProfile withHeroLook({FaceFrame? frame, required String appearance}) {
+    return _copy(
+      faceFrame: frame,
+      replaceFaceFrame: true,
+      appearance: validChildAppearance(appearance),
     );
   }
 
@@ -381,6 +414,9 @@ class ChildProfile {
   /// Centralized so a newly stored field can never be dropped by a
   /// single-purpose transformation such as [withThemeColor].
   ChildProfile _copy({
+    FaceFrame? faceFrame,
+    bool replaceFaceFrame = false,
+    String? appearance,
     ChildGender? gender,
     int? themeColorValue,
     bool? hasCustomThemeColor,
@@ -398,6 +434,8 @@ class ChildProfile {
       birthDate: birthDate,
       nameSpellings: nameSpellings ?? this.nameSpellings,
       photoBase64: photoBase64,
+      faceFrame: replaceFaceFrame ? faceFrame : this.faceFrame,
+      appearance: appearance ?? this.appearance,
       gender: gender ?? this.gender,
       themeColorValue: themeColorValue ?? this.themeColorValue,
       hasCustomThemeColor: hasCustomThemeColor ?? this.hasCustomThemeColor,
@@ -449,6 +487,7 @@ ChildProfile _validatedProfile({
   if (!isValidChildAge(age) || photoBase64 is! String) {
     throw const FormatException('Malformed child profile.');
   }
+  final storedAppearance = json['appearance'];
   final photoBytes = base64Decode(photoBase64);
   if (photoBytes.isEmpty || photoBytes.length > maximumReferencePhotoBytes) {
     throw const FormatException('Malformed child profile photo.');
@@ -460,6 +499,10 @@ ChildProfile _validatedProfile({
     birthDate: birthDate,
     nameSpellings: nameSpellings,
     photoBase64: photoBase64,
+    faceFrame: FaceFrame.tryParse(json['faceFrame']),
+    appearance: storedAppearance is String
+        ? _lenientAppearance(storedAppearance)
+        : '',
     gender: gender,
     themeColorValue: theme.colorValue,
     hasCustomThemeColor: theme.isCustom,
@@ -635,4 +678,24 @@ ChildGender _decodedGender(
   } on ArgumentError {
     throw const FormatException('Unsupported child profile gender.');
   }
+}
+
+/// Longest appearance text a profile keeps and the Worker will repeat.
+const maximumChildAppearanceLength = 240;
+
+/// Trims [words] and refuses text longer than [maximumChildAppearanceLength].
+String validChildAppearance(String words) {
+  final trimmed = words.trim();
+  if (trimmed.length > maximumChildAppearanceLength) {
+    throw const FormatException('Malformed child appearance.');
+  }
+  return trimmed;
+}
+
+/// Reads a stored appearance without ever failing a profile over it.
+String _lenientAppearance(String stored) {
+  final trimmed = stored.trim();
+  return trimmed.length > maximumChildAppearanceLength
+      ? trimmed.substring(0, maximumChildAppearanceLength)
+      : trimmed;
 }

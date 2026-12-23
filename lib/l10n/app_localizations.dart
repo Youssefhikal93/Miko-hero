@@ -3915,7 +3915,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudNotice.
   ///
   /// In en, this message translates to:
-  /// **'Cloudflare AI receives a resized photo, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.'**
+  /// **'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.'**
   String get cloudNotice;
 
   /// No description provided for @cloudAccept.
@@ -4161,7 +4161,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroReuse.
   ///
   /// In en, this message translates to:
-  /// **'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A new photo creates a new hero on the next story.'**
+  /// **'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A close-up of the face and a short description of how the hero looks go with every picture. A new photo creates a new hero on the next story.'**
   String get heroReuse;
 
   /// No description provided for @nameSpellingsBodyUnnamed.
@@ -4277,6 +4277,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The picture could not be drawn. The current picture was kept.'**
   String get picturesFailed;
+
+  /// No description provided for @faceFramerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame the face'**
+  String get faceFramerTitle;
+
+  /// No description provided for @faceFramerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag and pinch until the face fills the square.'**
+  String get faceFramerHint;
+
+  /// No description provided for @faceTipOnePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one person in the photo.'**
+  String get faceTipOnePerson;
+
+  /// No description provided for @faceTipFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Facing the camera, in good light.'**
+  String get faceTipFacing;
+
+  /// No description provided for @faceTipNoCovering.
+  ///
+  /// In en, this message translates to:
+  /// **'No hat or sunglasses.'**
+  String get faceTipNoCovering;
+
+  /// No description provided for @faceFramerUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this frame'**
+  String get faceFramerUse;
+
+  /// No description provided for @frameFaceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame the face'**
+  String get frameFaceButton;
+
+  /// No description provided for @heroLookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How the hero looks'**
+  String get heroLookTitle;
+
+  /// No description provided for @heroLookOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the hero'**
+  String get heroLookOpen;
+
+  /// No description provided for @heroLookSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the profile first, then check the hero.'**
+  String get heroLookSaveFirst;
+
+  /// No description provided for @heroLookPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get heroLookPhoto;
+
+  /// No description provided for @heroLookHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Hero'**
+  String get heroLookHero;
+
+  /// No description provided for @heroLookNoHero.
+  ///
+  /// In en, this message translates to:
+  /// **'No hero drawn yet. The first book draws one, or draw it now.'**
+  String get heroLookNoHero;
+
+  /// No description provided for @heroLookWordsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What can be seen: hair, eyes, skin, glasses'**
+  String get heroLookWordsLabel;
+
+  /// No description provided for @heroLookReadPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the photo'**
+  String get heroLookReadPhoto;
+
+  /// No description provided for @heroLookSaveWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the words'**
+  String get heroLookSaveWords;
+
+  /// No description provided for @heroLookWordsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Words saved. The next hero uses them.'**
+  String get heroLookWordsSaved;
+
+  /// No description provided for @heroLookDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the words and correct them if needed, then save.'**
+  String get heroLookDescribed;
+
+  /// No description provided for @heroLookDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the hero'**
+  String get heroLookDraw;
+
+  /// No description provided for @heroLookAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another version'**
+  String get heroLookAnother;
+
+  /// No description provided for @heroLookDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the hero. This can take a minute.'**
+  String get heroLookDrawing;
+
+  /// No description provided for @heroLookKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept. Every book uses this hero until the photo or words change.'**
+  String get heroLookKept;
 
   /// No description provided for @picturesStopped.
   ///

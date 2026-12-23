@@ -2225,7 +2225,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'يتلقى Cloudflare AI صورة مصغرة والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يُضاف الاسم محليًا. تجنب التفاصيل الخاصة. تُحفظ الكتب في هذا المتصفح.';
+      'يتلقى Cloudflare AI صورة مصغرة ولقطة قريبة للوجه ووصفًا قصيرًا لشكل البطل والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يُضاف الاسم محليًا. تجنب التفاصيل الخاصة. تُحفظ الكتب في هذا المتصفح.';
 
   @override
   String get cloudAccept => 'السماح لهذا الكتاب';
@@ -2379,7 +2379,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'تُستخدم صورة البطل لكتابة القصة وإنشاء شخصية مرسومة تُحفظ في هذا المتصفح وتُستخدم في كل رسمة. عند تغيير الصورة تتجدد الشخصية في القصة التالية.';
+      'تُستخدم صورة البطل لكتابة القصة وإنشاء شخصية مرسومة تُحفظ في هذا المتصفح وتُستخدم في كل رسمة، ويُرسل معها في كل صورة وجه البطل مقرّبًا ووصف قصير لشكله. عند تغيير الصورة تتجدد الشخصية في القصة التالية.';
 
   @override
   String get nameSpellingsBodyUnnamed =>
@@ -2466,6 +2466,74 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get picturesFailed => 'تعذّر رسم الصورة. بقيت الصورة الحالية.';
+
+  @override
+  String get faceFramerTitle => 'تحديد الوجه';
+
+  @override
+  String get faceFramerHint => 'اسحب وقرّب حتى يملأ الوجه المربع.';
+
+  @override
+  String get faceTipOnePerson => 'شخص واحد فقط في الصورة.';
+
+  @override
+  String get faceTipFacing => 'ينظر إلى الكاميرا وفي إضاءة جيدة.';
+
+  @override
+  String get faceTipNoCovering => 'بلا قبعة أو نظارة شمسية.';
+
+  @override
+  String get faceFramerUse => 'استخدم هذا الإطار';
+
+  @override
+  String get frameFaceButton => 'حدّد الوجه';
+
+  @override
+  String get heroLookTitle => 'شكل البطل';
+
+  @override
+  String get heroLookOpen => 'راجع البطل';
+
+  @override
+  String get heroLookSaveFirst => 'احفظ الملف أولًا ثم راجع البطل.';
+
+  @override
+  String get heroLookPhoto => 'الصورة';
+
+  @override
+  String get heroLookHero => 'البطل';
+
+  @override
+  String get heroLookNoHero =>
+      'لم يُرسم بطل بعد. أول كتاب يرسمه، أو ارسمه الآن.';
+
+  @override
+  String get heroLookWordsLabel => 'ما يظهر: الشعر والعينان والبشرة والنظارة';
+
+  @override
+  String get heroLookReadPhoto => 'اقرأ من الصورة';
+
+  @override
+  String get heroLookSaveWords => 'احفظ الكلمات';
+
+  @override
+  String get heroLookWordsSaved => 'حُفظت الكلمات. سيستخدمها البطل التالي.';
+
+  @override
+  String get heroLookDescribed => 'راجع الكلمات وصحّحها عند الحاجة ثم احفظ.';
+
+  @override
+  String get heroLookDraw => 'ارسم البطل';
+
+  @override
+  String get heroLookAnother => 'نسخة أخرى';
+
+  @override
+  String get heroLookDrawing => 'جارٍ رسم البطل. قد يستغرق دقيقة.';
+
+  @override
+  String get heroLookKept =>
+      'تم الحفظ. تستخدم كل الكتب هذا البطل حتى تتغير الصورة أو الكلمات.';
 
   @override
   String get picturesStopped => 'تم الإيقاف. لم يتغير شيء.';

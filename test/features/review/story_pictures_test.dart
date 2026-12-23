@@ -328,7 +328,12 @@ class _Server {
   Future<http.Response> handle(http.Request request) async {
     final payload = jsonDecode(request.body) as Map<String, Object?>;
     if (request.url.path == '/api/hero') {
-      return http.Response(jsonEncode({'image': payload['photo']}), 200);
+      final references = (payload['references'] as List)
+          .cast<Map<String, Object?>>();
+      return http.Response(
+        jsonEncode({'image': references.first['image']}),
+        200,
+      );
     }
     pictureCalls.add(payload['scene']! as String);
     if (hold != null) {

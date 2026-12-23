@@ -2254,7 +2254,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI får ett förminskat foto, ålder, kön, idéer, önskemål och ämnen att undvika. Namnet läggs till lokalt. Undvik privata detaljer. Böckerna sparas i webbläsaren.';
+      'Cloudflare AI får ett förminskat foto, ett närbildsfoto av ansiktet, en kort beskrivning av hur hjälten ser ut, ålder, kön, idéer, önskemål och ämnen att undvika. Namnet läggs till lokalt. Undvik privata detaljer. Böckerna sparas i webbläsaren.';
 
   @override
   String get cloudAccept => 'Tillåt för denna bok';
@@ -2401,7 +2401,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'Fotot används för att skriva sagan och skapa en tecknad hjälte. Figuren sparas i webbläsaren och används för varje bild. Ett nytt foto skapar en ny figur i nästa saga.';
+      'Fotot används för att skriva sagan och skapa en tecknad hjälte. Figuren sparas i webbläsaren och används för varje bild, tillsammans med en närbild av ansiktet och en kort beskrivning av utseendet. Ett nytt foto skapar en ny figur i nästa saga.';
 
   @override
   String get nameSpellingsBodyUnnamed =>
@@ -2484,6 +2484,76 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get picturesFailed =>
       'Bilden kunde inte ritas. Den nuvarande bilden behölls.';
+
+  @override
+  String get faceFramerTitle => 'Rama in ansiktet';
+
+  @override
+  String get faceFramerHint => 'Dra och zooma tills ansiktet fyller rutan.';
+
+  @override
+  String get faceTipOnePerson => 'Bara en person på fotot.';
+
+  @override
+  String get faceTipFacing => 'Vänd mot kameran, i bra ljus.';
+
+  @override
+  String get faceTipNoCovering => 'Ingen hatt eller solglasögon.';
+
+  @override
+  String get faceFramerUse => 'Använd rutan';
+
+  @override
+  String get frameFaceButton => 'Rama in ansiktet';
+
+  @override
+  String get heroLookTitle => 'Hur hjälten ser ut';
+
+  @override
+  String get heroLookOpen => 'Granska hjälten';
+
+  @override
+  String get heroLookSaveFirst =>
+      'Spara profilen först och granska sedan hjälten.';
+
+  @override
+  String get heroLookPhoto => 'Foto';
+
+  @override
+  String get heroLookHero => 'Hjälte';
+
+  @override
+  String get heroLookNoHero =>
+      'Ingen hjälte ritad än. Första boken ritar en, eller rita den nu.';
+
+  @override
+  String get heroLookWordsLabel => 'Vad syns: hår, ögon, hud, glasögon';
+
+  @override
+  String get heroLookReadPhoto => 'Läs från fotot';
+
+  @override
+  String get heroLookSaveWords => 'Spara orden';
+
+  @override
+  String get heroLookWordsSaved => 'Orden sparades. Nästa hjälte använder dem.';
+
+  @override
+  String get heroLookDescribed =>
+      'Kontrollera orden, ändra vid behov och spara.';
+
+  @override
+  String get heroLookDraw => 'Rita hjälten';
+
+  @override
+  String get heroLookAnother => 'En annan version';
+
+  @override
+  String get heroLookDrawing => 'Ritar hjälten. Det kan ta en minut.';
+
+  @override
+  String get heroLookKept =>
+      'Sparad. Alla böcker använder den här hjälten tills fotot eller orden ändras.';
 
   @override
   String get picturesStopped => 'Stoppad. Inget ändrades.';
