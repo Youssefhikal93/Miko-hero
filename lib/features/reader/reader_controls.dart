@@ -157,7 +157,7 @@ class ReaderTopRow extends StatelessWidget {
               tooltip: text.close,
               iconSize: 28,
               color: AppTheme.light,
-              icon: const Icon(AppIcons.close),
+              icon: Icon(AppIcons.close, semanticLabel: text.close),
             ),
             IconButton(
               onPressed: onBedtime,
@@ -344,11 +344,16 @@ class ReaderControls extends StatelessWidget {
   Widget _progressRow(BuildContext context, AppLocalizations text) {
     return Row(
       children: <Widget>[
-        Text(
-          text.pageProgress(status.pageIndex + 1, status.pageCount),
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: AppTheme.light),
+        // At large text the words may shrink to share the row with the path.
+        Flexible(
+          child: Text(
+            text.pageProgress(status.pageIndex + 1, status.pageCount),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: AppTheme.light),
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(

@@ -26,6 +26,7 @@ Future<int?> showReaderPagePicker(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
+    sheetAnimationStyle: _stillWhenAsked(context),
     builder: (context) => _PagePicker(story: story, currentIndex: currentIndex),
   );
 }
@@ -34,8 +35,16 @@ Future<int?> showReaderPagePicker(
 Future<void> showPictureZoom(BuildContext context, Uint8List bytes) {
   return showDialog<void>(
     context: context,
+    animationStyle: _stillWhenAsked(context),
     builder: (context) => _PictureZoom(bytes: bytes),
   );
+}
+
+/// No slide or fade for a child whose device asks for reduced motion.
+AnimationStyle? _stillWhenAsked(BuildContext context) {
+  return MediaQuery.disableAnimationsOf(context)
+      ? AnimationStyle.noAnimation
+      : null;
 }
 
 /// Grid of page thumbnails, the open page ringed in the accent.
