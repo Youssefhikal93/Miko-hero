@@ -377,6 +377,87 @@ class AppLocalizationsEn extends AppLocalizations {
       'No compatible voice is installed for this language.';
 
   @override
+  String get narrationRecordTitle => 'Record your voice';
+
+  @override
+  String get narrationRecordIntro =>
+      'Read each page aloud. Recordings stay on this device. They are never uploaded, printed in the PDF or saved in a story file.';
+
+  @override
+  String narrationRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages recorded',
+      one: '1 page recorded',
+      zero: 'No pages recorded yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String narrationRecordingNow(int seconds) {
+    return 'Recording... $seconds s';
+  }
+
+  @override
+  String get narrationRecordReview => 'Listen, then keep it or try again.';
+
+  @override
+  String get narrationRecordOutdated =>
+      'The page words changed. Record it again.';
+
+  @override
+  String get narrationRecordSaved => 'Recorded. Your voice reads this page.';
+
+  @override
+  String get narrationRecordNone =>
+      'No recording. The device voice reads this page.';
+
+  @override
+  String get narrationRecordStart => 'Record';
+
+  @override
+  String get narrationRecordReplace => 'Record again';
+
+  @override
+  String get narrationRecordStop => 'Stop';
+
+  @override
+  String get narrationRecordKeep => 'Keep';
+
+  @override
+  String get narrationRecordListen => 'Listen';
+
+  @override
+  String get narrationRecordRetry => 'Try again';
+
+  @override
+  String get narrationRecordDelete => 'Delete recording';
+
+  @override
+  String get narrationRecordDenied =>
+      'The microphone is blocked. Allow it in the browser settings, then try again.';
+
+  @override
+  String get narrationRecordNoMic => 'No microphone was found on this device.';
+
+  @override
+  String get narrationRecordUnsupported =>
+      'This browser cannot record here. Open the app in Safari, Chrome or Firefox over a secure link.';
+
+  @override
+  String get narrationRecordFailed =>
+      'The recording did not work. Please try again.';
+
+  @override
+  String get narrationRecordSaveFailed =>
+      'The recording could not be saved on this device.';
+
+  @override
+  String get narrationRecordEntry => 'Record your voice';
+
+  @override
   String get settingsTitle => 'Settings and privacy';
 
   @override

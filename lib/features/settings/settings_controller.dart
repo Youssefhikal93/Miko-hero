@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
+import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 
@@ -26,6 +27,11 @@ class SettingsController {
   Future<void> clearFamilyData() async {
     await _ref.read(libraryTransactionProvider).clearFamilyData();
     if (cloudBooks) await _ref.read(illustrationStoreProvider).clear();
+    try {
+      await _ref.read(narrationClipStoreProvider).clear();
+    } on Exception {
+      // Recordings belong to deleted stories and are never played again.
+    }
     _ref.invalidate(generationQueueControllerProvider);
   }
 }

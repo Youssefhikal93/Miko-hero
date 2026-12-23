@@ -29,11 +29,13 @@ import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'in_memory_illustration_store.dart';
+import 'narration_clip_fakes.dart';
 
 /// A one-pixel PNG: the smallest reference photo a profile can really carry.
 ///
@@ -236,6 +238,9 @@ Future<void> pumpApp(
         ),
         illustrationStoreProvider.overrideWithValue(
           illustrationStore ?? InMemoryIllustrationStore(),
+        ),
+        narrationClipStoreProvider.overrideWithValue(
+          InMemoryNarrationClipStore(),
         ),
         ...overrides,
       ],

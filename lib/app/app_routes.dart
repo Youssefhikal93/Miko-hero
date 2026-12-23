@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:miko_hero/features/home/home_page.dart';
 import 'package:miko_hero/features/kingdom/my_kingdom_page.dart';
 import 'package:miko_hero/features/library/story_library_page.dart';
+import 'package:miko_hero/features/narration_recording/narration_recording_page.dart';
 import 'package:miko_hero/features/profile/profile_page.dart';
 import 'package:miko_hero/features/reader/story_reader_page.dart';
 import 'package:miko_hero/features/review/story_review_page.dart';
@@ -209,6 +210,16 @@ final List<AppRoute> appRoutes = <AppRoute>[
     builder: (context, state) {
       return ParentAccessGate(
         child: StoryReviewPage(storyId: state.pathParameters['storyId']!),
+      );
+    },
+  ),
+  AppRoute(
+    path: '/narration/:storyId',
+    builder: (context, state) {
+      return ParentAccessGate(
+        child: NarrationRecordingPage(
+          storyId: state.pathParameters['storyId']!,
+        ),
       );
     },
   ),

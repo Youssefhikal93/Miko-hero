@@ -8,6 +8,7 @@ import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
+import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
@@ -84,10 +85,23 @@ class StoryController {
           stories.where((story) => story.id != storyId).toList(growable: false),
     );
     await _ref.read(profileControllerProvider).forgetFinishedStory(storyId);
+    await _forgetNarration(storyId);
     if (book != null && BridgeStoryProvenance.isCloud(book)) {
       await _ref
           .read(illustrationStoreProvider)
           .removeForStory(BridgeStoryProvenance.illustrationIdsOf(book));
+    }
+  }
+
+  /// Deletes the parent's recordings of a story that no longer exists.
+  ///
+  /// A recording store that cannot be reached must not keep a story alive, so
+  /// a failure here is deliberately not reported.
+  Future<void> _forgetNarration(String storyId) async {
+    try {
+      await _ref.read(narrationClipStoreProvider).removeForStory(storyId);
+    } on Exception {
+      // Recordings of a deleted story are never played; they are only bytes.
     }
   }
 
