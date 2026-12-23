@@ -275,6 +275,8 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'language': request.presentation.language.code,
       'count': count,
       'textAmount': request.presentation.textAmount.name,
+      if (request.presentation.mood != null)
+        'mood': request.presentation.mood!.name,
       'theme': request.theme,
       'moral': request.moral,
       'favorites': preferences.favoriteThings,

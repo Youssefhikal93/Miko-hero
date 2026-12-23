@@ -237,6 +237,29 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get storyMood => 'Dareenka';
+
+  @override
+  String get moodCalm => 'Degan';
+
+  @override
+  String get moodCheerful => 'Farxad leh';
+
+  @override
+  String get moodAdventurous => 'Sixir leh';
+
+  @override
+  String readingMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Qiyaastii $count daqiiqo oo akhris ah',
+      one: 'Qiyaastii hal daqiiqo oo akhris ah',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lookAndLanguage => 'Muuqaalka iyo luqadda';
 
   @override

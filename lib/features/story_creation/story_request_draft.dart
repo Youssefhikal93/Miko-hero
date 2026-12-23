@@ -1,6 +1,7 @@
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_pacing.dart';
 
 /// The one thing a story request is still waiting for.
 ///
@@ -52,6 +53,7 @@ class StoryRequestDraft {
     this.moral = '',
     this.length = StoryLength.short,
     this.textAmount = StoryTextAmount.some,
+    this.mood,
     this.style = IllustrationStyle.pictureBook,
     this.isGenerating = false,
     this.isSavingHero = false,
@@ -82,6 +84,9 @@ class StoryRequestDraft {
   /// How much text the parent wants on each page.
   final StoryTextAmount textAmount;
 
+  /// Feeling the parent chose, or null to let the writer decide.
+  final StoryMood? mood;
+
   /// Illustration direction the parent chose.
   final IllustrationStyle style;
 
@@ -103,6 +108,8 @@ class StoryRequestDraft {
       gender: specified ? chosen.gender : null,
       clearGender: !specified,
       language: chosen.storyPreferences.defaultLanguage,
+      // The amount of text that suits this child's age, still changeable.
+      textAmount: StoryPacing.recommendedTextAmount(chosen.age),
     );
   }
 
@@ -143,6 +150,19 @@ class StoryRequestDraft {
   /// Records how much text each page should carry.
   StoryRequestDraft withTextAmount(StoryTextAmount chosen) =>
       _copy(textAmount: chosen);
+
+  /// Records the chosen mood; choosing the same one again gives it up.
+  StoryRequestDraft withMood(StoryMood chosen) =>
+      _copy(mood: chosen, clearMood: mood == chosen);
+
+  /// Minutes the book would take to read aloud, or null before a hero is chosen.
+  int? get readingMinutes => hero == null
+      ? null
+      : StoryPacing.readingMinutes(
+          age: hero!.age,
+          length: length,
+          amount: textAmount,
+        );
 
   /// Records the chosen illustration direction.
   StoryRequestDraft withStyle(IllustrationStyle chosen) => _copy(style: chosen);
@@ -217,6 +237,7 @@ class StoryRequestDraft {
         language: language,
         length: length,
         textAmount: textAmount,
+        mood: mood,
         style: style,
       ),
     );
@@ -235,6 +256,8 @@ class StoryRequestDraft {
     AppLanguage? language,
     StoryLength? length,
     StoryTextAmount? textAmount,
+    StoryMood? mood,
+    bool clearMood = false,
     IllustrationStyle? style,
     bool? isGenerating,
     bool? isSavingHero,
@@ -247,6 +270,7 @@ class StoryRequestDraft {
       language: language ?? this.language,
       length: length ?? this.length,
       textAmount: textAmount ?? this.textAmount,
+      mood: clearMood ? null : (mood ?? this.mood),
       style: style ?? this.style,
       isGenerating: isGenerating ?? this.isGenerating,
       isSavingHero: isSavingHero ?? this.isSavingHero,

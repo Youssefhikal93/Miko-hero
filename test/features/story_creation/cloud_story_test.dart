@@ -37,6 +37,7 @@ void main() {
           calls.add(payload['photo']! as String);
           if (request.url.path == '/api/story') {
             expect(payload['textAmount'], 'some');
+            expect(payload.containsKey('mood'), isFalse);
             return http.Response(
               jsonEncode({
                 'title': 'HERO sings',

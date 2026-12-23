@@ -44,6 +44,18 @@ enum StoryTextAmount {
   final int maximumSentences;
 }
 
+/// The feeling a parent can ask a story to carry; absent leaves it to the writer.
+enum StoryMood {
+  /// Slow, soft and reassuring.
+  calm,
+
+  /// Warm, bright and playful.
+  cheerful,
+
+  /// Curious and brave, with a gentle thrill.
+  adventurous,
+}
+
 /// Illustration directions understood by the future ComfyUI adapter.
 enum IllustrationStyle {
   /// Gentle, rounded children's picture-book art.
@@ -79,6 +91,7 @@ class StoryPresentation {
     required this.length,
     required this.style,
     this.textAmount = StoryTextAmount.some,
+    this.mood,
   });
 
   /// Language used for every page of story text.
@@ -90,6 +103,9 @@ class StoryPresentation {
   /// How much prose each of those pages carries.
   final StoryTextAmount textAmount;
 
+  /// Feeling the parent asked for, or null to let the writer decide.
+  final StoryMood? mood;
+
   /// Illustration direction for the future image pipeline.
   final IllustrationStyle style;
 
@@ -100,6 +116,7 @@ class StoryPresentation {
       'length': length.name,
       'textAmount': textAmount.name,
       'style': style.name,
+      if (mood != null) 'mood': mood!.name,
     };
   }
 
@@ -122,6 +139,8 @@ class StoryPresentation {
         length: StoryLength.values.byName(length),
         style: IllustrationStyle.values.byName(style),
         textAmount: StoryTextAmount.values.byName(textAmount),
+        // Requests saved before the choice existed carry none.
+        mood: StoryMood.values.asNameMap()[json['mood']],
       );
     } on ArgumentError {
       throw const FormatException('Unsupported story presentation value.');
