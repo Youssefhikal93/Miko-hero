@@ -446,7 +446,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
 
   /// Opens the hero's saved prose size without closing the book.
   ///
-  /// The choice is the same reading comfort My Kingdom edits, so a size picked
+  /// The choice is the same reading comfort Settings edits, so a size picked
   /// mid-story is the size this child keeps in every later book.
   Future<void> _changeTextSize(ChildProfile profile) async {
     final settings = profile.readingSettings;

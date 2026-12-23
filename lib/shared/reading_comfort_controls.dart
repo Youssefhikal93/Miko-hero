@@ -7,11 +7,9 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 
 /// Reader text size and easy-reading font controls for one child.
 ///
-/// Lives here rather than inside one screen because two surfaces ask the same
-/// question: My Kingdom, beside the story preferences of the child a parent is
-/// already looking at, and the Reading page in Settings, once per child. Both
-/// write through the same profile command, so a size chosen in either place is
-/// the same saved value.
+/// Shown on the Reading page in Settings for the child a parent has picked. The
+/// reader's own text-size dialog writes through the same profile command, so a
+/// size chosen in either place is the same saved value.
 ///
 /// The values only change how existing prose is displayed and never reach a
 /// generator, which is why they are stored apart from story preferences.

@@ -2212,11 +2212,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsSafetyBody =>
-      'Föräldra-PIN och ämnena berättelserna håller sig borta från.';
-
-  @override
-  String get settingsSafetyTopicsBody =>
-      'Väljs för varje barn i Mitt kungarike.';
+      'Föräldra-PIN samt varje barns berättelsespråk, idéer och ämnen att undvika.';
 
   @override
   String get settingsDataTitle => 'Dina data';

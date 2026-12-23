@@ -3837,14 +3837,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSafetyBody.
   ///
   /// In en, this message translates to:
-  /// **'The parent PIN and the topics stories stay away from.'**
+  /// **'The parent PIN, and each child\'s story language, ideas and topics to avoid.'**
   String get settingsSafetyBody;
-
-  /// No description provided for @settingsSafetyTopicsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Chosen for each child in My Kingdom.'**
-  String get settingsSafetyTopicsBody;
 
   /// No description provided for @settingsDataTitle.
   ///

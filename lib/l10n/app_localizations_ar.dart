@@ -2188,10 +2188,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSafetyBody =>
-      'رمز PIN للوالدين والمواضيع التي تتجنبها القصص.';
-
-  @override
-  String get settingsSafetyTopicsBody => 'تُختار لكل طفل في مملكتي.';
+      'رمز PIN للوالدين، ولغة القصص وأفكارها والمواضيع التي يجب تجنبها لكل طفل.';
 
   @override
   String get settingsDataTitle => 'بياناتك';

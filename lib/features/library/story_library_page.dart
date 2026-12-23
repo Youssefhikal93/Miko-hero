@@ -6,7 +6,6 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_state.dart';
-import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/library/shelf_view.dart';
@@ -21,10 +20,9 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/accent_choice_chip.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
+import 'package:miko_hero/shared/child_picker.dart';
 import 'package:miko_hero/shared/duo_icon.dart';
 import 'package:miko_hero/shared/empty_state.dart';
-import 'package:miko_hero/shared/hero_face.dart';
-import 'package:miko_hero/shared/hero_label.dart';
 import 'package:miko_hero/shared/new_story_button.dart';
 import 'package:miko_hero/shared/parent_gated_action.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
@@ -137,7 +135,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
               const SizedBox(height: 16),
               if (profile != null) ...<Widget>[
                 _FilterChips(
-                  picker: _ChildPicker(
+                  picker: ChildPicker(
                     profiles: widget.state.profiles,
                     selected: profile,
                     onSelected: (profileId) =>
@@ -299,93 +297,6 @@ class _TitleSearchField extends StatelessWidget {
                 },
               ),
       ),
-    );
-  }
-}
-
-/// Whose shelf this is: one pill with the child's face and name.
-///
-/// With brothers and sisters it opens a list of them; an only child's pill
-/// simply says whose books these are.
-class _ChildPicker extends StatelessWidget {
-  /// Creates the pill for [selected] over the whole family.
-  const _ChildPicker({
-    required this.profiles,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final List<ChildProfile> profiles;
-  final ChildProfile selected;
-  final ValueChanged<String> onSelected;
-
-  @override
-  /// Lights the pill in the shown child's colour, whoever is reading.
-  Widget build(BuildContext context) {
-    final accent = Color(selected.themeColorValue);
-    final hasSiblings = profiles.length > 1;
-    final pill = Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 16, 5),
-      decoration: ShapeDecoration(
-        color: accent.withValues(alpha: 0.18),
-        shape: StadiumBorder(side: BorderSide(color: accent, width: 2)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _face(selected, 38),
-          const SizedBox(width: 10),
-          Flexible(child: _name(context, selected)),
-          if (hasSiblings) ...<Widget>[
-            const SizedBox(width: 4),
-            Icon(AppIcons.dropdownClosed, color: accent),
-          ],
-        ],
-      ),
-    );
-    if (!hasSiblings) return pill;
-    return PopupMenuButton<String>(
-      key: const ValueKey<String>('shelf-child-picker'),
-      tooltip: AppLocalizations.of(context).chooseHero,
-      borderRadius: BorderRadius.circular(999),
-      position: PopupMenuPosition.under,
-      initialValue: selected.id,
-      onSelected: onSelected,
-      itemBuilder: (context) => <PopupMenuEntry<String>>[
-        for (final profile in profiles)
-          PopupMenuItem<String>(
-            key: ValueKey<String>('shelf-child-${profile.id}'),
-            value: profile.id,
-            height: 56,
-            child: Row(
-              children: <Widget>[
-                _face(profile, 38),
-                const SizedBox(width: 12),
-                Expanded(child: _name(context, profile)),
-              ],
-            ),
-          ),
-      ],
-      child: pill,
-    );
-  }
-
-  Widget _face(ChildProfile profile, double size) {
-    final accent = Color(profile.themeColorValue);
-    return HeroFace(
-      profile: profile,
-      size: size,
-      accent: accent,
-      background: accent.withValues(alpha: 0.22),
-    );
-  }
-
-  Widget _name(BuildContext context, ChildProfile profile) {
-    return Text(
-      context.heroDisplayLabel(profile),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.titleMedium,
     );
   }
 }

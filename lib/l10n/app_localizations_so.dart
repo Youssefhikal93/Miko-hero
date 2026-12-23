@@ -2210,11 +2210,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get settingsSafetyBody =>
-      'PIN-ka waalidka iyo mawduucyada sheekooyinku ka fogaadaan.';
-
-  @override
-  String get settingsSafetyTopicsBody =>
-      'Ilmo kasta waxaa loogu doortaa Boqortooyadayda.';
+      'PIN-ka waalidka, iyo luqadda sheekooyinka, fikradaha iyo mawduucyada laga fogaado ee ilmo kasta.';
 
   @override
   String get settingsDataTitle => 'Xogtaada';
