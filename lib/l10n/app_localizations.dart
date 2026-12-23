@@ -1752,6 +1752,126 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{One page may need a new picture.} other{{count} pages may need new pictures.}}'**
   String reviewPicturesMayNotFit(int count);
 
+  /// No description provided for @rewriteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite a page'**
+  String get rewriteButton;
+
+  /// No description provided for @rewriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite a page'**
+  String get rewriteTitle;
+
+  /// No description provided for @rewriteChoosePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Which page should be written again?'**
+  String get rewriteChoosePage;
+
+  /// No description provided for @rewriteEndingPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}, the ending'**
+  String rewriteEndingPage(int number);
+
+  /// No description provided for @rewriteShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter'**
+  String get rewriteShorter;
+
+  /// No description provided for @rewriteSimpler.
+  ///
+  /// In en, this message translates to:
+  /// **'Simpler'**
+  String get rewriteSimpler;
+
+  /// No description provided for @rewriteFunnier.
+  ///
+  /// In en, this message translates to:
+  /// **'Funnier'**
+  String get rewriteFunnier;
+
+  /// No description provided for @rewriteOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'My own words'**
+  String get rewriteOwn;
+
+  /// No description provided for @rewriteOwnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get rewriteOwnLabel;
+
+  /// No description provided for @rewriteGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite this page'**
+  String get rewriteGo;
+
+  /// No description provided for @rewriteOtherPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another page'**
+  String get rewriteOtherPage;
+
+  /// No description provided for @rewriteWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the page. This can take a minute.'**
+  String get rewriteWorking;
+
+  /// No description provided for @rewriteCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get rewriteCurrent;
+
+  /// No description provided for @rewriteNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get rewriteNew;
+
+  /// No description provided for @rewriteKeepNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the new words'**
+  String get rewriteKeepNew;
+
+  /// No description provided for @rewriteKeepCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the words I have'**
+  String get rewriteKeepCurrent;
+
+  /// No description provided for @rewriteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The page was changed. The earlier version is under Earlier versions.'**
+  String get rewriteSaved;
+
+  /// No description provided for @rewriteQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The free writing limit is used up for now. Nothing was changed. Try again later.'**
+  String get rewriteQuota;
+
+  /// No description provided for @rewriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be rewritten. Nothing was changed.'**
+  String get rewriteFailed;
+
+  /// No description provided for @rewriteStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was changed.'**
+  String get rewriteStopped;
+
   /// No description provided for @reviewVersionSaved.
   ///
   /// In en, this message translates to:

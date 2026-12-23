@@ -943,6 +943,70 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get rewriteButton => 'إعادة كتابة صفحة';
+
+  @override
+  String get rewriteTitle => 'إعادة كتابة صفحة';
+
+  @override
+  String get rewriteChoosePage => 'أي صفحة تريد إعادة كتابتها؟';
+
+  @override
+  String rewriteEndingPage(int number) {
+    return 'الصفحة $number، النهاية';
+  }
+
+  @override
+  String get rewriteShorter => 'أقصر';
+
+  @override
+  String get rewriteSimpler => 'أبسط';
+
+  @override
+  String get rewriteFunnier => 'أطرف';
+
+  @override
+  String get rewriteOwn => 'كلماتي أنا';
+
+  @override
+  String get rewriteOwnLabel => 'ما الذي يجب أن يتغير؟';
+
+  @override
+  String get rewriteGo => 'أعد كتابة هذه الصفحة';
+
+  @override
+  String get rewriteOtherPage => 'اختر صفحة أخرى';
+
+  @override
+  String get rewriteWorking => 'تتم كتابة الصفحة. قد يستغرق ذلك دقيقة.';
+
+  @override
+  String get rewriteCurrent => 'الآن';
+
+  @override
+  String get rewriteNew => 'الجديد';
+
+  @override
+  String get rewriteKeepNew => 'احتفظ بالكلمات الجديدة';
+
+  @override
+  String get rewriteKeepCurrent => 'احتفظ بالكلمات الحالية';
+
+  @override
+  String get rewriteSaved =>
+      'تم تغيير الصفحة. النسخة السابقة موجودة في النسخ السابقة.';
+
+  @override
+  String get rewriteQuota =>
+      'انتهى حد الكتابة المجاني حاليًا. لم يتغير شيء. حاول لاحقًا.';
+
+  @override
+  String get rewriteFailed => 'تعذرت إعادة كتابة الصفحة. لم يتغير شيء.';
+
+  @override
+  String get rewriteStopped => 'تم الإيقاف. لم يتغير شيء.';
+
+  @override
   String reviewVersionSaved(String when) {
     return 'حُفظت $when';
   }

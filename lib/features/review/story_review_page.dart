@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
+import 'package:miko_hero/features/review/story_rewrite_sheet.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -208,6 +210,9 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
                 onEdit: _startEditing,
                 onPreview: () => context.go('/review/${story.id}/preview'),
                 onVersions: _showVersions,
+                onRewrite: cloudBooks
+                    ? () => showStoryRewrite(context, ref, story.id)
+                    : null,
               ),
             if (flagged > 0) ...<Widget>[
               const SizedBox(height: 12),
@@ -384,19 +389,23 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
   }
 }
 
-/// The three things a parent can do with a draft besides deciding on it.
+/// What a parent can do with a draft besides deciding on it.
 class _DraftTools extends StatelessWidget {
   const _DraftTools({
     required this.hasVersions,
     required this.onEdit,
     required this.onPreview,
     required this.onVersions,
+    this.onRewrite,
   });
 
   final bool hasVersions;
   final VoidCallback onEdit;
   final VoidCallback onPreview;
   final VoidCallback onVersions;
+
+  /// Opens the rewrite sheet; null where the cloud writer is not in use.
+  final VoidCallback? onRewrite;
 
   @override
   Widget build(BuildContext context) {
@@ -417,6 +426,13 @@ class _DraftTools extends StatelessWidget {
           icon: const Icon(AppIcons.previewStory),
           label: Text(text.reviewPreview),
         ),
+        if (onRewrite != null)
+          OutlinedButton.icon(
+            key: const ValueKey<String>('review-rewrite'),
+            onPressed: onRewrite,
+            icon: const Icon(AppIcons.suggest),
+            label: Text(text.rewriteButton),
+          ),
         if (hasVersions)
           OutlinedButton.icon(
             key: const ValueKey<String>('review-versions'),

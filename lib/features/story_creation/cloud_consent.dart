@@ -6,6 +6,10 @@ import 'package:miko_hero/shared/parent_access_gate.dart';
 /// Consent belongs to one generation attempt. Never store it with a queued job.
 class CloudConsent {
   CloudConsent._(this._profileId);
+
+  /// A consent a test can hand to a command without showing the dialog.
+  @visibleForTesting
+  CloudConsent.forTest(this._profileId);
   final String _profileId;
   bool _used = false;
 
