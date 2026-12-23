@@ -9,6 +9,7 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -24,6 +25,7 @@ import 'package:miko_hero/features/story_creation/live_book_view.dart';
 import 'package:miko_hero/features/story_creation/series_continuity_section.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/features/story_creation/story_memory_section.dart';
+import 'package:miko_hero/features/story_creation/story_people_consent.dart';
 import 'package:miko_hero/features/story_creation/story_request_draft.dart';
 import 'package:miko_hero/features/story_creation/story_sample.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -286,6 +288,9 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       StoryPeopleChoices(
         key: ValueKey<String>('story-people-${_draft.hero?.id}'),
         initial: _draft.memory.people,
+        companions: _companions(),
+        // Adding a person is a parent's job: the settings page asks for the PIN.
+        onAddPerson: () => context.push('/settings/family/people'),
         enabled: _draft.acceptsInput,
         onChanged: (people) => setState(
           () => _draft = _draft.withMemory(_draft.memory.withPeople(people)),
@@ -304,6 +309,18 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         ),
       ),
     ];
+  }
+
+  /// The saved people and the other children who can come along with the hero.
+  List<StoryCompanion> _companions() {
+    final heroId = _draft.hero?.id;
+    final state = ref.watch(appControllerProvider).value;
+    if (heroId == null || state == null) return const <StoryCompanion>[];
+    return peopleWhoCanJoinStory(
+      childId: heroId,
+      members: state.familyMembers,
+      profiles: state.profiles,
+    );
   }
 
   /// What the story teaches.
@@ -856,7 +873,17 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     final hero = submitted.hero!;
     final gender = submitted.gender!;
     final consent = cloudBooks
-        ? await CloudConsent.ask(context, ref, hero.id, hero.name)
+        ? await CloudConsent.ask(
+            context,
+            ref,
+            hero.id,
+            hero.name,
+            people: photoPeopleOf(
+              ref.read(appControllerProvider).requireValue,
+              hero.id,
+              submitted.memory,
+            ),
+          )
         : null;
     if (!mounted || (cloudBooks && consent == null)) return;
     setState(() => _draft = submitted.withGenerating(running: true));

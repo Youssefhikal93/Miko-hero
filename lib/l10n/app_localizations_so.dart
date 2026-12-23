@@ -303,6 +303,17 @@ class AppLocalizationsSo extends AppLocalizations {
   String get storyMemoryName => 'Magac (ikhtiyaar)';
 
   @override
+  String get storyMemoryOthers => 'Qof kale';
+
+  @override
+  String get storyMemoryAddPerson => 'Ku dar qof';
+
+  @override
+  String storyMemoryRemovePerson(String role) {
+    return 'Ka saar $role';
+  }
+
+  @override
   String get personRoleFriend => 'Saaxiib';
 
   @override
@@ -3103,6 +3114,10 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get cloudAccept => 'U oggolow buuggan';
+
+  @override
+  String get cloudConsentPeople =>
+      'Sawirrada dadkan sidoo kale waa la diraa si ay sawirrada ugu eg yihiin naftooda. Ka saar calaamadda qofka si loo sawiro erayo kaliya.';
 
   @override
   String get cloudQuota =>

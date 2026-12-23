@@ -65,12 +65,16 @@ class StoryPicturesController {
     CloudConsent consent,
   ) async {
     final page = story.content.pages[index];
-    return _generator(story, consent).drawCandidate(
-      story.content.request,
-      scene: _provenance(page).scene,
-      page: index,
-      pages: story.content.pages.length,
-      lookBook: story.content.lookBook,
+    final generator = _generator(story, consent);
+    return generator.withPhotoConsent(
+      consent.photoPeople,
+      () => generator.drawCandidate(
+        story.content.request,
+        scene: _provenance(page).scene,
+        page: index,
+        pages: story.content.pages.length,
+        lookBook: story.content.lookBook,
+      ),
     );
   }
 
@@ -88,21 +92,23 @@ class StoryPicturesController {
     final missing = await missingPages(story);
     var done = 0;
     _stopped = false;
-    for (final index in missing) {
-      if (_stopped) throw CloudFailure.cancelled;
-      onProgress?.call(done, missing.length);
-      final provenance = _provenance(story.content.pages[index]);
-      await generator.drawPage(
-        story.content.request,
-        key: provenance.illustrationId,
-        scene: provenance.scene,
-        page: index,
-        pages: story.content.pages.length,
-        lookBook: story.content.lookBook,
-      );
-      done++;
-      _refresh(provenance.illustrationId);
-    }
+    await generator.withPhotoConsent(consent.photoPeople, () async {
+      for (final index in missing) {
+        if (_stopped) throw CloudFailure.cancelled;
+        onProgress?.call(done, missing.length);
+        final provenance = _provenance(story.content.pages[index]);
+        await generator.drawPage(
+          story.content.request,
+          key: provenance.illustrationId,
+          scene: provenance.scene,
+          page: index,
+          pages: story.content.pages.length,
+          lookBook: story.content.lookBook,
+        );
+        done++;
+        _refresh(provenance.illustrationId);
+      }
+    });
     return done;
   }
 

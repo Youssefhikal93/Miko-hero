@@ -11,6 +11,7 @@ import 'package:miko_hero/features/review/story_pictures_controller.dart';
 import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 import 'package:miko_hero/features/story_creation/live_book_view.dart';
+import 'package:miko_hero/features/story_creation/story_people_consent.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/parent_access_gate.dart';
@@ -111,6 +112,11 @@ class _StoryPicturesSheetState extends ConsumerState<StoryPicturesSheet> {
       ref,
       request.profileId,
       request.heroName,
+      people: photoPeopleOf(
+        ref.read(appControllerProvider).requireValue,
+        request.profileId,
+        request.prompt.memory,
+      ),
     );
     if (consent == null || !mounted) return;
     final text = AppLocalizations.of(context);

@@ -22,16 +22,26 @@ enum StoryPersonRole {
 
   /// A friend of the hero.
   friend,
+
+  /// Somebody else close to the hero, such as a saved person with no closer
+  /// role or a sibling whose gender is not set.
+  other,
 }
 
-/// A supporting person who comes along, described in words only; never a photo.
+/// Longest id of a saved person a story keeps.
+const maximumStoryPersonIdLength = 80;
+
+/// A supporting person who comes along.
 ///
-/// Stored as `{role, name?}`. Readers ignore keys they do not know and the
-/// Worker checks each person on its own, so a later optional key (such as the
-/// id of a saved family member) can be added without breaking stored requests.
+/// Stored as `{role, name?, memberId?}`. The optional [memberId] names the
+/// saved person (or sibling profile) on this device, so a later picture can
+/// use their photo. It is local: [toRequestJson] leaves it out, so it is never
+/// sent to the Worker, and story files drop it too. Readers ignore keys they
+/// do not know and drop a malformed id instead of failing the request.
 class StoryPerson {
-  /// Creates a person with their [role] and, optionally, the [name] to use.
-  const StoryPerson({required this.role, this.name = ''});
+  /// Creates a person with their [role] and, optionally, the [name] to use
+  /// and the [memberId] of the saved person this is.
+  const StoryPerson({required this.role, this.name = '', this.memberId});
 
   /// Restores a stored person.
   factory StoryPerson.fromJson(Map<String, Object?> json) {
@@ -40,7 +50,17 @@ class StoryPerson {
     if (name is! String || role == null) {
       throw const FormatException('Malformed story person.');
     }
-    return StoryPerson(name: name, role: role);
+    final id = json['memberId'];
+    return StoryPerson(
+      name: name,
+      role: role,
+      memberId:
+          id is String &&
+              id.isNotEmpty &&
+              id.length <= maximumStoryPersonIdLength
+          ? id
+          : null,
+    );
   }
 
   /// Name the story uses, as the parent typed it; empty when none was given.
@@ -49,18 +69,37 @@ class StoryPerson {
   /// How this person relates to the hero.
   final StoryPersonRole role;
 
-  /// Converts the person to JSON for storage and for the Worker.
+  /// Id of the saved person on this device, or null for a person described
+  /// in words only. Never sent and never written to a story file.
+  final String? memberId;
+
+  /// Converts the person to JSON for storage on this device.
   Map<String, Object> toJson() => {
     if (name.isNotEmpty) 'name': name,
     'role': role.name,
+    'memberId': ?memberId,
   };
+
+  /// The person as the Worker receives them: no local id, and [looks] (what a
+  /// parent wrote about them) when there are some.
+  Map<String, Object> toRequestJson({String looks = ''}) => {
+    if (name.isNotEmpty) 'name': name,
+    'role': role.name,
+    if (looks.isNotEmpty) 'looks': looks,
+  };
+
+  /// This person without the local id.
+  StoryPerson withoutLocalId() => StoryPerson(role: role, name: name);
 
   @override
   bool operator ==(Object other) =>
-      other is StoryPerson && other.name == name && other.role == role;
+      other is StoryPerson &&
+      other.name == name &&
+      other.role == role &&
+      other.memberId == memberId;
 
   @override
-  int get hashCode => Object.hash(name, role);
+  int get hashCode => Object.hash(name, role, memberId);
 }
 
 /// Real details a parent may add to one story for one child.
@@ -95,6 +134,7 @@ class StoryMemory {
               (p) => StoryPerson(
                 name: _clean(p.name, maximumNameLength),
                 role: p.role,
+                memberId: p.memberId,
               ),
             )
             .take(maximumPeople),
@@ -140,7 +180,7 @@ class StoryMemory {
   static const int maximumNameLength = 30;
 
   /// Most supporting people.
-  static const int maximumPeople = 3;
+  static const int maximumPeople = 4;
 
   /// A real event, such as a first school day; empty when none.
   final String event;
@@ -154,12 +194,32 @@ class StoryMemory {
   /// Whether nothing was added, so the request stays as it always was.
   bool get isEmpty => event.isEmpty && object.isEmpty && people.isEmpty;
 
-  /// Converts to JSON, leaving out what is blank; used for storage and the Worker.
+  /// Converts to JSON for storage on this device, leaving out what is blank.
   Map<String, Object> toJson() => {
     if (event.isNotEmpty) 'event': event,
     if (object.isNotEmpty) 'object': object,
     if (people.isNotEmpty) 'people': [for (final p in people) p.toJson()],
   };
+
+  /// Converts to the JSON the Worker receives: no local ids at all.
+  ///
+  /// [looks] maps the id of a saved person to the words a parent wrote about
+  /// what they look like; they ride along so the writer uses them.
+  Map<String, Object> toRequestJson({Map<String, String> looks = const {}}) => {
+    if (event.isNotEmpty) 'event': event,
+    if (object.isNotEmpty) 'object': object,
+    if (people.isNotEmpty)
+      'people': [
+        for (final p in people) p.toRequestJson(looks: looks[p.memberId] ?? ''),
+      ],
+  };
+
+  /// This memory with every local id removed, for a file that leaves the device.
+  StoryMemory withoutLocalIds() => StoryMemory(
+    event: event,
+    object: object,
+    people: [for (final p in people) p.withoutLocalId()],
+  );
 
   /// This memory with [event] replaced and the bounds re-applied.
   StoryMemory withEvent(String value) =>

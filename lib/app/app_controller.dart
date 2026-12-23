@@ -10,6 +10,7 @@ import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/device_narration_service.dart';
 import 'package:miko_hero/core/narration/narration_service.dart';
@@ -66,6 +67,17 @@ final storyGeneratorProvider = Provider<StoryGenerator>((ref) {
       origin: Uri.base,
       profileFor: (id) =>
           ref.read(appControllerProvider).requireValue.profileById(id)!,
+      companionOf: (childId, companionId) {
+        final state = ref.read(appControllerProvider).value;
+        return state == null
+            ? null
+            : findStoryCompanion(
+                childId: childId,
+                companionId: companionId,
+                members: state.familyMembers,
+                profiles: state.profiles,
+              );
+      },
       recentBooks: (id) => [
         for (final book
             in ref.read(appControllerProvider).value?.stories ??

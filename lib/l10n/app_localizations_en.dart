@@ -304,6 +304,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyMemoryName => 'Name (optional)';
 
   @override
+  String get storyMemoryOthers => 'Somebody else';
+
+  @override
+  String get storyMemoryAddPerson => 'Add a person';
+
+  @override
+  String storyMemoryRemovePerson(String role) {
+    return 'Remove $role';
+  }
+
+  @override
   String get personRoleFriend => 'Friend';
 
   @override
@@ -3071,6 +3082,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudAccept => 'Allow for this book';
+
+  @override
+  String get cloudConsentPeople =>
+      'Photos of these people are also sent, so they look like themselves in the pictures. Untick a person to draw them from words only.';
 
   @override
   String get cloudQuota =>

@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+
 import 'package:http/http.dart' as http;
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
+import 'package:miko_hero/core/generation/cloud_people.dart';
 import 'package:miko_hero/core/generation/hero_placeholder.dart';
 import 'package:miko_hero/core/generation/series_request.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
@@ -13,6 +15,7 @@ import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/illustrations/person_reference.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_plot.dart';
@@ -87,6 +90,8 @@ const maximumHistoryBooks = 5;
 
 List<StoryBook> _noBooks(String _) => const <StoryBook>[];
 
+StoryCompanion? _noCompanion(String childId, String companionId) => null;
+
 /// Which pictures go along with every page.
 enum PageReferenceMode {
   /// Only the drawn hero, as before face framing existed.
@@ -137,7 +142,31 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     this.plotSeed,
     this.retryDelay = const Duration(seconds: 2),
     this.referenceMode = PageReferenceMode.faceAndDrawn,
+    this.companionOf = _noCompanion,
   });
+
+  /// Finds the saved person a story person stands for, on this device only.
+  ///
+  /// An id that finds nobody (deleted, or from another device) is not an
+  /// error: that person is drawn from words.
+  final CompanionLookup companionOf;
+
+  /// Saved people whose photos the parent allowed for the run in progress.
+  Set<String> _photoConsent = const <String>{};
+
+  /// Runs [work] with the photos of [people] allowed, and only for as long as
+  /// it runs. Without it no saved person's photo ever leaves the device.
+  Future<T> withPhotoConsent<T>(
+    Set<String> people,
+    Future<T> Function() work,
+  ) async {
+    _photoConsent = Set<String>.of(people);
+    try {
+      return await work();
+    } finally {
+      _photoConsent = const <String>{};
+    }
+  }
 
   /// Which reference pictures accompany every page.
   final PageReferenceMode referenceMode;
@@ -403,20 +432,32 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     int run,
     _Shot shot,
   ) async {
-    final references = allocateReferences(<List<ReferenceImage>>[
-      <ReferenceImage>[
-        if (reference.face != null)
-          ReferenceImage(role: ReferenceRole.face, base64: reference.face!),
-        ReferenceImage(role: ReferenceRole.drawn, base64: reference.drawn),
-      ],
-    ]);
+    // The hero always comes first and keeps both of their references; the
+    // people on this page share what is left.
+    final hero = <ReferenceImage>[
+      if (reference.face != null)
+        ReferenceImage(role: ReferenceRole.face, base64: reference.face!),
+      ReferenceImage(role: ReferenceRole.drawn, base64: reference.drawn),
+    ];
+    final people = await planPageCast(
+      childId: request.profileId,
+      scene: scene,
+      chosen: request.prompt.memory.people,
+      lookBook: shot.lookBook,
+      companionOf: companionOf,
+      photoConsent: _photoConsent,
+      slots: maximumReferenceImages - hero.length,
+      cropFace: faceCropPng,
+    );
+    final references = <ReferenceImage>[...hero, ...people.references];
     final input = <String, Object>{
       ..._referenceInput(request, reference, references),
+      if (people.cast.isNotEmpty) 'cast': people.cast,
       'theme': request.theme,
       'filters': request.prompt.filters.map((f) => f.name).toList(),
       'style': request.presentation.style.name,
       'scene': scene,
-      ...shot.toJson(),
+      ...shot.withLook(people.look).toJson(),
     };
     return _postPicture('picture', input, run);
   }
@@ -790,6 +831,19 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     return one.length <= most ? one : one.substring(0, most).trimRight();
   }
 
+  /// What a parent wrote about each saved person in [request], by their id.
+  Map<String, String> _savedLooks(StoryRequest request) {
+    final looks = <String, String>{};
+    for (final person in request.prompt.memory.people) {
+      final id = person.memberId;
+      final words = id == null ? null : companionOf(request.profileId, id);
+      if (id != null && words != null && words.looks.trim().isNotEmpty) {
+        looks[id] = _cut(words.looks, maximumCastLooksLength);
+      }
+    }
+    return looks;
+  }
+
   /// Asks for the story text and saves it before any picture is drawn.
   Future<CloudBookDraft> _write(
     StoryRequest request,
@@ -815,7 +869,9 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'world': preferences.recurringWorld,
       'exclude': preferences.excludedTopics.map((topic) => topic.name).toList(),
       if (!request.prompt.memory.isEmpty)
-        'memory': request.prompt.memory.toJson(),
+        'memory': request.prompt.memory.toRequestJson(
+          looks: _savedLooks(request),
+        ),
       if (request.prompt.birthday != null)
         'birthday': request.prompt.birthday!
             .withHighlights(
@@ -866,6 +922,9 @@ class _Shot {
   final int? page;
   final int? pages;
   final StoryLookBook? lookBook;
+
+  /// The same shot with [book] as the look book (null leaves nothing to send).
+  _Shot withLook(StoryLookBook? book) => _Shot(page, pages, book);
 
   Map<String, Object> toJson() => <String, Object>{
     if (page != null && pages != null) 'page': page!,

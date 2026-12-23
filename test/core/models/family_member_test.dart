@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/core/backup/encrypted_backup_codec.dart';
 import 'package:miko_hero/core/backup/story_share_codec.dart';
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/family_member.dart';
@@ -38,6 +39,23 @@ void main() {
       isNot(contains('photoBase64')),
       reason: 'a person without a photo stores none',
     );
+  });
+
+  test('a framed face is kept, and a new photo clears it', () {
+    const frame = FaceFrame(x: 0.1, y: 0.2, size: 0.5);
+    final framed = grandma.copyWith(faceFrame: frame);
+    expect(FamilyMember.fromJson(framed.toJson()).faceFrame, frame);
+    expect(grandma.toJson().keys, isNot(contains('faceFrame')));
+    // Same photo keeps the frame; another photo starts again.
+    expect(framed.copyWith(name: 'Nanna').faceFrame, frame);
+    expect(framed.copyWith(photoBase64: 'AAAA').faceFrame, isNull);
+    expect(framed.copyWith(removePhoto: true).faceFrame, isNull);
+    // A frame that cannot be read leaves the photo with its automatic one.
+    final broken = FamilyMember.fromJson(<String, Object?>{
+      ...grandma.toJson(),
+      'faceFrame': {'x': 9, 'y': 0, 'size': 1},
+    });
+    expect(broken.faceFrame, isNull);
   });
 
   test('fields outside their bounds are refused', () {

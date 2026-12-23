@@ -303,6 +303,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get storyMemoryName => 'Namn (valfritt)';
 
   @override
+  String get storyMemoryOthers => 'Någon annan';
+
+  @override
+  String get storyMemoryAddPerson => 'Lägg till en person';
+
+  @override
+  String storyMemoryRemovePerson(String role) {
+    return 'Ta bort $role';
+  }
+
+  @override
   String get personRoleFriend => 'Vän';
 
   @override
@@ -3094,6 +3105,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cloudAccept => 'Tillåt för denna bok';
+
+  @override
+  String get cloudConsentPeople =>
+      'Fotona av de här personerna skickas också, så att de liknar sig själva i bilderna. Avmarkera en person för att rita personen enbart utifrån ord.';
 
   @override
   String get cloudQuota => 'Gränsen för AI har nåtts. Försök igen senare.';

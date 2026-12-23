@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/features/family_members/family_members_controller.dart';
+import 'package:miko_hero/features/profile/face_framer.dart';
 import 'package:miko_hero/features/settings/settings_group_page.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -184,6 +186,7 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
   late final TextEditingController _looks;
   late FamilyMemberRole _role;
   String? _photo;
+  FaceFrame? _frame;
   bool _nameMissing = false;
   bool _saving = false;
 
@@ -195,6 +198,7 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
     _looks = TextEditingController(text: member?.looks ?? '');
     _role = member?.role ?? FamilyMemberRole.mother;
     _photo = member?.photoBase64;
+    _frame = member?.faceFrame;
   }
 
   @override
@@ -238,9 +242,20 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
                   TextButton.icon(
                     key: const ValueKey<String>('family-member-photo-remove'),
                     style: _largeButton,
-                    onPressed: () => setState(() => _photo = null),
+                    onPressed: () => setState(() {
+                      _photo = null;
+                      _frame = null;
+                    }),
                     icon: const Icon(AppIcons.delete),
                     label: Text(text.removePhoto),
+                  ),
+                if (_photo != null)
+                  TextButton.icon(
+                    key: const ValueKey<String>('family-member-frame'),
+                    style: _largeButton,
+                    onPressed: _frameFace,
+                    icon: const Icon(AppIcons.heroSilhouette),
+                    label: Text(text.frameFaceButton),
                   ),
               ],
             ),
@@ -337,10 +352,24 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
         _message(text.photoTooLarge);
         return;
       }
-      if (mounted) setState(() => _photo = base64Encode(bytes));
+      // A new photo has a new face: the old frame no longer fits it.
+      if (mounted) {
+        setState(() {
+          _photo = base64Encode(bytes);
+          _frame = null;
+        });
+      }
     } on Exception {
       _message(text.photoReadFailed);
     }
+  }
+
+  /// Lets the parent drag a square onto the face; closing keeps the old one.
+  Future<void> _frameFace() async {
+    final photo = _photo;
+    if (photo == null) return;
+    final frame = await showFaceFramer(context, photo, initial: _frame);
+    if (frame != null && mounted) setState(() => _frame = frame);
   }
 
   Future<void> _save() async {
@@ -359,6 +388,7 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
             role: _role,
             photoBase64: _photo,
             looks: _looks.text,
+            faceFrame: _frame,
           );
       if (mounted) Navigator.of(context).pop();
     } on FamilyMemberLimitException {
