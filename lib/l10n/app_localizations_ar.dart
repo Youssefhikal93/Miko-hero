@@ -1457,6 +1457,83 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coloringBookFailed => 'تعذّر صنع كتاب التلوين';
 
   @override
+  String get pdfQuestionsHeading => 'لنتحدث عن القصة';
+
+  @override
+  String get pdfQuestionFavourite => 'ما هو الجزء المفضل لديك في القصة؟';
+
+  @override
+  String get pdfQuestionKind =>
+      'من كان لطيفاً أو شجاعاً في هذه القصة، وماذا فعل؟';
+
+  @override
+  String pdfQuestionFeeling(String name) {
+    return 'كيف تظن أن $name شعر في النهاية؟';
+  }
+
+  @override
+  String get pdfQuestionYou => 'ماذا كنت ستفعل لو كنت في القصة؟';
+
+  @override
+  String get pdfActivityHeading => 'صفحتي من القصة';
+
+  @override
+  String get pdfActivityDraw => 'ارسم الجزء المفضل لديك';
+
+  @override
+  String get pdfActivityWord => 'كلمتي المفضلة من القصة';
+
+  @override
+  String get pdfActivityRemember => 'شيء واحد سأتذكره';
+
+  @override
+  String get pdfCertificateHeading => 'شهادة قراءة';
+
+  @override
+  String pdfCertificateBody(String title) {
+    return 'قرأ \"$title\" من الصفحة الأولى إلى الأخيرة. أحسنت!';
+  }
+
+  @override
+  String get pdfCertificateDate => 'التاريخ';
+
+  @override
+  String get pdfCertificateSigned => 'التوقيع';
+
+  @override
+  String get pdfOptionsCoverHeading => 'الغلاف';
+
+  @override
+  String pdfOptionsShowHeroOnCover(String name) {
+    return 'اكتب \"إلى $name\" على الغلاف';
+  }
+
+  @override
+  String get pdfOptionsDedicationLabel => 'رسالة لصفحة الإهداء';
+
+  @override
+  String get pdfOptionsDedicationHint => 'مثلاً: مع حبي، جدّتك';
+
+  @override
+  String get pdfOptionsShowDate => 'أظهر التاريخ';
+
+  @override
+  String get pdfOptionsPagesHeading => 'صفحات إضافية';
+
+  @override
+  String get pdfOptionsQuestions => 'أسئلة للحديث عنها';
+
+  @override
+  String get pdfOptionsActivity => 'صفحة نشاط';
+
+  @override
+  String get pdfOptionsCertificate => 'شهادة قراءة';
+
+  @override
+  String get pdfOptionsOnlyThisBook =>
+      'هذه الخيارات لملف PDF هذا فقط. القصة لا تتغير.';
+
+  @override
   String get narrationSettings => 'إعدادات القراءة الصوتية';
 
   @override

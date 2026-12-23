@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
+import 'package:miko_hero/core/export/story_pdf_options.dart';
 import 'package:miko_hero/core/export/story_pdf_service.dart';
 import 'package:miko_hero/core/files/encrypted_file_picker.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
@@ -29,9 +30,10 @@ class StoryExportController {
 
   /// Renders one approved story into a document ready to preview and save.
   ///
-  /// [includePhoto] carries the parent's export-time choice: only then is the
-  /// hero's saved reference photo resolved and placed on the PDF cover. A
-  /// missing profile or photo silently produces the photo-free cover.
+  /// [options] carries the parent's export-time choices. Only when
+  /// [StoryPdfOptions.includeCoverPhoto] is set is the hero's saved reference
+  /// photo resolved and placed on the PDF cover; a missing profile or photo
+  /// silently produces the photo-free cover. The choices never touch [story].
   ///
   /// Page illustrations are story content rather than private likeness, so
   /// every picture this device already downloaded prints unconditionally on the
@@ -39,7 +41,7 @@ class StoryExportController {
   /// picture and have none.
   Future<PreparedPdf> prepare(
     StoryBook story, {
-    bool includePhoto = false,
+    StoryPdfOptions options = const StoryPdfOptions(),
   }) async {
     if (story.reviewStatus != StoryReviewStatus.approved) {
       throw StateError('Only approved stories can be exported.');
@@ -48,9 +50,12 @@ class StoryExportController {
         .read(storyPdfServiceProvider)
         .buildWithGaps(
           story,
-          coverPhotoBase64: includePhoto ? _coverPhoto(story) : null,
+          coverPhotoBase64: options.includeCoverPhoto
+              ? _coverPhoto(story)
+              : null,
           illustrationBytesById: await illustrations(story),
           kingdomSymbol: _kingdomSymbol(story),
+          options: options,
         );
     return PreparedPdf(
       bytes: built.bytes,
@@ -79,9 +84,9 @@ class StoryExportController {
   Future<bool> export(
     StoryBook story,
     String dialogTitle, {
-    bool includePhoto = false,
+    StoryPdfOptions options = const StoryPdfOptions(),
   }) async {
-    final pdf = await prepare(story, includePhoto: includePhoto);
+    final pdf = await prepare(story, options: options);
     return save(pdf, dialogTitle);
   }
 

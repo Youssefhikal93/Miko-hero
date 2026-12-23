@@ -1467,6 +1467,85 @@ class AppLocalizationsSo extends AppLocalizations {
   String get coloringBookFailed => 'Lama samayn karin buug midabayn';
 
   @override
+  String get pdfQuestionsHeading => 'Aan ka sheekaysanno sheekada';
+
+  @override
+  String get pdfQuestionFavourite => 'Qaybtee sheekada ayaad ugu jeceshahay?';
+
+  @override
+  String get pdfQuestionKind =>
+      'Yaa naxariis leh ama geesi ahaa sheekadan, maxayna sameeyeen?';
+
+  @override
+  String pdfQuestionFeeling(String name) {
+    return 'Sidee ayaad u malaynaysaa inuu $name dareemay dhammaadka?';
+  }
+
+  @override
+  String get pdfQuestionYou =>
+      'Maxaad samayn lahayd haddii aad sheekada ku jirtay?';
+
+  @override
+  String get pdfActivityHeading => 'Bogga sheekadayda';
+
+  @override
+  String get pdfActivityDraw => 'Sawir qaybta aad ugu jeceshahay';
+
+  @override
+  String get pdfActivityWord => 'Ereygayga ugu jecel sheekada';
+
+  @override
+  String get pdfActivityRemember => 'Hal shay oo aan xusuusan doono';
+
+  @override
+  String get pdfCertificateHeading => 'Shahaadada akhriska';
+
+  @override
+  String pdfCertificateBody(String title) {
+    return 'wuxuu akhriyay \"$title\" bogga koowaad ilaa kan ugu dambeeya. Aad bay u fiicantahay!';
+  }
+
+  @override
+  String get pdfCertificateDate => 'Taariikhda';
+
+  @override
+  String get pdfCertificateSigned => 'Saxiixa';
+
+  @override
+  String get pdfOptionsCoverHeading => 'Daboolka';
+
+  @override
+  String pdfOptionsShowHeroOnCover(String name) {
+    return 'Daboolka ku qor \"loogu talagalay $name\"';
+  }
+
+  @override
+  String get pdfOptionsDedicationLabel =>
+      'Farriin loogu talagalay bogga hadiyadda';
+
+  @override
+  String get pdfOptionsDedicationHint => 'Tusaale: Jacayl, Ayeeyo';
+
+  @override
+  String get pdfOptionsShowDate => 'Muuji taariikhda';
+
+  @override
+  String get pdfOptionsPagesHeading => 'Boggag dheeraad ah';
+
+  @override
+  String get pdfOptionsQuestions => 'Su\'aalo laga sheekeysto';
+
+  @override
+  String get pdfOptionsActivity => 'Bogga hawsha';
+
+  @override
+  String get pdfOptionsCertificate => 'Shahaadada akhriska';
+
+  @override
+  String get pdfOptionsOnlyThisBook =>
+      'Doorashooyinkan waxay u gaar yihiin PDF-kan. Sheekada ma isbeddesho.';
+
+  @override
   String get narrationSettings => 'Dejinta akhrinta codka';
 
   @override

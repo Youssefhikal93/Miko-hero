@@ -3,30 +3,12 @@ import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 
-/// The reader's three modal questions, each a value in and a value out.
+/// The reader's two modal questions, each a value in and a value out.
 ///
 /// Nothing here reads reader state, a provider, or a story: a dialog receives
 /// the choice that is current now and answers with the choice the parent made,
 /// or null when they cancelled. The reader page keeps deciding what to do with
 /// the answer, which is what makes each dialog a plain round-trip to test.
-
-/// Asks whether one PDF cover carries the hero's saved photo.
-///
-/// [current] is the answer the checkbox starts on and [childName] names the
-/// hero in the question. Returns the confirmed choice, or null when the parent
-/// cancelled and no file should be written.
-Future<bool?> showExportOptionsDialog(
-  BuildContext context, {
-  required bool current,
-  required String childName,
-}) {
-  return showDialog<bool>(
-    context: context,
-    builder: (_) {
-      return _ExportOptionsDialog(current: current, childName: childName);
-    },
-  );
-}
 
 /// Asks which prose size the hero reads at, starting from [current].
 ///
@@ -84,69 +66,6 @@ class NarrationSelection {
 
   /// Time a running countdown still has, shown but never chosen here.
   final Duration? remainingSleep;
-}
-
-/// Export choices asked once per PDF, before any rendering work starts.
-class _ExportOptionsDialog extends StatefulWidget {
-  /// Creates the dialog for a hero who currently has a saved photo.
-  const _ExportOptionsDialog({required this.current, required this.childName});
-
-  final bool current;
-  final String childName;
-
-  @override
-  /// Creates the checkbox state discarded when the dialog is dismissed.
-  State<_ExportOptionsDialog> createState() => _ExportOptionsDialogState();
-}
-
-/// Holds the cover-photo choice until the parent confirms or cancels.
-class _ExportOptionsDialogState extends State<_ExportOptionsDialog> {
-  late bool _includePhoto;
-
-  @override
-  /// Copies the incoming answer so dismissing the dialog changes nothing.
-  void initState() {
-    super.initState();
-    _includePhoto = widget.current;
-  }
-
-  @override
-  /// Explains that the saved file is unencrypted before the photo is added.
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(text.exportPdfOptionsTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _includePhoto,
-            title: Text(text.includePhotoOnCover(widget.childName)),
-            onChanged: (value) {
-              setState(() => _includePhoto = value ?? false);
-            },
-          ),
-          const SizedBox(height: 8),
-          Text(
-            text.exportPdfPhotoNotice,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(text.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_includePhoto),
-          child: Text(text.exportPdf),
-        ),
-      ],
-    );
-  }
 }
 
 /// The hero's prose size, chosen without closing the book.

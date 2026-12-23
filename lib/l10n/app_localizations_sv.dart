@@ -1462,6 +1462,84 @@ class AppLocalizationsSv extends AppLocalizations {
   String get coloringBookFailed => 'Kunde inte göra målarboken';
 
   @override
+  String get pdfQuestionsHeading => 'Låt oss prata om sagan';
+
+  @override
+  String get pdfQuestionFavourite => 'Vilken del av sagan tyckte du bäst om?';
+
+  @override
+  String get pdfQuestionKind =>
+      'Vem var snäll eller modig i sagan, och vad gjorde hen?';
+
+  @override
+  String pdfQuestionFeeling(String name) {
+    return 'Hur tror du att $name kände sig på slutet?';
+  }
+
+  @override
+  String get pdfQuestionYou => 'Vad hade du gjort i sagan?';
+
+  @override
+  String get pdfActivityHeading => 'Min sagosida';
+
+  @override
+  String get pdfActivityDraw => 'Rita din favoritdel';
+
+  @override
+  String get pdfActivityWord => 'Mitt favoritord i sagan';
+
+  @override
+  String get pdfActivityRemember => 'En sak jag kommer att minnas';
+
+  @override
+  String get pdfCertificateHeading => 'Läsdiplom';
+
+  @override
+  String pdfCertificateBody(String title) {
+    return 'har läst \"$title\" från första sidan till sista. Bra jobbat!';
+  }
+
+  @override
+  String get pdfCertificateDate => 'Datum';
+
+  @override
+  String get pdfCertificateSigned => 'Underskrift';
+
+  @override
+  String get pdfOptionsCoverHeading => 'Omslag';
+
+  @override
+  String pdfOptionsShowHeroOnCover(String name) {
+    return 'Skriv \"till $name\" på omslaget';
+  }
+
+  @override
+  String get pdfOptionsDedicationLabel =>
+      'Ett meddelande till dedikationssidan';
+
+  @override
+  String get pdfOptionsDedicationHint => 'Till exempel: Med kärlek, farmor';
+
+  @override
+  String get pdfOptionsShowDate => 'Visa datumet';
+
+  @override
+  String get pdfOptionsPagesHeading => 'Extra sidor';
+
+  @override
+  String get pdfOptionsQuestions => 'Frågor att prata om';
+
+  @override
+  String get pdfOptionsActivity => 'Aktivitetssida';
+
+  @override
+  String get pdfOptionsCertificate => 'Läsdiplom';
+
+  @override
+  String get pdfOptionsOnlyThisBook =>
+      'Valen gäller bara den här PDF-filen. Sagan ändras inte.';
+
+  @override
   String get narrationSettings => 'Berättarinställningar';
 
   @override

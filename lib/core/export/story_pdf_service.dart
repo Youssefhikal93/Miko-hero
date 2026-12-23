@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
+import 'package:miko_hero/core/export/story_pdf_options.dart';
 import 'package:miko_hero/core/export/story_pdf_symbols.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
@@ -26,6 +27,9 @@ const _coverPhotoSize = 128.0;
 
 /// Corner radius of every framed picture and panel in the book.
 const _corner = 20.0;
+
+/// Width of the content of every optional sheet, inside its margins.
+const _optionalSheetWidth = 495.0;
 
 /// Printed size of the child's kingdom symbol on the dedication page.
 const _symbolSize = 30.0;
@@ -76,17 +80,24 @@ class StoryPdfService {
   /// [kingdomSymbol] is the child's chosen favourite badge, drawn on the
   /// dedication page. It is a decoration choice rather than private
   /// information; absent simply means no badge is drawn.
+  ///
+  /// [options] are the parent's choices for this one export: a personal
+  /// message, the date, cover details and the optional question, activity and
+  /// certificate pages. Whether the photo is wanted is decided by whoever
+  /// resolves [coverPhotoBase64]; this service prints what it is handed.
   Future<Uint8List> build(
     StoryBook story, {
     String? coverPhotoBase64,
     Map<String, Uint8List> illustrationBytesById = const <String, Uint8List>{},
     KingdomSymbol? kingdomSymbol,
+    StoryPdfOptions options = const StoryPdfOptions(),
   }) async {
     final result = await buildWithGaps(
       story,
       coverPhotoBase64: coverPhotoBase64,
       illustrationBytesById: illustrationBytesById,
       kingdomSymbol: kingdomSymbol,
+      options: options,
     );
     return result.bytes;
   }
@@ -104,6 +115,7 @@ class StoryPdfService {
     String? coverPhotoBase64,
     Map<String, Uint8List> illustrationBytesById = const <String, Uint8List>{},
     KingdomSymbol? kingdomSymbol,
+    StoryPdfOptions options = const StoryPdfOptions(),
   }) async {
     final language = story.content.request.presentation.language;
     final fonts = await _loadFonts(language);
@@ -117,6 +129,7 @@ class StoryPdfService {
         story.content.request.presentation.style,
       ),
       kingdomSymbol: kingdomSymbol,
+      options: options,
     );
     final illustrations = <int, pw.MemoryImage>{
       for (final page in story.content.pages)
@@ -129,6 +142,11 @@ class StoryPdfService {
     for (final page in story.content.pages) {
       _addStoryPage(document, book, page, illustrations[page.number]);
     }
+    // Optional sheets, each a self-contained page builder, sit between the
+    // story and the back cover in this fixed order.
+    if (options.reflectionQuestions) _addReflectionQuestions(document, book);
+    if (options.activityPage) _addActivityPage(document, book);
+    if (options.certificate) _addCertificate(document, book);
     _addBackCover(document, book);
     return (
       bytes: await document.save(),
@@ -306,12 +324,14 @@ class StoryPdfService {
             lineSpacing: 3,
           ),
         ),
-        pw.SizedBox(height: 14),
-        pw.Text(
-          book.text.pdfForHero(book.story.content.request.heroName),
-          textAlign: pw.TextAlign.center,
-          style: pw.TextStyle(fontSize: 15, color: book.palette.accent),
-        ),
+        if (book.options.showHeroOnCover) ...<pw.Widget>[
+          pw.SizedBox(height: 14),
+          pw.Text(
+            book.text.pdfForHero(book.story.content.request.heroName),
+            textAlign: pw.TextAlign.center,
+            style: pw.TextStyle(fontSize: 15, color: book.palette.accent),
+          ),
+        ],
         if (coverPhoto != null) ...<pw.Widget>[
           pw.SizedBox(height: 22),
           pw.Container(
@@ -341,9 +361,20 @@ class StoryPdfService {
     );
   }
 
-  /// Composes the dedication card: badge, owner, moral, and creation date.
+  /// Type size of the personal message: shrinks as the message grows so the
+  /// longest one the sheet allows still sits inside the card.
+  double _dedicationFontSize(String message) {
+    final length = message.runes.length;
+    if (length <= 80) return 15;
+    if (length <= 160) return 13;
+    return 11.5;
+  }
+
+  /// Composes the dedication card: badge, owner, moral, the parent's message
+  /// and, when asked for, the creation date.
   pw.Widget _dedication(_Book book) {
     final symbol = book.kingdomSymbol;
+    final message = book.options.printableDedication;
     return pw.Container(
       padding: const pw.EdgeInsets.symmetric(horizontal: 34, vertical: 40),
       decoration: pw.BoxDecoration(
@@ -398,12 +429,26 @@ class StoryPdfService {
               lineSpacing: 5,
             ),
           ),
-          pw.SizedBox(height: 26),
-          pw.Text(
-            book.text.pdfMadeOn(book.createdOn),
-            textAlign: pw.TextAlign.center,
-            style: pw.TextStyle(fontSize: 10, color: book.palette.ink),
-          ),
+          if (message.isNotEmpty) ...<pw.Widget>[
+            pw.SizedBox(height: 22),
+            pw.Text(
+              message,
+              textAlign: pw.TextAlign.center,
+              style: pw.TextStyle(
+                fontSize: _dedicationFontSize(message),
+                lineSpacing: 5,
+                color: book.palette.ink,
+              ),
+            ),
+          ],
+          if (book.options.showDate) ...<pw.Widget>[
+            pw.SizedBox(height: 26),
+            pw.Text(
+              book.text.pdfMadeOn(book.createdOn),
+              textAlign: pw.TextAlign.center,
+              style: pw.TextStyle(fontSize: 10, color: book.palette.ink),
+            ),
+          ],
         ],
       ),
     );
@@ -583,6 +628,258 @@ class StoryPdfService {
     );
   }
 
+  /// Adds one optional sheet whose content shrinks, never overflows.
+  ///
+  /// Hero names and translations vary in length, and a [pw.Page] that cannot
+  /// fit its child fails the whole export. Scaling the content down to the
+  /// sheet keeps every line, so nothing is clipped without anyone noticing.
+  void _addFittedPage(
+    pw.Document document,
+    _Book book,
+    pw.Widget content, {
+    pw.Alignment alignment = pw.Alignment.topCenter,
+  }) {
+    document.addPage(
+      pw.Page(
+        pageTheme: _pageTheme(
+          book,
+          margin: const pw.EdgeInsets.fromLTRB(50, 60, 50, 50),
+        ),
+        build: (_) => pw.FittedBox(
+          fit: pw.BoxFit.scaleDown,
+          alignment: alignment,
+          child: pw.SizedBox(width: _optionalSheetWidth, child: content),
+        ),
+      ),
+    );
+  }
+
+  /// A display-face heading, with the short accent rule under it.
+  pw.Widget _sheetHeading(_Book book, String heading, {double size = 26}) {
+    return pw.Column(
+      children: <pw.Widget>[
+        pw.Text(
+          heading,
+          textAlign: pw.TextAlign.center,
+          style: pw.TextStyle(
+            font: book.fonts.display,
+            fontFallback: book.fonts.fallbacks,
+            fontSize: size,
+            color: book.palette.ink,
+            lineSpacing: 3,
+          ),
+        ),
+        pw.SizedBox(height: 12),
+        pw.Container(
+          width: 70,
+          height: 3,
+          decoration: pw.BoxDecoration(
+            color: book.palette.accent,
+            borderRadius: pw.BorderRadius.circular(2),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// A thin ruled line to write on.
+  pw.Widget _writingLine(_Book book, {double gap = 26}) {
+    return pw.Container(
+      margin: pw.EdgeInsets.only(top: gap),
+      height: 1,
+      color: book.palette.soft,
+    );
+  }
+
+  /// Adds a page of questions to talk about, each with lines to answer on.
+  void _addReflectionQuestions(pw.Document document, _Book book) {
+    final name = book.story.content.request.heroName;
+    final questions = <String>[
+      book.text.pdfQuestionFavourite,
+      book.text.pdfQuestionKind,
+      book.text.pdfQuestionFeeling(name),
+      book.text.pdfQuestionYou,
+    ];
+    _addFittedPage(
+      document,
+      book,
+      pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: <pw.Widget>[
+          _sheetHeading(book, book.text.pdfQuestionsHeading),
+          pw.SizedBox(height: 26),
+          for (final question in questions) ...<pw.Widget>[
+            pw.Container(
+              padding: const pw.EdgeInsets.fromLTRB(22, 16, 22, 18),
+              decoration: pw.BoxDecoration(
+                color: book.palette.panel,
+                borderRadius: pw.BorderRadius.circular(_corner),
+                border: pw.Border.all(color: book.palette.soft, width: 1),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: <pw.Widget>[
+                  pw.Text(
+                    question,
+                    style: pw.TextStyle(
+                      fontSize: 14.5,
+                      lineSpacing: 5,
+                      color: book.palette.ink,
+                    ),
+                  ),
+                  _writingLine(book, gap: 30),
+                  _writingLine(book, gap: 28),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 16),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Adds a draw-and-write page: a frame for the favourite scene, a word, and
+  /// a sentence to remember.
+  void _addActivityPage(pw.Document document, _Book book) {
+    _addFittedPage(
+      document,
+      book,
+      pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: <pw.Widget>[
+          _sheetHeading(book, book.text.pdfActivityHeading),
+          pw.SizedBox(height: 24),
+          pw.Text(
+            book.text.pdfActivityDraw,
+            style: pw.TextStyle(fontSize: 14.5, color: book.palette.accent),
+          ),
+          pw.SizedBox(height: 8),
+          pw.Container(
+            height: 330,
+            alignment: book.layout.isRtl
+                ? pw.Alignment.bottomLeft
+                : pw.Alignment.bottomRight,
+            padding: const pw.EdgeInsets.all(14),
+            decoration: pw.BoxDecoration(
+              color: book.palette.panel,
+              borderRadius: pw.BorderRadius.circular(_corner),
+              border: pw.Border.all(color: book.palette.soft, width: 1.5),
+            ),
+            child: pw.CustomPaint(
+              size: const PdfPoint(_symbolSize, _symbolSize),
+              painter: (canvas, size) => paintKingdomSymbol(
+                canvas,
+                size,
+                book.kingdomSymbol ?? KingdomSymbol.sparkles,
+                color: book.palette.soft,
+                background: book.palette.panel,
+              ),
+            ),
+          ),
+          pw.SizedBox(height: 26),
+          pw.Text(
+            book.text.pdfActivityWord,
+            style: pw.TextStyle(fontSize: 14.5, color: book.palette.accent),
+          ),
+          _writingLine(book, gap: 30),
+          pw.SizedBox(height: 26),
+          pw.Text(
+            book.text.pdfActivityRemember,
+            style: pw.TextStyle(fontSize: 14.5, color: book.palette.accent),
+          ),
+          _writingLine(book, gap: 30),
+          _writingLine(book, gap: 28),
+        ],
+      ),
+    );
+  }
+
+  /// Adds a reading certificate for the hero, with lines for a date and a
+  /// signature to fill in by hand.
+  void _addCertificate(pw.Document document, _Book book) {
+    final request = book.story.content.request;
+    final symbol = book.kingdomSymbol ?? KingdomSymbol.sparkles;
+    pw.Widget signLine(String label) {
+      return pw.Expanded(
+        child: pw.Column(
+          children: <pw.Widget>[
+            pw.Container(height: 1, color: book.palette.accent),
+            pw.SizedBox(height: 6),
+            pw.Text(
+              label,
+              style: pw.TextStyle(fontSize: 11, color: book.palette.ink),
+            ),
+          ],
+        ),
+      );
+    }
+
+    _addFittedPage(
+      document,
+      book,
+      alignment: pw.Alignment.center,
+      pw.Container(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 34, vertical: 52),
+        decoration: pw.BoxDecoration(
+          color: book.palette.panel,
+          borderRadius: pw.BorderRadius.circular(_corner + 6),
+          border: pw.Border.all(color: book.palette.accent, width: 4),
+        ),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.center,
+          children: <pw.Widget>[
+            pw.CustomPaint(
+              size: const PdfPoint(64, 64),
+              painter: (canvas, size) => paintKingdomSymbol(
+                canvas,
+                size,
+                symbol,
+                color: book.palette.accent,
+                background: book.palette.panel,
+              ),
+            ),
+            pw.SizedBox(height: 24),
+            _sheetHeading(book, book.text.pdfCertificateHeading, size: 30),
+            pw.SizedBox(height: 30),
+            pw.Text(
+              request.heroName,
+              textAlign: pw.TextAlign.center,
+              style: pw.TextStyle(
+                font: book.fonts.display,
+                fontFallback: book.fonts.fallbacks,
+                fontSize: 28,
+                color: book.palette.accent,
+                lineSpacing: 3,
+              ),
+            ),
+            pw.SizedBox(height: 18),
+            pw.Text(
+              book.text.pdfCertificateBody(book.story.content.title),
+              textAlign: pw.TextAlign.center,
+              style: pw.TextStyle(
+                fontSize: 15,
+                lineSpacing: 7,
+                color: book.palette.ink,
+              ),
+            ),
+            pw.SizedBox(height: 56),
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: <pw.Widget>[
+                if (book.options.showDate) ...<pw.Widget>[
+                  signLine(book.text.pdfCertificateDate),
+                  pw.SizedBox(width: 40),
+                ],
+                signLine(book.text.pdfCertificateSigned),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Adds the closing sheet: the lesson, the app mark, and nothing private.
   void _addBackCover(pw.Document document, _Book book) {
     document.addPage(
@@ -754,6 +1051,7 @@ class _Book {
     required this.layout,
     required this.palette,
     required this.kingdomSymbol,
+    required this.options,
   });
 
   final StoryBook story;
@@ -762,6 +1060,7 @@ class _Book {
   final StoryPdfLayout layout;
   final StoryPdfPalette palette;
   final KingdomSymbol? kingdomSymbol;
+  final StoryPdfOptions options;
 
   /// The story's creation day, written the way the story's language writes it.
   ///
