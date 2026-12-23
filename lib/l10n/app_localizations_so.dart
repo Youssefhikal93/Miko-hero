@@ -380,6 +380,24 @@ class AppLocalizationsSo extends AppLocalizations {
   String get threeDStyle => '3D midabbo badan';
 
   @override
+  String get classicWatercolorStyle => 'Midab-biyood caadi ah';
+
+  @override
+  String get paperCutoutStyle => 'Warqad la gooyay';
+
+  @override
+  String get coloredPencilStyle => 'Qalin midab leh';
+
+  @override
+  String get cozy3dStyle => '3D diirran';
+
+  @override
+  String get scandinavianStyle => 'Isbaandhawi (Scandinavian)';
+
+  @override
+  String get arabicStorybookStyle => 'Sheeko-buug Carabi ah';
+
+  @override
   String get demoModeNotice =>
       'Habka tijaabadu wuxuu abuuraa sheeko tusaale ah oo si cad loo calaamadeeyay, PC la\'aan iyo AI la\'aan. Ku beddel abuuraha sheekada AI-ga maxalliga ah ee goobaha si loogu qoro PC-ga qoyska.';
 

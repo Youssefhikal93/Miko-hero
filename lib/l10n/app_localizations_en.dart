@@ -381,6 +381,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get threeDStyle => 'Colorful 3D';
 
   @override
+  String get classicWatercolorStyle => 'Classic watercolor';
+
+  @override
+  String get paperCutoutStyle => 'Paper cutout';
+
+  @override
+  String get coloredPencilStyle => 'Colored pencil';
+
+  @override
+  String get cozy3dStyle => 'Cozy 3D';
+
+  @override
+  String get scandinavianStyle => 'Scandinavian';
+
+  @override
+  String get arabicStorybookStyle => 'Arabic storybook';
+
+  @override
   String get demoModeNotice =>
       'Demo mode creates a clearly marked sample story with no PC and no AI. Switch the story generator to Local AI in settings to write on your family PC.';
 

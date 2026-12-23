@@ -381,6 +381,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String get threeDStyle => 'Färgstark 3D';
 
   @override
+  String get classicWatercolorStyle => 'Klassisk akvarell';
+
+  @override
+  String get paperCutoutStyle => 'Pappersklipp';
+
+  @override
+  String get coloredPencilStyle => 'Färgpenna';
+
+  @override
+  String get cozy3dStyle => 'Mysig 3D';
+
+  @override
+  String get scandinavianStyle => 'Skandinavisk';
+
+  @override
+  String get arabicStorybookStyle => 'Arabisk sagobok';
+
+  @override
   String get demoModeNotice =>
       'Demoläget skapar en tydligt markerad exempelberättelse helt utan dator och utan AI. Byt berättelsegenerator till Lokal AI i inställningarna för att skriva på familjens dator.';
 

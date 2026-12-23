@@ -381,6 +381,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get threeDStyle => 'ثلاثي الأبعاد ملون';
 
   @override
+  String get classicWatercolorStyle => 'ألوان مائية كلاسيكية';
+
+  @override
+  String get paperCutoutStyle => 'قصاصات ورقية';
+
+  @override
+  String get coloredPencilStyle => 'أقلام ملونة';
+
+  @override
+  String get cozy3dStyle => 'ثلاثي الأبعاد دافئ';
+
+  @override
+  String get scandinavianStyle => 'طراز اسكندنافي';
+
+  @override
+  String get arabicStorybookStyle => 'حكاية عربية مصورة';
+
+  @override
   String get demoModeNotice =>
       'ينشئ الوضع التجريبي قصة نموذجية مميزة بوضوح دون كمبيوتر ودون ذكاء اصطناعي. غيّر مولّد القصص إلى الذكاء الاصطناعي المحلي في الإعدادات للكتابة على كمبيوتر العائلة.';
 

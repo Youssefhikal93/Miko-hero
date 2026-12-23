@@ -277,7 +277,7 @@ void main() {
     });
   }
 
-  test('the three styles do not share one palette', () {
+  test('no two styles share one palette', () {
     final palettes = IllustrationStyle.values
         .map(StoryPdfPalette.forStyle)
         .toList();

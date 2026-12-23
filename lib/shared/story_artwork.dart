@@ -42,6 +42,24 @@ abstract final class StoryArtwork {
         secondary,
         AppTheme.violet,
       ],
+      // The looks under evaluation reuse the hero's two accents until each
+      // is offered with a sample picture of its own.
+      IllustrationStyle.classicWatercolor => <Color>[
+        secondary.withValues(alpha: 0.7),
+        primary.withValues(alpha: 0.55),
+      ],
+      IllustrationStyle.paperCutout => <Color>[primary, secondary, primary],
+      IllustrationStyle.coloredPencil => <Color>[
+        primary.withValues(alpha: 0.85),
+        secondary.withValues(alpha: 0.85),
+      ],
+      IllustrationStyle.cozy3d => <Color>[
+        secondary,
+        primary,
+        primary.withValues(alpha: 0.7),
+      ],
+      IllustrationStyle.scandinavian => <Color>[secondary, primary],
+      IllustrationStyle.arabicStorybook => <Color>[primary, AppTheme.violet],
     };
   }
 
@@ -93,7 +111,8 @@ abstract final class StoryArtwork {
     if (world != null) {
       atlas = CoverAtlas.adventures;
       tile = world;
-    } else if (style != IllustrationStyle.pictureBook) {
+    } else if (style.isOffered && style != IllustrationStyle.pictureBook) {
+      // Only an offered style has a sample picture to be cut from the atlas.
       atlas = CoverAtlas.styles;
       tile = style.index;
     } else {
