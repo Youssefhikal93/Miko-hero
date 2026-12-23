@@ -89,7 +89,7 @@ void main() {
           },
           {
             'title': 'HERO',
-            'pages': ['HERO a', 'b', 'HERO ${'x' * 2000}'],
+            'pages': ['HERO a', 'b', 'HERO ${'x' * 3000}'],
           },
           {
             'pages': ['HERO a', 'b', 'HERO c'],
@@ -218,14 +218,14 @@ void main() {
           () => stories.saveTranslation(
             'story-1',
             AppLanguage.arabic,
-            title: 't' * 121,
+            title: 't' * 201,
             pages: ['a', 'b', 'c'],
           ),
           () => stories.saveTranslation(
             'story-1',
             AppLanguage.arabic,
             title: 't',
-            pages: ['a', 'b', 'c' * 2001],
+            pages: ['a', 'b', 'c' * 3001],
           ),
           () => stories.saveTranslation(
             'story-1',
@@ -300,6 +300,16 @@ void main() {
         await _settle(tester);
         expect(fixture.saved().content.printableTranslations, isEmpty);
         expect(_button(tester, 'translation-review').onPressed, isNotNull);
+
+        // Removing asks first, and then the boxes really are empty.
+        await _tapKey(tester, 'translation-remove');
+        await _settle(tester);
+        expect(fixture.saved().content.translations, hasLength(1));
+        await _tapKey(tester, 'translation-remove-confirm');
+        await _settle(tester);
+        expect(fixture.saved().content.translations, isEmpty);
+        expect(find.text('ثلاثة جدا'), findsNothing);
+        expect(find.text('العنوان'), findsNothing);
       },
     );
 

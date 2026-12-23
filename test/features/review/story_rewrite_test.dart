@@ -175,7 +175,7 @@ void main() {
     'empty, unchanged or too long words are a failure, not a candidate',
     () async {
       final fixture = await _Fixture.open();
-      for (final reply in <String>['  ', 'Page 0', 'x' * 2001]) {
+      for (final reply in <String>['  ', 'Page 0', 'x' * 3001]) {
         fixture.server
           ..requests.clear()
           ..reply = reply;

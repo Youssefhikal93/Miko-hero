@@ -5,7 +5,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/generation/series_request.dart';
+import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
+import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_series.dart';
 
@@ -128,6 +130,65 @@ void main() {
       bodies.clear();
       await generator.generate(plain);
       expect(bodies.single.containsKey('series'), isFalse);
+    },
+  );
+
+  test(
+    'no request carries the child\'s name, wherever the parent typed it',
+    () async {
+      final bodies = <String>[];
+      final generator = CloudStoryGenerator(
+        client: MockClient((request) async {
+          bodies.add(request.body);
+          return http.Response(
+            jsonEncode(
+              request.url.path == '/api/story'
+                  ? {
+                      'title': 'HERO and the Kite',
+                      'pages': List.filled(6, {
+                        'scene': 'a hill',
+                        'text': 'HERO.',
+                      }),
+                    }
+                  : {'image': transparentPixelPhoto},
+            ),
+            200,
+          );
+        }),
+        store: InMemoryIllustrationStore(),
+        profileFor: (_) => child(),
+        origin: Uri.parse('https://fiction.test'),
+        onPicture: (_, _) {},
+      );
+      final plain = book(profileId: 'miko').content.request;
+      await generator.generate(
+        StoryRequest(
+          hero: plain.hero,
+          prompt: StoryPrompt(
+            theme: 'Miko learns to swim ${'far ' * 200}',
+            moral: 'Miko is brave',
+            preferences: const ChildStoryPreferences(
+              favoriteThings: 'the boat of Miko',
+              recurringWorld: 'Miko land',
+            ),
+            memory: const StoryMemory(
+              event: 'Miko started school',
+              object: 'Miko the bear',
+            ),
+          ),
+          presentation: plain.presentation,
+        ),
+      );
+      expect(bodies, isNotEmpty);
+      for (final body in bodies) {
+        expect(body, isNot(contains('Miko')));
+      }
+      final story = jsonDecode(bodies.first) as Map<String, Object?>;
+      expect(story['theme'], startsWith('HERO learns to swim'));
+      expect(
+        (story['theme']! as String).length,
+        lessThanOrEqualTo(StoryRequest.maximumIdeaLength),
+      );
     },
   );
 }

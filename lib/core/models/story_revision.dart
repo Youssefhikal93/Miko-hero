@@ -4,10 +4,10 @@ import 'package:miko_hero/core/models/story_models.dart';
 const maximumStoryRevisions = 10;
 
 /// Longest title a parent may save on a draft.
-const maximumStoryTitleLength = 120;
+const maximumStoryTitleLength = 200;
 
 /// Longest prose a parent may save on one draft page.
-const maximumStoryPageTextLength = 2000;
+const maximumStoryPageTextLength = 3000;
 
 /// One earlier version of a draft: its title and every page as they were.
 ///

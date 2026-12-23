@@ -30,7 +30,8 @@ Future<void> showStoryPictures(
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (context) => StoryPicturesSheet(storyId: storyId),
+    builder: (context) =>
+        ParentAccessGate(child: StoryPicturesSheet(storyId: storyId)),
   );
 }
 

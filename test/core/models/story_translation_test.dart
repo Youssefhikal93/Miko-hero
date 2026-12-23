@@ -66,13 +66,13 @@ void main() {
         },
         {
           'language': 'ar',
-          'title': 'x' * 121,
+          'title': 'x' * 201,
           'pages': ['a'],
         },
         {
           'language': 'ar',
           'title': 't',
-          'pages': ['x' * 2001],
+          'pages': ['x' * 3001],
         },
         {'language': 'ar', 'title': 't', 'pages': List.filled(25, 'a')},
       ]) {

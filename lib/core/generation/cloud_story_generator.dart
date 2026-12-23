@@ -17,6 +17,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
+import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_plot.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
@@ -87,6 +88,9 @@ Future<String> resizedPortrait(String source) async {
 
 /// Most earlier books summarised for the writer.
 const maximumHistoryBooks = 5;
+
+/// Most characters of the favourites and of the recurring world the Worker takes.
+const _maximumPreferenceLength = 240;
 
 List<StoryBook> _noBooks(String _) => const <StoryBook>[];
 
@@ -453,7 +457,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     final input = <String, Object>{
       ..._referenceInput(request, reference, references),
       if (people.cast.isNotEmpty) 'cast': people.cast,
-      'theme': request.theme,
+      'theme': _told(request.theme, request, StoryRequest.maximumIdeaLength),
       'filters': request.prompt.filters.map((f) => f.name).toList(),
       'style': request.presentation.style.name,
       'scene': scene,
@@ -562,7 +566,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     ]);
     return _postPicture('cover', <String, Object>{
       ..._referenceInput(request, reference, references),
-      'theme': request.theme,
+      'theme': _told(request.theme, request, StoryRequest.maximumIdeaLength),
       'filters': request.prompt.filters.map((f) => f.name).toList(),
       'style': request.presentation.style.name,
       'scene': scene,
@@ -670,7 +674,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'age': profileFor(request.profileId).age,
       'language': request.presentation.language.code,
       'heroName': heroPlaceholder,
-      'moral': nameless(request.moral),
+      'moral': _told(request.moral, request, StoryRequest.maximumIdeaLength),
       'exclude': profileFor(
         request.profileId,
       ).storyPreferences.excludedTopics.map((topic) => topic.name).toList(),
@@ -833,6 +837,11 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
   String _nameless(String value, StoryRequest request) =>
       namelessText(value, _childNames(request));
 
+  /// What a parent typed, as it may leave the device: without the child's
+  /// name and within the [most] characters the Worker accepts.
+  String _told(String value, StoryRequest request, int most) =>
+      _cut(_nameless(value, request), most);
+
   static String _cut(String value, int most) {
     final one = value.replaceAll(RegExp(r'\s+'), ' ').trim();
     return one.length <= most ? one : one.substring(0, most).trimRight();
@@ -845,7 +854,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       final id = person.memberId;
       final words = id == null ? null : companionOf(request.profileId, id);
       if (id != null && words != null && words.looks.trim().isNotEmpty) {
-        looks[id] = _cut(words.looks, maximumCastLooksLength);
+        looks[id] = _told(words.looks, request, maximumCastLooksLength);
       }
     }
     return looks;
@@ -870,15 +879,25 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'textAmount': request.presentation.textAmount.name,
       if (request.presentation.mood != null)
         'mood': request.presentation.mood!.name,
-      'theme': request.theme,
-      'moral': request.moral,
-      'favorites': preferences.favoriteThings,
-      'world': preferences.recurringWorld,
+      'theme': _told(request.theme, request, StoryRequest.maximumIdeaLength),
+      'moral': _told(request.moral, request, StoryRequest.maximumIdeaLength),
+      'favorites': _told(
+        preferences.favoriteThings,
+        request,
+        _maximumPreferenceLength,
+      ),
+      'world': _told(
+        preferences.recurringWorld,
+        request,
+        _maximumPreferenceLength,
+      ),
       'exclude': preferences.excludedTopics.map((topic) => topic.name).toList(),
       if (!request.prompt.memory.isEmpty)
-        'memory': request.prompt.memory.toRequestJson(
-          looks: _savedLooks(request),
-        ),
+        'memory': StoryMemory.cleaned(
+          event: _nameless(request.prompt.memory.event, request),
+          object: _nameless(request.prompt.memory.object, request),
+          people: request.prompt.memory.people,
+        ).toRequestJson(looks: _savedLooks(request)),
       if (request.prompt.birthday != null)
         'birthday': request.prompt.birthday!
             .withHighlights(

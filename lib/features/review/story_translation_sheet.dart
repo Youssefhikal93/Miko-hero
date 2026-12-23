@@ -39,7 +39,8 @@ Future<void> showStoryTranslation(
     useSafeArea: true,
     // A swipe would close the sheet past the unsaved-words question.
     enableDrag: false,
-    builder: (context) => StoryTranslationSheet(storyId: storyId),
+    builder: (context) =>
+        ParentAccessGate(child: StoryTranslationSheet(storyId: storyId)),
   );
 }
 
@@ -276,11 +277,30 @@ class _StoryTranslationSheetState extends ConsumerState<StoryTranslationSheet> {
 
   Future<void> _remove() async {
     final text = AppLocalizations.of(context);
-    final story = _story;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(text.translateRemoveQuestion),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(text.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey<String>('translation-remove-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(text.translateRemove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     try {
       await ref
           .read(storyControllerProvider)
           .removeTranslation(widget.storyId, _language);
+      // Read again: the copy from before still holds the removed words.
+      final story = _story;
       if (mounted && story != null) {
         setState(() {
           _load(story);

@@ -32,7 +32,8 @@ Future<void> showStoryRewrite(
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (context) => StoryRewriteSheet(storyId: storyId),
+    builder: (context) =>
+        ParentAccessGate(child: StoryRewriteSheet(storyId: storyId)),
   );
 }
 

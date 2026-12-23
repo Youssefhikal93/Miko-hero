@@ -394,8 +394,13 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await ref.read(storyControllerProvider).deleteStory(story.id);
-    if (context.mounted) context.go('/review');
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(storyControllerProvider).deleteStory(story.id);
+      if (context.mounted) context.go('/review');
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(text.somethingWentWrong)));
+    }
   }
 }
 

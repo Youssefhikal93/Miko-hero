@@ -263,7 +263,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyMemoryIntro =>
-      'تُرسل هذه الكلمات فقط مع القصة. يُوصف الأشخاص بالكلمات ولا تُرسل صورهم.';
+      'تُرسل هذه الكلمات مع القصة. إذا اخترت أشخاصًا محفوظين فسنسألك أولًا إن كان يمكن إرسال صورهم أيضًا.';
 
   @override
   String get storyMemoryEvent => 'حدث حقيقي';
@@ -1397,6 +1397,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get translateRemove => 'احذف هذه الترجمة';
+
+  @override
+  String get translateRemoveQuestion =>
+      'هل تريد إزالة هذه الترجمة؟ ستُحذف كلماتها.';
 
   @override
   String get translateQuota =>

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:miko_hero/app/app_edition.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/settings/library_sync_controller.dart';
@@ -29,8 +30,10 @@ Future<void> deleteStoryWithParentGate(
   WidgetRef ref,
   StoryBook story,
 ) {
-  if (BridgeStoryProvenance.storyIdOf(story) == null) {
-    return _deleteLocalStory(context, ref, story);
+  final onPc = BridgeStoryProvenance.storyIdOf(story) != null;
+  // The cloud edition has no PC to ask, so its only meaning is "from here".
+  if (!onPc || ref.read(cloudEditionProvider)) {
+    return _deleteLocalStory(context, ref, story, onPc: onPc);
   }
   return _deleteBridgeStory(context, ref, story);
 }
@@ -48,17 +51,24 @@ enum _BridgeStoryDeletion {
 }
 
 /// Confirms and performs the single local deletion a demo story allows.
+///
+/// [onPc] marks a book that once came from the PC library: its pictures and
+/// its sync record on this device go with it.
 Future<void> _deleteLocalStory(
   BuildContext context,
   WidgetRef ref,
-  StoryBook story,
-) {
+  StoryBook story, {
+  required bool onPc,
+}) {
   return runParentGatedAction<bool, void>(
     context,
     ref,
     confirm: confirmedByDialog((context) => const _DeleteStoryDialog()),
-    run: (context, _) =>
-        ref.read(storyControllerProvider).deleteStory(story.id),
+    run: (context, _) => onPc
+        ? ref
+              .read(librarySyncControllerProvider.notifier)
+              .removeFromThisDevice(story.id)
+        : ref.read(storyControllerProvider).deleteStory(story.id),
     // The book leaving the shelf underneath is the whole answer.
     report: (text, _) => null,
   );

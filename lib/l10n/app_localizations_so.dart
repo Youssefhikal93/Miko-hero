@@ -264,7 +264,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get storyMemoryIntro =>
-      'Kaliya erayadan ayaa sheekada lala diraa. Dadka waxaa lagu qeexaa erayo, weligood sawir.';
+      'Erayadan waxaa lala diraa sheekada. Haddii aad doorato dad kaydsan, marka hore ayaa lagu weydiinayaa in sawirradooda sidoo kale la diri karo.';
 
   @override
   String get storyMemoryEvent => 'Dhacdo run ah';
@@ -1409,6 +1409,10 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get translateRemove => 'Tirtir tarjumaadan';
+
+  @override
+  String get translateRemoveQuestion =>
+      'Ma tirtirtaa turjumaaddan? Erayadeeda waa la tirtirayaa.';
 
   @override
   String get translateQuota =>

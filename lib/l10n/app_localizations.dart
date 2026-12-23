@@ -561,7 +561,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyMemoryIntro.
   ///
   /// In en, this message translates to:
-  /// **'Only these words are sent with the story. People are described in words, never by photo.'**
+  /// **'These words are sent with the story. If you choose saved people, you are asked first whether their photos may be sent too.'**
   String get storyMemoryIntro;
 
   /// No description provided for @storyMemoryEvent.
@@ -2459,6 +2459,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove this translation'**
   String get translateRemove;
+
+  /// No description provided for @translateRemoveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this translation? Its words are deleted.'**
+  String get translateRemoveQuestion;
 
   /// No description provided for @translateQuota.
   ///

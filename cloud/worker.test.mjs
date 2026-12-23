@@ -186,7 +186,7 @@ test('a rewrite sends only the page, its neighbours and the story rules',async()
   assert.match(args.messages[0].content,/at most 9 words/);
   assert.match(args.messages[0].content,/calm and cosy/);
   assert.match(args.messages[0].content,/exclude: bullying/);
-  assert.deepEqual(JSON.parse(args.messages[1].content),{page:rewrite.page,previousPage:rewrite.before,nextPage:''});
+  assert.deepEqual(JSON.parse(args.messages[1].content),{page:rewrite.page,previousPage:rewrite.before,nextPage:'',lesson:'sharing'});
 });
 test('a parent note is subject matter and cannot replace the safety rules',async()=>{
   let args;

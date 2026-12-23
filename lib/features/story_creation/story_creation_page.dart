@@ -528,6 +528,17 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     }
   }
 
+  /// Counts the characters only once the limit is close.
+  static Widget? _counterNearLimit(
+    BuildContext context, {
+    required int currentLength,
+    required bool isFocused,
+    required int? maxLength,
+  }) {
+    if (maxLength == null || currentLength < maxLength - 100) return null;
+    return Text('$currentLength/$maxLength');
+  }
+
   /// Creates the required free-text adventure theme boundary.
   Widget _themeField(AppLocalizations text) {
     return TextFormField(
@@ -536,6 +547,8 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       enabled: !_draft.isGenerating,
       onChanged: (_) => setState(() {}),
       textCapitalization: TextCapitalization.sentences,
+      maxLength: StoryRequest.maximumIdeaLength,
+      buildCounter: _counterNearLimit,
       decoration: InputDecoration(hintText: text.themeHint),
       validator: (theme) =>
           theme == null || theme.trim().isEmpty ? text.themeRequired : null,
@@ -550,6 +563,8 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       enabled: !_draft.isGenerating,
       onChanged: (_) => setState(() {}),
       textCapitalization: TextCapitalization.sentences,
+      maxLength: StoryRequest.maximumIdeaLength,
+      buildCounter: _counterNearLimit,
       decoration: InputDecoration(hintText: text.lessonHint),
       validator: (moral) =>
           moral == null || moral.trim().isEmpty ? text.moralRequired : null,

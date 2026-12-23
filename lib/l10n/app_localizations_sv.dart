@@ -264,7 +264,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get storyMemoryIntro =>
-      'Bara dessa ord skickas med sagan. Personer beskrivs med ord, aldrig med foto.';
+      'De här orden skickas med sagan. Om du väljer sparade personer får du först frågan om deras foton också får skickas.';
 
   @override
   String get storyMemoryEvent => 'En verklig händelse';
@@ -1405,6 +1405,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get translateRemove => 'Ta bort den här översättningen';
+
+  @override
+  String get translateRemoveQuestion =>
+      'Ta bort översättningen? Orden raderas.';
 
   @override
   String get translateQuota =>

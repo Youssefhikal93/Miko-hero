@@ -398,6 +398,9 @@ class StoryRequest {
     this.series,
   });
 
+  /// Most characters in the story idea and in the lesson, as the Worker takes.
+  static const int maximumIdeaLength = 600;
+
   /// Where this book stands in a numbered series; null for a book that is not
   /// a sequel, and for every book written before series existed.
   final StorySeries? series;

@@ -265,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyMemoryIntro =>
-      'Only these words are sent with the story. People are described in words, never by photo.';
+      'These words are sent with the story. If you choose saved people, you are asked first whether their photos may be sent too.';
 
   @override
   String get storyMemoryEvent => 'A real event';
@@ -1397,6 +1397,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translateRemove => 'Remove this translation';
+
+  @override
+  String get translateRemoveQuestion =>
+      'Remove this translation? Its words are deleted.';
 
   @override
   String get translateQuota =>
