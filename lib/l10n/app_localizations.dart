@@ -855,7 +855,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAllBody.
   ///
   /// In en, this message translates to:
-  /// **'All profiles, photos, and stories will be permanently deleted from this device.'**
+  /// **'All profiles, family members, photos, and stories will be permanently deleted from this device.'**
   String get deleteAllBody;
 
   /// No description provided for @allDataDeleted.
@@ -3557,6 +3557,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The heroes on this device, and the language the app speaks.'**
   String get settingsFamilyBody;
+
+  /// No description provided for @familyPeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People in stories'**
+  String get familyPeopleTitle;
+
+  /// No description provided for @familyPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody saved yet} one{1 person} other{{count} people}}'**
+  String familyPeopleCount(int count);
+
+  /// No description provided for @familyPeopleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mum, Dad, sisters, brothers, grandparents and friends who can join a story. Photos stay on this device.'**
+  String get familyPeopleBody;
+
+  /// No description provided for @familyPeopleEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody saved yet'**
+  String get familyPeopleEmptyTitle;
+
+  /// No description provided for @familyPeopleEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people a story can include.'**
+  String get familyPeopleEmptyBody;
+
+  /// No description provided for @addFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a person'**
+  String get addFamilyMember;
+
+  /// No description provided for @editFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit person'**
+  String get editFamilyMember;
+
+  /// No description provided for @familyMemberName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get familyMemberName;
+
+  /// No description provided for @familyMemberNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get familyMemberNameRequired;
+
+  /// No description provided for @familyMemberRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this?'**
+  String get familyMemberRole;
+
+  /// No description provided for @familyRoleMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get familyRoleMother;
+
+  /// No description provided for @familyRoleFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get familyRoleFather;
+
+  /// No description provided for @familyRoleSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get familyRoleSister;
+
+  /// No description provided for @familyRoleBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get familyRoleBrother;
+
+  /// No description provided for @familyRoleGrandmother.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandmother'**
+  String get familyRoleGrandmother;
+
+  /// No description provided for @familyRoleGrandfather.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather'**
+  String get familyRoleGrandfather;
+
+  /// No description provided for @familyRoleFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get familyRoleFriend;
+
+  /// No description provided for @familyRoleOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else'**
+  String get familyRoleOther;
+
+  /// No description provided for @familyMemberLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'What they look like (optional)'**
+  String get familyMemberLooks;
+
+  /// No description provided for @familyMemberLooksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair, glasses, a scarf'**
+  String get familyMemberLooksHint;
+
+  /// No description provided for @familyMemberPhotoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo stays on this device.'**
+  String get familyMemberPhotoNote;
+
+  /// No description provided for @familyMemberSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get familyMemberSave;
+
+  /// No description provided for @familyMemberDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String familyMemberDeleteTitle(String name);
+
+  /// No description provided for @familyMemberDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their photo is removed from this device.'**
+  String get familyMemberDeleteBody;
+
+  /// No description provided for @familyMemberLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to {count} people.'**
+  String familyMemberLimit(int count);
+
+  /// No description provided for @familyMemberSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get familyMemberSaveFailed;
 
   /// No description provided for @settingsReadingTitle.
   ///

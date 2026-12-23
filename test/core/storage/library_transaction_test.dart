@@ -7,6 +7,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/library_store.dart';
@@ -137,6 +138,11 @@ class _RecordingStore implements LibraryStore {
   Future<void> saveStories(List<StoryBook> stories) async {
     _refuseWhenFailing();
     savedStories = stories;
+  }
+
+  @override
+  Future<void> saveFamilyMembers(List<FamilyMember> members) async {
+    _refuseWhenFailing();
   }
 
   @override

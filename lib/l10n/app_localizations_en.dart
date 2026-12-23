@@ -420,7 +420,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'All profiles, photos, and stories will be permanently deleted from this device.';
+      'All profiles, family members, photos, and stories will be permanently deleted from this device.';
 
   @override
   String get allDataDeleted => 'All local data was deleted';
@@ -2012,6 +2012,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsFamilyBody =>
       'The heroes on this device, and the language the app speaks.';
+
+  @override
+  String get familyPeopleTitle => 'People in stories';
+
+  @override
+  String familyPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'Nobody saved yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyPeopleBody =>
+      'Mum, Dad, sisters, brothers, grandparents and friends who can join a story. Photos stay on this device.';
+
+  @override
+  String get familyPeopleEmptyTitle => 'Nobody saved yet';
+
+  @override
+  String get familyPeopleEmptyBody => 'Add the people a story can include.';
+
+  @override
+  String get addFamilyMember => 'Add a person';
+
+  @override
+  String get editFamilyMember => 'Edit person';
+
+  @override
+  String get familyMemberName => 'Name';
+
+  @override
+  String get familyMemberNameRequired => 'Enter a name.';
+
+  @override
+  String get familyMemberRole => 'Who is this?';
+
+  @override
+  String get familyRoleMother => 'Mother';
+
+  @override
+  String get familyRoleFather => 'Father';
+
+  @override
+  String get familyRoleSister => 'Sister';
+
+  @override
+  String get familyRoleBrother => 'Brother';
+
+  @override
+  String get familyRoleGrandmother => 'Grandmother';
+
+  @override
+  String get familyRoleGrandfather => 'Grandfather';
+
+  @override
+  String get familyRoleFriend => 'Friend';
+
+  @override
+  String get familyRoleOther => 'Someone else';
+
+  @override
+  String get familyMemberLooks => 'What they look like (optional)';
+
+  @override
+  String get familyMemberLooksHint => 'Hair, glasses, a scarf';
+
+  @override
+  String get familyMemberPhotoNote => 'The photo stays on this device.';
+
+  @override
+  String get familyMemberSave => 'Save';
+
+  @override
+  String familyMemberDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get familyMemberDeleteBody =>
+      'Their photo is removed from this device.';
+
+  @override
+  String familyMemberLimit(int count) {
+    return 'You can save up to $count people.';
+  }
+
+  @override
+  String get familyMemberSaveFailed => 'Could not save. Please try again.';
 
   @override
   String get settingsReadingTitle => 'Reading';

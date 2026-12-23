@@ -27,6 +27,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
@@ -195,6 +196,7 @@ Future<void> seedDevice({
   AiConnectionSettings? aiConnection,
   BridgeCredential? bridgeCredential,
   int? unreadStoryLimit,
+  List<FamilyMember> familyMembers = const <FamilyMember>[],
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{});
   final credentialStorage = InMemoryBridgeCredentialStorage();
@@ -207,6 +209,9 @@ Future<void> seedDevice({
   if (stories.isNotEmpty) await repository.saveStories(stories);
   if (activeProfileId != null) {
     await repository.saveActiveProfileId(activeProfileId);
+  }
+  if (familyMembers.isNotEmpty) {
+    await repository.saveFamilyMembers(familyMembers);
   }
   if (unreadStoryLimit != null) {
     await repository.saveUnreadStoryLimit(unreadStoryLimit);

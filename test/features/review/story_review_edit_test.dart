@@ -302,6 +302,9 @@ class _RefusingStore implements LibraryStore {
   Future<void> saveProfiles(profiles) async {}
 
   @override
+  Future<void> saveFamilyMembers(members) async {}
+
+  @override
   Future<void> saveActiveProfileId(String profileId) async {}
 
   @override

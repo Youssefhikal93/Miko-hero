@@ -1,21 +1,23 @@
 import 'package:flutter/widgets.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 
-/// Snapshot schema written by this version; 5 introduced name spellings.
+/// Snapshot schema written by this version; 6 introduced family members.
 ///
 /// Version 2 introduced profile birth dates; version 3 added the per-child
 /// castle, photo frame, backdrop, and favourite symbol; version 4 added each
 /// child's reader text size, easy-reading font, and finished-story rewards;
-/// version 5 added how each child's name is written in each story language.
+/// version 5 added how each child's name is written in each story language;
+/// version 6 added the household's saved family members.
 ///
 /// Every one of those additions is absent-means-default, so a snapshot written
 /// by any earlier version still reads: a profile with no `nameSpellings` is a
 /// profile whose name is written the one way the parent typed it.
-const appStateSchemaVersion = 5;
+const appStateSchemaVersion = 6;
 
 /// Oldest snapshot schema this version still reads; 1 predates birth dates.
 const minimumAppStateSchemaVersion = 1;
@@ -47,6 +49,7 @@ class AppState {
     required this.stories,
     required this.activeProfileId,
     this.unreadStoryLimit = defaultUnreadStoryLimit,
+    this.familyMembers = const <FamilyMember>[],
   });
 
   /// Creates an immutable snapshot after checking cross-model relationships.
@@ -56,6 +59,7 @@ class AppState {
     required List<StoryBook> stories,
     required String? activeProfileId,
     int unreadStoryLimit = defaultUnreadStoryLimit,
+    List<FamilyMember> familyMembers = const <FamilyMember>[],
   }) {
     final sortedStories = stories.toList()
       ..sort((left, right) => right.createdAt.compareTo(left.createdAt));
@@ -65,6 +69,7 @@ class AppState {
       stories: List<StoryBook>.unmodifiable(sortedStories),
       activeProfileId: activeProfileId,
       unreadStoryLimit: unreadStoryLimit,
+      familyMembers: List<FamilyMember>.unmodifiable(familyMembers),
     );
     state._validateRelationships();
     return state;
@@ -88,6 +93,11 @@ class AppState {
   /// as [defaultUnreadStoryLimit].
   final int unreadStoryLimit;
 
+  /// People saved for the whole household, who can appear in any child's story.
+  ///
+  /// Absent from saves written before version 6, which read as nobody.
+  final List<FamilyMember> familyMembers;
+
   /// Converts the complete family snapshot into a portable JSON object.
   Map<String, Object?> toJson() {
     return <String, Object?>{
@@ -97,6 +107,7 @@ class AppState {
       'stories': stories.map((story) => story.toJson()).toList(),
       'activeProfileId': activeProfileId,
       'unreadStoryLimit': unreadStoryLimit,
+      'familyMembers': familyMembers.map((member) => member.toJson()).toList(),
     };
   }
 
@@ -125,6 +136,7 @@ class AppState {
       stories: stories,
       activeProfileId: activeProfileId as String?,
       unreadStoryLimit: readUnreadStoryLimit(json['unreadStoryLimit']),
+      familyMembers: readFamilyMembers(json['familyMembers']),
     );
   }
 
@@ -194,6 +206,7 @@ class AppState {
       stories: stories,
       activeProfileId: activeProfileId,
       unreadStoryLimit: unreadStoryLimit,
+      familyMembers: familyMembers,
     );
   }
 
@@ -205,6 +218,19 @@ class AppState {
       stories: stories,
       activeProfileId: activeProfileId,
       unreadStoryLimit: limit,
+      familyMembers: familyMembers,
+    );
+  }
+
+  /// Returns a snapshot after the household's saved people are persisted.
+  AppState withFamilyMembers(List<FamilyMember> savedMembers) {
+    return AppState(
+      locale: locale,
+      profiles: profiles,
+      stories: stories,
+      activeProfileId: activeProfileId,
+      unreadStoryLimit: unreadStoryLimit,
+      familyMembers: savedMembers,
     );
   }
 
@@ -219,6 +245,7 @@ class AppState {
       stories: stories,
       activeProfileId: savedActiveProfileId,
       unreadStoryLimit: unreadStoryLimit,
+      familyMembers: familyMembers,
     );
   }
 
@@ -230,10 +257,11 @@ class AppState {
       stories: savedStories,
       activeProfileId: activeProfileId,
       unreadStoryLimit: unreadStoryLimit,
+      familyMembers: familyMembers,
     );
   }
 
-  /// Removes family content while retaining the parent's interface language.
+  /// Removes family content, saved people included, while retaining the parent's interface language.
   AppState withoutFamilyData() {
     return AppState(
       locale: locale,

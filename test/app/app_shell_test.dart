@@ -42,6 +42,7 @@ void main() {
       '/library',
       '/settings',
       '/settings/family',
+      '/settings/family/people',
       '/settings/reading',
       '/settings/pc',
       '/settings/safety',
