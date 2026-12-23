@@ -64,10 +64,13 @@ class StoryPicturesController {
     CloudConsent consent,
   ) async {
     final page = story.content.pages[index];
-    return _generator(
-      story,
-      consent,
-    ).drawCandidate(story.content.request, scene: _provenance(page).scene);
+    return _generator(story, consent).drawCandidate(
+      story.content.request,
+      scene: _provenance(page).scene,
+      page: index,
+      pages: story.content.pages.length,
+      lookBook: story.content.lookBook,
+    );
   }
 
   /// Draws every page of [story] that has no picture, one request each.
@@ -92,6 +95,9 @@ class StoryPicturesController {
         story.content.request,
         key: provenance.illustrationId,
         scene: provenance.scene,
+        page: index,
+        pages: story.content.pages.length,
+        lookBook: story.content.lookBook,
       );
       done++;
       _refresh(provenance.illustrationId);
