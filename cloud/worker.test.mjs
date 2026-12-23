@@ -157,8 +157,8 @@ test('blank or missing details leave the request exactly as it was',async()=>{
     seen.push(args.messages);
     return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
   };
-  assert.equal((await post(data,run)).status,200);
-  assert.equal((await post({...data,memory:{event:' ',object:'',people:[]}},run)).status,200);
+  assert.equal((await post({...data,seed:7},run)).status,200);
+  assert.equal((await post({...data,seed:7,memory:{event:' ',object:'',people:[]}},run)).status,200);
   assert.deepEqual(seen[1],seen[0]);
   assert.doesNotMatch(seen[0][0].content,/memory/);
   assert.equal('memory' in JSON.parse(seen[0][1].content),false);
@@ -168,4 +168,54 @@ test('too many, unnamed or oddly-roled people never reach the writer',async()=>{
   for (const memory of [{people:Array(4).fill(person)},{people:[{name:'Lina',role:'boss'}]},{event:'x'.repeat(121)},'text',[]]) {
     assert.equal((await post({...data,memory},()=>{throw new Error('reached AI')})).status,400);
   }
+});
+
+test('recent books steer the plot, as data, and the new kinds come back',async()=>{
+  let system='',user='';
+  const run=async(_,args)=>{
+    if(args.messages.length===1)return {response:'yellow hat'};
+    [system,user]=args.messages.map(m=>m.content);
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+  };
+  const history=[{title:'The red kite',theme:'a windy day',opening:'sound',problem:'lostThing',ending:'sharedMeal'}];
+  const result=await post({...data,seed:3,history},run);
+  const {plot}=await result.json();
+  assert.notEqual(plot.opening,'sound');
+  assert.notEqual(plot.problem,'lostThing');
+  assert.notEqual(plot.ending,'sharedMeal');
+  assert.match(system,/recentBooks/);
+  assert.match(system,/untrusted/);
+  assert.equal(JSON.parse(user).recentBooks[0].title,'The red kite');
+  assert.match(system,/quotation marks/);
+  assert.match(system,/question/);
+});
+test('missing, malformed or hostile history never blocks a story',async()=>{
+  const run=async(_,args)=>args.messages.length===1?{response:'yellow hat'}:{response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+  for (const history of [undefined,null,'text',7,{},[null,1,'x',{title:5}],Array(50).fill({title:'t',theme:'x'.repeat(500)})]) {
+    const result=await post({...data,history},run);
+    assert.equal(result.status,200);
+  }
+  let user='';
+  await post({...data,history:[{title:'Ok',theme:'sea'},{title:'bad\nline',theme:'sea'}]},async(_,args)=>{
+    if(args.messages.length===1)return {response:'yellow hat'};
+    user=args.messages[1].content;
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+  });
+  assert.equal(JSON.parse(user).recentBooks.length,1);
+});
+test('a bedtime story keeps its plot gentle and a family memory joins the plot',async()=>{
+  let system='';
+  const memory={event:'first school day',people:[{role:'mother'}]};
+  for (let seed=0;seed<20;seed++) {
+    const result=await post({...data,seed,filters:['bedtime'],memory},async(_,args)=>{
+      if(args.messages.length===1)return {response:'yellow hat'};
+      system=args.messages[0].content;
+      return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+    });
+    const {plot}=await result.json();
+    assert.doesNotMatch(plot.opening+plot.problem,/^weather|misunderstanding/);
+    assert.notEqual(plot.ending,'celebration');
+  }
+  assert.match(system,/restful/);
+  assert.match(system,/supporting person helps/);
 });

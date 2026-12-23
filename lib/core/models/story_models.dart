@@ -2,6 +2,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
+import 'package:miko_hero/core/models/story_plot.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 
 /// Supported story sizes and their exact number of illustrated pages.
@@ -481,7 +482,11 @@ class StoryContent {
     required this.title,
     required this.request,
     required this.pages,
+    this.plot,
   });
+
+  /// Plot kinds the story was written with; null for older or non-cloud books.
+  final StoryPlot? plot;
 
   /// Localized title shown on the cover and in the library.
   final String title;
@@ -498,6 +503,7 @@ class StoryContent {
       'title': title,
       'request': request.toJson(),
       'pages': pages.map((page) => page.toJson()).toList(),
+      if (plot != null) 'plot': plot!.toJson(),
     };
   }
 
@@ -527,6 +533,7 @@ class StoryContent {
         fallbackGender: fallbackGender,
       ),
       pages: decodedPages,
+      plot: StoryPlot.tryParse(json['plot']),
     );
   }
 
@@ -536,6 +543,7 @@ class StoryContent {
       title: title,
       request: request.withProfileId(savedProfileId),
       pages: pages,
+      plot: plot,
     );
   }
 }
@@ -704,6 +712,7 @@ class StoryBook {
         title: revision.title,
         request: content.request,
         pages: revision.pages,
+        plot: content.plot,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -729,6 +738,7 @@ class StoryBook {
         title: newTitle,
         request: content.request,
         pages: List<StoryPage>.unmodifiable(newPages),
+        plot: content.plot,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -759,6 +769,7 @@ class StoryBook {
           for (final (i, page) in pages.indexed)
             i == index ? page.withPictureConfirmed() : page,
         ],
+        plot: content.plot,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
