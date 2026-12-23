@@ -7,6 +7,7 @@ import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_plot.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 import 'package:miko_hero/core/models/story_series.dart';
+import 'package:miko_hero/core/models/story_translation.dart';
 
 /// Supported story sizes and their exact number of illustrated pages.
 enum StoryLength {
@@ -565,7 +566,12 @@ class StoryContent {
     required this.pages,
     this.lookBook,
     this.plot,
+    this.translations = const <StoryTranslation>[],
   });
+
+  /// Second-language versions a parent added; at most one per language, never
+  /// the story's own. Empty for every book saved before translations existed.
+  final List<StoryTranslation> translations;
 
   /// The places, light, props and companions' looks fixed for every picture.
   ///
@@ -592,6 +598,8 @@ class StoryContent {
       'pages': pages.map((page) => page.toJson()).toList(),
       if (lookBook != null) 'lookBook': lookBook!.toJson(),
       if (plot != null) 'plot': plot!.toJson(),
+      if (translations.isNotEmpty)
+        'translations': translations.map((entry) => entry.toJson()).toList(),
     };
   }
 
@@ -623,6 +631,7 @@ class StoryContent {
       pages: decodedPages,
       lookBook: StoryLookBook.tryParse(json['lookBook']),
       plot: StoryPlot.tryParse(json['plot']),
+      translations: StoryTranslation.tryParseAll(json['translations']),
     );
   }
 
@@ -634,8 +643,57 @@ class StoryContent {
       pages: pages,
       lookBook: lookBook,
       plot: plot,
+      translations: translations,
     );
   }
+
+  /// The translation into [language], or null when there is none.
+  StoryTranslation? translationFor(AppLanguage language) {
+    for (final entry in translations) {
+      if (entry.language == language) return entry;
+    }
+    return null;
+  }
+
+  /// Whether [entry] is reviewed against, and can print beside, these words.
+  bool translationReady(StoryTranslation entry) =>
+      entry.isReadyFor(title, [for (final page in pages) page.text]);
+
+  /// Translations that can be printed beside the original right now.
+  List<StoryTranslation> get printableTranslations => <StoryTranslation>[
+    for (final entry in translations)
+      if (translationReady(entry)) entry,
+  ];
+
+  /// The same content with [entry] added, or replacing the one in its language.
+  ///
+  /// Throws an [ArgumentError] for the story's own language or a wrong number
+  /// of pages, so a translation never lands on a book it does not fit.
+  StoryContent withTranslation(StoryTranslation entry) {
+    if (entry.language == request.presentation.language ||
+        entry.pages.length != pages.length) {
+      throw ArgumentError.value(entry.language, 'entry');
+    }
+    return _withTranslations(<StoryTranslation>[
+      for (final other in translations)
+        if (other.language != entry.language) other,
+      entry,
+    ]);
+  }
+
+  /// The same content without its translation into [language].
+  StoryContent withoutTranslation(AppLanguage language) => _withTranslations(
+    translations.where((entry) => entry.language != language).toList(),
+  );
+
+  StoryContent _withTranslations(List<StoryTranslation> next) => StoryContent(
+    title: title,
+    request: request,
+    pages: pages,
+    lookBook: lookBook,
+    plot: plot,
+    translations: List<StoryTranslation>.unmodifiable(next),
+  );
 }
 
 /// A locally stored book with stable identity and creation time.
@@ -807,6 +865,7 @@ class StoryBook {
         pages: revision.pages,
         lookBook: content.lookBook,
         plot: content.plot,
+        translations: content.translations,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -834,6 +893,7 @@ class StoryBook {
         pages: List<StoryPage>.unmodifiable(newPages),
         lookBook: content.lookBook,
         plot: content.plot,
+        translations: content.translations,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -866,6 +926,7 @@ class StoryBook {
         ],
         lookBook: content.lookBook,
         plot: content.plot,
+        translations: content.translations,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -907,6 +968,26 @@ class StoryBook {
       id: id,
       createdAt: createdAt,
       content: content.withProfileId(savedProfileId),
+      reviewStatus: reviewStatus,
+      isFavorite: isFavorite,
+      collections: collections,
+      revisions: revisions,
+    );
+  }
+
+  /// Returns the same book with [entry] as its translation in that language.
+  StoryBook withTranslation(StoryTranslation entry) =>
+      _withContent(content.withTranslation(entry));
+
+  /// Returns the same book without its translation into [language].
+  StoryBook withoutTranslation(AppLanguage language) =>
+      _withContent(content.withoutTranslation(language));
+
+  StoryBook _withContent(StoryContent next) {
+    return StoryBook(
+      id: id,
+      createdAt: createdAt,
+      content: next,
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
       collections: collections,

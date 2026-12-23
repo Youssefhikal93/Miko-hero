@@ -1310,6 +1310,124 @@ class AppLocalizationsSo extends AppLocalizations {
   String get rewriteStopped => 'Waa la joojiyay. Waxba lama beddelin.';
 
   @override
+  String get translateStoryAction => 'Laba luqadood';
+
+  @override
+  String get translateIntro =>
+      'Ku dar sheekada luqad labaad oo labadaba ku daabac bog isku mid ah. Bog kasta waad akhrisaa ka hor intaan la daabacin.';
+
+  @override
+  String get translateLanguageLabel => 'Luqadda labaad';
+
+  @override
+  String translateTitleLabel(String language) {
+    return 'Cinwaanka ee $language';
+  }
+
+  @override
+  String translatePageLabel(int number, String language) {
+    return 'Bogga $number ee $language';
+  }
+
+  @override
+  String translateOriginal(String language) {
+    return 'Asalka, $language';
+  }
+
+  @override
+  String get translateAsk => 'Ii tarjun';
+
+  @override
+  String get translateReplaceQuestion =>
+      'Ma ku beddelaa erayada sanduuqyada tarjumaad cusub?';
+
+  @override
+  String get translateReplace => 'Beddel';
+
+  @override
+  String get translateWorking =>
+      'Buugga waa la tarjumayaa. Waxay qaadan kartaa daqiiqad.';
+
+  @override
+  String get translateDraftNote =>
+      'Kani waa qabyo. Bog kasta akhri oo ereyada saxda ka hor intaadan u calaamadin la eegay.';
+
+  @override
+  String translateMissingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bog ayaa madhan. Buuxi ka hor daabacaadda.',
+      one: '1 bog ayaa madhan. Buuxi ka hor daabacaadda.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get translateTitleMissing =>
+      'Cinwaanku waa madhan yahay. Buuxi ka hor daabacaadda.';
+
+  @override
+  String get translateSave => 'Kaydi erayada';
+
+  @override
+  String get translateSaved =>
+      'Waa la kaydiyay. Weli waa in la eegaa ka hor intaan la daabacin.';
+
+  @override
+  String get translateUnsaved =>
+      'Isbeddello aan la kaydin ayaa jira. Marka hore kaydi erayada.';
+
+  @override
+  String get translateReview =>
+      'Bog kasta waan akhriyay. U calaamadi la eegay.';
+
+  @override
+  String get translateReviewedSaved =>
+      'Waa la eegay. Hadda waa la daabacaa karaa.';
+
+  @override
+  String get translateReviewedState => 'La eegay. Waa la daabacaa karaa.';
+
+  @override
+  String get translateNeedsReview => 'Lama eegin. Weli lama daabacaan karo.';
+
+  @override
+  String get translateOriginalChanged =>
+      'Sheekada waa la beddelay ka dib eegistii. Mar kale akhri oo mar kale eeg.';
+
+  @override
+  String get translateRemove => 'Tirtir tarjumaadan';
+
+  @override
+  String get translateQuota =>
+      'Xadka qorista bilaashka ah waa dhammaaday hadda. Waxba lama beddelin. Dib isku day mar dambe.';
+
+  @override
+  String get translateFailed =>
+      'Buugga lama tarjumi karin. Waxba lama beddelin.';
+
+  @override
+  String get translateStopped => 'Waa la joojiyay. Waxba lama beddelin.';
+
+  @override
+  String get pdfOptionsTwoLanguagesHeading => 'Laba luqadood';
+
+  @override
+  String get pdfOptionsTwoLanguagesNote =>
+      'Buugga laba-luqadood wuxuu ku daabacmaa A4, labada qoraalna waxay ka hooseeyaan sawirka.';
+
+  @override
+  String pdfOptionsOneLanguage(String language) {
+    return '$language oo keliya';
+  }
+
+  @override
+  String pdfOptionsTwoLanguages(String first, String second) {
+    return '$first iyo $second';
+  }
+
+  @override
   String reviewVersionSaved(String when) {
     return 'La kaydiyay $when';
   }

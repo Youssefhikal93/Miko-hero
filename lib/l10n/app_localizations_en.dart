@@ -1299,6 +1299,123 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewriteStopped => 'Stopped. Nothing was changed.';
 
   @override
+  String get translateStoryAction => 'Two languages';
+
+  @override
+  String get translateIntro =>
+      'Add the story in a second language and print both on the same page. You read every page before it can be printed.';
+
+  @override
+  String get translateLanguageLabel => 'Second language';
+
+  @override
+  String translateTitleLabel(String language) {
+    return 'Title in $language';
+  }
+
+  @override
+  String translatePageLabel(int number, String language) {
+    return 'Page $number in $language';
+  }
+
+  @override
+  String translateOriginal(String language) {
+    return 'Original, $language';
+  }
+
+  @override
+  String get translateAsk => 'Translate it for me';
+
+  @override
+  String get translateReplaceQuestion =>
+      'Replace the words in the boxes with a new translation?';
+
+  @override
+  String get translateReplace => 'Replace';
+
+  @override
+  String get translateWorking =>
+      'Translating the book. This can take a minute.';
+
+  @override
+  String get translateDraftNote =>
+      'This is a draft. Read every page and fix any word before you mark it as reviewed.';
+
+  @override
+  String translateMissingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages are empty. Fill them in before printing.',
+      one: '1 page is empty. Fill it in before printing.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get translateTitleMissing =>
+      'The title is empty. Fill it in before printing.';
+
+  @override
+  String get translateSave => 'Save the words';
+
+  @override
+  String get translateSaved =>
+      'Saved. It must still be reviewed before it can be printed.';
+
+  @override
+  String get translateUnsaved =>
+      'There are changes that are not saved. Save the words first.';
+
+  @override
+  String get translateReview => 'I have read every page. Mark as reviewed.';
+
+  @override
+  String get translateReviewedSaved =>
+      'Marked as reviewed. It can now be printed.';
+
+  @override
+  String get translateReviewedState => 'Reviewed. It can be printed.';
+
+  @override
+  String get translateNeedsReview => 'Not reviewed. It cannot be printed yet.';
+
+  @override
+  String get translateOriginalChanged =>
+      'The story changed after the review. Read it again and review it again.';
+
+  @override
+  String get translateRemove => 'Remove this translation';
+
+  @override
+  String get translateQuota =>
+      'The free writing limit is used up for now. Nothing was changed. Try again later.';
+
+  @override
+  String get translateFailed =>
+      'The book could not be translated. Nothing was changed.';
+
+  @override
+  String get translateStopped => 'Stopped. Nothing was changed.';
+
+  @override
+  String get pdfOptionsTwoLanguagesHeading => 'Two languages';
+
+  @override
+  String get pdfOptionsTwoLanguagesNote =>
+      'A two-language book prints on A4, with both texts under the picture.';
+
+  @override
+  String pdfOptionsOneLanguage(String language) {
+    return '$language only';
+  }
+
+  @override
+  String pdfOptionsTwoLanguages(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
   String reviewVersionSaved(String when) {
     return 'Saved $when';
   }

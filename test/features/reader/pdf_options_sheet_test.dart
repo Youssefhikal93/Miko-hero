@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/core/export/story_pdf_options.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/features/reader/pdf_options_sheet.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 
@@ -183,6 +184,60 @@ void main() {
     expect(answer!.printsBooklet, isFalse);
   });
 
+  testWidgets('two languages are offered only with a reviewed translation', (
+    tester,
+  ) async {
+    await _ask(
+      tester,
+      canIncludePhoto: false,
+      drive: (tester) async {
+        expect(
+          find.byKey(const ValueKey<String>('pdf-language-one')),
+          findsNothing,
+        );
+        await tester.tap(find.text('Cancel'));
+      },
+    );
+    final answer = await _ask(
+      tester,
+      canIncludePhoto: false,
+      original: AppLanguage.arabic,
+      second: <AppLanguage>[AppLanguage.english],
+      drive: (tester) async {
+        expect(
+          find.byKey(const ValueKey<String>('pdf-language-one')),
+          findsOne,
+        );
+        await tester.tap(find.byKey(const ValueKey<String>('pdf-language-en')));
+        await tester.pump();
+        await tester.ensureVisible(find.text('Preview'));
+        await tester.tap(find.text('Preview'));
+      },
+    );
+    expect(answer!.secondLanguage, AppLanguage.english);
+    expect(
+      answer.copyWith(showDate: false).secondLanguage,
+      AppLanguage.english,
+    );
+    final back = await _ask(
+      tester,
+      canIncludePhoto: false,
+      original: AppLanguage.arabic,
+      second: <AppLanguage>[AppLanguage.english],
+      drive: (tester) async {
+        await tester.tap(find.byKey(const ValueKey<String>('pdf-language-en')));
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('pdf-language-one')),
+        );
+        await tester.pump();
+        await tester.ensureVisible(find.text('Preview'));
+        await tester.tap(find.text('Preview'));
+      },
+    );
+    expect(back!.secondLanguage, isNull);
+  });
+
   testWidgets('fits 375 px wide at text scale 2, right to left', (
     tester,
   ) async {
@@ -192,6 +247,8 @@ void main() {
       locale: const Locale('ar'),
       textScale: 2,
       size: const Size(375, 700),
+      original: AppLanguage.arabic,
+      second: <AppLanguage>[AppLanguage.english, AppLanguage.swedish],
       drive: (tester) async {
         expect(tester.takeException(), isNull);
         final more = find.byKey(const ValueKey<String>('pdf-more-options'));
@@ -211,6 +268,8 @@ Future<StoryPdfOptions?> _ask(
   WidgetTester tester, {
   required bool canIncludePhoto,
   required Future<void> Function(WidgetTester tester) drive,
+  AppLanguage? original,
+  List<AppLanguage> second = const <AppLanguage>[],
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(800, 1600),
@@ -238,6 +297,8 @@ Future<StoryPdfOptions?> _ask(
               current: const StoryPdfOptions(),
               heroName: 'Miko',
               canIncludePhoto: canIncludePhoto,
+              originalLanguage: original,
+              secondLanguages: second,
             ),
             child: const Text('open'),
           ),

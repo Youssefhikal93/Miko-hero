@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/birthday_book.dart';
 
 /// Longest personal message the dedication page prints, in characters.
@@ -81,6 +82,7 @@ class StoryPdfOptions {
     this.textSize = PdfTextSize.medium,
     this.booklet = false,
     this.fileQuality = PdfFileQuality.bestForPrinting,
+    this.secondLanguage,
   });
 
   /// The choices a book starts on: the defaults, except that a birthday book
@@ -129,14 +131,23 @@ class StoryPdfOptions {
   final PdfFileQuality fileQuality;
 
   /// Whether the booklet choice is honoured: it needs upright pages.
-  bool get printsBooklet => booklet && layout != PdfLayoutStyle.landscapeSpread;
+  bool get printsBooklet =>
+      booklet &&
+      secondLanguage == null &&
+      layout != PdfLayoutStyle.landscapeSpread;
 
-  /// Whether this is the book the app has always printed, page for page.
+  /// Whether this is the book the app has always printed, page for page. A
+  /// two-language book is always that one: both texts need the whole A4 sheet.
   bool get isClassicDefault =>
+      secondLanguage != null ||
       layout == PdfLayoutStyle.classic &&
-      paper == PdfPaper.a4 &&
-      textSize == PdfTextSize.medium &&
-      !booklet;
+          paper == PdfPaper.a4 &&
+          textSize == PdfTextSize.medium &&
+          !booklet;
+
+  /// A second language printed beside the story on every page, from the
+  /// book's reviewed translation; null prints the one-language book.
+  final AppLanguage? secondLanguage;
 
   /// The message exactly as it will print: trimmed, blank lines collapsed and
   /// bounded to [maxDedicationLength] characters (whole characters, never half
@@ -166,6 +177,8 @@ class StoryPdfOptions {
     PdfTextSize? textSize,
     bool? booklet,
     PdfFileQuality? fileQuality,
+    AppLanguage? secondLanguage,
+    bool clearSecondLanguage = false,
   }) {
     return StoryPdfOptions(
       dedication: dedication ?? this.dedication,
@@ -180,6 +193,9 @@ class StoryPdfOptions {
       textSize: textSize ?? this.textSize,
       booklet: booklet ?? this.booklet,
       fileQuality: fileQuality ?? this.fileQuality,
+      secondLanguage: clearSecondLanguage
+          ? null
+          : secondLanguage ?? this.secondLanguage,
     );
   }
 
@@ -197,7 +213,8 @@ class StoryPdfOptions {
         other.paper == paper &&
         other.textSize == textSize &&
         other.booklet == booklet &&
-        other.fileQuality == fileQuality;
+        other.fileQuality == fileQuality &&
+        other.secondLanguage == secondLanguage;
   }
 
   @override
@@ -214,5 +231,6 @@ class StoryPdfOptions {
     textSize,
     booklet,
     fileQuality,
+    secondLanguage,
   );
 }

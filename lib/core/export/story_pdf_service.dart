@@ -17,9 +17,12 @@ import 'package:miko_hero/core/export/story_pdf_text_fit.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_translation.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
+part 'bilingual_pdf_pages.dart';
 
 const _brandName = 'Iam Hero';
 const _bodyLatinAsset = 'assets/fonts/NotoSans-Regular.ttf';
@@ -133,6 +136,7 @@ class StoryPdfService {
     }
     final fonts = await _loadFonts(language);
     final text = await AppLocalizations.delegate.load(language.locale);
+    final translation = _printableTranslation(story, options);
     final book = _Book(
       story: story,
       fonts: fonts,
@@ -143,6 +147,9 @@ class StoryPdfService {
       ),
       kingdomSymbol: kingdomSymbol,
       options: options,
+      bilingual: translation == null
+          ? null
+          : await _bilingualFor(fonts, translation),
     );
     final illustrations = <int, pw.MemoryImage>{
       for (final page in story.content.pages)
@@ -165,7 +172,11 @@ class StoryPdfService {
     _addCover(document, book, _coverPhoto(coverPhotoBase64), illustrations);
     _addDedication(document, book);
     for (final page in story.content.pages) {
-      _addStoryPage(document, book, page, illustrations[page.number]);
+      if (book.bilingual == null) {
+        _addStoryPage(document, book, page, illustrations[page.number]);
+      } else {
+        _addBilingualPage(document, book, page, illustrations[page.number]);
+      }
     }
     // Optional sheets, each a self-contained page builder, sit between the
     // story and the back cover in this fixed order.
@@ -507,9 +518,11 @@ class StoryPdfService {
     pw.MemoryImage? cover,
     pw.MemoryImage? coverPhoto,
   ) {
-    final pictureHeight = coverPhoto == null
-        ? _coverPictureHeight
-        : _coverPictureHeightWithPhoto;
+    final pictureHeight =
+        (coverPhoto == null
+            ? _coverPictureHeight
+            : _coverPictureHeightWithPhoto) -
+        (book.bilingual == null ? 0 : _bilingualCoverRoom);
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.center,
       children: <pw.Widget>[
@@ -531,6 +544,7 @@ class StoryPdfService {
             lineSpacing: 3,
           ),
         ),
+        if (book.bilingual != null) _bilingualCoverTitle(book),
         if (book.options.showHeroOnCover) ...<pw.Widget>[
           pw.SizedBox(height: 14),
           PdfBookText(
@@ -1291,11 +1305,15 @@ class _Book {
     required this.kingdomSymbol,
     required this.options,
     this.theme,
+    this.bilingual,
   });
 
   /// Theme carried by every sheet of this book when it shares a document with
   /// books in other scripts; null lets the document's own theme apply.
   final pw.ThemeData? theme;
+
+  /// The second language printed beside the story; null for a one-language book.
+  final _Bilingual? bilingual;
 
   final StoryBook story;
   final _StoryPdfFonts fonts;

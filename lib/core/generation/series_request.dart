@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/generation/hero_placeholder.dart';
 import 'package:miko_hero/core/models/story_series.dart';
 
 /// The `series` part of a story request for the Worker, or nothing at all.
@@ -11,24 +12,7 @@ Map<String, Object> seriesRequestJson(
   Iterable<String> heroNames,
 ) {
   if (series == null || series.volume < 2) return const <String, Object>{};
-  final names = heroNames
-      .map((name) => name.trim())
-      .where((name) => name.isNotEmpty)
-      .toList(growable: false);
-  // As typed anywhere, and in any case as a whole word: "Ali" leaves "alien".
-  String nameless(String value) => names.fold(
-    value,
-    (text, name) => text
-        .replaceAll(name, 'HERO')
-        .replaceAll(
-          RegExp(
-            '(?<!\\p{L})${RegExp.escape(name)}(?!\\p{L})',
-            caseSensitive: false,
-            unicode: true,
-          ),
-          'HERO',
-        ),
-  );
+  String nameless(String value) => namelessText(value, heroNames);
   // HERO can be longer than the name it replaces, and the Worker refuses text
   // over a limit, so every text is cut after the replacement.
   String text(String value, int most) {

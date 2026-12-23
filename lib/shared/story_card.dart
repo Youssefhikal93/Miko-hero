@@ -315,6 +315,7 @@ class StoryCardActions {
     this.illustrate,
     this.continueStory,
     this.series,
+    this.translate,
   });
 
   /// Starts the next volume of the story when the parent surface allows it.
@@ -340,6 +341,9 @@ class StoryCardActions {
 
   /// Asks the paired PC to draw this story's page pictures when available.
   final VoidCallback? illustrate;
+
+  /// Opens the parent-gated second-language editor when available.
+  final VoidCallback? translate;
 
   /// Every allowed command except opening, in one deliberate menu order.
   ///
@@ -368,6 +372,8 @@ class StoryCardActions {
           kind: StoryCardCommandKind.illustrate,
           run: illustrate!,
         ),
+      if (translate != null)
+        StoryCardCommand(kind: StoryCardCommandKind.translate, run: translate!),
       if (share != null)
         StoryCardCommand(kind: StoryCardCommandKind.share, run: share!),
       if (delete != null)
@@ -392,6 +398,9 @@ enum StoryCardCommandKind {
 
   /// Asks the paired PC for this story's pictures.
   illustrate,
+
+  /// Opens the parent-gated second-language editor.
+  translate,
 
   /// Writes the parent-gated encrypted single-story file.
   share,
@@ -474,6 +483,7 @@ class _StoryOverflowMenu extends StatelessWidget {
       StoryCardCommandKind.series => AppIcons.stories,
       StoryCardCommandKind.continueStory => AppIcons.sparkle,
       StoryCardCommandKind.illustrate => AppIcons.illustrate,
+      StoryCardCommandKind.translate => AppIcons.language,
       StoryCardCommandKind.share => AppIcons.storyFile,
       StoryCardCommandKind.delete => AppIcons.delete,
     };
@@ -488,6 +498,7 @@ class _StoryOverflowMenu extends StatelessWidget {
       StoryCardCommandKind.series => text.moreOfThisStory,
       StoryCardCommandKind.continueStory => text.continueStory,
       StoryCardCommandKind.illustrate => text.illustrateStory,
+      StoryCardCommandKind.translate => text.translateStoryAction,
       StoryCardCommandKind.share => text.shareStoryFile,
       StoryCardCommandKind.delete => text.delete,
     };

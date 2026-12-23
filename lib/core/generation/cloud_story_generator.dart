@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:http/http.dart' as http;
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
+import 'package:miko_hero/core/generation/hero_placeholder.dart';
 import 'package:miko_hero/core/generation/series_request.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/face_frame.dart';
@@ -15,6 +16,8 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_plot.dart';
+import 'package:miko_hero/core/models/story_revision.dart';
+import 'package:miko_hero/core/models/story_translation.dart';
 
 /// Only the authenticated same-origin web build enables cloud generation.
 const cloudBooks = bool.fromEnvironment('CLOUD_BOOKS');
@@ -116,6 +119,9 @@ const cloudPictureAttempts = 3;
 
 /// Times one page rewrite is asked for before the parent is told it failed.
 const cloudRewriteAttempts = 2;
+
+/// Times a whole-book translation is asked for before the parent is told it failed.
+const cloudTranslateAttempts = 2;
 
 /// The controller requires a fresh parent confirmation for each attempt.
 /// The browser supplies the site's HTTP authentication on same-origin requests.
@@ -527,6 +533,90 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     }
   }
 
+  /// Asks for the whole of [story] in [to], keeping nothing.
+  ///
+  /// One request carries the title and every page, with the hero's name
+  /// replaced by `HERO` and no photo. The words come back with `HERO` written
+  /// in the spelling this child's profile saved for [to] ([ChildProfile.nameIn]).
+  /// An answer with the wrong number of pages, a page that lost the placeholder
+  /// its source had, or text longer than a book keeps is
+  /// [CloudFailure.unavailable]; a gap is never filled in silently. The result
+  /// is unreviewed. Shares the other requests' allowance and cancellation.
+  Future<StoryTranslation> translateBook(
+    StoryBook story,
+    AppLanguage to,
+  ) async {
+    final run = _run;
+    final request = story.content.request;
+    final from = request.presentation.language;
+    if (to == from) throw CloudFailure.unavailable;
+    final profile = profileFor(request.profileId);
+    // Every spelling leaves as HERO.
+    final names = _childNames(request);
+    String nameless(String value) => namelessText(value, names);
+    final title = nameless(story.content.title);
+    final pages = <String>[
+      for (final page in story.content.pages) nameless(page.text),
+    ];
+    final input = <String, Object>{
+      'from': from.code,
+      'to': to.code,
+      'title': title,
+      'pages': pages,
+      'age': profile.age,
+      'exclude': profile.storyPreferences.excludedTopics
+          .map((topic) => topic.name)
+          .toList(),
+      'filters': request.prompt.filters.map((f) => f.name).toList(),
+    };
+    final spelled = profile.nameIn(to);
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final answer = await _post('translate', input, run);
+        final words = answer['pages'];
+        final heading = answer['title'];
+        bool keeps(String source, String result) =>
+            !source.contains(heroPlaceholder) ||
+            result.contains(heroPlaceholder);
+        if (heading is! String ||
+            words is! List ||
+            words.length != pages.length ||
+            words.any((page) => page is! String || page.trim().isEmpty) ||
+            heading.trim().isEmpty ||
+            !keeps(title, heading) ||
+            [
+              for (var i = 0; i < pages.length; i++)
+                keeps(pages[i], words[i] as String),
+            ].contains(false)) {
+          throw CloudFailure.unavailable;
+        }
+        String personal(String value) =>
+            value.trim().replaceAll(heroPlaceholder, spelled);
+        final result = StoryTranslation(
+          language: to,
+          title: personal(heading),
+          pages: <String>[for (final page in words) personal(page as String)],
+        );
+        if (result.title.length > maximumStoryTitleLength ||
+            result.pages.any(
+              (page) => page.length > maximumStoryPageTextLength,
+            )) {
+          throw CloudFailure.unavailable;
+        }
+        return result;
+      } on CloudFailure catch (failure) {
+        if (failure != CloudFailure.unavailable ||
+            attempt >= cloudTranslateAttempts) {
+          rethrow;
+        }
+      } on Exception {
+        if (attempt >= cloudTranslateAttempts) throw CloudFailure.unavailable;
+      }
+      await Future<void>.delayed(retryDelay);
+      if (run != _run) throw CloudFailure.cancelled;
+    }
+  }
+
   /// Whether this device already holds the picture for [key].
   Future<bool> _hasPicture(String key) async {
     try {
@@ -560,22 +650,19 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     return books.isEmpty ? const {} : {'history': books};
   }
 
-  /// Every spelling of the child's name, longest first so that a short one
-  /// never leaves half a name behind.
-  List<String> _childNames(StoryRequest request) {
+  /// Every spelling of the child's name.
+  Set<String> _childNames(StoryRequest request) {
     final profile = profileFor(request.profileId);
     return <String>{
-        request.heroName,
-        profile.name,
-        for (final language in AppLanguage.values) profile.nameIn(language),
-      }.where((name) => name.trim().isNotEmpty).toList()
-      ..sort((a, b) => b.length.compareTo(a.length));
+      request.heroName,
+      profile.name,
+      for (final language in AppLanguage.values) profile.nameIn(language),
+    };
   }
 
   /// [value] with every spelling of the child's name replaced.
-  String _nameless(String value, StoryRequest request) => _childNames(
-    request,
-  ).fold(value, (text, name) => text.replaceAll(name, 'HERO'));
+  String _nameless(String value, StoryRequest request) =>
+      namelessText(value, _childNames(request));
 
   static String _cut(String value, int most) {
     final one = value.replaceAll(RegExp(r'\s+'), ' ').trim();

@@ -4,11 +4,14 @@ import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_revision.dart';
 import 'package:miko_hero/core/models/story_series_index.dart';
+import 'package:miko_hero/core/models/story_translation.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
@@ -225,6 +228,73 @@ class StoryController {
   StoryBook _requireDraft(StoryBook story) {
     if (story.reviewStatus != StoryReviewStatus.draft) {
       throw const UnknownEntityException('draft');
+    }
+    return story;
+  }
+
+  /// Saves a parent's words for [language], creating the translation if there
+  /// is none yet; it is unreviewed afterwards unless nothing changed.
+  ///
+  /// [pages] holds exactly one text per page, empty for a page still missing.
+  /// Throws a [FormatException] for a wrong page count or a text over the
+  /// bounds, and refuses a book that is not approved or is written in
+  /// [language] itself, before anything is saved.
+  Future<void> saveTranslation(
+    String storyId,
+    AppLanguage language, {
+    required String title,
+    required List<String> pages,
+  }) {
+    return _library.updateStory(storyId, (story) {
+      _requireApproved(story);
+      final count = story.content.pages.length;
+      if (language == story.content.request.presentation.language ||
+          pages.length != count ||
+          title.trim().length > maximumStoryTitleLength ||
+          pages.any(
+            (page) => page.trim().length > maximumStoryPageTextLength,
+          )) {
+        throw const FormatException('Malformed translation.');
+      }
+      final current =
+          story.content.translationFor(language) ??
+          StoryTranslation.blank(language, count);
+      return story.withTranslation(
+        current.withTexts(title: title, pages: pages),
+      );
+    });
+  }
+
+  /// Marks the translation into [language] as read and accepted, against the
+  /// words the book has right now. Refused while a page or the title is empty.
+  Future<void> reviewTranslation(String storyId, AppLanguage language) {
+    return _library.updateStory(storyId, (story) {
+      _requireApproved(story);
+      final current = story.content.translationFor(language);
+      final pages = [for (final page in story.content.pages) page.text];
+      if (current == null ||
+          current.titleMissing ||
+          current.missingPages(pages.length).isNotEmpty) {
+        throw const FormatException('Translation is not complete.');
+      }
+      return story.withTranslation(
+        current.reviewedAgainst(story.content.title, pages),
+      );
+    });
+  }
+
+  /// Removes the translation into [language]; a no-op when there is none.
+  Future<void> removeTranslation(String storyId, AppLanguage language) {
+    return _library.updateStory(
+      storyId,
+      (story) => story.withoutTranslation(language),
+    );
+  }
+
+  /// Refuses anything that is not an approved book.
+  StoryBook _requireApproved(StoryBook story) {
+    if (story.reviewStatus != StoryReviewStatus.approved) {
+      throw const UnknownEntityException('story');
     }
     return story;
   }

@@ -3,6 +3,7 @@ import {cleanMemory, memoryLines, memoryPayload, validMemory} from "./memory.mjs
 import {cleanLook, lookInstructions, lookTokens, sceneAddition} from "./scenes.mjs";
 import {birthdayLines, birthdayPayload, cleanBirthday, validBirthday} from "./birthday.mjs";
 import {cleanSeries, mergeLook, seriesLines, seriesPayload, validSeries} from "./series.mjs";
+import {translateBook} from "./translate.mjs";
 import {choosePlot, cleanHistory, historyLine, historyPayload, plotLines} from "./plots.mjs";
 import {styleDirection} from "./styles.mjs";
 import {appearanceQuestion, cleanAppearance, heroPrompt, pictureReferenceBrief, readReferences, validAppearance} from "./references.mjs";
@@ -194,6 +195,7 @@ export default {
       if (url.pathname === "/api/story") return await writeStory(env.AI,data);
       if (url.pathname === "/api/rewrite") return await rewritePage(env.AI,data);
       if (url.pathname === "/api/appearance") return await describeLook(env.AI,data);
+      if (url.pathname === "/api/translate") return await translateBook(env.AI,data,{languages,rules,guidance,text,json});
       if (url.pathname === "/api/hero") return await draw(env.AI,data,true);
       if (url.pathname === "/api/picture") return await draw(env.AI,data);
       return json({error:"missing"},404);

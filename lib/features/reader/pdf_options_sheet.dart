@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:miko_hero/core/export/story_pdf_options.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/features/reader/pdf_layout_choices.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:miko_hero/shared/app_language_dropdown.dart';
 
 /// Asks how one PDF should look before it is rendered and previewed.
 ///
@@ -12,11 +14,17 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 /// Returns the confirmed [StoryPdfOptions], or null when the parent cancelled
 /// and nothing should be rendered. The choices belong to this one export and
 /// are never written back to the story or the profile.
+///
+/// [secondLanguages] are the languages the book holds a reviewed translation
+/// into; the two-language choice is offered only when there are any, beside
+/// the book's own [originalLanguage].
 Future<StoryPdfOptions?> showPdfOptionsSheet(
   BuildContext context, {
   required StoryPdfOptions current,
   required String heroName,
   required bool canIncludePhoto,
+  AppLanguage? originalLanguage,
+  List<AppLanguage> secondLanguages = const <AppLanguage>[],
 }) {
   return showModalBottomSheet<StoryPdfOptions>(
     context: context,
@@ -27,6 +35,8 @@ Future<StoryPdfOptions?> showPdfOptionsSheet(
       current: current,
       heroName: heroName,
       canIncludePhoto: canIncludePhoto,
+      originalLanguage: originalLanguage,
+      secondLanguages: secondLanguages,
     ),
   );
 }
@@ -38,11 +48,15 @@ class _PdfOptionsSheet extends StatefulWidget {
     required this.current,
     required this.heroName,
     required this.canIncludePhoto,
+    required this.originalLanguage,
+    required this.secondLanguages,
   });
 
   final StoryPdfOptions current;
   final String heroName;
   final bool canIncludePhoto;
+  final AppLanguage? originalLanguage;
+  final List<AppLanguage> secondLanguages;
 
   @override
   /// Creates the edit buffer the confirm button hands back.
@@ -123,43 +137,45 @@ class _PdfOptionsSheetState extends State<_PdfOptionsSheet> {
           style: theme.textTheme.titleSmall,
         ),
         children: <Widget>[
-          _heading(text.pdfOptionsPaperHeading),
-          _choices<PdfPaper>(
-            <(PdfPaper, String)>[
-              (PdfPaper.a4, text.pdfPaperA4),
-              (PdfPaper.a5, text.pdfPaperA5),
-              (PdfPaper.square, text.pdfPaperSquare),
-            ],
-            _options.paper,
-            (value) => _options = _options.copyWith(paper: value),
-          ),
-          _heading(text.pdfOptionsTextSizeHeading),
-          _choices<PdfTextSize>(
-            <(PdfTextSize, String)>[
-              (PdfTextSize.small, text.pdfTextSizeSmall),
-              (PdfTextSize.medium, text.pdfTextSizeMedium),
-              (PdfTextSize.large, text.pdfTextSizeLarge),
-            ],
-            _options.textSize,
-            (value) => _options = _options.copyWith(textSize: value),
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            key: const ValueKey<String>('pdf-booklet'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(text.pdfOptionsBooklet),
-            subtitle: Text(
-              spread
-                  ? text.pdfOptionsBookletNotWithSpread
-                  : text.pdfOptionsBookletHint,
+          if (_options.secondLanguage == null) ...<Widget>[
+            _heading(text.pdfOptionsPaperHeading),
+            _choices<PdfPaper>(
+              <(PdfPaper, String)>[
+                (PdfPaper.a4, text.pdfPaperA4),
+                (PdfPaper.a5, text.pdfPaperA5),
+                (PdfPaper.square, text.pdfPaperSquare),
+              ],
+              _options.paper,
+              (value) => _options = _options.copyWith(paper: value),
             ),
-            value: _options.printsBooklet,
-            onChanged: spread
-                ? null
-                : (next) => setState(
-                    () => _options = _options.copyWith(booklet: next),
-                  ),
-          ),
+            _heading(text.pdfOptionsTextSizeHeading),
+            _choices<PdfTextSize>(
+              <(PdfTextSize, String)>[
+                (PdfTextSize.small, text.pdfTextSizeSmall),
+                (PdfTextSize.medium, text.pdfTextSizeMedium),
+                (PdfTextSize.large, text.pdfTextSizeLarge),
+              ],
+              _options.textSize,
+              (value) => _options = _options.copyWith(textSize: value),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              key: const ValueKey<String>('pdf-booklet'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(text.pdfOptionsBooklet),
+              subtitle: Text(
+                spread
+                    ? text.pdfOptionsBookletNotWithSpread
+                    : text.pdfOptionsBookletHint,
+              ),
+              value: _options.printsBooklet,
+              onChanged: spread
+                  ? null
+                  : (next) => setState(
+                      () => _options = _options.copyWith(booklet: next),
+                    ),
+            ),
+          ],
           _heading(text.pdfOptionsFileHeading),
           _choices<PdfFileQuality>(
             <(PdfFileQuality, String)>[
@@ -193,12 +209,61 @@ class _PdfOptionsSheetState extends State<_PdfOptionsSheet> {
           Text(text.exportPdfOptionsTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(text.pdfOptionsOnlyThisBook, style: theme.textTheme.bodySmall),
-          _heading(text.pdfOptionsLayoutHeading),
-          PdfLayoutChoices(
-            selected: _options.layout,
-            onChanged: (value) =>
-                setState(() => _options = _options.copyWith(layout: value)),
-          ),
+          if (widget.originalLanguage != null &&
+              widget.secondLanguages.isNotEmpty) ...<Widget>[
+            _heading(text.pdfOptionsTwoLanguagesHeading),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                ChoiceChip(
+                  key: const ValueKey<String>('pdf-language-one'),
+                  label: Text(
+                    text.pdfOptionsOneLanguage(
+                      appLanguageName(text, widget.originalLanguage!),
+                    ),
+                  ),
+                  selected: _options.secondLanguage == null,
+                  onSelected: (_) => setState(
+                    () =>
+                        _options = _options.copyWith(clearSecondLanguage: true),
+                  ),
+                ),
+                for (final language in widget.secondLanguages)
+                  ChoiceChip(
+                    key: ValueKey<String>('pdf-language-${language.code}'),
+                    label: Text(
+                      text.pdfOptionsTwoLanguages(
+                        appLanguageName(text, widget.originalLanguage!),
+                        appLanguageName(text, language),
+                      ),
+                    ),
+                    selected: _options.secondLanguage == language,
+                    onSelected: (_) => setState(
+                      () => _options = _options.copyWith(
+                        secondLanguage: language,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          if (_options.secondLanguage != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                text.pdfOptionsTwoLanguagesNote,
+                style: theme.textTheme.bodySmall,
+              ),
+            )
+          else ...<Widget>[
+            _heading(text.pdfOptionsLayoutHeading),
+            PdfLayoutChoices(
+              selected: _options.layout,
+              onChanged: (value) =>
+                  setState(() => _options = _options.copyWith(layout: value)),
+            ),
+          ],
           _heading(text.pdfOptionsCoverHeading),
           _toggle(
             text.pdfOptionsShowHeroOnCover(widget.heroName),
