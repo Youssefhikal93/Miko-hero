@@ -1218,6 +1218,119 @@ class AppLocalizationsSv extends AppLocalizations {
   String get rewriteStopped => 'Stoppad. Inget ändrades.';
 
   @override
+  String get translateStoryAction => 'Två språk';
+
+  @override
+  String get translateIntro =>
+      'Lägg till sagan på ett andra språk och skriv ut båda på samma sida. Du läser varje sida innan den kan skrivas ut.';
+
+  @override
+  String get translateLanguageLabel => 'Andra språk';
+
+  @override
+  String translateTitleLabel(String language) {
+    return 'Titel på $language';
+  }
+
+  @override
+  String translatePageLabel(int number, String language) {
+    return 'Sida $number på $language';
+  }
+
+  @override
+  String translateOriginal(String language) {
+    return 'Original, $language';
+  }
+
+  @override
+  String get translateAsk => 'Översätt åt mig';
+
+  @override
+  String get translateReplaceQuestion =>
+      'Ersätta orden i rutorna med en ny översättning?';
+
+  @override
+  String get translateReplace => 'Ersätt';
+
+  @override
+  String get translateWorking => 'Boken översätts. Det kan ta en minut.';
+
+  @override
+  String get translateDraftNote =>
+      'Detta är ett utkast. Läs varje sida och rätta orden innan du markerar den som granskad.';
+
+  @override
+  String translateMissingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor är tomma. Fyll i dem före utskrift.',
+      one: '1 sida är tom. Fyll i den före utskrift.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get translateTitleMissing =>
+      'Titeln är tom. Fyll i den före utskrift.';
+
+  @override
+  String get translateSave => 'Spara orden';
+
+  @override
+  String get translateSaved =>
+      'Sparat. Den måste ändå granskas innan den kan skrivas ut.';
+
+  @override
+  String get translateUnsaved =>
+      'Det finns ändringar som inte är sparade. Spara orden först.';
+
+  @override
+  String get translateReview =>
+      'Jag har läst varje sida. Markera som granskad.';
+
+  @override
+  String get translateReviewedSaved =>
+      'Markerad som granskad. Den kan nu skrivas ut.';
+
+  @override
+  String get translateReviewedState => 'Granskad. Den kan skrivas ut.';
+
+  @override
+  String get translateNeedsReview =>
+      'Inte granskad. Den kan inte skrivas ut än.';
+
+  @override
+  String get translateOriginalChanged =>
+      'Sagan ändrades efter granskningen. Läs den igen och granska den på nytt.';
+
+  @override
+  String get translateRemove => 'Ta bort den här översättningen';
+
+  @override
+  String get translateQuota =>
+      'Den gratis skrivgränsen är slut för tillfället. Inget ändrades. Försök igen senare.';
+
+  @override
+  String get translateFailed => 'Boken kunde inte översättas. Inget ändrades.';
+
+  @override
+  String get translateStopped => 'Stoppad. Inget ändrades.';
+
+  @override
+  String get pdfOptionsTwoLanguagesHeading => 'Två språk';
+
+  @override
+  String pdfOptionsOneLanguage(String language) {
+    return 'Bara $language';
+  }
+
+  @override
+  String pdfOptionsTwoLanguages(String first, String second) {
+    return '$first och $second';
+  }
+
+  @override
   String reviewVersionSaved(String when) {
     return 'Sparad $when';
   }

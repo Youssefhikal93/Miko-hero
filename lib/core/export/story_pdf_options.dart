@@ -1,3 +1,5 @@
+import 'package:miko_hero/core/models/app_language.dart';
+
 /// Longest personal message the dedication page prints, in characters.
 ///
 /// The options sheet enforces the same limit while the parent types, so a
@@ -23,6 +25,7 @@ class StoryPdfOptions {
     this.reflectionQuestions = false,
     this.activityPage = false,
     this.certificate = false,
+    this.secondLanguage,
   });
 
   /// Personal message for the dedication page; blank prints none.
@@ -45,6 +48,10 @@ class StoryPdfOptions {
 
   /// Whether a reading certificate follows the story.
   final bool certificate;
+
+  /// A second language printed beside the story on every page, from the
+  /// book's reviewed translation; null prints the one-language book.
+  final AppLanguage? secondLanguage;
 
   /// The message exactly as it will print: trimmed, blank lines collapsed and
   /// bounded to [maxDedicationLength] characters (whole characters, never half
@@ -69,6 +76,8 @@ class StoryPdfOptions {
     bool? reflectionQuestions,
     bool? activityPage,
     bool? certificate,
+    AppLanguage? secondLanguage,
+    bool clearSecondLanguage = false,
   }) {
     return StoryPdfOptions(
       dedication: dedication ?? this.dedication,
@@ -78,6 +87,9 @@ class StoryPdfOptions {
       reflectionQuestions: reflectionQuestions ?? this.reflectionQuestions,
       activityPage: activityPage ?? this.activityPage,
       certificate: certificate ?? this.certificate,
+      secondLanguage: clearSecondLanguage
+          ? null
+          : secondLanguage ?? this.secondLanguage,
     );
   }
 
@@ -90,7 +102,8 @@ class StoryPdfOptions {
         other.showHeroOnCover == showHeroOnCover &&
         other.reflectionQuestions == reflectionQuestions &&
         other.activityPage == activityPage &&
-        other.certificate == certificate;
+        other.certificate == certificate &&
+        other.secondLanguage == secondLanguage;
   }
 
   @override
@@ -102,5 +115,6 @@ class StoryPdfOptions {
     reflectionQuestions,
     activityPage,
     certificate,
+    secondLanguage,
   );
 }

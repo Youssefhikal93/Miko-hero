@@ -290,6 +290,7 @@ class StoryCardActions {
     this.collections,
     this.share,
     this.illustrate,
+    this.translate,
   });
 
   /// Opens the approved reader or parent draft review.
@@ -309,6 +310,9 @@ class StoryCardActions {
 
   /// Asks the paired PC to draw this story's page pictures when available.
   final VoidCallback? illustrate;
+
+  /// Opens the parent-gated second-language editor when available.
+  final VoidCallback? translate;
 
   /// Every allowed command except opening, in one deliberate menu order.
   ///
@@ -330,6 +334,8 @@ class StoryCardActions {
           kind: StoryCardCommandKind.illustrate,
           run: illustrate!,
         ),
+      if (translate != null)
+        StoryCardCommand(kind: StoryCardCommandKind.translate, run: translate!),
       if (share != null)
         StoryCardCommand(kind: StoryCardCommandKind.share, run: share!),
       if (delete != null)
@@ -349,6 +355,9 @@ enum StoryCardCommandKind {
   /// Asks the paired PC for this story's pictures.
   illustrate,
 
+  /// Opens the parent-gated second-language editor.
+  translate,
+
   /// Writes the parent-gated encrypted single-story file.
   share,
 
@@ -361,7 +370,7 @@ class StoryCardCommand {
   /// Pairs a command kind with the callback its feature supplied.
   const StoryCardCommand({required this.kind, required this.run});
 
-  /// Which of the five secondary commands this entry is.
+  /// Which of the secondary commands this entry is.
   final StoryCardCommandKind kind;
 
   /// The feature's callback, run unchanged so gating stays where it lives.
@@ -428,6 +437,7 @@ class _StoryOverflowMenu extends StatelessWidget {
         story.isFavorite ? AppIcons.favourite : AppIcons.notFavourite,
       StoryCardCommandKind.collections => AppIcons.collection,
       StoryCardCommandKind.illustrate => AppIcons.illustrate,
+      StoryCardCommandKind.translate => AppIcons.language,
       StoryCardCommandKind.share => AppIcons.storyFile,
       StoryCardCommandKind.delete => AppIcons.delete,
     };
@@ -440,6 +450,7 @@ class _StoryOverflowMenu extends StatelessWidget {
         story.isFavorite ? text.removeFavorite : text.addFavorite,
       StoryCardCommandKind.collections => text.manageCollections,
       StoryCardCommandKind.illustrate => text.illustrateStory,
+      StoryCardCommandKind.translate => text.translateStoryAction,
       StoryCardCommandKind.share => text.shareStoryFile,
       StoryCardCommandKind.delete => text.delete,
     };

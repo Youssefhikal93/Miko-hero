@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:miko_hero/core/export/story_pdf_options.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:miko_hero/shared/app_language_dropdown.dart';
 
 /// Asks how one PDF should look before it is rendered and previewed.
 ///
@@ -11,11 +13,17 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 /// Returns the confirmed [StoryPdfOptions], or null when the parent cancelled
 /// and nothing should be rendered. The choices belong to this one export and
 /// are never written back to the story or the profile.
+///
+/// [secondLanguages] are the languages the book holds a reviewed translation
+/// into; the two-language choice is offered only when there are any, beside
+/// the book's own [originalLanguage].
 Future<StoryPdfOptions?> showPdfOptionsSheet(
   BuildContext context, {
   required StoryPdfOptions current,
   required String heroName,
   required bool canIncludePhoto,
+  AppLanguage? originalLanguage,
+  List<AppLanguage> secondLanguages = const <AppLanguage>[],
 }) {
   return showModalBottomSheet<StoryPdfOptions>(
     context: context,
@@ -26,6 +34,8 @@ Future<StoryPdfOptions?> showPdfOptionsSheet(
       current: current,
       heroName: heroName,
       canIncludePhoto: canIncludePhoto,
+      originalLanguage: originalLanguage,
+      secondLanguages: secondLanguages,
     ),
   );
 }
@@ -37,11 +47,15 @@ class _PdfOptionsSheet extends StatefulWidget {
     required this.current,
     required this.heroName,
     required this.canIncludePhoto,
+    required this.originalLanguage,
+    required this.secondLanguages,
   });
 
   final StoryPdfOptions current;
   final String heroName;
   final bool canIncludePhoto;
+  final AppLanguage? originalLanguage;
+  final List<AppLanguage> secondLanguages;
 
   @override
   /// Creates the edit buffer the confirm button hands back.
@@ -141,6 +155,45 @@ class _PdfOptionsSheetState extends State<_PdfOptionsSheet> {
             _options.showDate,
             (value) => _options = _options.copyWith(showDate: value),
           ),
+          if (widget.originalLanguage != null &&
+              widget.secondLanguages.isNotEmpty) ...<Widget>[
+            _heading(text.pdfOptionsTwoLanguagesHeading),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                ChoiceChip(
+                  key: const ValueKey<String>('pdf-language-one'),
+                  label: Text(
+                    text.pdfOptionsOneLanguage(
+                      appLanguageName(text, widget.originalLanguage!),
+                    ),
+                  ),
+                  selected: _options.secondLanguage == null,
+                  onSelected: (_) => setState(
+                    () =>
+                        _options = _options.copyWith(clearSecondLanguage: true),
+                  ),
+                ),
+                for (final language in widget.secondLanguages)
+                  ChoiceChip(
+                    key: ValueKey<String>('pdf-language-${language.code}'),
+                    label: Text(
+                      text.pdfOptionsTwoLanguages(
+                        appLanguageName(text, widget.originalLanguage!),
+                        appLanguageName(text, language),
+                      ),
+                    ),
+                    selected: _options.secondLanguage == language,
+                    onSelected: (_) => setState(
+                      () => _options = _options.copyWith(
+                        secondLanguage: language,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
           _heading(text.pdfOptionsPagesHeading),
           _toggle(
             text.pdfOptionsQuestions,

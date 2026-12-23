@@ -10,6 +10,7 @@ import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/export/story_pdf_options.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
@@ -498,6 +499,10 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
       current: const StoryPdfOptions(),
       heroName: story.content.request.heroName,
       canIncludePhoto: profile != null && profile.photoBase64.isNotEmpty,
+      originalLanguage: story.content.request.presentation.language,
+      secondLanguages: <AppLanguage>[
+        for (final entry in story.content.printableTranslations) entry.language,
+      ],
     );
   }
 

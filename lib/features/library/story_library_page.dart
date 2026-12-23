@@ -14,6 +14,7 @@ import 'package:miko_hero/features/library/story_delete_actions.dart';
 import 'package:miko_hero/features/library/story_illustrate_actions.dart';
 import 'package:miko_hero/features/library/story_share_actions.dart';
 import 'package:miko_hero/features/review/story_pictures_sheet.dart';
+import 'package:miko_hero/features/review/story_translation_sheet.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -491,6 +492,9 @@ class _ShelfMosaic extends ConsumerWidget {
       favorite: () => _toggleFavorite(context, ref, story),
       collections: () => _manageCollections(context, ref, story),
       share: () => exportStoryFile(context, ref, story),
+      translate: story.reviewStatus == StoryReviewStatus.approved
+          ? () => showStoryTranslation(context, ref, story.id)
+          : null,
       illustrate: cloudBooks && BridgeStoryProvenance.isCloud(story)
           ? () => showStoryPictures(context, ref, story.id)
           : canIllustrateStory(story, connection)

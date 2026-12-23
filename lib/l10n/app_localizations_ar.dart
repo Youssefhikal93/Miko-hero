@@ -1212,6 +1212,117 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rewriteStopped => 'تم الإيقاف. لم يتغير شيء.';
 
   @override
+  String get translateStoryAction => 'لغتان';
+
+  @override
+  String get translateIntro =>
+      'أضف القصة بلغة ثانية واطبع اللغتين في الصفحة نفسها. تقرأ كل صفحة قبل أن تصبح جاهزة للطباعة.';
+
+  @override
+  String get translateLanguageLabel => 'اللغة الثانية';
+
+  @override
+  String translateTitleLabel(String language) {
+    return 'العنوان ($language)';
+  }
+
+  @override
+  String translatePageLabel(int number, String language) {
+    return 'الصفحة $number ($language)';
+  }
+
+  @override
+  String translateOriginal(String language) {
+    return 'الأصل ($language)';
+  }
+
+  @override
+  String get translateAsk => 'ترجمها لي';
+
+  @override
+  String get translateReplaceQuestion =>
+      'هل تستبدل الكلمات في الخانات بترجمة جديدة؟';
+
+  @override
+  String get translateReplace => 'استبدال';
+
+  @override
+  String get translateWorking => 'جارٍ ترجمة الكتاب. قد يستغرق ذلك دقيقة.';
+
+  @override
+  String get translateDraftNote =>
+      'هذه مسودة. اقرأ كل صفحة وصحّح أي كلمة قبل أن تضع علامة المراجعة.';
+
+  @override
+  String translateMissingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة فارغة. املأها قبل الطباعة.',
+      many: '$count صفحة فارغة. املأها قبل الطباعة.',
+      few: '$count صفحات فارغة. املأها قبل الطباعة.',
+      two: 'صفحتان فارغتان. املأهما قبل الطباعة.',
+      one: 'صفحة واحدة فارغة. املأها قبل الطباعة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get translateTitleMissing => 'العنوان فارغ. املأه قبل الطباعة.';
+
+  @override
+  String get translateSave => 'احفظ الكلمات';
+
+  @override
+  String get translateSaved =>
+      'تم الحفظ. لا تزال بحاجة إلى مراجعة قبل أن تُطبع.';
+
+  @override
+  String get translateUnsaved => 'هناك تغييرات غير محفوظة. احفظ الكلمات أولاً.';
+
+  @override
+  String get translateReview => 'قرأت كل صفحة. ضع علامة المراجعة.';
+
+  @override
+  String get translateReviewedSaved => 'تمت المراجعة. يمكن طباعتها الآن.';
+
+  @override
+  String get translateReviewedState => 'تمت المراجعة. يمكن طباعتها.';
+
+  @override
+  String get translateNeedsReview => 'لم تتم المراجعة. لا يمكن طباعتها بعد.';
+
+  @override
+  String get translateOriginalChanged =>
+      'تغيّرت القصة بعد المراجعة. اقرأها مرة أخرى وراجعها من جديد.';
+
+  @override
+  String get translateRemove => 'احذف هذه الترجمة';
+
+  @override
+  String get translateQuota =>
+      'استُنفدت حصة الكتابة المجانية الآن. لم يتغير شيء. حاول لاحقاً.';
+
+  @override
+  String get translateFailed => 'تعذّرت ترجمة الكتاب. لم يتغير شيء.';
+
+  @override
+  String get translateStopped => 'تم الإيقاف. لم يتغير شيء.';
+
+  @override
+  String get pdfOptionsTwoLanguagesHeading => 'لغتان';
+
+  @override
+  String pdfOptionsOneLanguage(String language) {
+    return '$language فقط';
+  }
+
+  @override
+  String pdfOptionsTwoLanguages(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
   String reviewVersionSaved(String when) {
     return 'حُفظت $when';
   }

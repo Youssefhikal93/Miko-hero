@@ -2166,6 +2166,174 @@ abstract class AppLocalizations {
   /// **'Stopped. Nothing was changed.'**
   String get rewriteStopped;
 
+  /// No description provided for @translateStoryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Two languages'**
+  String get translateStoryAction;
+
+  /// No description provided for @translateIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the story in a second language and print both on the same page. You read every page before it can be printed.'**
+  String get translateIntro;
+
+  /// No description provided for @translateLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Second language'**
+  String get translateLanguageLabel;
+
+  /// No description provided for @translateTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title in {language}'**
+  String translateTitleLabel(String language);
+
+  /// No description provided for @translatePageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} in {language}'**
+  String translatePageLabel(int number, String language);
+
+  /// No description provided for @translateOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original, {language}'**
+  String translateOriginal(String language);
+
+  /// No description provided for @translateAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate it for me'**
+  String get translateAsk;
+
+  /// No description provided for @translateReplaceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the words in the boxes with a new translation?'**
+  String get translateReplaceQuestion;
+
+  /// No description provided for @translateReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get translateReplace;
+
+  /// No description provided for @translateWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating the book. This can take a minute.'**
+  String get translateWorking;
+
+  /// No description provided for @translateDraftNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a draft. Read every page and fix any word before you mark it as reviewed.'**
+  String get translateDraftNote;
+
+  /// No description provided for @translateMissingPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page is empty. Fill it in before printing.} other{{count} pages are empty. Fill them in before printing.}}'**
+  String translateMissingPages(int count);
+
+  /// No description provided for @translateTitleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The title is empty. Fill it in before printing.'**
+  String get translateTitleMissing;
+
+  /// No description provided for @translateSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the words'**
+  String get translateSave;
+
+  /// No description provided for @translateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It must still be reviewed before it can be printed.'**
+  String get translateSaved;
+
+  /// No description provided for @translateUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'There are changes that are not saved. Save the words first.'**
+  String get translateUnsaved;
+
+  /// No description provided for @translateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read every page. Mark as reviewed.'**
+  String get translateReview;
+
+  /// No description provided for @translateReviewedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as reviewed. It can now be printed.'**
+  String get translateReviewedSaved;
+
+  /// No description provided for @translateReviewedState.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed. It can be printed.'**
+  String get translateReviewedState;
+
+  /// No description provided for @translateNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reviewed. It cannot be printed yet.'**
+  String get translateNeedsReview;
+
+  /// No description provided for @translateOriginalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The story changed after the review. Read it again and review it again.'**
+  String get translateOriginalChanged;
+
+  /// No description provided for @translateRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this translation'**
+  String get translateRemove;
+
+  /// No description provided for @translateQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The free writing limit is used up for now. Nothing was changed. Try again later.'**
+  String get translateQuota;
+
+  /// No description provided for @translateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The book could not be translated. Nothing was changed.'**
+  String get translateFailed;
+
+  /// No description provided for @translateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was changed.'**
+  String get translateStopped;
+
+  /// No description provided for @pdfOptionsTwoLanguagesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Two languages'**
+  String get pdfOptionsTwoLanguagesHeading;
+
+  /// No description provided for @pdfOptionsOneLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} only'**
+  String pdfOptionsOneLanguage(String language);
+
+  /// No description provided for @pdfOptionsTwoLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String pdfOptionsTwoLanguages(String first, String second);
+
   /// No description provided for @reviewVersionSaved.
   ///
   /// In en, this message translates to:

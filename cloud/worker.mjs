@@ -1,6 +1,7 @@
 import {amounts, outputBudget, pacingLines, validMood} from "./pacing.mjs";
 import {cleanMemory, memoryLines, memoryPayload, validMemory} from "./memory.mjs";
 import {cleanLook, lookInstructions, lookTokens, sceneAddition} from "./scenes.mjs";
+import {translateBook} from "./translate.mjs";
 import {choosePlot, cleanHistory, historyLine, historyPayload, plotLines} from "./plots.mjs";
 const languages = {en: "English", ar: "Arabic", sv: "Swedish", so: "Somali"};
 const styles = {
@@ -175,6 +176,7 @@ export default {
     try {
       if (url.pathname === "/api/story") return await writeStory(env.AI,data);
       if (url.pathname === "/api/rewrite") return await rewritePage(env.AI,data);
+      if (url.pathname === "/api/translate") return await translateBook(env.AI,data,{languages,rules,guidance,text,json});
       if (url.pathname === "/api/hero") return await draw(env.AI,data,true);
       if (url.pathname === "/api/picture") return await draw(env.AI,data);
       return json({error:"missing"},404);
