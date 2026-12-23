@@ -260,6 +260,8 @@
   "collectionNameTooLong": "Magac kasta oo ururin ahi ha ahaado {max} xaraf ama ka yar.",
   "allStoriesCount": "Dhammaan {count}",
   "favoriteStories": "Kuwa la jecel yahay",
+  "notReadStories": "Aan weli la akhriyin",
+  "finishedStories": "La dhammeeyay",
   "noStoriesInFilter": "Weli sheeko ku habboon kala-saarkan ma jirto.",
   "noStoriesMatchSearch": "Khaanaddan kuma jiro cinwaan raadintaas u dhigma.",
   "generationCenterTitle": "Xarunta samaynta maxalliga ah",

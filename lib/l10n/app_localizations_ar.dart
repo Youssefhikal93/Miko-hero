@@ -867,6 +867,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favoriteStories => 'المفضلة';
 
   @override
+  String get notReadStories => 'لم تُقرأ بعد';
+
+  @override
+  String get finishedStories => 'انتهيت منها';
+
+  @override
   String get noStoriesInFilter => 'لا توجد قصص تطابق هذا المرشح بعد.';
 
   @override

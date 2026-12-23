@@ -19,6 +19,11 @@ enum StoryCardVariant {
   /// One-column cover tile: the cover, the title, and the heart, Demo badge
   /// and overflow control where the surrounding feature allows any command.
   small,
+
+  /// Book-shaped cover for a big shelf: the title sits under the cover so it
+  /// stays readable three to a row on a phone, with the heart and overflow
+  /// control on the cover's corners.
+  compact,
 }
 
 /// Story tile that exposes only observable story actions.
@@ -60,6 +65,7 @@ class StoryCard extends StatelessWidget {
       child: switch (variant) {
         StoryCardVariant.large => _large(context, text),
         StoryCardVariant.small => _small(context),
+        StoryCardVariant.compact => _compact(context),
       },
     );
   }
@@ -74,6 +80,7 @@ class StoryCard extends StatelessWidget {
         children: <Widget>[
           StoryCoverArt(story: story),
           const _CoverScrim(),
+          const BookSpine(),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Stack(
@@ -141,6 +148,7 @@ class StoryCard extends StatelessWidget {
         children: <Widget>[
           StoryCoverArt(story: story),
           const _CoverScrim(),
+          const BookSpine(),
           Padding(
             padding: const EdgeInsets.all(14),
             child: Align(
@@ -177,6 +185,84 @@ class StoryCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Builds the small book used once a shelf holds many books.
+  ///
+  /// The cover keeps one book shape (the same artwork every other cover uses)
+  /// and the title is printed beneath it, so a narrow tile never hides it.
+  Widget _compact(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: story.content.title,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: actions.open,
+          borderRadius: BorderRadius.circular(storyTileRadius),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(compactCoverRadius),
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: AppTheme.coverShadow,
+                      blurRadius: 6,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(compactCoverRadius),
+                  child: AspectRatio(
+                    aspectRatio: 3 / 4,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        StoryCoverArt(story: story),
+                        const BookSpine(),
+                        if (story.isFavorite)
+                          const PositionedDirectional(
+                            bottom: 4,
+                            start: 10,
+                            child: _FavoriteHeart(size: 18),
+                          ),
+                        if (_hasSecondaryActions)
+                          PositionedDirectional(
+                            top: 2,
+                            end: 2,
+                            child: _StoryOverflowMenu(
+                              story: story,
+                              actions: actions,
+                              color: AppTheme.onCover,
+                              compact: true,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                story.content.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(height: 1.15),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Corner radius of a compact cover.
+  static const double compactCoverRadius = 12;
 
   /// Reads the story's length and age the way the shelf refers to a book.
   String _meta(BuildContext context, AppLocalizations text) {
@@ -289,7 +375,11 @@ class _StoryOverflowMenu extends StatelessWidget {
     required this.story,
     required this.actions,
     this.color = AppTheme.frost,
+    this.compact = false,
   });
+
+  /// Whether the control is the small dark disc used on a compact cover.
+  final bool compact;
 
   /// Story every listed command applies to.
   final StoryBook story;
@@ -306,6 +396,14 @@ class _StoryOverflowMenu extends StatelessWidget {
     final text = AppLocalizations.of(context);
     return PopupMenuButton<StoryCardCommand>(
       tooltip: text.moreStoryActions,
+      padding: EdgeInsets.zero,
+      iconSize: compact ? 20 : 24,
+      constraints: compact
+          ? const BoxConstraints(minWidth: 36, minHeight: 36)
+          : const BoxConstraints(minWidth: 48, minHeight: 48),
+      style: compact
+          ? IconButton.styleFrom(backgroundColor: AppTheme.coverPill)
+          : null,
       icon: Icon(AppIcons.moreActions, color: color),
       onSelected: (command) => command.run(),
       itemBuilder: (context) => <PopupMenuEntry<StoryCardCommand>>[
@@ -381,6 +479,29 @@ class _StoryTileSurface extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: SizedBox(height: height, child: child),
+      ),
+    );
+  }
+}
+
+/// A soft spine down a cover's leading edge: one dark band and a thin light
+/// line, in translucent black and white so it suits every theme and artwork.
+class BookSpine extends StatelessWidget {
+  /// Creates the spine overlay; place it inside a stack that fills the cover.
+  const BookSpine({super.key});
+
+  @override
+  /// Paints the band on the start side, mirrored for right-to-left.
+  Widget build(BuildContext context) {
+    return const PositionedDirectional(
+      top: 0,
+      bottom: 0,
+      start: 0,
+      width: 9,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: AppTheme.bookSpine),
+        ),
       ),
     );
   }

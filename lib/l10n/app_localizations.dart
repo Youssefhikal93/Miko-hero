@@ -1656,6 +1656,18 @@ abstract class AppLocalizations {
   /// **'Favorites'**
   String get favoriteStories;
 
+  /// No description provided for @notReadStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get notReadStories;
+
+  /// No description provided for @finishedStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get finishedStories;
+
   /// No description provided for @noStoriesInFilter.
   ///
   /// In en, this message translates to:

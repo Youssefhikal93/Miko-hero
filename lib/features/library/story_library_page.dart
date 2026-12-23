@@ -104,46 +104,58 @@ class _ShelfState extends ConsumerState<_Shelf> {
       tappedProfileId: _tappedProfileId,
     );
     final profile = view.profile;
-    return ScreenLayout(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _ShelfHeader(
-            state: widget.state,
-            controller: _searchController,
-            searching: _searching,
-            onSearchToggled: _toggleSearch,
-            onQueryChanged: (query) => setState(() => _query = query),
-          ),
-          const SizedBox(height: 16),
-          if (profile == null)
-            _EmptyShelf(text: text)
-          else ...<Widget>[
-            _FilterChips(
-              picker: _ChildPicker(
-                profiles: widget.state.profiles,
-                selected: profile,
-                onSelected: (profileId) =>
-                    setState(() => _tappedProfileId = profileId),
+    final Widget body;
+    if (profile == null || !view.hasBooks) {
+      body = _EmptyShelf(text: text);
+    } else if (view.stories.isEmpty) {
+      body = _NoMatchingStories(isSearching: _query.trim().isNotEmpty);
+    } else {
+      body = const SizedBox.shrink();
+    }
+    final showBooks = profile != null && view.stories.isNotEmpty;
+    return ScreenLayout.slivers(
+      slivers: <Widget>[
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _ShelfHeader(
+                state: widget.state,
+                controller: _searchController,
+                searching: _searching,
+                onSearchToggled: _toggleSearch,
+                onQueryChanged: (query) => setState(() => _query = query),
               ),
-              accent: Color(profile.themeColorValue),
-              collections: view.collections,
-              selectedFilter: view.filter,
-              storyCount: view.matchingCount,
-              onSelected: (filter) => setState(() => _filter = filter),
-            ),
-            const SizedBox(height: 18),
-            if (!view.hasBooks)
-              _EmptyShelf(text: text)
-            else if (view.stories.isEmpty)
-              _NoMatchingStories(isSearching: _query.trim().isNotEmpty)
-            else
-              _ShelfMosaic(stories: view.stories),
-          ],
-          const SizedBox(height: 24),
-          const _ShelfLocation(),
-        ],
-      ),
+              const SizedBox(height: 16),
+              if (profile != null) ...<Widget>[
+                _FilterChips(
+                  picker: _ChildPicker(
+                    profiles: widget.state.profiles,
+                    selected: profile,
+                    onSelected: (profileId) =>
+                        setState(() => _tappedProfileId = profileId),
+                  ),
+                  accent: Color(profile.themeColorValue),
+                  collections: view.collections,
+                  selectedFilter: view.filter,
+                  storyCount: view.matchingCount,
+                  onSelected: (filter) => setState(() => _filter = filter),
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (!showBooks) body,
+            ],
+          ),
+        ),
+        if (showBooks)
+          _ShelfMosaic(stories: view.stories, compact: view.isLarge),
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 24),
+            child: _ShelfLocation(),
+          ),
+        ),
+      ],
     );
   }
 
@@ -404,6 +416,8 @@ class _FilterChips extends StatelessWidget {
           filter: const AllStories(),
           label: text.allStoriesCount(storyCount),
         ),
+        _chip(filter: const NotReadStories(), label: text.notReadStories),
+        _chip(filter: const FinishedStories(), label: text.finishedStories),
         _chip(
           filter: const FavoriteStories(),
           label: text.favoriteStories,
@@ -446,6 +460,8 @@ String _filterKey(ShelfFilter filter) {
   return switch (filter) {
     AllStories() => 'all',
     FavoriteStories() => 'favorites',
+    NotReadStories() => 'not-read',
+    FinishedStories() => 'finished',
     StoriesInCollection(:final name) => 'collection:$name',
   };
 }
@@ -457,34 +473,86 @@ String _filterKey(ShelfFilter filter) {
 /// from the mosaic itself, so the shelf never has to guess how wide it is.
 int shelfTileSpan(int index, int columns) => index == 0 ? columns : 1;
 
-/// The visible books as covers, laid out on the shared mosaic.
+/// Columns of a compact shelf of [width] logical pixels at [textScale].
 ///
-/// Every tile carries the overflow control, so no book loses favouriting,
-/// collections, sharing, illustrating, or either kind of deletion.
+/// Three on a phone and five on a computer; large type takes columns away
+/// (never below two) so a title never has to be squeezed unreadable.
+int compactShelfColumns(double width, double textScale) {
+  final base = isDesktopWidth(width) ? 5 : 3;
+  final fewer = textScale >= 1.8 ? 2 : (textScale >= 1.3 ? 1 : 0);
+  return (base - fewer).clamp(2, base);
+}
+
+/// The visible books as covers.
+///
+/// A shelf of up to eight books keeps the roomy mosaic. A bigger one becomes a
+/// lazily built grid of small covers: only the rows near the screen exist, and
+/// a cover's picture is read only when its tile is built. Every tile carries
+/// the overflow control, so no book loses favouriting, collections, sharing,
+/// illustrating, or either kind of deletion.
 class _ShelfMosaic extends ConsumerWidget {
-  /// Creates the mosaic from stories already filtered and searched.
-  const _ShelfMosaic({required this.stories});
+  /// Creates the shelf body from stories already filtered and searched.
+  const _ShelfMosaic({required this.stories, required this.compact});
 
   final List<StoryBook> stories;
 
+  /// Whether the shelf is big enough for small covers.
+  final bool compact;
+
   @override
-  /// Shapes each tile from the column count the mosaic resolved for itself.
+  /// Picks the roomy mosaic or the lazy grid of small covers.
   Widget build(BuildContext context, WidgetRef ref) {
     final connection = ref.watch(aiConnectionControllerProvider).value;
-    return MosaicGrid.builder(
-      tiles: (columns) => <MosaicTile>[
-        for (var index = 0; index < stories.length; index++)
-          MosaicTile(
-            span: shelfTileSpan(index, columns),
-            child: StoryCard(
-              story: stories[index],
-              variant: index == 0
-                  ? StoryCardVariant.large
-                  : StoryCardVariant.small,
-              actions: _actionsFor(context, ref, stories[index], connection),
-            ),
+    if (!compact) {
+      return SliverToBoxAdapter(
+        child: MosaicGrid.builder(
+          tiles: (columns) => <MosaicTile>[
+            for (var index = 0; index < stories.length; index++)
+              MosaicTile(
+                span: shelfTileSpan(index, columns),
+                child: StoryCard(
+                  story: stories[index],
+                  variant: index == 0
+                      ? StoryCardVariant.large
+                      : StoryCardVariant.small,
+                  actions: _actionsFor(
+                    context,
+                    ref,
+                    stories[index],
+                    connection,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    const gap = 12.0;
+    final scaler = MediaQuery.textScalerOf(context);
+    final scale = scaler.scale(14) / 14;
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.crossAxisExtent;
+        final columns = compactShelfColumns(width, scale);
+        final tileWidth = (width - (columns - 1) * gap) / columns;
+        // Cover (3:4) plus two lines of title and their gap.
+        final extent = tileWidth * 4 / 3 + 6 + scaler.scale(14) * 1.15 * 2 + 4;
+        return SliverGrid.builder(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: gap,
+            crossAxisSpacing: gap,
+            mainAxisExtent: extent,
           ),
-      ],
+          itemCount: stories.length,
+          itemBuilder: (context, index) => StoryCard(
+            key: ValueKey<String>('shelf-book-${stories[index].id}'),
+            story: stories[index],
+            variant: StoryCardVariant.compact,
+            actions: _actionsFor(context, ref, stories[index], connection),
+          ),
+        );
+      },
     );
   }
 

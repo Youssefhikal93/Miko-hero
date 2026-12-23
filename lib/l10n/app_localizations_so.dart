@@ -881,6 +881,12 @@ class AppLocalizationsSo extends AppLocalizations {
   String get favoriteStories => 'Kuwa la jecel yahay';
 
   @override
+  String get notReadStories => 'Aan weli la akhriyin';
+
+  @override
+  String get finishedStories => 'La dhammeeyay';
+
+  @override
   String get noStoriesInFilter =>
       'Weli sheeko ku habboon kala-saarkan ma jirto.';
 

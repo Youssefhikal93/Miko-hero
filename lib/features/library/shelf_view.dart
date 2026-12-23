@@ -26,6 +26,32 @@ final class AllStories extends ShelfFilter {
   int get hashCode => (AllStories).hashCode;
 }
 
+/// Only the books this child has not read to the last page.
+///
+/// A started book is still "not read yet": the child finishes it, or it stays.
+final class NotReadStories extends ShelfFilter {
+  /// Creates the filter for books not yet finished.
+  const NotReadStories();
+
+  @override
+  bool operator ==(Object other) => other is NotReadStories;
+
+  @override
+  int get hashCode => (NotReadStories).hashCode;
+}
+
+/// Only the books whose id is in the child's finished list.
+final class FinishedStories extends ShelfFilter {
+  /// Creates the filter for finished books.
+  const FinishedStories();
+
+  @override
+  bool operator ==(Object other) => other is FinishedStories;
+
+  @override
+  int get hashCode => (FinishedStories).hashCode;
+}
+
 /// Only the books the child starred.
 final class FavoriteStories extends ShelfFilter {
   /// Creates the favorites filter.
@@ -72,7 +98,11 @@ class ShelfView {
     required this.stories,
     required this.hasBooks,
     required this.matchingCount,
+    required this.shelfCount,
   });
+
+  /// Books a child may have before the shelf switches to small covers.
+  static const int roomyShelfLimit = 8;
 
   /// Resolves one shelf from the whole local library.
   ///
@@ -108,9 +138,14 @@ class ShelfView {
       profile: profile,
       collections: collections,
       filter: resolvedFilter,
-      stories: _filteredStories(searched, resolvedFilter),
+      stories: _filteredStories(
+        searched,
+        resolvedFilter,
+        profile?.finishedStoryIds.toSet() ?? const <String>{},
+      ),
       hasBooks: shelf.isNotEmpty,
       matchingCount: searched.length,
+      shelfCount: shelf.length,
     );
   }
 
@@ -144,6 +179,15 @@ class ShelfView {
 
   /// How many books the search left, which is what the All chip counts.
   final int matchingCount;
+
+  /// How many approved books the child has, before search or filter.
+  final int shelfCount;
+
+  /// Whether the shelf has outgrown the roomy layout and uses small covers.
+  ///
+  /// Decided on the whole shelf, not on what a filter left, so the covers do
+  /// not change size under a child's finger while filtering.
+  bool get isLarge => shelfCount > roomyShelfLimit;
 
   /// Keeps the approved books belonging to one child, newest first.
   static List<StoryBook> _shelfOf(List<StoryBook> stories, String profileId) {
@@ -208,7 +252,10 @@ class ShelfView {
     List<String> collections,
   ) {
     return switch (filter) {
-      AllStories() || FavoriteStories() => filter,
+      AllStories() ||
+      FavoriteStories() ||
+      NotReadStories() ||
+      FinishedStories() => filter,
       StoriesInCollection(:final name) =>
         collections.contains(name) ? filter : const AllStories(),
     };
@@ -218,9 +265,18 @@ class ShelfView {
   static List<StoryBook> _filteredStories(
     List<StoryBook> stories,
     ShelfFilter filter,
+    Set<String> finishedIds,
   ) {
     return switch (filter) {
       AllStories() => stories,
+      NotReadStories() =>
+        stories
+            .where((story) => !finishedIds.contains(story.id))
+            .toList(growable: false),
+      FinishedStories() =>
+        stories
+            .where((story) => finishedIds.contains(story.id))
+            .toList(growable: false),
       FavoriteStories() =>
         stories.where((story) => story.isFavorite).toList(growable: false),
       StoriesInCollection(:final name) =>

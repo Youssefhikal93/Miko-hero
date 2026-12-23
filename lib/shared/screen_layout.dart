@@ -6,15 +6,31 @@ import 'package:miko_hero/shared/story_motion.dart';
 class ScreenLayout extends StatelessWidget {
   /// Creates a scrollable screen with an optional narrower content width.
   const ScreenLayout({
-    required this.child,
+    required Widget this.child,
     this.maxWidth = 1160,
     this.backgroundGradient,
     this.paintsBackdrop = true,
     super.key,
-  });
+  }) : slivers = null;
+
+  /// Creates a screen whose long content is built only as it scrolls into view.
+  ///
+  /// [slivers] fill the same padded, width-limited column [child] would, but
+  /// the scroll view only builds the ones near the viewport, so a shelf of a
+  /// hundred books never builds a hundred covers.
+  const ScreenLayout.slivers({
+    required List<Widget> this.slivers,
+    this.maxWidth = 1160,
+    this.backgroundGradient,
+    this.paintsBackdrop = true,
+    super.key,
+  }) : child = null;
 
   /// Feature content rendered inside the responsive constraint.
-  final Widget child;
+  final Widget? child;
+
+  /// Slivers laid out in the same column, built lazily; null for [child].
+  final List<Widget>? slivers;
 
   /// Largest content width before centered gutters grow.
   final double maxWidth;
@@ -40,16 +56,38 @@ class ScreenLayout extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: StoryEntrance(child: child),
-            ),
-          ),
-        ),
+        child: slivers != null
+            ? _lazy()
+            : SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    child: StoryEntrance(child: child!),
+                  ),
+                ),
+              ),
       ),
+    );
+  }
+
+  /// The lazy column: the same side gutters and width limit as the box above.
+  Widget _lazy() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = ((constraints.maxWidth - maxWidth) / 2).clamp(
+          0.0,
+          double.infinity,
+        );
+        return CustomScrollView(
+          slivers: <Widget>[
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(20 + side, 24, 20 + side, 40),
+              sliver: SliverMainAxisGroup(slivers: slivers!),
+            ),
+          ],
+        );
+      },
     );
   }
 }

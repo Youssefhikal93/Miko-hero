@@ -296,6 +296,22 @@ abstract final class AppTheme {
   /// Darkening blend laid over a drawn cover before content is printed on it.
   static const coverShade = Color(0x73000000);
 
+  /// Soft shadow under a small book cover on a big shelf.
+  static const coverShadow = Color(0x40000000);
+
+  /// Spine shading down a cover's start edge: dark, fading, a thin light line.
+  static const bookSpine = LinearGradient(
+    begin: AlignmentDirectional.centerStart,
+    end: AlignmentDirectional.centerEnd,
+    colors: <Color>[
+      Color(0x40000000),
+      Color(0x1A000000),
+      Color(0x2EFFFFFF),
+      Color(0x00000000),
+    ],
+    stops: <double>[0, 0.6, 0.72, 1],
+  );
+
   /// Pill behind a badge that has to stay legible on any artwork.
   static const coverPill = Color(0x66000000);
 

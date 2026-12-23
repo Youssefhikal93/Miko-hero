@@ -23,7 +23,12 @@ void main() {
     await pumpApp(tester, route: '/library');
 
     expect(find.text('The shelf'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Stored only on this device'),
+      200,
+    );
     expect(find.text('Stored only on this device'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('The moon garden'), -200);
     expect(find.text('The moon garden'), findsOneWidget);
     expect(find.text('The lantern path'), findsOneWidget);
     expect(find.text('Two kites over the harbour'), findsNothing);

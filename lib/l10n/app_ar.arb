@@ -260,6 +260,8 @@
   "collectionNameTooLong": "يجب ألا يتجاوز اسم المجموعة {max} محرفاً.",
   "allStoriesCount": "الكل {count}",
   "favoriteStories": "المفضلة",
+  "notReadStories": "لم تُقرأ بعد",
+  "finishedStories": "انتهيت منها",
   "noStoriesInFilter": "لا توجد قصص تطابق هذا المرشح بعد.",
   "noStoriesMatchSearch": "لا يوجد عنوان في هذا الرف يطابق البحث.",
   "generationCenterTitle": "مركز التوليد المحلي",

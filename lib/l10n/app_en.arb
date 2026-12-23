@@ -296,6 +296,8 @@
   "allStoriesCount": "All {count}",
   "@allStoriesCount": {"placeholders": {"count": {"type": "int"}}},
   "favoriteStories": "Favorites",
+  "notReadStories": "Not read yet",
+  "finishedStories": "Finished",
   "noStoriesInFilter": "No stories match this filter yet.",
   "noStoriesMatchSearch": "No title on this shelf matches that search.",
   "generationCenterTitle": "Local generation center",
