@@ -102,6 +102,10 @@ class _PreviewState extends State<_Preview> {
 
   /// Turns to [index] with the reader's own page-turn animation.
   void _turnTo(int index) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(index);
+      return;
+    }
     _controller.animateToPage(
       index,
       duration: const Duration(milliseconds: 280),

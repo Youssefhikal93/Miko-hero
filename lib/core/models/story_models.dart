@@ -629,7 +629,12 @@ class StoryBook {
       if (text.isEmpty || text.length > maximumStoryPageTextLength) {
         throw const FormatException('Malformed story edit.');
       }
-      newPages.add(pages[index].withText(text));
+      // Only spaces around the words differ: that is not an edit.
+      newPages.add(
+        text == pages[index].text.trim()
+            ? pages[index]
+            : pages[index].withText(text),
+      );
     }
     final changed =
         newTitle != content.title ||

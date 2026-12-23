@@ -417,12 +417,13 @@ class _DraftTools extends StatelessWidget {
           icon: const Icon(AppIcons.previewStory),
           label: Text(text.reviewPreview),
         ),
-        OutlinedButton.icon(
-          key: const ValueKey<String>('review-versions'),
-          onPressed: onVersions,
-          icon: const Icon(AppIcons.versionHistory),
-          label: Text(text.reviewVersions),
-        ),
+        if (hasVersions)
+          OutlinedButton.icon(
+            key: const ValueKey<String>('review-versions'),
+            onPressed: onVersions,
+            icon: const Icon(AppIcons.versionHistory),
+            label: Text(text.reviewVersions),
+          ),
       ],
     );
   }
