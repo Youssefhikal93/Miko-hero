@@ -1229,6 +1229,42 @@ class AppLocalizationsSo extends AppLocalizations {
       'Dhammaan calaamadaha waa la helay. Akhris cajiib ah!';
 
   @override
+  String get sceneryTitle => 'Muuqaalka';
+
+  @override
+  String get sceneryNone => 'Muuqaal la\'aan';
+
+  @override
+  String get sceneryHills => 'Buuro cagaar ah';
+
+  @override
+  String get sceneryClouds => 'Daruur jilicsan';
+
+  @override
+  String get sceneryLanterns => 'Laambado dhalaalaya';
+
+  @override
+  String get sceneryAurora => 'Iftiinka waqooyi';
+
+  @override
+  String sceneryNext(String scenery) {
+    return 'Xiga ee la guuleysanayo: $scenery';
+  }
+
+  @override
+  String sceneryLocked(String scenery) {
+    return '$scenery, wali lama guuleysan';
+  }
+
+  @override
+  String get storyFinishedTitle => 'Sheekadii way dhammaatay!';
+
+  @override
+  String sceneryWon(String scenery) {
+    return 'Muuqaal cusub oo la helay: $scenery';
+  }
+
+  @override
   String storiesToNextTrophy(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

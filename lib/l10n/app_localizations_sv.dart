@@ -1227,6 +1227,42 @@ class AppLocalizationsSv extends AppLocalizations {
   String get allBadgesEarned => 'Alla märken tagna. Fantastisk läsning!';
 
   @override
+  String get sceneryTitle => 'Landskap';
+
+  @override
+  String get sceneryNone => 'Inget landskap';
+
+  @override
+  String get sceneryHills => 'Gröna kullar';
+
+  @override
+  String get sceneryClouds => 'Mjuka moln';
+
+  @override
+  String get sceneryLanterns => 'Glödande lyktor';
+
+  @override
+  String get sceneryAurora => 'Norrsken';
+
+  @override
+  String sceneryNext(String scenery) {
+    return 'Nästa att vinna: $scenery';
+  }
+
+  @override
+  String sceneryLocked(String scenery) {
+    return '$scenery, inte vunnet än';
+  }
+
+  @override
+  String get storyFinishedTitle => 'Berättelsen är slut!';
+
+  @override
+  String sceneryWon(String scenery) {
+    return 'Nytt landskap vunnet: $scenery';
+  }
+
+  @override
   String storiesToNextTrophy(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

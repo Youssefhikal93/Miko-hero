@@ -1222,6 +1222,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allBadgesEarned => 'Every badge earned. Wonderful reading!';
 
   @override
+  String get sceneryTitle => 'Scenery';
+
+  @override
+  String get sceneryNone => 'No scenery';
+
+  @override
+  String get sceneryHills => 'Green hills';
+
+  @override
+  String get sceneryClouds => 'Soft clouds';
+
+  @override
+  String get sceneryLanterns => 'Glowing lanterns';
+
+  @override
+  String get sceneryAurora => 'Northern lights';
+
+  @override
+  String sceneryNext(String scenery) {
+    return 'Next to win: $scenery';
+  }
+
+  @override
+  String sceneryLocked(String scenery) {
+    return '$scenery, not won yet';
+  }
+
+  @override
+  String get storyFinishedTitle => 'Story finished!';
+
+  @override
+  String sceneryWon(String scenery) {
+    return 'New scenery won: $scenery';
+  }
+
+  @override
   String storiesToNextTrophy(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
