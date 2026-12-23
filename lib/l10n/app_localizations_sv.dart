@@ -1772,6 +1772,71 @@ class AppLocalizationsSv extends AppLocalizations {
       'Valen gäller bara den här PDF-filen. Sagan ändras inte.';
 
   @override
+  String get pdfOptionsLayoutHeading => 'Sidlayout';
+
+  @override
+  String get pdfLayoutClassic => 'Klassisk';
+
+  @override
+  String get pdfLayoutFullArt => 'Helbild';
+
+  @override
+  String get pdfLayoutSpread => 'Liggande uppslag';
+
+  @override
+  String get pdfLayoutBedtime => 'Läggdags';
+
+  @override
+  String get pdfLayoutLowInk => 'Lite bläck';
+
+  @override
+  String get pdfOptionsMoreHeading => 'Fler utskriftsval';
+
+  @override
+  String get pdfOptionsPaperHeading => 'Papper';
+
+  @override
+  String get pdfPaperA4 => 'A4';
+
+  @override
+  String get pdfPaperA5 => 'A5';
+
+  @override
+  String get pdfPaperSquare => 'Kvadrat';
+
+  @override
+  String get pdfOptionsTextSizeHeading => 'Textstorlek';
+
+  @override
+  String get pdfTextSizeSmall => 'Liten';
+
+  @override
+  String get pdfTextSizeMedium => 'Mellan';
+
+  @override
+  String get pdfTextSizeLarge => 'Stor';
+
+  @override
+  String get pdfOptionsBooklet => 'Vikt häfte';
+
+  @override
+  String get pdfOptionsBookletHint =>
+      'Så skriver du ut ett häfte: skriv ut på båda sidor, vänd på kortsidan och vik på mitten. Två sidor delar ark, så A5-sidor kräver A4-papper.';
+
+  @override
+  String get pdfOptionsBookletNotWithSpread =>
+      'Finns inte med liggande uppslag.';
+
+  @override
+  String get pdfOptionsFileHeading => 'Fil';
+
+  @override
+  String get pdfFileBest => 'Bäst för utskrift';
+
+  @override
+  String get pdfFileSmaller => 'Mindre fil';
+
+  @override
   String get narrationSettings => 'Berättarinställningar';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/export/line_art.dart';
+import 'package:miko_hero/core/export/pdf_book_text.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
 import 'package:miko_hero/core/models/app_language.dart';
@@ -194,7 +195,7 @@ class ColoringBookService {
             child: pw.Column(
               mainAxisSize: pw.MainAxisSize.min,
               children: <pw.Widget>[
-                pw.Text(
+                PdfBookText(
                   book.story.content.title,
                   textAlign: pw.TextAlign.center,
                   style: pw.TextStyle(
@@ -205,7 +206,7 @@ class ColoringBookService {
                   ),
                 ),
                 pw.SizedBox(height: 26),
-                pw.Text(
+                PdfBookText(
                   book.text.pdfColoringBook,
                   textAlign: pw.TextAlign.center,
                   style: pw.TextStyle(
@@ -215,7 +216,7 @@ class ColoringBookService {
                   ),
                 ),
                 pw.SizedBox(height: 22),
-                pw.Text(
+                PdfBookText(
                   book.text.pdfForHero(request.heroName),
                   textAlign: pw.TextAlign.center,
                   style: const pw.TextStyle(fontSize: 16),
@@ -247,7 +248,7 @@ class ColoringBookService {
         footer: (_) => pw.Container(
           alignment: pw.Alignment.center,
           margin: const pw.EdgeInsets.only(top: 10),
-          child: pw.Text(
+          child: PdfBookText(
             book.text.pdfPageBadge(
               page.number,
               book.story.content.pages.length,
@@ -262,7 +263,7 @@ class ColoringBookService {
             for (final (index, passage)
                 in book.layout.passagesOf(page).indexed) ...<pw.Widget>[
               if (index > 0) pw.SizedBox(height: 10),
-              pw.Text(
+              PdfBookText(
                 passage,
                 style: const pw.TextStyle(fontSize: 15, lineSpacing: 5),
               ),
@@ -288,7 +289,7 @@ class ColoringBookService {
               child: pw.Image(drawing, fit: pw.BoxFit.contain),
             )
           : pw.Center(
-              child: pw.Text(
+              child: PdfBookText(
                 book.text.pdfColoringDrawHere,
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(

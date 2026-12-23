@@ -1781,6 +1781,71 @@ class AppLocalizationsSo extends AppLocalizations {
       'Doorashooyinkan waxay u gaar yihiin PDF-kan. Sheekada ma isbeddesho.';
 
   @override
+  String get pdfOptionsLayoutHeading => 'Qaabka bogagga';
+
+  @override
+  String get pdfLayoutClassic => 'Caadi';
+
+  @override
+  String get pdfLayoutFullArt => 'Sawir buuxa';
+
+  @override
+  String get pdfLayoutSpread => 'Bog dhinac jiifa';
+
+  @override
+  String get pdfLayoutBedtime => 'Habeenka';
+
+  @override
+  String get pdfLayoutLowInk => 'Khad yar';
+
+  @override
+  String get pdfOptionsMoreHeading => 'Doorashooyin kale oo daabacaad';
+
+  @override
+  String get pdfOptionsPaperHeading => 'Warqad';
+
+  @override
+  String get pdfPaperA4 => 'A4';
+
+  @override
+  String get pdfPaperA5 => 'A5';
+
+  @override
+  String get pdfPaperSquare => 'Labajibbaar';
+
+  @override
+  String get pdfOptionsTextSizeHeading => 'Cabbirka qoraalka';
+
+  @override
+  String get pdfTextSizeSmall => 'Yar';
+
+  @override
+  String get pdfTextSizeMedium => 'Dhexe';
+
+  @override
+  String get pdfTextSizeLarge => 'Weyn';
+
+  @override
+  String get pdfOptionsBooklet => 'Buug yar oo la laabay';
+
+  @override
+  String get pdfOptionsBookletHint =>
+      'Si aad buug yar u daabacdo: ka daabac labada dhinac, ka rog geeska gaaban, kadibna badhkii ka laab. Laba bog ayaa wada deggan warqad kasta, sidaas darteed bogagga A5 waxay u baahan yihiin warqad A4.';
+
+  @override
+  String get pdfOptionsBookletNotWithSpread =>
+      'Lama heli karo qaabka bogga dhinac jiifa.';
+
+  @override
+  String get pdfOptionsFileHeading => 'Faylka';
+
+  @override
+  String get pdfFileBest => 'Ugu fiican daabacaadda';
+
+  @override
+  String get pdfFileSmaller => 'Fayl yar';
+
+  @override
   String get narrationSettings => 'Dejinta akhrinta codka';
 
   @override

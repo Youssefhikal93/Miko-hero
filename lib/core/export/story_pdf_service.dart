@@ -5,10 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/export/pdf_book_text.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
+import 'package:miko_hero/core/export/story_pdf_booklet.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
 import 'package:miko_hero/core/export/story_pdf_options.dart';
+import 'package:miko_hero/core/export/story_pdf_pages.dart';
+import 'package:miko_hero/core/export/story_pdf_pictures.dart';
 import 'package:miko_hero/core/export/story_pdf_symbols.dart';
+import 'package:miko_hero/core/export/story_pdf_text_fit.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -118,6 +123,14 @@ class StoryPdfService {
     StoryPdfOptions options = const StoryPdfOptions(),
   }) async {
     final language = story.content.request.presentation.language;
+    final smaller = options.fileQuality == PdfFileQuality.smallerFile;
+    if (smaller) {
+      // Re-save the pictures first, yielding between them, so the file is
+      // small and the page stays responsive. The gaps below describe these
+      // very bytes: a picture that cannot be read is still unreadable.
+      illustrationBytesById = await shrinkPictures(illustrationBytesById);
+      coverPhotoBase64 = await _shrinkPhoto(coverPhotoBase64);
+    }
     final fonts = await _loadFonts(language);
     final text = await AppLocalizations.delegate.load(language.locale);
     final book = _Book(
@@ -137,6 +150,18 @@ class StoryPdfService {
     };
 
     final document = _document(book);
+    if (!options.isClassicDefault) {
+      _addFixedPages(
+        document,
+        book,
+        _coverPhoto(coverPhotoBase64),
+        illustrations,
+      );
+      return (
+        bytes: await document.save(),
+        gaps: _gaps(story, illustrations, illustrationBytesById),
+      );
+    }
     _addCover(document, book, _coverPhoto(coverPhotoBase64), illustrations);
     _addDedication(document, book);
     for (final page in story.content.pages) {
@@ -242,6 +267,123 @@ class StoryPdfService {
     return gaps;
   }
 
+  /// Re-saves the cover photo as a smaller picture; unreadable data is kept.
+  Future<String?> _shrinkPhoto(String? encoded) async {
+    if (encoded == null || encoded.isEmpty) return encoded;
+    try {
+      final shrunk = await shrinkPicture(base64Decode(encoded));
+      return base64Encode(shrunk);
+    } on Object {
+      return encoded;
+    }
+  }
+
+  /// Adds every page of a book that is not today's A4 Classic book.
+  ///
+  /// The cover, dedication, story pages, optional sheets and back cover are
+  /// built as fixed-size pages by [PdfPageKit] in the chosen layout, paper and
+  /// text size, then either set one to a sheet or, for a booklet, placed two to
+  /// a sheet in folding order with blank pages padding it to whole sheets.
+  void _addFixedPages(
+    pw.Document document,
+    _Book book,
+    pw.MemoryImage? coverPhoto,
+    Map<int, pw.MemoryImage> illustrations,
+  ) {
+    final options = book.options;
+    final body = book.fonts.bodyFont;
+    final lineHeight = math.max(1.2, body.ascent - body.descent) + 0.3;
+    PdfPageKit kitFor(StoryPdfOptions options) => PdfPageKit(
+      story: book.story,
+      options: options,
+      fonts: PdfBookFonts(
+        wordmark: book.fonts.wordmark,
+        body: book.fonts.body,
+        bodyFallback: book.fonts.bodyFallback,
+        display: book.fonts.display,
+      ),
+      text: book.text,
+      layout: book.layout,
+      palette: book.palette,
+      createdOn: options.showDate ? book.createdOn : '',
+      measure: (value, size) => book.fonts.widthOf(value) * size,
+      lineHeight: lineHeight,
+      kingdomSymbol: book.kingdomSymbol,
+    );
+    final kit = kitFor(options);
+    // Nobody can write or draw on a dark page, so a bedtime book keeps the
+    // pages meant for a pencil on light paper.
+    final writing = options.layout == PdfLayoutStyle.bedtime
+        ? kitFor(options.copyWith(layout: PdfLayoutStyle.classic))
+        : kit;
+    final story = book.story.content.pages;
+    final cover = illustrations.isEmpty
+        ? null
+        : illustrations[story.first.number] ?? illustrations.values.first;
+    final pages = <PdfLogicalPage>[
+      kit.cover(cover, coverPhoto),
+      kit.dedication(),
+      for (final page in story)
+        ...kit.storyPages(page, illustrations[page.number]),
+      if (options.reflectionQuestions) writing.questions(),
+      if (options.activityPage) writing.activity(),
+      if (options.certificate) writing.certificate(),
+    ];
+    final backCover = kit.backCover();
+
+    if (!options.printsBooklet) {
+      pages.add(backCover);
+      for (final (index, page) in pages.indexed) {
+        document.addPage(
+          pw.Page(
+            pageTheme: pw.PageTheme(
+              pageFormat: page.geometry.format,
+              margin: pw.EdgeInsets.zero,
+              textDirection: book.layout.textDirection,
+            ),
+            build: (_) => page.build(BookletSpine.none, index + 1),
+          ),
+        );
+      }
+      return;
+    }
+
+    // Booklet: blank pages go before the back cover, so the cover stays the
+    // front of the outside and the back cover its back.
+    final plan = BookletPlan(pages.length + 1, rtl: book.layout.isRtl);
+    final ordered = <PdfLogicalPage>[
+      ...pages,
+      for (var i = 0; i < plan.blankCount; i++) kit.blank(),
+      backCover,
+    ];
+    final size = kit.portrait;
+    for (final face in plan.faces) {
+      pw.Widget half(int index, BookletSpine spine) => pw.SizedBox(
+        width: size.width,
+        height: size.height,
+        child: ordered[index].build(spine, index + 1),
+      );
+      document.addPage(
+        pw.Page(
+          pageTheme: pw.PageTheme(
+            pageFormat: PdfPageFormat(size.width * 2, size.height),
+            margin: pw.EdgeInsets.zero,
+            textDirection: pw.TextDirection.ltr,
+          ),
+          build: (_) => pw.Directionality(
+            textDirection: pw.TextDirection.ltr,
+            child: pw.Row(
+              children: <pw.Widget>[
+                half(face.left, BookletSpine.right),
+                half(face.right, BookletSpine.left),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
   /// Decodes the optional cover photo, treating invalid bytes as absent.
   pw.MemoryImage? _coverPhoto(String? coverPhotoBase64) {
     final encodedPhoto = coverPhotoBase64;
@@ -294,6 +436,8 @@ class StoryPdfService {
       isArabic ? _displayArabicAsset : _displayLatinAsset,
     );
     return _StoryPdfFonts(
+      bodyFont: PdfTtfFont(PdfDocument(), isArabic ? bodyArabic : bodyLatin),
+      otherFont: PdfTtfFont(PdfDocument(), isArabic ? bodyLatin : bodyArabic),
       wordmark: pw.Font.ttf(wordmark),
       bodyLatin: pw.Font.ttf(bodyLatin),
       bodyArabic: pw.Font.ttf(bodyArabic),
@@ -376,7 +520,7 @@ class StoryPdfService {
         else
           _coverOrnament(book, height: pictureHeight),
         pw.SizedBox(height: 30),
-        pw.Text(
+        PdfBookText(
           book.story.content.title,
           textAlign: pw.TextAlign.center,
           style: pw.TextStyle(
@@ -389,7 +533,7 @@ class StoryPdfService {
         ),
         if (book.options.showHeroOnCover) ...<pw.Widget>[
           pw.SizedBox(height: 14),
-          pw.Text(
+          PdfBookText(
             book.text.pdfForHero(book.story.content.request.heroName),
             textAlign: pw.TextAlign.center,
             style: pw.TextStyle(fontSize: 15, color: book.palette.accent),
@@ -462,7 +606,7 @@ class StoryPdfService {
             ),
             pw.SizedBox(height: 22),
           ],
-          pw.Text(
+          PdfBookText(
             book.text.pdfBelongsTo(book.story.content.request.heroName),
             textAlign: pw.TextAlign.center,
             style: pw.TextStyle(
@@ -483,7 +627,7 @@ class StoryPdfService {
             ),
           ),
           pw.SizedBox(height: 18),
-          pw.Text(
+          PdfBookText(
             book.story.content.request.moral,
             textAlign: pw.TextAlign.center,
             style: pw.TextStyle(
@@ -494,7 +638,7 @@ class StoryPdfService {
           ),
           if (message.isNotEmpty) ...<pw.Widget>[
             pw.SizedBox(height: 22),
-            pw.Text(
+            PdfBookText(
               message,
               textAlign: pw.TextAlign.center,
               style: pw.TextStyle(
@@ -506,7 +650,7 @@ class StoryPdfService {
           ],
           if (book.options.showDate) ...<pw.Widget>[
             pw.SizedBox(height: 26),
-            pw.Text(
+            PdfBookText(
               book.text.pdfMadeOn(book.createdOn),
               textAlign: pw.TextAlign.center,
               style: pw.TextStyle(fontSize: 10, color: book.palette.ink),
@@ -560,10 +704,7 @@ class StoryPdfService {
               _framedPicture(
                 book,
                 illustration,
-                height: _storyPictureHeight(
-                  illustration,
-                  long: book.layout.isLong(page),
-                ),
+                height: _storyPictureHeight(book, page, illustration),
               ),
               pw.SizedBox(height: 22),
             ],
@@ -586,18 +727,46 @@ class StoryPdfService {
 
   /// Height one page picture prints at, capped to leave the prose its panel.
   ///
-  /// A long passage takes a third of the picture's room.
+  /// The words are measured first: when a full-size picture would push them off
+  /// the sheet it gives way, down to half the room it may take. Without this a
+  /// square picture left an empty panel here and the words on the next sheet.
   double _storyPictureHeight(
-    pw.MemoryImage illustration, {
-    required bool long,
-  }) {
+    _Book book,
+    StoryPage page,
+    pw.MemoryImage illustration,
+  ) {
     final width = PdfPageFormat.a4.width - 80;
     final pixelWidth = (illustration.width ?? 1).toDouble();
     final pixelHeight = (illustration.height ?? 1).toDouble();
     final natural = width * pixelHeight / pixelWidth;
-    final cap = (PdfPageFormat.a4.height - 88) * _illustrationHeightShare;
-    return math.min(natural, long ? cap * 2 / 3 : cap);
+    final body = PdfPageFormat.a4.height - 88;
+    final cap = body * _illustrationHeightShare;
+    final long = book.layout.isLong(page);
+    final insets = book.layout.prosePanelInsets;
+    final font = book.fonts.bodyFont;
+    final size = _proseSize(long: long);
+    final step =
+        size * math.max(1.2, font.ascent - font.descent) +
+        _proseSpacing(long: long);
+    final lines =
+        ProseFitter(
+          measure: (value, size) => book.fonts.widthOf(value) * size,
+        ).linesOf(
+          book.layout.passagesOf(page).first,
+          size,
+          width - insets.left - insets.right,
+        );
+    // Badge, footer, the gap under the picture and the accent bar.
+    const chrome = 48.0 + 36 + 22 + 19 + 4;
+    final room = body - chrome - insets.top - insets.bottom - lines * step;
+    return math.min(natural, room.clamp(cap / 2, cap));
   }
+
+  /// Type size of the story words in the classic book.
+  static double _proseSize({required bool long}) => long ? 13.5 : 15.5;
+
+  /// Extra room between two lines of the story words in the classic book.
+  static double _proseSpacing({required bool long}) => long ? 5 : 8;
 
   /// The page-number badge, in the corner reading starts from.
   pw.Widget _pageBadge(_Book book, StoryPage page) {
@@ -610,7 +779,7 @@ class StoryPdfService {
           color: book.palette.accent,
           borderRadius: pw.BorderRadius.circular(14),
         ),
-        child: pw.Text(
+        child: PdfBookText(
           book.text.pdfPageBadge(page.number, book.story.content.pages.length),
           style: pw.TextStyle(
             font: book.fonts.display,
@@ -653,7 +822,7 @@ class StoryPdfService {
           if (!illustrated) ...<pw.Widget>[
             pw.Container(
               alignment: book.layout.accentBarAlignment,
-              child: pw.Text(
+              child: PdfBookText(
                 book.story.content.title,
                 style: pw.TextStyle(
                   font: book.fonts.display,
@@ -677,12 +846,12 @@ class StoryPdfService {
             ),
           ),
           pw.SizedBox(height: 16),
-          pw.Text(
+          PdfBookText(
             passage,
             textAlign: pw.TextAlign.start,
             style: pw.TextStyle(
-              fontSize: long ? 13.5 : 15.5,
-              lineSpacing: long ? 5 : 8,
+              fontSize: _proseSize(long: long),
+              lineSpacing: _proseSpacing(long: long),
               color: book.palette.ink,
             ),
           ),
@@ -711,7 +880,13 @@ class StoryPdfService {
         build: (_) => pw.FittedBox(
           fit: pw.BoxFit.scaleDown,
           alignment: alignment,
-          child: pw.SizedBox(width: _optionalSheetWidth, child: content),
+          child: pw.SizedBox(
+            width: _optionalSheetWidth,
+            child: pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 3),
+              child: content,
+            ),
+          ),
         ),
       ),
     );
@@ -721,7 +896,7 @@ class StoryPdfService {
   pw.Widget _sheetHeading(_Book book, String heading, {double size = 26}) {
     return pw.Column(
       children: <pw.Widget>[
-        pw.Text(
+        PdfBookText(
           heading,
           textAlign: pw.TextAlign.center,
           style: pw.TextStyle(
@@ -782,7 +957,7 @@ class StoryPdfService {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: <pw.Widget>[
-                  pw.Text(
+                  PdfBookText(
                     question,
                     style: pw.TextStyle(
                       fontSize: 14.5,
@@ -813,7 +988,7 @@ class StoryPdfService {
         children: <pw.Widget>[
           _sheetHeading(book, book.text.pdfActivityHeading),
           pw.SizedBox(height: 24),
-          pw.Text(
+          PdfBookText(
             book.text.pdfActivityDraw,
             style: pw.TextStyle(fontSize: 14.5, color: book.palette.accent),
           ),
@@ -841,13 +1016,13 @@ class StoryPdfService {
             ),
           ),
           pw.SizedBox(height: 26),
-          pw.Text(
+          PdfBookText(
             book.text.pdfActivityWord,
             style: pw.TextStyle(fontSize: 14.5, color: book.palette.accent),
           ),
           _writingLine(book, gap: 30),
           pw.SizedBox(height: 26),
-          pw.Text(
+          PdfBookText(
             book.text.pdfActivityRemember,
             style: pw.TextStyle(fontSize: 14.5, color: book.palette.accent),
           ),
@@ -869,7 +1044,7 @@ class StoryPdfService {
           children: <pw.Widget>[
             pw.Container(height: 1, color: book.palette.accent),
             pw.SizedBox(height: 6),
-            pw.Text(
+            PdfBookText(
               label,
               style: pw.TextStyle(fontSize: 11, color: book.palette.ink),
             ),
@@ -905,7 +1080,7 @@ class StoryPdfService {
             pw.SizedBox(height: 24),
             _sheetHeading(book, book.text.pdfCertificateHeading, size: 30),
             pw.SizedBox(height: 30),
-            pw.Text(
+            PdfBookText(
               request.heroName,
               textAlign: pw.TextAlign.center,
               style: pw.TextStyle(
@@ -917,7 +1092,7 @@ class StoryPdfService {
               ),
             ),
             pw.SizedBox(height: 18),
-            pw.Text(
+            PdfBookText(
               book.text.pdfCertificateBody(book.story.content.title),
               textAlign: pw.TextAlign.center,
               style: pw.TextStyle(
@@ -954,7 +1129,7 @@ class StoryPdfService {
         build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.center,
           children: <pw.Widget>[
-            pw.Text(
+            PdfBookText(
               book.text.pdfTheEnd,
               style: pw.TextStyle(
                 font: book.fonts.display,
@@ -977,7 +1152,7 @@ class StoryPdfService {
               ),
               child: pw.Column(
                 children: <pw.Widget>[
-                  pw.Text(
+                  PdfBookText(
                     book.text.pdfMoralHeading,
                     textAlign: pw.TextAlign.center,
                     style: pw.TextStyle(
@@ -988,7 +1163,7 @@ class StoryPdfService {
                     ),
                   ),
                   pw.SizedBox(height: 14),
-                  pw.Text(
+                  PdfBookText(
                     book.story.content.request.moral,
                     textAlign: pw.TextAlign.center,
                     style: pw.TextStyle(
@@ -1071,7 +1246,7 @@ class StoryPdfService {
           for (final (index, letter)
               in _brandName.replaceAll(' ', '').split('').indexed) ...[
             if (index == 3) pw.SizedBox(width: size * .19),
-            pw.Text(
+            PdfBookText(
               letter,
               style: pw.TextStyle(
                 font: book.fonts.wordmark,
@@ -1095,7 +1270,7 @@ class StoryPdfService {
         children: [
           _brandMark(book, size: 13),
           pw.SizedBox(width: 8),
-          pw.Text(
+          PdfBookText(
             '${context.pageNumber}',
             style: pw.TextStyle(fontSize: 10, color: book.palette.ink),
           ),
@@ -1159,12 +1334,30 @@ void _ensureDateFormatting() {
 /// Fonts loaded once for a single local PDF build operation.
 class _StoryPdfFonts {
   const _StoryPdfFonts({
+    required this.bodyFont,
+    required this.otherFont,
     required this.wordmark,
     required this.bodyLatin,
     required this.bodyArabic,
     required this.display,
     required this.isArabic,
   });
+
+  /// The body face as a bare PDF font, kept to measure prose before drawing.
+  final PdfFont bodyFont;
+
+  /// The other script's body face, for a name written in it.
+  final PdfFont otherFont;
+
+  /// Width of [value] at one point, each letter in the face that has it.
+  double widthOf(String value) {
+    var width = 0.0;
+    for (final rune in value.runes) {
+      final font = bodyFont.isRuneSupported(rune) ? bodyFont : otherFont;
+      width += font.glyphMetrics(rune).advanceWidth;
+    }
+    return width;
+  }
 
   final pw.Font wordmark;
   final pw.Font bodyLatin;

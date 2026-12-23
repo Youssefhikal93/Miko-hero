@@ -55,6 +55,9 @@ dependencies:
   # Resolves the per-platform application support folder the illustration cache
   # writes page images into. First-party Flutter plugin.
   path_provider: ^2.1.5
+  # Shapes Arabic for the PDF; the pdf package already brings it. Used directly
+  # to set an Arabic name on a left-to-right page.
+  bidi: ^2.0.13
   pdf: 3.13.0
   # Shows the finished PDF before it is saved. Bundles its own PDFium (wasm on
   # the web, served from this app's assets), so nothing loads from a CDN.
@@ -71,11 +74,6 @@ dev_dependencies:
   # Already resolved through shared_preferences; declared so a test can install
   # a preference store that fails mid-write and prove the restore rollback.
   shared_preferences_platform_interface: ^2.4.2
-
-  # Already resolved through pdf, which shapes Arabic with it before drawing.
-  # Declared so the font test can shape the exact strings the export prints and
-  # prove every resulting glyph exists in the bundled display face.
-  bidi: ^2.0.13
 
   # Build-time generators slice the mascot masters into platform launch assets.
   flutter_launcher_icons: ^0.14.4

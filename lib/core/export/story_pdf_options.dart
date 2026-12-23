@@ -6,6 +6,57 @@ import 'package:miko_hero/core/models/birthday_book.dart';
 /// message that is cut here is one nobody was allowed to write.
 const int maxDedicationLength = 240;
 
+/// How the pages of one exported book are arranged and coloured.
+enum PdfLayoutStyle {
+  /// Today's book: a picture over a prose panel, with sideways pages mixed in.
+  classic,
+
+  /// The picture fills the page and the words sit in a panel over its foot.
+  fullArt,
+
+  /// Every page is landscape: picture on one side, words on the other.
+  landscapeSpread,
+
+  /// A dark, calm page with larger type, for reading in a dim room.
+  bedtime,
+
+  /// A white page with thin lines and no filled panels, for a cheap printout.
+  lowInk,
+}
+
+/// The size of the printed page.
+enum PdfPaper {
+  /// 210 x 297 mm.
+  a4,
+
+  /// 148 x 210 mm.
+  a5,
+
+  /// 210 x 210 mm.
+  square,
+}
+
+/// How large the story words are printed.
+enum PdfTextSize {
+  /// A little smaller than usual.
+  small,
+
+  /// The size the book has always used.
+  medium,
+
+  /// Bigger letters for new readers.
+  large,
+}
+
+/// What the file is tuned for.
+enum PdfFileQuality {
+  /// Pictures are kept exactly as they are stored.
+  bestForPrinting,
+
+  /// Pictures are re-saved smaller on this device, so the file is quick to send.
+  smallerFile,
+}
+
 /// What one PDF export prints beyond the story itself.
 ///
 /// Chosen by the parent for a single export and never stored: the story, the
@@ -13,7 +64,7 @@ const int maxDedicationLength = 240;
 /// defaults reproduce the book the app has always printed (date on, no hero
 /// photo, no extra pages), so a parent can go straight on to the preview.
 ///
-/// Later editions (page layouts, bilingual books, family volumes) add their own
+/// Later editions (bilingual books, family volumes) add their own
 /// fields here rather than new parameters on the service.
 class StoryPdfOptions {
   /// Creates the choices; every field has the safe default.
@@ -25,6 +76,11 @@ class StoryPdfOptions {
     this.reflectionQuestions = false,
     this.activityPage = false,
     this.certificate = false,
+    this.layout = PdfLayoutStyle.classic,
+    this.paper = PdfPaper.a4,
+    this.textSize = PdfTextSize.medium,
+    this.booklet = false,
+    this.fileQuality = PdfFileQuality.bestForPrinting,
   });
 
   /// The choices a book starts on: the defaults, except that a birthday book
@@ -55,6 +111,33 @@ class StoryPdfOptions {
   /// Whether a reading certificate follows the story.
   final bool certificate;
 
+  /// How the pages are arranged; [PdfLayoutStyle.classic] is today's book.
+  final PdfLayoutStyle layout;
+
+  /// The printed page size.
+  final PdfPaper paper;
+
+  /// How large the story words print.
+  final PdfTextSize textSize;
+
+  /// Whether the pages are laid out two to a sheet, to print on both sides and
+  /// fold into a booklet. Not offered with [PdfLayoutStyle.landscapeSpread],
+  /// whose pages are too wide to sit two to a sheet.
+  final bool booklet;
+
+  /// Whether the file is tuned for printing or for a small size.
+  final PdfFileQuality fileQuality;
+
+  /// Whether the booklet choice is honoured: it needs upright pages.
+  bool get printsBooklet => booklet && layout != PdfLayoutStyle.landscapeSpread;
+
+  /// Whether this is the book the app has always printed, page for page.
+  bool get isClassicDefault =>
+      layout == PdfLayoutStyle.classic &&
+      paper == PdfPaper.a4 &&
+      textSize == PdfTextSize.medium &&
+      !booklet;
+
   /// The message exactly as it will print: trimmed, blank lines collapsed and
   /// bounded to [maxDedicationLength] characters (whole characters, never half
   /// an emoji). Empty when there is nothing to print.
@@ -78,6 +161,11 @@ class StoryPdfOptions {
     bool? reflectionQuestions,
     bool? activityPage,
     bool? certificate,
+    PdfLayoutStyle? layout,
+    PdfPaper? paper,
+    PdfTextSize? textSize,
+    bool? booklet,
+    PdfFileQuality? fileQuality,
   }) {
     return StoryPdfOptions(
       dedication: dedication ?? this.dedication,
@@ -87,6 +175,11 @@ class StoryPdfOptions {
       reflectionQuestions: reflectionQuestions ?? this.reflectionQuestions,
       activityPage: activityPage ?? this.activityPage,
       certificate: certificate ?? this.certificate,
+      layout: layout ?? this.layout,
+      paper: paper ?? this.paper,
+      textSize: textSize ?? this.textSize,
+      booklet: booklet ?? this.booklet,
+      fileQuality: fileQuality ?? this.fileQuality,
     );
   }
 
@@ -99,7 +192,12 @@ class StoryPdfOptions {
         other.showHeroOnCover == showHeroOnCover &&
         other.reflectionQuestions == reflectionQuestions &&
         other.activityPage == activityPage &&
-        other.certificate == certificate;
+        other.certificate == certificate &&
+        other.layout == layout &&
+        other.paper == paper &&
+        other.textSize == textSize &&
+        other.booklet == booklet &&
+        other.fileQuality == fileQuality;
   }
 
   @override
@@ -111,5 +209,10 @@ class StoryPdfOptions {
     reflectionQuestions,
     activityPage,
     certificate,
+    layout,
+    paper,
+    textSize,
+    booklet,
+    fileQuality,
   );
 }

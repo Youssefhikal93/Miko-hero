@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:miko_hero/core/export/line_art.dart';
+import 'package:miko_hero/core/export/pdf_book_text.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
 import 'package:miko_hero/core/export/story_pdf_options.dart';
@@ -387,7 +388,7 @@ class FamilyVolumeService {
       children: <pw.Widget>[
         pw.Directionality(
           textDirection: pw.TextDirection.ltr,
-          child: pw.Text(
+          child: PdfBookText(
             'Iam Hero',
             style: pw.TextStyle(
               font: fonts.wordmarkFor(language),
@@ -399,7 +400,7 @@ class FamilyVolumeService {
         pw.SizedBox(height: 40),
         _coverArt(palette, pictures),
         pw.SizedBox(height: 36),
-        pw.Text(
+        PdfBookText(
           title,
           textAlign: pw.TextAlign.center,
           style: _display(fonts, language, palette, 34),
@@ -407,7 +408,7 @@ class FamilyVolumeService {
         pw.SizedBox(height: 18),
         _rule(palette),
         pw.SizedBox(height: 18),
-        pw.Text(
+        PdfBookText(
           text.pdfVolumeCount(count),
           style: pw.TextStyle(fontSize: 15, color: palette.accent),
         ),
@@ -493,7 +494,7 @@ class FamilyVolumeService {
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: <pw.Widget>[
             pw.Center(
-              child: pw.Text(
+              child: PdfBookText(
                 text.pdfVolumeContents,
                 style: _display(fonts, language, palette, 28),
               ),
@@ -518,14 +519,14 @@ class FamilyVolumeService {
                         textDirection: StoryPdfLayout(
                           entry.language,
                         ).textDirection,
-                        child: pw.Text(
+                        child: PdfBookText(
                           entry.title,
                           style: _display(fonts, entry.language, palette, 16),
                         ),
                       ),
                     ),
                     pw.SizedBox(width: 16),
-                    pw.Text(
+                    PdfBookText(
                       '${entry.startPage}',
                       style: pw.TextStyle(fontSize: 16, color: palette.accent),
                     ),
@@ -562,7 +563,7 @@ class FamilyVolumeService {
         children: <pw.Widget>[
           _rule(palette),
           pw.SizedBox(height: 24),
-          pw.Text(
+          PdfBookText(
             dedication,
             textAlign: pw.TextAlign.center,
             style: pw.TextStyle(

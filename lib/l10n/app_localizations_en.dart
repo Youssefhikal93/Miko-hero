@@ -1764,6 +1764,71 @@ class AppLocalizationsEn extends AppLocalizations {
       'These choices are for this PDF only. The story does not change.';
 
   @override
+  String get pdfOptionsLayoutHeading => 'Page layout';
+
+  @override
+  String get pdfLayoutClassic => 'Classic';
+
+  @override
+  String get pdfLayoutFullArt => 'Full art';
+
+  @override
+  String get pdfLayoutSpread => 'Landscape spread';
+
+  @override
+  String get pdfLayoutBedtime => 'Bedtime';
+
+  @override
+  String get pdfLayoutLowInk => 'Low ink';
+
+  @override
+  String get pdfOptionsMoreHeading => 'More print options';
+
+  @override
+  String get pdfOptionsPaperHeading => 'Paper';
+
+  @override
+  String get pdfPaperA4 => 'A4';
+
+  @override
+  String get pdfPaperA5 => 'A5';
+
+  @override
+  String get pdfPaperSquare => 'Square';
+
+  @override
+  String get pdfOptionsTextSizeHeading => 'Text size';
+
+  @override
+  String get pdfTextSizeSmall => 'Small';
+
+  @override
+  String get pdfTextSizeMedium => 'Medium';
+
+  @override
+  String get pdfTextSizeLarge => 'Large';
+
+  @override
+  String get pdfOptionsBooklet => 'Folded booklet';
+
+  @override
+  String get pdfOptionsBookletHint =>
+      'To print a booklet: print on both sides, flip on the short edge, then fold in half. Two pages share a sheet, so A5 pages need A4 paper.';
+
+  @override
+  String get pdfOptionsBookletNotWithSpread =>
+      'Not available with the landscape spread layout.';
+
+  @override
+  String get pdfOptionsFileHeading => 'File';
+
+  @override
+  String get pdfFileBest => 'Best for printing';
+
+  @override
+  String get pdfFileSmaller => 'Smaller file';
+
+  @override
   String get narrationSettings => 'Narration settings';
 
   @override
