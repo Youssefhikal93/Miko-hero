@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
-import 'package:miko_hero/core/models/reading_badge.dart';
 import 'package:miko_hero/features/reader/narration_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/hero_face.dart';
 import 'package:miko_hero/shared/icon_3d.dart';
-import 'package:miko_hero/shared/reading_badge_view.dart';
 
 /// The reader's chrome above and below the open book.
 ///
@@ -55,6 +53,7 @@ class ReaderActions {
     required this.narrationSettings,
     required this.textSize,
     required this.export,
+    this.pages,
   });
 
   /// Page turns, each absent at the end of the book it points past.
@@ -74,6 +73,9 @@ class ReaderActions {
 
   /// Asks the parent for a PDF of the open book.
   final VoidCallback export;
+
+  /// Opens the page picker, absent where a reader offers none.
+  final VoidCallback? pages;
 }
 
 /// Optional page movement commands grouped for the reader control bar.
@@ -96,6 +98,8 @@ class ReaderTopRow extends StatelessWidget {
     required this.bedtime,
     required this.onClose,
     required this.onBedtime,
+    this.controlsVisible = true,
+    this.onToggleControls,
     super.key,
   });
 
@@ -111,6 +115,15 @@ class ReaderTopRow extends StatelessWidget {
   /// Turns the session's bedtime palette on or off.
   final VoidCallback onBedtime;
 
+  /// Whether the buttons under the book are showing.
+  final bool controlsVisible;
+
+  /// Hides or restores the buttons under the book, absent where not offered.
+  ///
+  /// With the buttons hidden this row stays, so the way out of the book is
+  /// always on screen and in the focus order.
+  final VoidCallback? onToggleControls;
+
   @override
   /// Keeps the exit and the bedtime toggle clear of mobile system insets.
   Widget build(BuildContext context) {
@@ -121,14 +134,28 @@ class ReaderTopRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
         child: Row(
           children: <Widget>[
-            _HeroAvatar(profile: profile),
+            if (controlsVisible) _HeroAvatar(profile: profile),
             const Spacer(),
+            if (onToggleControls != null)
+              IconButton(
+                onPressed: onToggleControls,
+                tooltip: controlsVisible
+                    ? text.hideReaderControls
+                    : text.showReaderControls,
+                iconSize: 28,
+                color: AppTheme.light,
+                icon: Icon(
+                  controlsVisible
+                      ? AppIcons.hideControls
+                      : AppIcons.showControls,
+                ),
+              ),
             IconButton(
               onPressed: onClose,
               tooltip: text.close,
               iconSize: 28,
               color: AppTheme.light,
-              icon: const Icon(AppIcons.close),
+              icon: Icon(AppIcons.close, semanticLabel: text.close),
             ),
             IconButton(
               onPressed: onBedtime,
@@ -315,11 +342,16 @@ class ReaderControls extends StatelessWidget {
   Widget _progressRow(BuildContext context, AppLocalizations text) {
     return Row(
       children: <Widget>[
-        Text(
-          text.pageProgress(status.pageIndex + 1, status.pageCount),
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: AppTheme.light),
+        // At large text the words may shrink to share the row with the path.
+        Flexible(
+          child: Text(
+            text.pageProgress(status.pageIndex + 1, status.pageCount),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: AppTheme.light),
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -359,6 +391,13 @@ class ReaderControls extends StatelessWidget {
             onPressed: actions.narrationSettings,
           ),
         ],
+        if (actions.pages != null)
+          _toolButton(
+            context: context,
+            tooltip: text.choosePage,
+            icon: AppIcon3D.book,
+            onPressed: actions.pages,
+          ),
         _toolButton(
           context: context,
           tooltip: text.readerTextSize,
@@ -468,92 +507,6 @@ class _PageDots extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// The moment a badge is earned: its picture, bouncing in over the page.
-///
-/// Laid over the top of the picture rather than opened as a dialog, because it
-/// appears as the last page opens and the child still has that page to read.
-class BadgeCelebration extends StatelessWidget {
-  /// Creates the celebration for [badge].
-  const BadgeCelebration({
-    required this.badge,
-    required this.onDismiss,
-    super.key,
-  });
-
-  /// Badge the child has just earned.
-  final ReadingBadge badge;
-
-  /// Puts the celebration away.
-  final VoidCallback onDismiss;
-
-  @override
-  /// Announces the badge to a screen reader and holds still when asked to.
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final accent = Theme.of(context).colorScheme.primary;
-    final surfaces = AppSurfaces.of(context);
-    final card = Semantics(
-      liveRegion: true,
-      child: Material(
-        elevation: 12,
-        color: Color.lerp(surfaces.tile, accent, 0.22),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: accent, width: 3),
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 4, 12),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon3D(readingBadgeIcon(badge), size: 72),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            text.celebrationTitle,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Icon3D(AppIcon3D.party, size: 28),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(text.badgeEarned(readingBadgeName(text, badge))),
-                  ],
-                ),
-              ),
-              IconButton(
-                key: const ValueKey<String>('dismiss-celebration'),
-                onPressed: onDismiss,
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                icon: const Icon(AppIcons.close),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (MediaQuery.disableAnimationsOf(context)) return card;
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0.3, end: 1),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.elasticOut,
-      builder: (context, scale, child) =>
-          Transform.scale(scale: scale, child: child),
-      child: card,
     );
   }
 }

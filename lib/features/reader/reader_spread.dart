@@ -9,6 +9,7 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/sentence_splitter.dart';
+import 'package:miko_hero/features/reader/reader_page_picker.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/hero_face.dart';
@@ -35,6 +36,7 @@ class ReaderPageContext {
     required this.readingSettings,
     required this.bedtime,
     required this.highlightedSentence,
+    this.onToggleControls,
   });
 
   /// Book the page belongs to, read for its title, artwork, and language.
@@ -54,6 +56,11 @@ class ReaderPageContext {
 
   /// Sentence narration is speaking, or null while nothing is being read.
   final int? highlightedSentence;
+
+  /// Hides or restores the reader's buttons when the prose is tapped.
+  ///
+  /// Absent where a page is drawn without a reader around it.
+  final VoidCallback? onToggleControls;
 }
 
 /// Story page with explicit direction independent of the application locale.
@@ -119,6 +126,30 @@ class _PageIllustration extends ConsumerWidget {
     final story = pageContext.story;
     final page = pageContext.page;
     final illustration = StoryArtwork.pageOf(ref, page);
+    final frame = _frame(context, story, page, illustration);
+    if (illustration == null) return frame;
+    // The picture, once drawn, opens large on a tap; without one there is
+    // nothing to enlarge, so no control is offered.
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).zoomPicture,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey<String>('page-illustration-zoom'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showPictureZoom(context, illustration),
+        child: frame,
+      ),
+    );
+  }
+
+  /// The rounded picture frame with its chips, page number, and bedtime wash.
+  Widget _frame(
+    BuildContext context,
+    StoryBook story,
+    StoryPage page,
+    Uint8List? illustration,
+  ) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -219,24 +250,29 @@ class _StoryProse extends StatelessWidget {
       textDirection: direction,
       child: Card(
         color: pageContext.bedtime ? AppTheme.bedtimeSurface : null,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(
-                story.content.title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: pageContext.bedtime ? AppTheme.bedtimeProse : null,
+        child: GestureDetector(
+          key: const ValueKey<String>('story-prose-tap'),
+          behavior: HitTestBehavior.opaque,
+          onTap: pageContext.onToggleControls,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  story.content.title,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: pageContext.bedtime ? AppTheme.bedtimeProse : null,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Text.rich(
-                _prose(context),
-                key: const ValueKey<String>('story-prose'),
-                style: _proseStyle(context, language),
-              ),
-            ],
+                const SizedBox(height: 22),
+                Text.rich(
+                  _prose(context),
+                  key: const ValueKey<String>('story-prose'),
+                  style: _proseStyle(context, language),
+                ),
+              ],
+            ),
           ),
         ),
       ),

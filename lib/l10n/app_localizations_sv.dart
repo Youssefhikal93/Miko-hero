@@ -1346,6 +1346,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get turnOffBedtimeMode => 'Stäng av godnattläget';
 
   @override
+  String get hideReaderControls => 'Dölj knapparna';
+
+  @override
+  String get showReaderControls => 'Visa knapparna';
+
+  @override
+  String get zoomPicture => 'Förstora bilden';
+
+  @override
+  String get choosePage => 'Välj sida';
+
+  @override
   String bedtimeSleepTimerApplied(int minutes) {
     return 'Godnattläget satte en sovtimer på $minutes min.';
   }

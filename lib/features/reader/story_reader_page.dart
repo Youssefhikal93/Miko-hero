@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
@@ -15,6 +16,7 @@ import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/reader/narration_controller.dart';
 import 'package:miko_hero/features/reader/reader_controls.dart';
 import 'package:miko_hero/features/reader/reader_dialogs.dart';
+import 'package:miko_hero/features/reader/reader_page_picker.dart';
 import 'package:miko_hero/features/reader/reader_spread.dart';
 import 'package:miko_hero/features/reader/story_export_controller.dart';
 import 'package:miko_hero/features/reader/story_finished_celebration.dart';
@@ -50,6 +52,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   int _pageIndex = 0;
   bool _exporting = false;
   bool _bedtime = false;
+  bool _controlsVisible = true;
   bool _sleepTimerChosen = false;
   bool _finishRecorded = false;
   StoryFinishOutcome? _finishOutcome;
@@ -127,6 +130,8 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
           bedtime: _bedtime,
           onClose: () => context.go('/library'),
           onBedtime: _toggleBedtime,
+          controlsVisible: _controlsVisible,
+          onToggleControls: _toggleControls,
         ),
         Expanded(
           child: Stack(
@@ -146,6 +151,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
                       highlightedSentence: _narration.highlightedSentence(
                         index,
                       ),
+                      onToggleControls: _toggleControls,
                     ),
                   );
                 },
@@ -165,37 +171,84 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
             ],
           ),
         ),
-        ReaderControls(
-          status: ReaderStatus(
-            pageIndex: _pageIndex,
-            pageCount: pages.length,
-            playback: _narration.playback,
-            exporting: _exporting,
-            canNarrate: _narration.voiceAvailable != false,
-          ),
-          actions: ReaderActions(
-            navigation: ReaderNavigation(
-              previous: _pageIndex == 0 ? null : () => _turnTo(_pageIndex - 1),
-              next: _pageIndex == lastPage
-                  ? null
-                  : () => _turnTo(_pageIndex + 1),
+        if (_controlsVisible)
+          ReaderControls(
+            status: ReaderStatus(
+              pageIndex: _pageIndex,
+              pageCount: pages.length,
+              playback: _narration.playback,
+              exporting: _exporting,
+              canNarrate: _narration.voiceAvailable != false,
             ),
-            narration: () => _toggleNarration(story),
-            stopNarration: () => unawaited(_narration.stop()),
-            narrationSettings: _changeNarrationSettings,
-            textSize: profile == null ? null : () => _changeTextSize(profile),
-            export: () => _exportStory(story, profile),
+            actions: ReaderActions(
+              navigation: ReaderNavigation(
+                previous: _pageIndex == 0
+                    ? null
+                    : () => _turnTo(_pageIndex - 1),
+                next: _pageIndex == lastPage
+                    ? null
+                    : () => _turnTo(_pageIndex + 1),
+              ),
+              narration: () => _toggleNarration(story),
+              stopNarration: () => unawaited(_narration.stop()),
+              narrationSettings: _changeNarrationSettings,
+              textSize: profile == null ? null : () => _changeTextSize(profile),
+              export: () => _exportStory(story, profile),
+              pages: () => unawaited(_pickPage(story)),
+            ),
           ),
-        ),
       ],
+    );
+    final keyed = Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) => _onKey(event, lastPage),
+      child: book,
     );
     // A bedtime session keeps the dark page; by day the book sits in the same
     // world as every other screen.
-    if (_bedtime) return book;
+    if (_bedtime) return keyed;
     return DecoratedBox(
       decoration: BoxDecoration(gradient: AppSurfaces.of(context).backdrop),
-      child: book,
+      child: keyed,
     );
+  }
+
+  /// Hides or restores the buttons under the book.
+  void _toggleControls() =>
+      setState(() => _controlsVisible = !_controlsVisible);
+
+  /// Turns pages with the arrow keys and brings hidden buttons back on any key.
+  ///
+  /// Arrows follow the reading direction, so in a right-to-left interface the
+  /// left arrow turns forward. The way out stays on screen, so a keyboard
+  /// reader never has to guess how to leave.
+  KeyEventResult _onKey(KeyEvent event, int lastPage) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowLeft) {
+      final forward = (key == LogicalKeyboardKey.arrowRight) != rtl;
+      final target = _pageIndex + (forward ? 1 : -1);
+      if (target < 0 || target > lastPage) return KeyEventResult.handled;
+      unawaited(_turnTo(target));
+      return KeyEventResult.handled;
+    }
+    if (!_controlsVisible) {
+      setState(() => _controlsVisible = true);
+    }
+    return KeyEventResult.ignored;
+  }
+
+  /// Lets the child jump to a page from its picture.
+  Future<void> _pickPage(StoryBook story) async {
+    final index = await showReaderPagePicker(
+      context,
+      story: story,
+      currentIndex: _pageIndex,
+    );
+    if (index == null || index == _pageIndex || !mounted) return;
+    await _turnTo(index);
   }
 
   /// Records the visible page and lets narration decide whether to continue.
@@ -299,10 +352,17 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   Future<void> _turnTo(int pageIndex) async {
     final controller = _pageController;
     if (!mounted || controller == null || !controller.hasClients) return;
+    // A neighbouring page glides; a far jump or a reduced-motion setting
+    // simply lands, so nothing sweeps past a child who asked for stillness.
+    final near = (pageIndex - _pageIndex).abs() <= 1;
+    if (!near || MediaQuery.disableAnimationsOf(context)) {
+      controller.jumpToPage(pageIndex);
+      return;
+    }
     await controller.animateToPage(
       pageIndex,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOut,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeInOut,
     );
   }
 
