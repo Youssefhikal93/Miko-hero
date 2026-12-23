@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:miko_hero/core/export/story_pdf_options.dart';
+import 'package:miko_hero/features/reader/pdf_layout_choices.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 
 /// Asks how one PDF should look before it is rendered and previewed.
@@ -86,8 +87,95 @@ class _PdfOptionsSheetState extends State<_PdfOptionsSheet> {
     );
   }
 
+  /// A row of exclusive choices, each a large chip.
+  Widget _choices<T>(
+    List<(T, String)> items,
+    T selected,
+    ValueChanged<T> onChanged,
+  ) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
+        for (final (value, label) in items)
+          ChoiceChip(
+            label: Text(label),
+            selected: value == selected,
+            materialTapTargetSize: MaterialTapTargetSize.padded,
+            onSelected: (_) => setState(() => onChanged(value)),
+          ),
+      ],
+    );
+  }
+
+  /// Paper, text size, booklet and file size, folded away until asked for.
+  Widget _morePrintOptions(AppLocalizations text, ThemeData theme) {
+    final spread = _options.layout == PdfLayoutStyle.landscapeSpread;
+    return Theme(
+      data: theme.copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        key: const ValueKey<String>('pdf-more-options'),
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        title: Text(
+          text.pdfOptionsMoreHeading,
+          style: theme.textTheme.titleSmall,
+        ),
+        children: <Widget>[
+          _heading(text.pdfOptionsPaperHeading),
+          _choices<PdfPaper>(
+            <(PdfPaper, String)>[
+              (PdfPaper.a4, text.pdfPaperA4),
+              (PdfPaper.a5, text.pdfPaperA5),
+              (PdfPaper.square, text.pdfPaperSquare),
+            ],
+            _options.paper,
+            (value) => _options = _options.copyWith(paper: value),
+          ),
+          _heading(text.pdfOptionsTextSizeHeading),
+          _choices<PdfTextSize>(
+            <(PdfTextSize, String)>[
+              (PdfTextSize.small, text.pdfTextSizeSmall),
+              (PdfTextSize.medium, text.pdfTextSizeMedium),
+              (PdfTextSize.large, text.pdfTextSizeLarge),
+            ],
+            _options.textSize,
+            (value) => _options = _options.copyWith(textSize: value),
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            key: const ValueKey<String>('pdf-booklet'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(text.pdfOptionsBooklet),
+            subtitle: Text(
+              spread
+                  ? text.pdfOptionsBookletNotWithSpread
+                  : text.pdfOptionsBookletHint,
+            ),
+            value: _options.printsBooklet,
+            onChanged: spread
+                ? null
+                : (next) => setState(
+                    () => _options = _options.copyWith(booklet: next),
+                  ),
+          ),
+          _heading(text.pdfOptionsFileHeading),
+          _choices<PdfFileQuality>(
+            <(PdfFileQuality, String)>[
+              (PdfFileQuality.bestForPrinting, text.pdfFileBest),
+              (PdfFileQuality.smallerFile, text.pdfFileSmaller),
+            ],
+            _options.fileQuality,
+            (value) => _options = _options.copyWith(fileQuality: value),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
-  /// Lays out the cover, dedication and extra-page choices.
+  /// Lays out the layout, cover, dedication and extra-page choices.
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -105,6 +193,12 @@ class _PdfOptionsSheetState extends State<_PdfOptionsSheet> {
           Text(text.exportPdfOptionsTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(text.pdfOptionsOnlyThisBook, style: theme.textTheme.bodySmall),
+          _heading(text.pdfOptionsLayoutHeading),
+          PdfLayoutChoices(
+            selected: _options.layout,
+            onChanged: (value) =>
+                setState(() => _options = _options.copyWith(layout: value)),
+          ),
           _heading(text.pdfOptionsCoverHeading),
           _toggle(
             text.pdfOptionsShowHeroOnCover(widget.heroName),
@@ -157,6 +251,7 @@ class _PdfOptionsSheetState extends State<_PdfOptionsSheet> {
             _options.certificate,
             (value) => _options = _options.copyWith(certificate: value),
           ),
+          _morePrintOptions(text, theme),
           const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.end,

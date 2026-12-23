@@ -1534,6 +1534,71 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه الخيارات لملف PDF هذا فقط. القصة لا تتغير.';
 
   @override
+  String get pdfOptionsLayoutHeading => 'تخطيط الصفحات';
+
+  @override
+  String get pdfLayoutClassic => 'كلاسيكي';
+
+  @override
+  String get pdfLayoutFullArt => 'صورة كاملة';
+
+  @override
+  String get pdfLayoutSpread => 'صفحتان أفقيتان';
+
+  @override
+  String get pdfLayoutBedtime => 'وقت النوم';
+
+  @override
+  String get pdfLayoutLowInk => 'حبر قليل';
+
+  @override
+  String get pdfOptionsMoreHeading => 'خيارات طباعة إضافية';
+
+  @override
+  String get pdfOptionsPaperHeading => 'الورق';
+
+  @override
+  String get pdfPaperA4 => 'A4';
+
+  @override
+  String get pdfPaperA5 => 'A5';
+
+  @override
+  String get pdfPaperSquare => 'مربع';
+
+  @override
+  String get pdfOptionsTextSizeHeading => 'حجم النص';
+
+  @override
+  String get pdfTextSizeSmall => 'صغير';
+
+  @override
+  String get pdfTextSizeMedium => 'متوسط';
+
+  @override
+  String get pdfTextSizeLarge => 'كبير';
+
+  @override
+  String get pdfOptionsBooklet => 'كتيّب مطوي';
+
+  @override
+  String get pdfOptionsBookletHint =>
+      'لطباعة كتيّب: اطبع على الوجهين، واقلب من الحافة القصيرة، ثم اطوِ الورقة من المنتصف. تتشارك صفحتان الورقة الواحدة، لذا تحتاج صفحات A5 إلى ورق A4.';
+
+  @override
+  String get pdfOptionsBookletNotWithSpread =>
+      'غير متاح مع تخطيط الصفحتين الأفقيتين.';
+
+  @override
+  String get pdfOptionsFileHeading => 'الملف';
+
+  @override
+  String get pdfFileBest => 'الأفضل للطباعة';
+
+  @override
+  String get pdfFileSmaller => 'ملف أصغر';
+
+  @override
   String get narrationSettings => 'إعدادات القراءة الصوتية';
 
   @override

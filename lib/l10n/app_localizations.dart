@@ -2706,6 +2706,132 @@ abstract class AppLocalizations {
   /// **'These choices are for this PDF only. The story does not change.'**
   String get pdfOptionsOnlyThisBook;
 
+  /// No description provided for @pdfOptionsLayoutHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Page layout'**
+  String get pdfOptionsLayoutHeading;
+
+  /// No description provided for @pdfLayoutClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get pdfLayoutClassic;
+
+  /// No description provided for @pdfLayoutFullArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Full art'**
+  String get pdfLayoutFullArt;
+
+  /// No description provided for @pdfLayoutSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape spread'**
+  String get pdfLayoutSpread;
+
+  /// No description provided for @pdfLayoutBedtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime'**
+  String get pdfLayoutBedtime;
+
+  /// No description provided for @pdfLayoutLowInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Low ink'**
+  String get pdfLayoutLowInk;
+
+  /// No description provided for @pdfOptionsMoreHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'More print options'**
+  String get pdfOptionsMoreHeading;
+
+  /// No description provided for @pdfOptionsPaperHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get pdfOptionsPaperHeading;
+
+  /// No description provided for @pdfPaperA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4'**
+  String get pdfPaperA4;
+
+  /// No description provided for @pdfPaperA5.
+  ///
+  /// In en, this message translates to:
+  /// **'A5'**
+  String get pdfPaperA5;
+
+  /// No description provided for @pdfPaperSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get pdfPaperSquare;
+
+  /// No description provided for @pdfOptionsTextSizeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get pdfOptionsTextSizeHeading;
+
+  /// No description provided for @pdfTextSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get pdfTextSizeSmall;
+
+  /// No description provided for @pdfTextSizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get pdfTextSizeMedium;
+
+  /// No description provided for @pdfTextSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get pdfTextSizeLarge;
+
+  /// No description provided for @pdfOptionsBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Folded booklet'**
+  String get pdfOptionsBooklet;
+
+  /// No description provided for @pdfOptionsBookletHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To print a booklet: print on both sides, flip on the short edge, then fold in half. Two pages share a sheet, so A5 pages need A4 paper.'**
+  String get pdfOptionsBookletHint;
+
+  /// No description provided for @pdfOptionsBookletNotWithSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available with the landscape spread layout.'**
+  String get pdfOptionsBookletNotWithSpread;
+
+  /// No description provided for @pdfOptionsFileHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get pdfOptionsFileHeading;
+
+  /// No description provided for @pdfFileBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best for printing'**
+  String get pdfFileBest;
+
+  /// No description provided for @pdfFileSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller file'**
+  String get pdfFileSmaller;
+
   /// No description provided for @narrationSettings.
   ///
   /// In en, this message translates to:
