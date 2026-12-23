@@ -302,6 +302,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyMemoryName => 'الاسم (اختياري)';
 
   @override
+  String get storyMemoryOthers => 'شخص آخر';
+
+  @override
+  String get storyMemoryAddPerson => 'إضافة شخص';
+
+  @override
+  String storyMemoryRemovePerson(String role) {
+    return 'إزالة $role';
+  }
+
+  @override
   String get personRoleFriend => 'صديق';
 
   @override
@@ -2611,6 +2622,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cloudAccept => 'السماح لهذا الكتاب';
+
+  @override
+  String get cloudConsentPeople =>
+      'تُرسل أيضًا صور هؤلاء الأشخاص ليظهروا في الرسومات كما هم. ألغِ تحديد أي شخص لرسمه من الوصف فقط.';
 
   @override
   String get cloudQuota =>

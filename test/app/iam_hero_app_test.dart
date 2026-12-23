@@ -490,19 +490,19 @@ void main() {
     await tester.tap(hero);
     await tester.pumpAndSettle();
     await _nextStep(tester);
-    for (final role in ['mother', 'father', 'sister', 'brother']) {
+    for (final role in ['mother', 'father', 'sister', 'brother', 'friend']) {
       final chip = find.byKey(ValueKey<String>('story-person-$role'));
       await tester.ensureVisible(chip);
       await tester.tap(chip);
       await tester.pumpAndSettle();
     }
-    // A fourth person is not accepted.
+    // A fifth person is not accepted.
     expect(
-      find.byKey(const ValueKey<String>('story-person-name-brother')),
+      find.byKey(const ValueKey<String>('story-person-name-friend')),
       findsNothing,
     );
     expect(
-      find.byKey(const ValueKey<String>('story-person-name-father')),
+      find.byKey(const ValueKey<String>('story-person-name-brother')),
       findsOne,
     );
     expect(tester.takeException(), isNull);
@@ -526,7 +526,9 @@ void main() {
     // No adventure yet either.
     await _nextStep(tester);
     expect(find.text('What happens'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey<String>('world-1')));
+    final world = find.byKey(const ValueKey<String>('world-1'));
+    await tester.ensureVisible(world);
+    await tester.tap(world);
     await tester.pumpAndSettle();
     await _nextStep(tester);
 

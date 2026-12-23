@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
@@ -10,6 +11,7 @@ import 'package:miko_hero/features/story_creation/generation_progress_controller
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 import 'package:miko_hero/features/story_creation/live_book_view.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
+import 'package:miko_hero/features/story_creation/story_people_consent.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/local_ai_messages.dart';
@@ -109,6 +111,11 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
             ref,
             job.request.profileId,
             job.request.heroName,
+            people: photoPeopleOf(
+              ref.read(appControllerProvider).requireValue,
+              job.request.profileId,
+              job.request.prompt.memory,
+            ),
           )
         : null;
     if (!mounted || (cloudBooks && consent == null)) return;

@@ -2,6 +2,7 @@ import {amounts, outputBudget, pacingLines, validMood} from "./pacing.mjs";
 import {cleanMemory, memoryLines, memoryPayload, validMemory} from "./memory.mjs";
 import {cleanLook, lookInstructions, lookTokens, sceneAddition} from "./scenes.mjs";
 import {choosePlot, cleanHistory, historyLine, historyPayload, plotLines} from "./plots.mjs";
+import {crowdClosing, crowdRules, readCast, tiesHold} from "./people.mjs";
 import {appearanceQuestion, cleanAppearance, heroPrompt, pictureReferenceBrief, readReferences, validAppearance} from "./references.mjs";
 const languages = {en: "English", ar: "Arabic", sv: "Swedish", so: "Somali"};
 const styles = {
@@ -148,7 +149,7 @@ async function describeLook(ai, {photo, gender}) {
   return appearance ? json({appearance}) : json({error:"appearance"},502);
 }
 
-async function draw(ai, {style, scene, gender, photo, references, appearance, theme="", filters=[], look, page, pages}, hero=false) {
+async function draw(ai, {style, scene, gender, photo, references, appearance, theme="", filters=[], look, page, pages, cast}, hero=false) {
   if(typeof theme!=="string" || theme.length>600 || !Array.isArray(filters) || filters.length>4 || !filters.every(f=>typeof f==="string" && Object.hasOwn(guidance,f))) return json({error:"request"},400);
   if(hero){
     scene="portrait";
@@ -157,11 +158,14 @@ async function draw(ai, {style, scene, gender, photo, references, appearance, th
   // An older app bundle sends one `photo`: for a hero that is the real photo, for a page the drawn hero.
   const refs = readReferences({references, photo});
   if (refs && hero && references === undefined) refs[0].role = "photo";
+  // The people who share the picture with the hero (pages only); none for a hero.
+  const group = hero ? [] : readCast(cast);
   if (!Object.hasOwn(styles,style) || !text(scene,900) || !["girl","boy"].includes(gender)
-      || !refs || !validAppearance(appearance)) return json({error:"request"},400);
+      || !refs || !validAppearance(appearance) || !group || !tiesHold(refs, group)) return json({error:"request"},400);
+  const crowd = group.length > 0;
   const prompt = hero
     ? heroPrompt({gender, appearance, references:refs})
-    : `${pictureReferenceBrief({gender, appearance, references:refs})} Draw a new backdrop and pose for this scene, never those of the reference images. Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit. Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} ${sceneAddition({look, scene, page, pages})} New scene: ${scene.replaceAll("HERO","the child")}. Create a fresh children's book illustration, ${styles[style]}. Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors. Gentle, fully clothed, family friendly, no lettering or captions.`;
+    : `${pictureReferenceBrief({gender, appearance, references:refs, cast:group})} Draw a new backdrop and pose for this scene, never those of the reference images. ${crowd ? crowdRules({cast:group, references:refs}) : "Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit."} Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} ${sceneAddition({look, scene, page, pages})} New scene: ${scene.replaceAll("HERO", crowd ? "the hero child" : "the child")}. Create a fresh children's book illustration, ${styles[style]}. ${crowd ? crowdClosing : `Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors.`} Gentle, fully clothed, family friendly, no lettering or captions.`;
   const form = new FormData();
   form.set("prompt",prompt);
   form.set("width",hero ? "512":"768");

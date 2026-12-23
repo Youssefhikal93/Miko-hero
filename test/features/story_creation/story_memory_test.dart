@@ -35,7 +35,7 @@ void main() {
       expect(memory.event.length, StoryMemory.maximumEventLength);
       expect(memory.object, isEmpty);
       // A person needs a role, not a name.
-      expect(memory.people.map((p) => p.name), ['', 'Kid 0', 'Kid 1']);
+      expect(memory.people.map((p) => p.name), ['', 'Kid 0', 'Kid 1', 'Kid 2']);
       expect(StoryMemory.cleaned(event: ' ').isEmpty, isTrue);
     });
 
@@ -67,6 +67,42 @@ void main() {
       ]) {
         expect(() => StoryMemory.fromJson(bad), throwsFormatException);
       }
+    });
+
+    test('a saved person keeps an id that stays on this device', () {
+      const saved = StoryMemory(
+        people: [
+          StoryPerson(
+            role: StoryPersonRole.grandmother,
+            name: 'Nana',
+            memberId: 'person-1',
+          ),
+          StoryPerson(role: StoryPersonRole.sister, name: 'Lina'),
+          StoryPerson(role: StoryPersonRole.sister, name: 'Maya'),
+        ],
+      );
+      // Two sisters are two people, and the id survives cleaning and storage.
+      expect(StoryMemory.cleaned(people: saved.people), saved);
+      expect(StoryMemory.fromJson(saved.toJson()), saved);
+      expect(saved.toJson().toString(), contains('person-1'));
+      // What the Worker receives never holds it.
+      expect(saved.toRequestJson().toString(), isNot(contains('person-1')));
+      expect(
+        saved.toRequestJson(looks: {'person-1': 'grey hair'})['people'],
+        anyElement(containsPair('looks', 'grey hair')),
+      );
+      expect(
+        saved.withoutLocalIds().toJson().toString(),
+        isNot(contains('person-1')),
+      );
+      // A malformed id is dropped, not an error.
+      final odd = StoryMemory.fromJson({
+        'people': [
+          {'role': 'friend', 'memberId': 7},
+          {'role': 'friend', 'memberId': 'x' * 200},
+        ],
+      });
+      expect(odd.people.map((p) => p.memberId), [null, null]);
     });
 
     test('a request saved before memories existed still loads', () {

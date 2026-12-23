@@ -15,6 +15,8 @@ import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/family_member.dart';
+import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
@@ -98,6 +100,55 @@ void main() {
     expect(pictures(), before);
     expect((await fixture.store.read(fixture.key(1)))!.bytes, oldBytes);
   });
+
+  test(
+    'a saved person\'s photo goes only where the consent names them',
+    () async {
+      const nana = FamilyMember(
+        id: 'person-nana',
+        name: 'Nana',
+        role: FamilyMemberRole.grandmother,
+        photoBase64: transparentPixelPhoto,
+      );
+      const memory = StoryMemory(
+        people: [
+          StoryPerson(
+            role: StoryPersonRole.grandmother,
+            name: 'Nana',
+            memberId: 'person-nana',
+          ),
+        ],
+      );
+      final fixture = await _Fixture.open(
+        store: InMemoryIllustrationStore(),
+        holding: <int>[0, 1, 2],
+        memory: memory,
+        members: const <FamilyMember>[nana],
+        pageOne: 'HERO and Nana bake',
+      );
+      final story = fixture.story;
+      int faces() =>
+          (fixture.server.pictureBodies.last['references']! as List).length;
+
+      await fixture.controller.drawAnother(
+        story,
+        1,
+        CloudConsent.forTest('miko'),
+      );
+      expect(faces(), 2, reason: 'no consent for her photo: words only');
+
+      await fixture.controller.drawAnother(
+        story,
+        1,
+        CloudConsent.forTest('miko', photoPeople: {'person-nana'}),
+      );
+      expect(faces(), 3, reason: 'her face joins the hero\'s two');
+      expect(
+        jsonEncode(fixture.server.pictureBodies),
+        isNot(contains('person-nana')),
+      );
+    },
+  );
 
   test('keeping replaces only that page and clears its flag', () async {
     final fixture = await _Fixture.open(
@@ -319,6 +370,7 @@ class _FullStore extends InMemoryIllustrationStore {
 
 class _Server {
   final List<String> pictureCalls = <String>[];
+  final List<Map<String, Object?>> pictureBodies = <Map<String, Object?>>[];
   int status = 200;
   int? quotaAfter;
   Completer<void>? hold;
@@ -336,6 +388,7 @@ class _Server {
       );
     }
     pictureCalls.add(payload['scene']! as String);
+    pictureBodies.add(payload);
     if (hold != null) {
       if (!holding.isCompleted) holding.complete();
       await hold!.future;
@@ -372,6 +425,9 @@ class _Fixture {
     required List<int> holding,
     int? flagged,
     StoryReviewStatus status = StoryReviewStatus.draft,
+    StoryMemory memory = StoryMemory.none,
+    List<FamilyMember> members = const <FamilyMember>[],
+    String pageOne = 's1',
   }) async {
     final server = _Server();
     final draft = CloudBookDraft(
@@ -380,13 +436,13 @@ class _Fixture {
       title: 'HERO sings',
       pages: <CloudDraftPage>[
         for (var i = 0; i < 3; i++)
-          CloudDraftPage(text: 'Page $i', scene: 's$i'),
+          CloudDraftPage(text: 'Page $i', scene: i == 1 ? pageOne : 's$i'),
       ],
     );
     var story = draft
         .toBook(
-          const StoryRequest(
-            hero: StoryHero(
+          StoryRequest(
+            hero: const StoryHero(
               profileId: 'miko',
               name: 'Miko',
               gender: ChildGender.girl,
@@ -394,9 +450,10 @@ class _Fixture {
             prompt: StoryPrompt(
               theme: 'a lantern festival',
               moral: 'sharing',
-              preferences: ChildStoryPreferences(),
+              preferences: const ChildStoryPreferences(),
+              memory: memory,
             ),
-            presentation: StoryPresentation(
+            presentation: const StoryPresentation(
               language: AppLanguage.english,
               length: StoryLength.short,
               style: IllustrationStyle.pictureBook,
@@ -425,6 +482,7 @@ class _Fixture {
     );
     await repository.saveProfiles([child()]);
     await repository.saveStories([story]);
+    if (members.isNotEmpty) await repository.saveFamilyMembers(members);
     late ProviderContainer container;
     container = ProviderContainer(
       overrides: [
@@ -438,6 +496,15 @@ class _Fixture {
             origin: Uri.parse('https://fiction.test'),
             onPicture: (_, _) {},
             retryDelay: Duration.zero,
+            companionOf: (childId, id) => findStoryCompanion(
+              childId: childId,
+              companionId: id,
+              members: container
+                  .read(appControllerProvider)
+                  .value!
+                  .familyMembers,
+              profiles: <ChildProfile>[child()],
+            ),
           ),
         ),
       ],

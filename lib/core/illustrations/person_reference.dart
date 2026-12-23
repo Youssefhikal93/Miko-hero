@@ -24,7 +24,12 @@ enum ReferenceRole {
 /// One picture attached to a drawing request, with the job it does.
 class ReferenceImage {
   /// Creates a reference from PNG [base64] and its [role].
-  const ReferenceImage({required this.role, required this.base64, this.who});
+  const ReferenceImage({
+    required this.role,
+    required this.base64,
+    this.who,
+    this.person,
+  });
 
   /// The job this picture does.
   final ReferenceRole role;
@@ -36,11 +41,16 @@ class ReferenceImage {
   /// one picture; absent for the child the book is about.
   final String? who;
 
+  /// Position in the request's `cast` of the person this picture shows; absent
+  /// for the child the book is about, so a picture is always tied to one person.
+  final int? person;
+
   /// The request body entry the Worker reads.
   Map<String, Object> toJson() => <String, Object>{
     'role': role.name,
     'image': base64,
     'who': ?who,
+    'person': ?person,
   };
 }
 

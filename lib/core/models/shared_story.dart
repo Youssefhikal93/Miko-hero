@@ -11,6 +11,46 @@ class DuplicateStoryException implements Exception {
   const DuplicateStoryException();
 }
 
+/// [story] (a book's JSON) with the local id of every saved person removed.
+///
+/// The id names somebody on this device only. A story file must neither carry
+/// it out nor trust one that comes in, so both directions pass through here.
+/// Anything that does not look like a book with a memory is left as it is.
+Map<String, Object?> withoutLocalPeopleIds(Map<String, Object?> story) {
+  final content = story['content'];
+  if (content is! Map<String, Object?>) return story;
+  final request = content['request'];
+  if (request is! Map<String, Object?>) return story;
+  final prompt = request['prompt'];
+  if (prompt is! Map<String, Object?>) return story;
+  final memory = prompt['memory'];
+  if (memory is! Map<String, Object?>) return story;
+  final people = memory['people'];
+  if (people is! List) return story;
+  return <String, Object?>{
+    ...story,
+    'content': <String, Object?>{
+      ...content,
+      'request': <String, Object?>{
+        ...request,
+        'prompt': <String, Object?>{
+          ...prompt,
+          'memory': <String, Object?>{
+            ...memory,
+            'people': <Object?>[
+              for (final person in people)
+                if (person is Map<String, Object?>)
+                  <String, Object?>{...person}..remove('memberId')
+                else
+                  person,
+            ],
+          },
+        },
+      },
+    },
+  };
+}
+
 /// One story prepared for, or read back from, an encrypted share file.
 ///
 /// Deliberately narrow: the complete story plus the hero's display name, which
@@ -45,7 +85,7 @@ class SharedStory {
     return <String, Object?>{
       'schemaVersion': appStateSchemaVersion,
       'heroName': heroName,
-      'story': story.toJson(),
+      'story': withoutLocalPeopleIds(story.toJson()),
     };
   }
 
@@ -63,7 +103,8 @@ class SharedStory {
       throw const FormatException('Malformed shared story.');
     }
     return SharedStory(
-      story: StoryBook.fromJson(story),
+      // A file from another device names nobody on this one.
+      story: StoryBook.fromJson(withoutLocalPeopleIds(story)),
       heroName: heroName.trim(),
     );
   }

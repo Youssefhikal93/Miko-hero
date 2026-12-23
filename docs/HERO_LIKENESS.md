@@ -79,3 +79,80 @@ a child. `allocateReferences` fills the four slots one person at a time, best
 reference first, and the Worker accepts several references with the same role
 and an optional `who` ("the grandmother"). With two references per person, two
 people fit in one picture; with one reference each (face only), four fit.
+
+## Family members in pictures (ticket 107, part 2)
+
+### Decision: send the real face, do not draw a reference per person
+
+Two ways were weighed for a saved person's picture reference:
+
+| | Real face close-up, one per person (built) | One drawn reference per person first |
+|---|---|---|
+| Likeness | Best: the model sees the real face (the part a drawing loses most, see above). | Weaker: a drawing of a drawing; one more step where the face drifts. |
+| Cost | 5.37 Neurons per person per page, nothing else. | The same 5.37 per page (a drawn reference is also one input) plus about 31 to 37 Neurons once per person, and again after every change of photo, frame or words. |
+| Slots | One slot per person: with the hero's two, two people with a face; with four inputs and no hero drawing, four. | Also one slot per person, or two if the drawing and the face are both sent. |
+| Stored data | Nothing new: the crop is cut from the saved photo for each request. | A drawing per person in the browser store, to remove on delete, photo change, "delete all" and to carry through a backup restore. |
+| Style | The photo may pull a page toward a photographic face; the prompt asks for the book style, and the clothes come from words. | Already in the book style, and clothes fixed. |
+
+The real face is built, because likeness is what the owner asked for and it needs no stored drawings. The
+drawn route is not built; `PersonReference` and `allocateReferences` remain ready for it if the real photos
+pull pictures out of style (the owner's test below decides). Because nothing is drawn or stored, there are no
+drawn references to remove on delete or to restore from a backup.
+
+### What a page sends
+
+- The hero always comes first and keeps both references (face, then drawn hero). The people share the slots
+  that are left: `4 - 2 = 2` people get a face; the rest of the people on the page are described in words
+  (what the parent wrote about them, then the story's look book).
+- Only the people the page's scene shows are sent. The match is made in the app (`story_cast.dart`) on whole
+  words: the name, a role word ("mum", "grandma", "sister"), a plural ("sisters", "parents"). Several of one
+  role: a name picks one, a plural all of them, an unnamed singular with two candidates picks nobody (a wrong
+  face is worse than a description).
+- Each face is tied to its person with `person` (its position in `cast`); the prompt says "a real close-up photo
+  of Nana. It decides only Nana's face", names the person's role as a fixed phrase that states age and kind (a
+  grown woman, an elderly man, a girl), and says never to swap, merge or average faces, never to give the hero's
+  face or outfit to anyone else, and to draw every adult as an adult. With nobody else the prompt is exactly
+  what it was.
+- A person's words (their saved `looks`, plus the look book's clothes for the story) are cleaned like the
+  hero's: letters, digits and a little punctuation, 240 characters, quoted as description only.
+- Photos go only for people the parent allowed in the consent dialog (every person with a photo is listed; unticked
+  means words only), and only on the run that was asked. The local id of a saved person is stored with the book on
+  this device, never sent, and removed from story files on export and on import. An id that finds nobody (deleted,
+  or a book from another device) leaves that person drawn from words.
+
+### Added Neurons (published prices, 5.37 per input tile, 26.05 per output tile)
+
+Every face crop is 384 by 384, one input tile. A 768 by 768 picture is billed by area (2.25 tiles) or rounded up
+(4 tiles); both are shown. A page never carries more than four inputs, so more than two photographed people
+on one page cost no more than two.
+
+| People on the page (with photo and consent) | Inputs | One page, by area | One page, rounded up | Added per page |
+|---|---|---|---|---|
+| None (as today) | 2 | 69 | 115 | 0 |
+| 1 | 3 | 75 | 120 | +5.4 |
+| 2 | 4 | 80 | 126 | +10.7 |
+| 4 (two with a face, two in words) | 4 | 80 | 126 | +10.7 |
+
+An eight-page book, as an upper bound with the people on every page: 1 person 598 (by area) or 962 (rounded up),
+2 or 4 people 641 or 1005, against 555 or 920 today. With the people on four of the eight pages: 576 or 941 for
+1 person, 598 or 962 for 2 or 4. The writer also receives each person's saved words, a few tokens (under 5
+Neurons a book, estimated). Of the 10,000 free Neurons a day, pictures alone allow about 125 pages with two people
+on each (by area) or about 79 (rounded up), shared with the story writing.
+
+### Test recipe for the owner (real photos, with you)
+
+1. Settings, then Family, then People: save a grandmother and a sibling who is not a child profile, each with a
+   clear front photo; use "Frame the face" if the face is small. Add a few words (for example "grey hair, round
+   glasses").
+2. Create a story for a child. On the adventure step the saved people and the other children appear as pictures
+   with names; tap two of them. Add a plain chip (for example a second sister) with a name.
+3. Allow the story. The dialog names every person whose photo goes. Try once with one person unticked.
+4. When the pictures are ready, look at the pages that show each person: the face close to the photo, an adult
+   drawn as an adult, no face swapped or blended with the hero's or between people, the hero's outfit only on
+   the hero. Compare with and without the photo.
+5. Draw one page again (Pictures, "another version") and check the person is the same.
+6. Delete a person in Settings, open the older book and draw a page again: the book opens and the person is
+   drawn from words.
+7. Note whether the faces look too photographic: if so, the drawn-reference route above is the next step.
+
+Not verified here: likeness on real photos and the real cost on Cloudflare; no generation was run.

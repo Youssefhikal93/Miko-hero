@@ -636,6 +636,24 @@ abstract class AppLocalizations {
   /// **'Name (optional)'**
   String get storyMemoryName;
 
+  /// No description provided for @storyMemoryOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody else'**
+  String get storyMemoryOthers;
+
+  /// No description provided for @storyMemoryAddPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a person'**
+  String get storyMemoryAddPerson;
+
+  /// No description provided for @storyMemoryRemovePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {role}'**
+  String storyMemoryRemovePerson(String role);
+
   /// No description provided for @personRoleFriend.
   ///
   /// In en, this message translates to:
@@ -4553,6 +4571,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow for this book'**
   String get cloudAccept;
+
+  /// No description provided for @cloudConsentPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of these people are also sent, so they look like themselves in the pictures. Untick a person to draw them from words only.'**
+  String get cloudConsentPeople;
 
   /// No description provided for @cloudQuota.
   ///

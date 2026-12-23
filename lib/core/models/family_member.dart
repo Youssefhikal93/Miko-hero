@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/story_memory.dart';
 
 /// Most family members one household may save.
 const maximumFamilyMembers = 12;
@@ -68,6 +70,7 @@ class FamilyMember {
     required this.role,
     this.photoBase64,
     this.looks = '',
+    this.faceFrame,
   });
 
   /// Restores one person, refusing anything that is not a valid member.
@@ -91,6 +94,8 @@ class FamilyMember {
       role: role,
       photoBase64: photo as String?,
       looks: (looks as String?)?.trim() ?? '',
+      // A frame that cannot be read is dropped; the photo keeps its automatic one.
+      faceFrame: photo == null ? null : FaceFrame.tryParse(json['faceFrame']),
     );
     member.validate();
     return member;
@@ -111,6 +116,11 @@ class FamilyMember {
   /// Optional short words about what can be seen: hair, glasses, a scarf.
   final String looks;
 
+  /// The square the parent framed around the face, if they did.
+  ///
+  /// Only meaningful with a photo; a new photo clears it.
+  final FaceFrame? faceFrame;
+
   /// Whether this person has a photo to look like.
   bool get hasPhoto => photoBase64 != null;
 
@@ -122,25 +132,33 @@ class FamilyMember {
       'role': role.name,
       if (photoBase64 != null) 'photoBase64': photoBase64,
       if (looks.isNotEmpty) 'looks': looks,
+      if (photoBase64 != null && faceFrame != null)
+        'faceFrame': faceFrame!.toJson(),
     };
   }
 
   /// Returns a copy with the given fields replaced.
   ///
-  /// [removePhoto] clears the photo; it wins over [photoBase64].
+  /// [removePhoto] clears the photo; it wins over [photoBase64]. A different
+  /// photo clears the frame unless a new [faceFrame] comes with it.
   FamilyMember copyWith({
     String? name,
     FamilyMemberRole? role,
     String? photoBase64,
     bool removePhoto = false,
     String? looks,
+    FaceFrame? faceFrame,
   }) {
+    final newPhoto = removePhoto ? null : photoBase64 ?? this.photoBase64;
     return FamilyMember(
       id: id,
       name: name ?? this.name,
       role: role ?? this.role,
-      photoBase64: removePhoto ? null : photoBase64 ?? this.photoBase64,
+      photoBase64: newPhoto,
       looks: looks ?? this.looks,
+      faceFrame: newPhoto == null
+          ? null
+          : faceFrame ?? (newPhoto == this.photoBase64 ? this.faceFrame : null),
     );
   }
 
@@ -195,6 +213,7 @@ class StoryCompanion {
     required this.isChildProfile,
     this.photoBase64,
     this.looks = '',
+    this.faceFrame,
   });
 
   /// The id of the saved member or of the child profile.
@@ -212,8 +231,23 @@ class StoryCompanion {
   /// Photo to look like, when there is one.
   final String? photoBase64;
 
-  /// Words about what can be seen, empty for child profiles.
+  /// Words about what can be seen: a saved person's, or a child's confirmed look.
   final String looks;
+
+  /// The framed face of [photoBase64], if a parent framed it.
+  final FaceFrame? faceFrame;
+
+  /// The role a story gives this person.
+  StoryPersonRole get storyRole => switch (role) {
+    FamilyMemberRole.mother => StoryPersonRole.mother,
+    FamilyMemberRole.father => StoryPersonRole.father,
+    FamilyMemberRole.sister => StoryPersonRole.sister,
+    FamilyMemberRole.brother => StoryPersonRole.brother,
+    FamilyMemberRole.grandmother => StoryPersonRole.grandmother,
+    FamilyMemberRole.grandfather => StoryPersonRole.grandfather,
+    FamilyMemberRole.friend => StoryPersonRole.friend,
+    FamilyMemberRole.other || null => StoryPersonRole.other,
+  };
 }
 
 /// Lists the people who can join a story of [childId].
@@ -235,6 +269,7 @@ List<StoryCompanion> peopleWhoCanJoinStory({
         isChildProfile: false,
         photoBase64: member.photoBase64,
         looks: member.looks,
+        faceFrame: member.faceFrame,
       ),
     for (final profile in profiles)
       if (profile.id != childId)
@@ -248,6 +283,26 @@ List<StoryCompanion> peopleWhoCanJoinStory({
           },
           isChildProfile: true,
           photoBase64: profile.photoBase64.isEmpty ? null : profile.photoBase64,
+          looks: profile.appearance,
+          faceFrame: profile.faceFrame,
         ),
   ];
+}
+
+/// Finds one person who can join [childId]'s stories by [companionId], or null
+/// when this device has nobody with that id (deleted, or from another device).
+StoryCompanion? findStoryCompanion({
+  required String childId,
+  required String companionId,
+  required List<FamilyMember> members,
+  required List<ChildProfile> profiles,
+}) {
+  for (final companion in peopleWhoCanJoinStory(
+    childId: childId,
+    members: members,
+    profiles: profiles,
+  )) {
+    if (companion.id == companionId) return companion;
+  }
+  return null;
 }

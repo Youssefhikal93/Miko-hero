@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/local_identity.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
@@ -25,7 +26,9 @@ class FamilyMembersController {
 
   /// Adds a person, or updates the one named by [memberId].
   ///
-  /// Passing a null [photoBase64] removes the photo. Throws a
+  /// Passing a null [photoBase64] removes the photo. [faceFrame] is the
+  /// square the parent framed around the face; it is kept only with a photo.
+  /// Throws a
   /// [FamilyMemberLimitException] past [maximumFamilyMembers], a
   /// [FormatException] for an empty or over-long field, and an
   /// [UnknownEntityException] when the person was deleted meanwhile.
@@ -35,6 +38,7 @@ class FamilyMembersController {
     required FamilyMemberRole role,
     String? photoBase64,
     String looks = '',
+    FaceFrame? faceFrame,
   }) async {
     final current = _ref.read(appControllerProvider).requireValue;
     if (memberId == null &&
@@ -53,6 +57,7 @@ class FamilyMembersController {
       role: role,
       photoBase64: photoBase64,
       looks: looks.trim(),
+      faceFrame: photoBase64 == null ? null : faceFrame,
     )..validate();
     await _ref.read(libraryTransactionProvider).mutateFamilyMembers((members) {
       if (memberId == null) return <FamilyMember>[...members, member];

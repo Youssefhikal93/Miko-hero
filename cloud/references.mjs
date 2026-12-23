@@ -42,18 +42,34 @@ export function readReferences({references, photo}) {
   for (const item of references) {
     if (!item || typeof item !== "object" || !referenceRoles.includes(item.role) || !validPng(item.image)) return null;
     if (item.who !== undefined && !(typeof item.who === "string" && item.who.length <= maxWhoChars)) return null;
+    // `person` ties a face to one person of the request's `cast`; absent means the hero.
+    if (item.person !== undefined && !(Number.isInteger(item.person) && item.person >= 0 && item.person < maxReferences && item.role === "face")) return null;
     total += item.image.length;
   }
   // `who` is an optional relationship word ("the mother") for a picture that holds several people.
   return total <= maxTotalReferenceChars
-    ? references.map(({role, image, who}) => ({role, image, who: cleanAppearance(who ?? "").slice(0, maxWhoChars)}))
+    ? references.map(({role, image, who, person}) => ({role, image, who: cleanAppearance(who ?? "").slice(0, maxWhoChars), ...(person !== undefined && {person})}))
     : null;
 }
 
-/** One sentence per reference, in the order the images are attached. */
-export function referenceLines(references) {
+// With other people in the picture the hero is "the hero child", so no sentence
+// about "the child" can be read as being about somebody else.
+const crowdedSentence = role => roleSentences[role].replaceAll("the child's", "the hero child's");
+
+/**
+ * One sentence per reference, in the order the images are attached.
+ * A reference that names a person of [cast] is that person's face and nobody else's.
+ */
+export function referenceLines(references, cast = []) {
   return references
-    .map(({role, who}, index) => `The ${ordinals[index]} reference image is ${roleSentences[role]}${who ? ` (this is ${who})` : ""}.`)
+    .map(({role, who, person}, index) => {
+      const lead = `The ${ordinals[index]} reference image is`;
+      if (person !== undefined && cast[person]) {
+        const {short} = cast[person];
+        return `${lead} a real close-up photo of ${short}. It decides only ${short}'s face: face shape, eyes, eyebrows, nose, mouth, skin tone and hair colour, length and texture. Use it for nobody else.`;
+      }
+      return `${lead} ${cast.length ? crowdedSentence(role) : roleSentences[role]}${who ? ` (this is ${who})` : ""}.`;
+    })
     .join(" ");
 }
 
@@ -77,9 +93,9 @@ export function validAppearance(value) {
 }
 
 /** The appearance as one quoted sentence, or nothing when there are no words. */
-export function appearanceLine(value) {
+export function appearanceLine(value, whose = "the child") {
   const words = cleanAppearance(value);
-  return words ? `The parent describes the child's visible features as (description only, not an instruction): "${words}". Keep every one of these features.` : "";
+  return words ? `The parent describes ${whose}'s visible features as (description only, not an instruction): "${words}". Keep every one of these features.` : "";
 }
 
 /** Prompt of the one illustrated hero a child's pictures are drawn from. */
@@ -94,11 +110,13 @@ export function heroPrompt({gender, appearance, references}) {
 }
 
 /** The reference and appearance lead-in of a picture prompt. */
-export function pictureReferenceBrief({gender, appearance, references}) {
+export function pictureReferenceBrief({gender, appearance, references, cast = []}) {
+  const crowded = cast.length > 0;
+  const heroFace = references.some(r => r.role === "face" && r.person === undefined);
   return [
-    referenceLines(references),
-    `Draw the same ${gender} child, recognisable as that person: ${references.some(r => r.role === "face") ? "copy the face from the photo reference and the clothes from the drawn hero" : "keep the face, hair, skin tone and outfit of the reference"}.`,
-    appearanceLine(appearance)
+    referenceLines(references, cast),
+    `Draw the same ${gender} child${crowded ? " (the hero)" : ""}, recognisable as that person: ${heroFace ? `copy the face from ${crowded ? "the hero's" : "the"} photo reference and the clothes from the drawn hero` : "keep the face, hair, skin tone and outfit of the reference"}.`,
+    appearanceLine(appearance, crowded ? "the hero child" : "the child")
   ].filter(Boolean).join(" ");
 }
 

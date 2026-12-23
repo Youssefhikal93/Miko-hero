@@ -52,7 +52,7 @@ class StoryController {
     _validateRequest(request);
     final queue = await _queueController();
     final job = await queue.enqueue(request);
-    return _generateJob(job, queue);
+    return _generateJob(job, queue, consent?.photoPeople ?? const {});
   }
 
   /// Retries one saved request without creating duplicate completed books.
@@ -66,7 +66,7 @@ class StoryController {
       throw CloudFailure.cancelled;
     }
     _validateRequest(job.request);
-    return _generateJob(job, queue);
+    return _generateJob(job, queue, consent?.photoPeople ?? const {});
   }
 
   /// Removes one queued or failed request after explicit parent cancellation.
@@ -255,6 +255,7 @@ class StoryController {
   Future<StoryBook> _generateJob(
     GenerationJob job,
     GenerationQueueController queue,
+    Set<String> photoPeople,
   ) async {
     final storyId = 'story-${job.id}';
     final completed = _currentState.storyById(storyId);
@@ -270,13 +271,17 @@ class StoryController {
         ? generator
         : null;
     try {
-      final generated = generator is ResumableStoryGenerator
-          ? await generator.resume(
+      Future<StoryBook> run() => generator is ResumableStoryGenerator
+          ? generator.resume(
               job.request,
               draft: job.draft,
               onDraft: (draft) => queue.saveDraft(job.id, draft),
             )
-          : await generator.generate(job.request);
+          : generator.generate(job.request);
+      // Saved people's photos go only where this attempt's consent names them.
+      final generated = generator is CloudStoryGenerator
+          ? await generator.withPhotoConsent(photoPeople, run)
+          : await run();
       final story = generated
           .withId(storyId)
           .withReviewStatus(StoryReviewStatus.draft);
