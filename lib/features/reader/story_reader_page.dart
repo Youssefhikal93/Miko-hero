@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
@@ -21,7 +23,9 @@ import 'package:miko_hero/features/reader/reader_page_picker.dart';
 import 'package:miko_hero/features/reader/reader_spread.dart';
 import 'package:miko_hero/features/reader/story_export_controller.dart';
 import 'package:miko_hero/features/reader/story_finished_celebration.dart';
+import 'package:miko_hero/features/review/story_pictures_sheet.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/parent_gated_action.dart';
 import 'package:miko_hero/shared/pdf_preview_page.dart';
@@ -517,6 +521,16 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
           pdf: pdf,
           onSave: (prepared) =>
               controller.save(prepared, text.exportPdfDialogTitle),
+          gapActionBuilder: cloudBooks && BridgeStoryProvenance.isCloud(story)
+              ? (preview, gaps) => OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(preview).pop(false);
+                    unawaited(showStoryPictures(context, ref, story.id));
+                  },
+                  icon: const Icon(AppIcons.illustrate),
+                  label: Text(text.picturesDrawMissing(gaps.length)),
+                )
+              : null,
         ),
       ),
     );

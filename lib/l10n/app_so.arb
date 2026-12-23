@@ -714,5 +714,22 @@
   "storyStep": "Tallaabo {step} oo ka mid ah {count}",
   "celebrationTitle": "Hambalyo!",
   "importStoryFileBody": "Ku dar sheeko qoys kale kula wadaagay.",
-  "iconCredits": "Astaamaha hagidda: Solar oo ay samaysay 480 Design, CC BY 4.0. Sawirrada 3D: Fluent Emoji oo ay samaysay Microsoft, MIT."
+  "iconCredits": "Astaamaha hagidda: Solar oo ay samaysay 480 Design, CC BY 4.0. Sawirrada 3D: Fluent Emoji oo ay samaysay Microsoft, MIT.",
+  "picturesTitle": "Sawirrada",
+  "picturesDrawMissing": "{count, plural, =1{Sawir sawirka maqan} other{Sawir {count} sawir oo maqan}}",
+  "picturesDrawn": "{count, plural, =0{Sawir lama sawirin.} =1{Hal sawir ayaa la sawiray.} other{{count} sawir ayaa la sawiray.}}",
+  "picturesAnother": "Sawir nooc kale",
+  "picturesDrawing": "Sawirka waa la sawirayaa. Waxay qaadan kartaa daqiiqad.",
+  "picturesAbsent": "Weli sawir ma jiro",
+  "picturesCurrent": "Hadda",
+  "picturesNew": "Cusub",
+  "picturesKeepNew": "Hay kan cusub",
+  "picturesKeepCurrent": "Hay kan aan hadda haysto",
+  "picturesSaved": "Sawirka waa la keydiyay.",
+  "picturesQuota": "Xadka sawirka bilaashka ah waa dhammaaday hadda. Waxba lama beddelin. Mar dambe isku day.",
+  "picturesNoRoom": "Qalabkan meel uu sawirka ku yaal ma laha. Sawirka hadda jira waa la hayay.",
+  "picturesFailed": "Sawirka lama sawiri karin. Sawirka hadda jira waa la hayay.",
+  "picturesStopped": "Waa la joojiyay. Waxba lama beddelin.",
+  "@picturesDrawMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@picturesDrawn": {"placeholders": {"count": {"type": "int"}}}
 }

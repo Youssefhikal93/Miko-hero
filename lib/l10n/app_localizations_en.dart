@@ -2398,4 +2398,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get iconCredits =>
       'Navigation icons: Solar by 480 Design, CC BY 4.0. 3D pictures: Fluent Emoji by Microsoft, MIT.';
+
+  @override
+  String get picturesTitle => 'Pictures';
+
+  @override
+  String picturesDrawMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Draw the $count missing pictures',
+      one: 'Draw the missing picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String picturesDrawn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures drawn.',
+      one: 'One picture drawn.',
+      zero: 'No pictures were drawn.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get picturesAnother => 'Draw another version';
+
+  @override
+  String get picturesDrawing => 'Drawing the picture. This can take a minute.';
+
+  @override
+  String get picturesAbsent => 'No picture yet';
+
+  @override
+  String get picturesCurrent => 'Now';
+
+  @override
+  String get picturesNew => 'New';
+
+  @override
+  String get picturesKeepNew => 'Keep the new one';
+
+  @override
+  String get picturesKeepCurrent => 'Keep the one I have';
+
+  @override
+  String get picturesSaved => 'The picture was saved.';
+
+  @override
+  String get picturesQuota =>
+      'The free drawing limit is used up for now. Nothing was changed. Try again later.';
+
+  @override
+  String get picturesNoRoom =>
+      'This device has no room for the picture. The current picture was kept.';
+
+  @override
+  String get picturesFailed =>
+      'The picture could not be drawn. The current picture was kept.';
+
+  @override
+  String get picturesStopped => 'Stopped. Nothing was changed.';
 }

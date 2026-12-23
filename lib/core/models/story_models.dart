@@ -434,6 +434,17 @@ class StoryPage {
     );
   }
 
+  /// Returns this page with its "picture may not fit" flag cleared.
+  ///
+  /// Used once a parent has chosen a picture for the page's current words.
+  StoryPage withPictureConfirmed() {
+    return StoryPage(
+      number: number,
+      text: text,
+      sceneDescription: sceneDescription,
+    );
+  }
+
   /// Validates and restores a page from local storage.
   factory StoryPage.fromJson(Map<String, Object?> json) {
     final number = json['number'];
@@ -717,6 +728,34 @@ class StoryBook {
       revisions: List<StoryRevision>.unmodifiable(
         <StoryRevision>[snapshot, ...revisions].take(maximumStoryRevisions),
       ),
+    );
+  }
+
+  /// Returns the same book after a parent chose a picture for page [index].
+  ///
+  /// Clears that page's "picture may not fit" flag. Text, scene, picture key
+  /// and earlier versions are untouched, so restoring a version never points a
+  /// page at a different picture.
+  StoryBook withPictureConfirmed(int index) {
+    final pages = content.pages;
+    if (index < 0 || index >= pages.length) {
+      throw RangeError.index(index, pages, 'index');
+    }
+    return StoryBook(
+      id: id,
+      createdAt: createdAt,
+      content: StoryContent(
+        title: content.title,
+        request: content.request,
+        pages: <StoryPage>[
+          for (final (i, page) in pages.indexed)
+            i == index ? page.withPictureConfirmed() : page,
+        ],
+      ),
+      reviewStatus: reviewStatus,
+      isFavorite: isFavorite,
+      collections: collections,
+      revisions: revisions,
     );
   }
 

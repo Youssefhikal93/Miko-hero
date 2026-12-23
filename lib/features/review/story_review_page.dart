@@ -3,12 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
+import 'package:miko_hero/features/review/story_pictures_sheet.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -266,6 +269,14 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
                     icon: const Icon(AppIcons.approveStory),
                     label: Text(text.approveStory),
                   ),
+                  if (cloudBooks && BridgeStoryProvenance.isCloud(story))
+                    OutlinedButton.icon(
+                      key: const ValueKey<String>('review-pictures'),
+                      onPressed: () =>
+                          showStoryPictures(context, ref, story.id),
+                      icon: const Icon(AppIcons.illustrate),
+                      label: Text(text.picturesTitle),
+                    ),
                   OutlinedButton.icon(
                     onPressed: () => _delete(context),
                     icon: const Icon(AppIcons.delete),

@@ -714,5 +714,22 @@
   "storyStep": "Steg {step} av {count}",
   "celebrationTitle": "Hurra!",
   "importStoryFileBody": "Lägg till en berättelse som en annan familj har delat med dig.",
-  "iconCredits": "Navigeringsikoner: Solar av 480 Design, CC BY 4.0. 3D-bilder: Fluent Emoji av Microsoft, MIT."
+  "iconCredits": "Navigeringsikoner: Solar av 480 Design, CC BY 4.0. 3D-bilder: Fluent Emoji av Microsoft, MIT.",
+  "picturesTitle": "Bilder",
+  "picturesDrawMissing": "{count, plural, =1{Rita den saknade bilden} other{Rita de {count} saknade bilderna}}",
+  "picturesDrawn": "{count, plural, =0{Inga bilder ritades.} =1{En bild ritades.} other{{count} bilder ritades.}}",
+  "picturesAnother": "Rita en ny version",
+  "picturesDrawing": "Ritar bilden. Det kan ta en minut.",
+  "picturesAbsent": "Ingen bild än",
+  "picturesCurrent": "Nu",
+  "picturesNew": "Ny",
+  "picturesKeepNew": "Behåll den nya",
+  "picturesKeepCurrent": "Behåll den jag har",
+  "picturesSaved": "Bilden sparades.",
+  "picturesQuota": "Den kostnadsfria ritgränsen är slut just nu. Inget ändrades. Försök igen senare.",
+  "picturesNoRoom": "Enheten har inte plats för bilden. Den nuvarande bilden behölls.",
+  "picturesFailed": "Bilden kunde inte ritas. Den nuvarande bilden behölls.",
+  "picturesStopped": "Stoppad. Inget ändrades.",
+  "@picturesDrawMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@picturesDrawn": {"placeholders": {"count": {"type": "int"}}}
 }

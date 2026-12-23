@@ -2399,4 +2399,74 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get iconCredits =>
       'أيقونات التنقل: Solar من 480 Design، برخصة CC BY 4.0. الصور ثلاثية الأبعاد: Fluent Emoji من Microsoft، برخصة MIT.';
+
+  @override
+  String get picturesTitle => 'الصور';
+
+  @override
+  String picturesDrawMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ارسم الصور الناقصة ($count)',
+      many: 'ارسم الصور الناقصة ($count)',
+      few: 'ارسم الصور الناقصة ($count)',
+      two: 'ارسم الصورتين الناقصتين',
+      one: 'ارسم الصورة الناقصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String picturesDrawn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رُسمت $count صورة.',
+      many: 'رُسمت $count صورة.',
+      few: 'رُسمت $count صور.',
+      two: 'رُسمت صورتان.',
+      one: 'رُسمت صورة واحدة.',
+      zero: 'لم تُرسم أي صورة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get picturesAnother => 'ارسم نسخة أخرى';
+
+  @override
+  String get picturesDrawing => 'جارٍ رسم الصورة. قد يستغرق ذلك دقيقة.';
+
+  @override
+  String get picturesAbsent => 'لا توجد صورة بعد';
+
+  @override
+  String get picturesCurrent => 'الحالية';
+
+  @override
+  String get picturesNew => 'الجديدة';
+
+  @override
+  String get picturesKeepNew => 'احتفظ بالجديدة';
+
+  @override
+  String get picturesKeepCurrent => 'احتفظ بالتي عندي';
+
+  @override
+  String get picturesSaved => 'تم حفظ الصورة.';
+
+  @override
+  String get picturesQuota =>
+      'انتهى حد الرسم المجاني حاليًا. لم يتغير شيء. حاول لاحقًا.';
+
+  @override
+  String get picturesNoRoom =>
+      'لا توجد مساحة كافية على هذا الجهاز للصورة. بقيت الصورة الحالية.';
+
+  @override
+  String get picturesFailed => 'تعذّر رسم الصورة. بقيت الصورة الحالية.';
+
+  @override
+  String get picturesStopped => 'تم الإيقاف. لم يتغير شيء.';
 }
