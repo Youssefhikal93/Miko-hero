@@ -1179,6 +1179,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turnOffBedtimeMode => 'Turn off bedtime mode';
 
   @override
+  String get hideReaderControls => 'Hide the buttons';
+
+  @override
+  String get showReaderControls => 'Show the buttons';
+
+  @override
+  String get zoomPicture => 'Enlarge the picture';
+
+  @override
+  String get choosePage => 'Choose a page';
+
+  @override
   String bedtimeSleepTimerApplied(int minutes) {
     return 'Bedtime mode set a $minutes min sleep timer.';
   }

@@ -1167,6 +1167,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get turnOffBedtimeMode => 'إيقاف وضع وقت النوم';
 
   @override
+  String get hideReaderControls => 'إخفاء الأزرار';
+
+  @override
+  String get showReaderControls => 'إظهار الأزرار';
+
+  @override
+  String get zoomPicture => 'تكبير الصورة';
+
+  @override
+  String get choosePage => 'اختيار صفحة';
+
+  @override
   String bedtimeSleepTimerApplied(int minutes) {
     return 'ضبط وضع وقت النوم مؤقت نوم مدته $minutes دقيقة.';
   }

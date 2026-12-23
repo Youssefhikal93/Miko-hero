@@ -2202,6 +2202,30 @@ abstract class AppLocalizations {
   /// **'Turn off bedtime mode'**
   String get turnOffBedtimeMode;
 
+  /// No description provided for @hideReaderControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the buttons'**
+  String get hideReaderControls;
+
+  /// No description provided for @showReaderControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the buttons'**
+  String get showReaderControls;
+
+  /// No description provided for @zoomPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge the picture'**
+  String get zoomPicture;
+
+  /// No description provided for @choosePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a page'**
+  String get choosePage;
+
   /// No description provided for @bedtimeSleepTimerApplied.
   ///
   /// In en, this message translates to:

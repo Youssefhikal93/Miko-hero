@@ -1185,6 +1185,18 @@ class AppLocalizationsSo extends AppLocalizations {
   String get turnOffBedtimeMode => 'Dami habka waqtiga hurdada';
 
   @override
+  String get hideReaderControls => 'Qari badhamada';
+
+  @override
+  String get showReaderControls => 'Muuji badhamada';
+
+  @override
+  String get zoomPicture => 'Weyni sawirka';
+
+  @override
+  String get choosePage => 'Dooro bog';
+
+  @override
   String bedtimeSleepTimerApplied(int minutes) {
     return 'Habka waqtiga hurdada wuxuu dejiyay saacad hurdo $minutes daqiiqo ah.';
   }

@@ -55,6 +55,7 @@ class ReaderActions {
     required this.narrationSettings,
     required this.textSize,
     required this.export,
+    this.pages,
   });
 
   /// Page turns, each absent at the end of the book it points past.
@@ -74,6 +75,9 @@ class ReaderActions {
 
   /// Asks the parent for a PDF of the open book.
   final VoidCallback export;
+
+  /// Opens the page picker, absent where a reader offers none.
+  final VoidCallback? pages;
 }
 
 /// Optional page movement commands grouped for the reader control bar.
@@ -96,6 +100,8 @@ class ReaderTopRow extends StatelessWidget {
     required this.bedtime,
     required this.onClose,
     required this.onBedtime,
+    this.controlsVisible = true,
+    this.onToggleControls,
     super.key,
   });
 
@@ -111,6 +117,15 @@ class ReaderTopRow extends StatelessWidget {
   /// Turns the session's bedtime palette on or off.
   final VoidCallback onBedtime;
 
+  /// Whether the buttons under the book are showing.
+  final bool controlsVisible;
+
+  /// Hides or restores the buttons under the book, absent where not offered.
+  ///
+  /// With the buttons hidden this row stays, so the way out of the book is
+  /// always on screen and in the focus order.
+  final VoidCallback? onToggleControls;
+
   @override
   /// Keeps the exit and the bedtime toggle clear of mobile system insets.
   Widget build(BuildContext context) {
@@ -121,8 +136,22 @@ class ReaderTopRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
         child: Row(
           children: <Widget>[
-            _HeroAvatar(profile: profile),
+            if (controlsVisible) _HeroAvatar(profile: profile),
             const Spacer(),
+            if (onToggleControls != null)
+              IconButton(
+                onPressed: onToggleControls,
+                tooltip: controlsVisible
+                    ? text.hideReaderControls
+                    : text.showReaderControls,
+                iconSize: 28,
+                color: AppTheme.light,
+                icon: Icon(
+                  controlsVisible
+                      ? AppIcons.hideControls
+                      : AppIcons.showControls,
+                ),
+              ),
             IconButton(
               onPressed: onClose,
               tooltip: text.close,
@@ -359,6 +388,13 @@ class ReaderControls extends StatelessWidget {
             onPressed: actions.narrationSettings,
           ),
         ],
+        if (actions.pages != null)
+          _toolButton(
+            context: context,
+            tooltip: text.choosePage,
+            icon: AppIcon3D.book,
+            onPressed: actions.pages,
+          ),
         _toolButton(
           context: context,
           tooltip: text.readerTextSize,

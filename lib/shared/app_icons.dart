@@ -172,6 +172,15 @@ abstract final class AppIcons {
   /// The page after this one.
   static const IconData nextPage = Icons.arrow_forward_rounded;
 
+  /// Hides the reader's buttons so only the book is left.
+  static const IconData hideControls = Icons.fullscreen_rounded;
+
+  /// Brings the reader's buttons back.
+  static const IconData showControls = Icons.fullscreen_exit_rounded;
+
+  /// Enlarges a page's picture.
+  static const IconData zoomPicture = Icons.zoom_in_rounded;
+
   /// Bedtime mode, on or off.
   static const IconData bedtime = Icons.bedtime_rounded;
 
