@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -11,6 +13,7 @@ import 'package:miko_hero/features/library/story_collections_dialog.dart';
 import 'package:miko_hero/features/library/story_delete_actions.dart';
 import 'package:miko_hero/features/library/story_illustrate_actions.dart';
 import 'package:miko_hero/features/library/story_share_actions.dart';
+import 'package:miko_hero/features/review/story_pictures_sheet.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -572,7 +575,9 @@ class _ShelfMosaic extends ConsumerWidget {
       favorite: () => _toggleFavorite(context, ref, story),
       collections: () => _manageCollections(context, ref, story),
       share: () => exportStoryFile(context, ref, story),
-      illustrate: canIllustrateStory(story, connection)
+      illustrate: cloudBooks && BridgeStoryProvenance.isCloud(story)
+          ? () => showStoryPictures(context, ref, story.id)
+          : canIllustrateStory(story, connection)
           ? () => illustrateStoryWithParentGate(context, ref, story)
           : null,
     );

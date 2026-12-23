@@ -639,5 +639,22 @@
   "storyStep": "الخطوة {step} من {count}",
   "celebrationTitle": "يا للروعة!",
   "importStoryFileBody": "أضف قصة شاركتها معك عائلة أخرى.",
-  "iconCredits": "أيقونات التنقل: Solar من 480 Design، برخصة CC BY 4.0. الصور ثلاثية الأبعاد: Fluent Emoji من Microsoft، برخصة MIT."
+  "iconCredits": "أيقونات التنقل: Solar من 480 Design، برخصة CC BY 4.0. الصور ثلاثية الأبعاد: Fluent Emoji من Microsoft، برخصة MIT.",
+  "picturesTitle": "الصور",
+  "picturesDrawMissing": "{count, plural, =1{ارسم الصورة الناقصة} two{ارسم الصورتين الناقصتين} few{ارسم الصور الناقصة ({count})} many{ارسم الصور الناقصة ({count})} other{ارسم الصور الناقصة ({count})}}",
+  "picturesDrawn": "{count, plural, =0{لم تُرسم أي صورة.} =1{رُسمت صورة واحدة.} two{رُسمت صورتان.} few{رُسمت {count} صور.} many{رُسمت {count} صورة.} other{رُسمت {count} صورة.}}",
+  "picturesAnother": "ارسم نسخة أخرى",
+  "picturesDrawing": "جارٍ رسم الصورة. قد يستغرق ذلك دقيقة.",
+  "picturesAbsent": "لا توجد صورة بعد",
+  "picturesCurrent": "الحالية",
+  "picturesNew": "الجديدة",
+  "picturesKeepNew": "احتفظ بالجديدة",
+  "picturesKeepCurrent": "احتفظ بالتي عندي",
+  "picturesSaved": "تم حفظ الصورة.",
+  "picturesQuota": "انتهى حد الرسم المجاني حاليًا. لم يتغير شيء. حاول لاحقًا.",
+  "picturesNoRoom": "لا توجد مساحة كافية على هذا الجهاز للصورة. بقيت الصورة الحالية.",
+  "picturesFailed": "تعذّر رسم الصورة. بقيت الصورة الحالية.",
+  "picturesStopped": "تم الإيقاف. لم يتغير شيء.",
+  "@picturesDrawMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@picturesDrawn": {"placeholders": {"count": {"type": "int"}}}
 }

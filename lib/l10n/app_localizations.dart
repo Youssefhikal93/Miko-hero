@@ -3791,6 +3791,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Navigation icons: Solar by 480 Design, CC BY 4.0. 3D pictures: Fluent Emoji by Microsoft, MIT.'**
   String get iconCredits;
+
+  /// No description provided for @picturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get picturesTitle;
+
+  /// No description provided for @picturesDrawMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Draw the missing picture} other{Draw the {count} missing pictures}}'**
+  String picturesDrawMissing(int count);
+
+  /// No description provided for @picturesDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No pictures were drawn.} =1{One picture drawn.} other{{count} pictures drawn.}}'**
+  String picturesDrawn(int count);
+
+  /// No description provided for @picturesAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw another version'**
+  String get picturesAnother;
+
+  /// No description provided for @picturesDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the picture. This can take a minute.'**
+  String get picturesDrawing;
+
+  /// No description provided for @picturesAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture yet'**
+  String get picturesAbsent;
+
+  /// No description provided for @picturesCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get picturesCurrent;
+
+  /// No description provided for @picturesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get picturesNew;
+
+  /// No description provided for @picturesKeepNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the new one'**
+  String get picturesKeepNew;
+
+  /// No description provided for @picturesKeepCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the one I have'**
+  String get picturesKeepCurrent;
+
+  /// No description provided for @picturesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture was saved.'**
+  String get picturesSaved;
+
+  /// No description provided for @picturesQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The free drawing limit is used up for now. Nothing was changed. Try again later.'**
+  String get picturesQuota;
+
+  /// No description provided for @picturesNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no room for the picture. The current picture was kept.'**
+  String get picturesNoRoom;
+
+  /// No description provided for @picturesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be drawn. The current picture was kept.'**
+  String get picturesFailed;
+
+  /// No description provided for @picturesStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was changed.'**
+  String get picturesStopped;
 }
 
 class _AppLocalizationsDelegate

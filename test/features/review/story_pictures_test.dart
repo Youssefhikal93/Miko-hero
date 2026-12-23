@@ -1,0 +1,444 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/generation/cloud_book_draft.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
+import 'package:miko_hero/core/illustrations/illustration_providers.dart';
+import 'package:miko_hero/core/illustrations/illustration_store.dart';
+import 'package:miko_hero/core/models/app_language.dart';
+import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
+import 'package:miko_hero/core/storage/local_repository.dart';
+import 'package:miko_hero/features/review/story_pictures_controller.dart';
+import 'package:miko_hero/features/review/story_pictures_sheet.dart';
+import 'package:miko_hero/features/story_creation/cloud_consent.dart';
+import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/in_memory_illustration_store.dart';
+import '../../support/seeded_device.dart';
+
+/// Another version of one picture, and drawing the pictures a book lacks.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  final oldBytes = Uint8List.fromList(<int>[1, 2, 3]);
+
+  CloudConsent consent() => CloudConsent.forTest('miko');
+
+  testWidgets('the sheet fits a narrow screen at double text size', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(375, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fixture = await tester.runAsync(
+      () =>
+          _Fixture.open(store: InMemoryIllustrationStore(), holding: <int>[0]),
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: fixture!.container,
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const Scaffold(body: StoryPicturesSheet(storyId: 'story-1')),
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byKey(const ValueKey<String>('pictures-draw-missing')),
+      findsOne,
+    );
+    expect(find.byKey(const ValueKey<String>('pictures-another-3')), findsOne);
+  });
+
+  test('a candidate leaves the current picture and storage alone', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 1, 2],
+    );
+    Set<String> pictures() => fixture.store.illustrationIds
+        .where((id) => id.startsWith('cloud-'))
+        .toSet();
+    final before = pictures();
+
+    final candidate = await fixture.controller.drawAnother(
+      fixture.story,
+      1,
+      consent(),
+    );
+
+    expect(candidate, isNot(oldBytes));
+    expect(fixture.server.pictureCalls, ['s1']);
+    expect(pictures(), before);
+    expect((await fixture.store.read(fixture.key(1)))!.bytes, oldBytes);
+  });
+
+  test('keeping replaces only that page and clears its flag', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 1, 2],
+      flagged: 1,
+    );
+    final candidate = await fixture.controller.drawAnother(
+      fixture.story,
+      1,
+      consent(),
+    );
+
+    await fixture.controller.keep(fixture.story, 1, candidate);
+
+    expect((await fixture.store.read(fixture.key(1)))!.bytes, candidate);
+    expect((await fixture.store.read(fixture.key(0)))!.bytes, oldBytes);
+    expect((await fixture.store.read(fixture.key(2)))!.bytes, oldBytes);
+    expect(fixture.story.content.pages.map((p) => p.pictureMayNotFit), <bool>[
+      false,
+      true,
+      false,
+    ]);
+    final saved = fixture.container
+        .read(appControllerProvider)
+        .requireValue
+        .storyById('story-1')!;
+    expect(saved.content.pages.map((p) => p.pictureMayNotFit), <bool>[
+      false,
+      false,
+      false,
+    ]);
+    expect(
+      saved.content.pages.map((p) => p.sceneDescription),
+      fixture.story.content.pages.map((p) => p.sceneDescription),
+    );
+    expect(
+      fixture.store.illustrationIds.where((id) => id.startsWith('cloud-')),
+      hasLength(3),
+    );
+  });
+
+  test('keeping works on an approved book too', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 1, 2],
+      status: StoryReviewStatus.approved,
+    );
+    final candidate = await fixture.controller.drawAnother(
+      fixture.story,
+      0,
+      consent(),
+    );
+    await fixture.controller.keep(fixture.story, 0, candidate);
+    expect((await fixture.store.read(fixture.key(0)))!.bytes, candidate);
+  });
+
+  test('a restored version still resolves to the same picture', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 1, 2],
+    );
+    final edited = fixture.story.withEditedText(
+      title: 'New',
+      pageTexts: <String>['a', 'b', 'c'],
+      now: DateTime.utc(2026, 9, 1),
+    );
+    final restored = edited.withRestoredRevision(
+      0,
+      now: DateTime.utc(2026, 9, 2),
+    );
+    expect(
+      restored.content.pages.map((p) => p.sceneDescription),
+      fixture.story.content.pages.map((p) => p.sceneDescription),
+    );
+  });
+
+  test('a used-up allowance changes nothing and says so', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 1, 2],
+    );
+    fixture.server.status = 429;
+
+    await expectLater(
+      fixture.controller.drawAnother(fixture.story, 1, consent()),
+      throwsA(CloudFailure.quota),
+    );
+
+    expect(fixture.server.pictureCalls, ['s1']);
+    expect((await fixture.store.read(fixture.key(1)))!.bytes, oldBytes);
+  });
+
+  test(
+    'an interrupted request is retried, then reported, nothing kept',
+    () async {
+      final fixture = await _Fixture.open(
+        store: InMemoryIllustrationStore(),
+        holding: <int>[0, 1, 2],
+      );
+      fixture.server.status = 502;
+
+      await expectLater(
+        fixture.controller.drawAnother(fixture.story, 1, consent()),
+        throwsA(CloudFailure.unavailable),
+      );
+
+      expect(fixture.server.pictureCalls, hasLength(cloudPictureAttempts));
+      expect((await fixture.store.read(fixture.key(1)))!.bytes, oldBytes);
+    },
+  );
+
+  test('cancelling drops a late picture and keeps the old one', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 1, 2],
+    );
+    final gate = Completer<void>();
+    fixture.server.hold = gate;
+
+    final running = fixture.controller.drawAnother(fixture.story, 1, consent());
+    final outcome = expectLater(running, throwsA(CloudFailure.cancelled));
+    await fixture.server.holding.future;
+    await fixture.controller.cancel();
+    gate.complete();
+    await outcome;
+
+    expect((await fixture.store.read(fixture.key(1)))!.bytes, oldBytes);
+    expect(fixture.store.illustrationIds.length, 4); // 3 pictures + hero
+  });
+
+  test('full storage keeps the current picture and the flag', () async {
+    final store = _FullStore();
+    final fixture = await _Fixture.open(
+      store: store,
+      holding: <int>[0, 1, 2],
+      flagged: 1,
+    );
+    final candidate = await fixture.controller.drawAnother(
+      fixture.story,
+      1,
+      consent(),
+    );
+    store.full = true;
+
+    await expectLater(
+      fixture.controller.keep(fixture.story, 1, candidate),
+      throwsA(CloudFailure.storage),
+    );
+
+    expect((await store.read(fixture.key(1)))!.bytes, oldBytes);
+    final saved = fixture.container
+        .read(appControllerProvider)
+        .requireValue
+        .storyById('story-1')!;
+    expect(saved.content.pages[1].pictureMayNotFit, isTrue);
+  });
+
+  test('one consent covers one request only', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 1, 2],
+    );
+    final once = consent();
+    await fixture.controller.drawAnother(fixture.story, 0, once);
+    fixture.server.pictureCalls.clear();
+
+    await expectLater(
+      fixture.controller.drawAnother(fixture.story, 0, once),
+      throwsA(CloudFailure.cancelled),
+    );
+    expect(fixture.server.pictureCalls, isEmpty);
+  });
+
+  test('missing pictures are drawn once each and nothing else', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[0, 2],
+    );
+    expect(await fixture.controller.missingPages(fixture.story), [1]);
+
+    final drawn = await fixture.controller.drawMissing(
+      fixture.story,
+      consent(),
+    );
+
+    expect(drawn, 1);
+    expect(fixture.server.pictureCalls, ['s1']);
+    expect(await fixture.controller.missingPages(fixture.story), isEmpty);
+    expect((await fixture.store.read(fixture.key(0)))!.bytes, oldBytes);
+  });
+
+  test('an allowance that runs out keeps the pictures already drawn', () async {
+    final fixture = await _Fixture.open(
+      store: InMemoryIllustrationStore(),
+      holding: <int>[],
+    );
+    fixture.server.quotaAfter = 1;
+
+    await expectLater(
+      fixture.controller.drawMissing(fixture.story, consent()),
+      throwsA(CloudFailure.quota),
+    );
+
+    expect(await fixture.controller.missingPages(fixture.story), [1, 2]);
+  });
+}
+
+/// Store that can be told it has no room left.
+class _FullStore extends InMemoryIllustrationStore {
+  bool full = false;
+
+  @override
+  Future<void> write(String id, Uint8List bytes, {String? eTag}) async {
+    if (full) throw const IllustrationStoreException();
+    await super.write(id, bytes, eTag: eTag);
+  }
+}
+
+class _Server {
+  final List<String> pictureCalls = <String>[];
+  int status = 200;
+  int? quotaAfter;
+  Completer<void>? hold;
+  final holding = Completer<void>();
+  int _next = 10;
+
+  Future<http.Response> handle(http.Request request) async {
+    final payload = jsonDecode(request.body) as Map<String, Object?>;
+    if (request.url.path == '/api/hero') {
+      return http.Response(jsonEncode({'image': payload['photo']}), 200);
+    }
+    pictureCalls.add(payload['scene']! as String);
+    if (hold != null) {
+      if (!holding.isCompleted) holding.complete();
+      await hold!.future;
+    }
+    if (quotaAfter != null && pictureCalls.length > quotaAfter!) {
+      return http.Response('', 429);
+    }
+    if (status != 200) return http.Response('', status);
+    return http.Response(
+      jsonEncode({
+        'image': base64Encode(<int>[_next++, 9]),
+      }),
+      200,
+    );
+  }
+}
+
+class _Fixture {
+  _Fixture(this.container, this.store, this.server, this.story);
+
+  final ProviderContainer container;
+  final InMemoryIllustrationStore store;
+  final _Server server;
+  final StoryBook story;
+
+  StoryPicturesController get controller =>
+      container.read(storyPicturesControllerProvider);
+
+  String key(int index) => 'cloud-t-$index';
+
+  /// A three-page cloud book whose pages in [holding] already have pictures.
+  static Future<_Fixture> open({
+    required InMemoryIllustrationStore store,
+    required List<int> holding,
+    int? flagged,
+    StoryReviewStatus status = StoryReviewStatus.draft,
+  }) async {
+    final server = _Server();
+    final draft = CloudBookDraft(
+      id: 'cloud-t',
+      createdAt: DateTime.utc(2026, 9, 1),
+      title: 'HERO sings',
+      pages: <CloudDraftPage>[
+        for (var i = 0; i < 3; i++)
+          CloudDraftPage(text: 'Page $i', scene: 's$i'),
+      ],
+    );
+    var story = draft
+        .toBook(
+          const StoryRequest(
+            hero: StoryHero(
+              profileId: 'miko',
+              name: 'Miko',
+              gender: ChildGender.girl,
+            ),
+            prompt: StoryPrompt(
+              theme: 'a lantern festival',
+              moral: 'sharing',
+              preferences: ChildStoryPreferences(),
+            ),
+            presentation: StoryPresentation(
+              language: AppLanguage.english,
+              length: StoryLength.short,
+              style: IllustrationStyle.pictureBook,
+            ),
+          ),
+          'Miko',
+        )
+        .withId('story-1')
+        .withReviewStatus(status);
+    if (flagged != null) {
+      story = story.withEditedText(
+        title: story.content.title,
+        pageTexts: <String>[
+          for (final (i, p) in story.content.pages.indexed)
+            i == flagged ? '${p.text} more' : p.text,
+        ],
+        now: DateTime.utc(2026, 9, 2),
+      );
+    }
+    for (final index in holding) {
+      await store.write('cloud-t-$index', Uint8List.fromList(<int>[1, 2, 3]));
+    }
+    final credentials = InMemoryBridgeCredentialStorage();
+    final repository = await LocalRepository.open(
+      bridgeCredentialStorage: credentials,
+    );
+    await repository.saveProfiles([child()]);
+    await repository.saveStories([story]);
+    late ProviderContainer container;
+    container = ProviderContainer(
+      overrides: [
+        bridgeCredentialStorageProvider.overrideWithValue(credentials),
+        illustrationStoreProvider.overrideWithValue(store),
+        storyGeneratorProvider.overrideWith(
+          (ref) => CloudStoryGenerator(
+            client: MockClient(server.handle),
+            store: store,
+            profileFor: (_) => child(),
+            origin: Uri.parse('https://fiction.test'),
+            onPicture: (_, _) {},
+            retryDelay: Duration.zero,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(appControllerProvider.future);
+    return _Fixture(container, store, server, story);
+  }
+}

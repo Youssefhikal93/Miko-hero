@@ -2149,4 +2149,69 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get iconCredits =>
       'Navigeringsikoner: Solar av 480 Design, CC BY 4.0. 3D-bilder: Fluent Emoji av Microsoft, MIT.';
+
+  @override
+  String get picturesTitle => 'Bilder';
+
+  @override
+  String picturesDrawMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rita de $count saknade bilderna',
+      one: 'Rita den saknade bilden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String picturesDrawn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilder ritades.',
+      one: 'En bild ritades.',
+      zero: 'Inga bilder ritades.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get picturesAnother => 'Rita en ny version';
+
+  @override
+  String get picturesDrawing => 'Ritar bilden. Det kan ta en minut.';
+
+  @override
+  String get picturesAbsent => 'Ingen bild än';
+
+  @override
+  String get picturesCurrent => 'Nu';
+
+  @override
+  String get picturesNew => 'Ny';
+
+  @override
+  String get picturesKeepNew => 'Behåll den nya';
+
+  @override
+  String get picturesKeepCurrent => 'Behåll den jag har';
+
+  @override
+  String get picturesSaved => 'Bilden sparades.';
+
+  @override
+  String get picturesQuota =>
+      'Den kostnadsfria ritgränsen är slut just nu. Inget ändrades. Försök igen senare.';
+
+  @override
+  String get picturesNoRoom =>
+      'Enheten har inte plats för bilden. Den nuvarande bilden behölls.';
+
+  @override
+  String get picturesFailed =>
+      'Bilden kunde inte ritas. Den nuvarande bilden behölls.';
+
+  @override
+  String get picturesStopped => 'Stoppad. Inget ändrades.';
 }

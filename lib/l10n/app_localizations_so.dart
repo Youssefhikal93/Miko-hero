@@ -2148,4 +2148,70 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get iconCredits =>
       'Astaamaha hagidda: Solar oo ay samaysay 480 Design, CC BY 4.0. Sawirrada 3D: Fluent Emoji oo ay samaysay Microsoft, MIT.';
+
+  @override
+  String get picturesTitle => 'Sawirrada';
+
+  @override
+  String picturesDrawMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sawir $count sawir oo maqan',
+      one: 'Sawir sawirka maqan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String picturesDrawn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sawir ayaa la sawiray.',
+      one: 'Hal sawir ayaa la sawiray.',
+      zero: 'Sawir lama sawirin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get picturesAnother => 'Sawir nooc kale';
+
+  @override
+  String get picturesDrawing =>
+      'Sawirka waa la sawirayaa. Waxay qaadan kartaa daqiiqad.';
+
+  @override
+  String get picturesAbsent => 'Weli sawir ma jiro';
+
+  @override
+  String get picturesCurrent => 'Hadda';
+
+  @override
+  String get picturesNew => 'Cusub';
+
+  @override
+  String get picturesKeepNew => 'Hay kan cusub';
+
+  @override
+  String get picturesKeepCurrent => 'Hay kan aan hadda haysto';
+
+  @override
+  String get picturesSaved => 'Sawirka waa la keydiyay.';
+
+  @override
+  String get picturesQuota =>
+      'Xadka sawirka bilaashka ah waa dhammaaday hadda. Waxba lama beddelin. Mar dambe isku day.';
+
+  @override
+  String get picturesNoRoom =>
+      'Qalabkan meel uu sawirka ku yaal ma laha. Sawirka hadda jira waa la hayay.';
+
+  @override
+  String get picturesFailed =>
+      'Sawirka lama sawiri karin. Sawirka hadda jira waa la hayay.';
+
+  @override
+  String get picturesStopped => 'Waa la joojiyay. Waxba lama beddelin.';
 }

@@ -704,5 +704,22 @@
   "@storyStep": {"placeholders": {"step": {"type": "int"}, "count": {"type": "int"}}},
   "celebrationTitle": "Hooray!",
   "importStoryFileBody": "Add a story another family shared with you.",
-  "iconCredits": "Navigation icons: Solar by 480 Design, CC BY 4.0. 3D pictures: Fluent Emoji by Microsoft, MIT."
+  "iconCredits": "Navigation icons: Solar by 480 Design, CC BY 4.0. 3D pictures: Fluent Emoji by Microsoft, MIT.",
+  "picturesTitle": "Pictures",
+  "picturesDrawMissing": "{count, plural, =1{Draw the missing picture} other{Draw the {count} missing pictures}}",
+  "picturesDrawn": "{count, plural, =0{No pictures were drawn.} =1{One picture drawn.} other{{count} pictures drawn.}}",
+  "picturesAnother": "Draw another version",
+  "picturesDrawing": "Drawing the picture. This can take a minute.",
+  "picturesAbsent": "No picture yet",
+  "picturesCurrent": "Now",
+  "picturesNew": "New",
+  "picturesKeepNew": "Keep the new one",
+  "picturesKeepCurrent": "Keep the one I have",
+  "picturesSaved": "The picture was saved.",
+  "picturesQuota": "The free drawing limit is used up for now. Nothing was changed. Try again later.",
+  "picturesNoRoom": "This device has no room for the picture. The current picture was kept.",
+  "picturesFailed": "The picture could not be drawn. The current picture was kept.",
+  "picturesStopped": "Stopped. Nothing was changed.",
+  "@picturesDrawMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@picturesDrawn": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -175,10 +175,39 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     await _drawPage(request, await _reference(request, run), key, scene, run);
   }
 
+  /// Draws one picture from [scene] and hands the bytes back, keeping nothing.
+  ///
+  /// Used to offer a parent another version of a page: the current picture is
+  /// untouched and the candidate lives only in memory, so closing the screen
+  /// leaves nothing behind in storage. Shares [drawPage]'s retry, allowance
+  /// and cancellation limits.
+  Future<Uint8List> drawCandidate(
+    StoryRequest request, {
+    required String scene,
+  }) async {
+    final run = _run;
+    final reference = await _reference(request, run);
+    return _drawBytes(request, reference, scene, run);
+  }
+
   Future<void> _drawPage(
     StoryRequest request,
     String reference,
     String key,
+    String scene,
+    int run,
+  ) async {
+    final bytes = await _drawBytes(request, reference, scene, run);
+    await _save(key, bytes);
+    if (run != _run) {
+      await store.removeForStory([key]);
+      throw CloudFailure.cancelled;
+    }
+  }
+
+  Future<Uint8List> _drawBytes(
+    StoryRequest request,
+    String reference,
     String scene,
     int run,
   ) async {
@@ -195,12 +224,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
         final picture = await _post('picture', input, run);
         final bytes = base64Decode(picture['image'] as String);
         if (run != _run) throw CloudFailure.cancelled;
-        await _save(key, bytes);
-        if (run != _run) {
-          await store.removeForStory([key]);
-          throw CloudFailure.cancelled;
-        }
-        return;
+        return bytes;
       } on CloudFailure catch (failure) {
         if (failure != CloudFailure.unavailable ||
             attempt >= cloudPictureAttempts) {
