@@ -4,6 +4,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
+import 'package:miko_hero/core/illustrations/hero_illustration_key.dart';
 import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -113,9 +114,7 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
     int run,
   ) async {
     final digest = Sha256();
-    final id = await digest.hash(utf8.encode(profile.id));
-    final key =
-        'hero-${id.bytes.take(24).map((b) => b.toRadixString(16).padLeft(2, '0')).join()}';
+    final key = await heroIllustrationKey(profile.id);
     final source = await digest.hash(base64Decode(profile.photoBase64));
     final version = 'v1-${input['gender']}-${base64Url.encode(source.bytes)}';
     final cached = await store.read(key);

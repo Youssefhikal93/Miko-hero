@@ -1362,6 +1362,54 @@ abstract class AppLocalizations {
   /// **'This backup was created by a newer version of the app.'**
   String get backupNewerVersion;
 
+  /// No description provided for @backupChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should the backup hold?'**
+  String get backupChoiceTitle;
+
+  /// No description provided for @backupWithPicturesOption.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures ({count, plural, =1{1 picture} other{{count} pictures}}): about {size}'**
+  String backupWithPicturesOption(int count, String size);
+
+  /// No description provided for @backupWithoutPicturesOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Without pictures: about {size}'**
+  String backupWithoutPicturesOption(String size);
+
+  /// No description provided for @backupPicturesTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures it would be about {size}, which is too big for one file. Save it without pictures, or share your books one at a time.'**
+  String backupPicturesTooBig(String size);
+
+  /// No description provided for @backupWithPicturesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures'**
+  String get backupWithPicturesButton;
+
+  /// No description provided for @backupWithoutPicturesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Without pictures'**
+  String get backupWithoutPicturesButton;
+
+  /// No description provided for @confirmRestorePictures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The backup also holds 1 picture.} other{The backup also holds {count} pictures.}}'**
+  String confirmRestorePictures(int count);
+
+  /// No description provided for @fileStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no room for the pictures. Nothing was changed.'**
+  String get fileStorageFull;
+
   /// No description provided for @storyPreferencesTitle.
   ///
   /// In en, this message translates to:
@@ -2283,7 +2331,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyFileNotice.
   ///
   /// In en, this message translates to:
-  /// **'The story file is encrypted with this password. The child\'s photo is never included.'**
+  /// **'The story file is encrypted with this password. The book\'s pictures are included; the child\'s photo and hero portrait never are.'**
   String get storyFileNotice;
 
   /// No description provided for @createStoryPasswordTitle.

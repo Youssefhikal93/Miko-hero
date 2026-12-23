@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/illustrations/picture_slot.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
@@ -18,7 +19,17 @@ class DuplicateStoryException implements Exception {
 /// or any other profile field.
 class SharedStory {
   /// Creates a share payload from one locally stored story.
-  const SharedStory({required this.story, required this.heroName});
+  const SharedStory({
+    required this.story,
+    required this.heroName,
+    this.pictures = const <PictureSlot>[],
+  });
+
+  /// The book's own page pictures, carried beside the text in the file.
+  ///
+  /// Never holds the child's photo or illustrated hero, and is not part of
+  /// [toJson]: pictures travel as raw bytes in the file container.
+  final List<PictureSlot> pictures;
 
   /// Complete story exactly as it is stored, including its review status.
   final StoryBook story;

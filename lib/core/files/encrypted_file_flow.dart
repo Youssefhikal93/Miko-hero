@@ -23,6 +23,9 @@ enum EncryptedFileFailure {
 
   /// Written by a newer version of the app than this one can represent.
   newerVersion,
+
+  /// This device could not store the pictures; nothing was changed.
+  storageFull,
 }
 
 /// Reports one encrypted-file step that could not finish.

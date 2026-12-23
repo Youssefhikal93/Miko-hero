@@ -696,6 +696,51 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den här säkerhetskopian skapades av en nyare version av appen.';
 
   @override
+  String get backupChoiceTitle => 'Vad ska säkerhetskopian innehålla?';
+
+  @override
+  String backupWithPicturesOption(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilder',
+      one: '1 bild',
+    );
+    return 'Med bilder ($_temp0): ungefär $size';
+  }
+
+  @override
+  String backupWithoutPicturesOption(String size) {
+    return 'Utan bilder: ungefär $size';
+  }
+
+  @override
+  String backupPicturesTooBig(String size) {
+    return 'Med bilder blir den ungefär $size, vilket är för stort för en fil. Spara utan bilder, eller dela böckerna en i taget.';
+  }
+
+  @override
+  String get backupWithPicturesButton => 'Med bilder';
+
+  @override
+  String get backupWithoutPicturesButton => 'Utan bilder';
+
+  @override
+  String confirmRestorePictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Säkerhetskopian innehåller också $count bilder.',
+      one: 'Säkerhetskopian innehåller också 1 bild.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fileStorageFull =>
+      'Den här enheten har inte plats för bilderna. Ingenting ändrades.';
+
+  @override
   String get storyPreferencesTitle => 'Berättelseval och trygghet';
 
   @override
@@ -1242,7 +1287,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get storyFileNotice =>
-      'Berättelsefilen krypteras med det här lösenordet. Barnets foto följer aldrig med.';
+      'Berättelsefilen krypteras med det här lösenordet. Bokens bilder följer med, men barnets foto och hjältebild gör det aldrig.';
 
   @override
   String get createStoryPasswordTitle =>

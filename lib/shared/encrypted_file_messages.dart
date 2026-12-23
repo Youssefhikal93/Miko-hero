@@ -17,6 +17,7 @@ String backupFileMessage(AppLocalizations text, Object error) {
     EncryptedFileFailure.tooLarge => text.backupTooLarge,
     EncryptedFileFailure.unreadable => text.backupFileReadFailed,
     EncryptedFileFailure.newerVersion => text.backupNewerVersion,
+    EncryptedFileFailure.storageFull => text.fileStorageFull,
   };
 }
 
@@ -33,5 +34,6 @@ String storyFileMessage(AppLocalizations text, Object error) {
     EncryptedFileFailure.tooLarge => text.storyFileTooLarge,
     EncryptedFileFailure.unreadable => text.storyFileReadFailed,
     EncryptedFileFailure.newerVersion => text.storyFileNewerVersion,
+    EncryptedFileFailure.storageFull => text.fileStorageFull,
   };
 }

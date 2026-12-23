@@ -683,6 +683,51 @@ class AppLocalizationsAr extends AppLocalizations {
       'أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من التطبيق.';
 
   @override
+  String get backupChoiceTitle => 'ماذا تريد أن تحفظ في النسخة الاحتياطية؟';
+
+  @override
+  String backupWithPicturesOption(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صور',
+      one: 'صورة واحدة',
+    );
+    return 'مع الصور ($_temp0): حوالي $size';
+  }
+
+  @override
+  String backupWithoutPicturesOption(String size) {
+    return 'بدون صور: حوالي $size';
+  }
+
+  @override
+  String backupPicturesTooBig(String size) {
+    return 'مع الصور سيبلغ الحجم حوالي $size، وهذا أكبر من أن يُحفظ في ملف واحد. احفظها بدون صور، أو شارك الكتب واحداً واحداً.';
+  }
+
+  @override
+  String get backupWithPicturesButton => 'مع الصور';
+
+  @override
+  String get backupWithoutPicturesButton => 'بدون صور';
+
+  @override
+  String confirmRestorePictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تحتوي النسخة أيضاً على $count صور.',
+      one: 'تحتوي النسخة أيضاً على صورة واحدة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fileStorageFull =>
+      'لا توجد مساحة كافية على هذا الجهاز للصور. لم يتغير شيء.';
+
+  @override
   String get storyPreferencesTitle => 'تفضيلات القصة والأمان';
 
   @override
@@ -1228,7 +1273,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyFileNotice =>
-      'ملف القصة مشفر بكلمة المرور هذه، وصورة الطفل لا تُضمَّن أبداً.';
+      'ملف القصة مشفر بكلمة المرور هذه. صور الكتاب مضمَّنة، أما صورة الطفل وصورة البطل فلا تُضمَّن أبداً.';
 
   @override
   String get createStoryPasswordTitle => 'إنشاء كلمة مرور لملف القصة';
