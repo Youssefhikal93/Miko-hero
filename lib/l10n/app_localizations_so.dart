@@ -1167,6 +1167,37 @@ class AppLocalizationsSo extends AppLocalizations {
   String get pdfTheEnd => 'Dhammaad';
 
   @override
+  String get pdfColoringBook => 'Buug midabayn';
+
+  @override
+  String get pdfColoringDrawHere => 'Halkan ku sawir sawirkaaga!';
+
+  @override
+  String get coloringBookTooltip => 'Samee buug midabayn';
+
+  @override
+  String get coloringBookDialogTitle => 'Buug midabayn';
+
+  @override
+  String get coloringBookExplain =>
+      'Sawir kasta wuxuu noqonayaa xariijimo madow oo ku yaal warqad cad, diyaar u ah midabaynta.';
+
+  @override
+  String get coloringBookCaptions =>
+      'Hoos ka daabac erayada sheekada sawir kasta';
+
+  @override
+  String get coloringBookMake => 'Samee';
+
+  @override
+  String coloringBookWorking(int done, int total) {
+    return 'Waxaa la sawirayaa bogga $done ee $total…';
+  }
+
+  @override
+  String get coloringBookFailed => 'Lama samayn karin buug midabayn';
+
+  @override
   String get narrationSettings => 'Dejinta akhrinta codka';
 
   @override

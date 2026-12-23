@@ -55,6 +55,7 @@ class ReaderActions {
     required this.narrationSettings,
     required this.textSize,
     required this.export,
+    this.coloring,
   });
 
   /// Page turns, each absent at the end of the book it points past.
@@ -74,6 +75,9 @@ class ReaderActions {
 
   /// Asks the parent for a PDF of the open book.
   final VoidCallback export;
+
+  /// Asks the parent for a coloring book of the open book; absent hides it.
+  final VoidCallback? coloring;
 }
 
 /// Optional page movement commands grouped for the reader control bar.
@@ -372,6 +376,13 @@ class ReaderControls extends StatelessWidget {
           busy: status.exporting,
           onPressed: status.exporting ? null : actions.export,
         ),
+        if (actions.coloring != null)
+          _toolButton(
+            context: context,
+            tooltip: text.coloringBookTooltip,
+            icon: AppIcon3D.palette,
+            onPressed: status.exporting ? null : actions.coloring,
+          ),
       ],
     );
   }

@@ -1158,6 +1158,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pdfTheEnd => 'النهاية';
 
   @override
+  String get pdfColoringBook => 'كتاب تلوين';
+
+  @override
+  String get pdfColoringDrawHere => 'ارسم صورتك هنا!';
+
+  @override
+  String get coloringBookTooltip => 'اصنع كتاب تلوين';
+
+  @override
+  String get coloringBookDialogTitle => 'كتاب تلوين';
+
+  @override
+  String get coloringBookExplain =>
+      'تتحول كل صورة إلى خطوط سوداء على ورق أبيض، جاهزة للألوان.';
+
+  @override
+  String get coloringBookCaptions => 'اطبع كلمات القصة تحت كل صورة';
+
+  @override
+  String get coloringBookMake => 'اصنعه';
+
+  @override
+  String coloringBookWorking(int done, int total) {
+    return 'جارٍ رسم الصفحة $done من $total…';
+  }
+
+  @override
+  String get coloringBookFailed => 'تعذّر صنع كتاب التلوين';
+
+  @override
   String get narrationSettings => 'إعدادات القراءة الصوتية';
 
   @override
