@@ -531,6 +531,53 @@ class AppLocalizationsSo extends AppLocalizations {
   String get setParentPin => 'Deji PIN waalid';
 
   @override
+  String get newStoryReadFirst => 'Marka hore buug akhri';
+
+  @override
+  String get newStoryReadFirstTitle => 'Waa waqtigii buug la akhrin lahaa!';
+
+  @override
+  String get newStoryReadFirstBody =>
+      'Buugag ayaa kuu sugaya. Mid akhri, ka dibna samee sheeko cusub.';
+
+  @override
+  String get newStoryGrownUp => 'Qof weyn ayaa sheeko hubin leh haysta';
+
+  @override
+  String get newStoryGrownUpBody =>
+      'Sheeko cusub ayaa sugaysa qof weyn inuu eego. Weydii, ka dibna soo laabo.';
+
+  @override
+  String get unreadLimitTitle => 'Buugaag la akhriyo ka hor sheeko cusub';
+
+  @override
+  String get unreadLimitBody =>
+      'Ilmaha leh tiradan buug ee aan la akhriyin wuxuu akhriyaa buug ka hor inta aan sheeko cusub la samayn.';
+
+  @override
+  String unreadLimitValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buug oo aan la akhriyin',
+      one: '1 buug oo aan la akhriyin',
+      zero: 'Dansan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLimitChooseTitle =>
+      'Buugaag aan la akhriyin ka hor joogsiga';
+
+  @override
+  String get unreadLimitNoPinTitle => 'Marka hore deji PIN waalid';
+
+  @override
+  String get unreadLimitNoPinBody =>
+      'Waalid keliya ayaa tan bedeli kara. Samee PIN waalid bogganan, kadibna soo laabo.';
+
+  @override
   String get changeParentPin => 'Beddel PIN';
 
   @override

@@ -152,6 +152,9 @@ class _RecordingStore implements LibraryStore {
   }
 
   @override
+  Future<void> saveUnreadStoryLimit(int limit) async => _refuseWhenFailing();
+
+  @override
   Future<void> saveLocale(Locale locale) async => _refuseWhenFailing();
 
   @override

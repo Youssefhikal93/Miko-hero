@@ -531,6 +531,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setParentPin => 'Set parent PIN';
 
   @override
+  String get newStoryReadFirst => 'Read a book first';
+
+  @override
+  String get newStoryReadFirstTitle => 'Time to read a book!';
+
+  @override
+  String get newStoryReadFirstBody =>
+      'Some books are waiting for you. Read one, then make a new story.';
+
+  @override
+  String get newStoryGrownUp => 'A grown-up has a story to check';
+
+  @override
+  String get newStoryGrownUpBody =>
+      'A new story is waiting for a grown-up to look at. Ask them, then come back.';
+
+  @override
+  String get unreadLimitTitle => 'Books to read before a new story';
+
+  @override
+  String get unreadLimitBody =>
+      'A child with this many unread books reads one before making a new story.';
+
+  @override
+  String unreadLimitValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread books',
+      one: '1 unread book',
+      zero: 'Off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLimitChooseTitle => 'Unread books before a pause';
+
+  @override
+  String get unreadLimitNoPinTitle => 'Set a parent PIN first';
+
+  @override
+  String get unreadLimitNoPinBody =>
+      'Only a parent should change this. Create a parent PIN on this page, then come back.';
+
+  @override
   String get changeParentPin => 'Change PIN';
 
   @override

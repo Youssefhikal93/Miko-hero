@@ -530,6 +530,52 @@ class AppLocalizationsSv extends AppLocalizations {
   String get setParentPin => 'Ställ in PIN';
 
   @override
+  String get newStoryReadFirst => 'Läs en bok först';
+
+  @override
+  String get newStoryReadFirstTitle => 'Dags att läsa en bok!';
+
+  @override
+  String get newStoryReadFirstBody =>
+      'Några böcker väntar på dig. Läs en och gör sedan en ny berättelse.';
+
+  @override
+  String get newStoryGrownUp => 'En vuxen har en berättelse att titta på';
+
+  @override
+  String get newStoryGrownUpBody =>
+      'En ny berättelse väntar på att en vuxen ska titta på den. Fråga, och kom sedan tillbaka.';
+
+  @override
+  String get unreadLimitTitle => 'Böcker att läsa före en ny berättelse';
+
+  @override
+  String get unreadLimitBody =>
+      'Ett barn med så här många olästa böcker läser en bok innan en ny berättelse görs.';
+
+  @override
+  String unreadLimitValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count olästa böcker',
+      one: '1 oläst bok',
+      zero: 'Av',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLimitChooseTitle => 'Olästa böcker före paus';
+
+  @override
+  String get unreadLimitNoPinTitle => 'Ställ in en föräldra-PIN först';
+
+  @override
+  String get unreadLimitNoPinBody =>
+      'Bara en förälder ska ändra detta. Skapa en föräldra-PIN på den här sidan och kom sedan tillbaka.';
+
+  @override
   String get changeParentPin => 'Byt PIN';
 
   @override

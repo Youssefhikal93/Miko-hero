@@ -305,6 +305,9 @@ class _RefusingStore implements LibraryStore {
   Future<void> saveActiveProfileId(String profileId) async {}
 
   @override
+  Future<void> saveUnreadStoryLimit(int limit) async {}
+
+  @override
   Future<void> replaceState(AppState restoredState) async {}
 
   @override

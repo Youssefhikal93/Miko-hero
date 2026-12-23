@@ -523,6 +523,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get setParentPin => 'تعيين رمز PIN';
 
   @override
+  String get newStoryReadFirst => 'اقرأ كتابًا أولًا';
+
+  @override
+  String get newStoryReadFirstTitle => 'حان وقت قراءة كتاب!';
+
+  @override
+  String get newStoryReadFirstBody =>
+      'هناك كتب تنتظرك. اقرأ واحدًا ثم اصنع قصة جديدة.';
+
+  @override
+  String get newStoryGrownUp => 'عند أحد الكبار قصة لمراجعتها';
+
+  @override
+  String get newStoryGrownUpBody =>
+      'قصة جديدة تنتظر أحد الكبار ليراجعها. اطلب منه ذلك ثم عد.';
+
+  @override
+  String get unreadLimitTitle => 'كتب للقراءة قبل قصة جديدة';
+
+  @override
+  String get unreadLimitBody =>
+      'الطفل الذي لديه هذا العدد من الكتب غير المقروءة يقرأ كتابًا قبل صنع قصة جديدة.';
+
+  @override
+  String unreadLimitValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كتاب غير مقروء',
+      many: '$count كتابًا غير مقروء',
+      few: '$count كتب غير مقروءة',
+      two: 'كتابان غير مقروءين',
+      one: 'كتاب واحد غير مقروء',
+      zero: 'متوقف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLimitChooseTitle => 'كتب غير مقروءة قبل التوقف';
+
+  @override
+  String get unreadLimitNoPinTitle => 'عيّن رمز PIN للوالدين أولًا';
+
+  @override
+  String get unreadLimitNoPinBody =>
+      'يجب أن يغيّر هذا أحد الوالدين فقط. أنشئ رمز PIN للوالدين في هذه الصفحة ثم عد.';
+
+  @override
   String get changeParentPin => 'تغيير الرمز';
 
   @override

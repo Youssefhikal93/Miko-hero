@@ -6,6 +6,7 @@ import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/features/settings/parent_security_settings_card.dart';
 import 'package:miko_hero/features/settings/settings_group_page.dart';
+import 'package:miko_hero/features/settings/unread_limit_settings_card.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
@@ -46,6 +47,8 @@ class _SafetySettings extends StatelessWidget {
       subtitle: text.settingsSafetyBody,
       children: <Widget>[
         const ParentSecuritySettingsCard(),
+        const SizedBox(height: 16),
+        const UnreadLimitSettingsCard(),
         const SizedBox(height: 16),
         Card(
           child: ListTile(

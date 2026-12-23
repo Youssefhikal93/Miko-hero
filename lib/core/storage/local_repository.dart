@@ -8,6 +8,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
+import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/security/parent_security.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
@@ -40,6 +41,7 @@ class LocalRepository implements LibraryStore {
   static const _parentSecurityKey = 'parent_security';
   static const _generationJobsKey = 'generation_jobs';
   static const _schemaVersionKey = 'schema_version';
+  static const _unreadLimitKey = 'unread_story_limit';
   static const _aiConnectionKey = 'ai_connection';
   static const _bridgeDeviceKey = 'bridge_device';
   static const _librarySyncKey = 'library_sync';
@@ -53,6 +55,7 @@ class LocalRepository implements LibraryStore {
     _legacyProfileKey,
     _generationJobsKey,
     _schemaVersionKey,
+    _unreadLimitKey,
   ];
 
   final SharedPreferences _preferences;
@@ -86,6 +89,9 @@ class LocalRepository implements LibraryStore {
           fallbackGender: fallbackGender,
         ),
         activeProfileId: activeProfileId,
+        unreadStoryLimit: readUnreadStoryLimit(
+          _preferences.get(_unreadLimitKey),
+        ),
       );
       if (fallbackProfileId != null) {
         await _finishLegacyProfileMigration(
@@ -104,6 +110,12 @@ class LocalRepository implements LibraryStore {
   @override
   Future<void> saveLocale(Locale locale) async {
     await _preferences.setString(_localeKey, locale.languageCode);
+  }
+
+  /// Persists the parent's unread-books limit as one small value.
+  @override
+  Future<void> saveUnreadStoryLimit(int limit) async {
+    await _preferences.setInt(_unreadLimitKey, limit);
   }
 
   /// Schema version of the values on this device; absent storage is version 1.
@@ -186,6 +198,7 @@ class LocalRepository implements LibraryStore {
       } else {
         await saveActiveProfileId(activeProfileId);
       }
+      await saveUnreadStoryLimit(restoredState.unreadStoryLimit);
       await _preferences.remove(_legacyProfileKey);
       await _preferences.remove(_generationJobsKey);
       await _markSchemaVersion();

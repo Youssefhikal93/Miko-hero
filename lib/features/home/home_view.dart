@@ -1,5 +1,6 @@
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/library/story_library_page.dart';
 
@@ -62,6 +63,7 @@ class HomeView {
     required this.shelfRoute,
     required this.timeOfDay,
     required this.greetingLine,
+    required this.newStory,
   });
 
   /// Resolves everything Home shows for [state] at [now].
@@ -92,6 +94,7 @@ class HomeView {
         keepReading: keepReading,
         draftCount: draftCount,
       ),
+      newStory: newStoryAllowance(state, activeProfile?.id),
     );
   }
 
@@ -127,21 +130,12 @@ class HomeView {
   /// Which of the three lines goes under the greeting.
   final HomeGreetingLine greetingLine;
 
+  /// Whether the active child may start a new story, and where to go if not.
+  final NewStoryAllowance newStory;
+
   /// The last paused or newest book this device has not finished.
   static StoryBook? _keepReading(List<StoryBook> shelf, ChildProfile? profile) {
-    if (profile == null) return null;
-    final byId = {for (final story in shelf) story.id: story};
-    for (final id in profile.bookmarks.keys.toList().reversed) {
-      final story = byId[id];
-      if (story != null &&
-          profile.resumeIndex(id, story.content.pages.length) > 0) {
-        return story;
-      }
-    }
-    for (final story in shelf) {
-      if (!profile.finishedStoryIds.contains(story.id)) return story;
-    }
-    return null;
+    return nextBookToRead(shelf, profile);
   }
 
   /// Picks the one line that is true, in the order a family would act on it.
