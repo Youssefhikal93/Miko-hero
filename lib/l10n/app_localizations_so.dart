@@ -978,6 +978,36 @@ class AppLocalizationsSo extends AppLocalizations {
       'PDF-ka la kaydiyay sir kuma jiro oo app-ka wuu ka baxayaa.';
 
   @override
+  String get pdfPreviewTitle => 'Hubi buugga';
+
+  @override
+  String pdfPreviewMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bog ayaan sawir lahayn',
+      one: '1 bog ayaan sawir lahayn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingPages(String pages) {
+    return 'Boggaga: $pages';
+  }
+
+  @override
+  String get pdfPreviewTextOnlyNote =>
+      'Waxaad buugga ku keydin kartaa erayo kaliya boggaga kuwaas.';
+
+  @override
+  String get pdfPreviewSaveTextOnly => 'Ku keydi erayo kaliya';
+
+  @override
+  String get pdfPreviewUnavailable =>
+      'Muuqaalka lama tusi karin, laakiin PDF-ka waa diyaar in la keydiyo.';
+
+  @override
   String pdfForHero(String name) {
     return 'loogu talagalay $name';
   }

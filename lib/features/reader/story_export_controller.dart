@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/export/story_pdf_service.dart';
 import 'package:miko_hero/core/files/encrypted_file_picker.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
@@ -26,7 +27,7 @@ class StoryExportController {
 
   final Ref _ref;
 
-  /// Renders and saves one approved story, returning false after cancellation.
+  /// Renders one approved story into a document ready to preview and save.
   ///
   /// [includePhoto] carries the parent's export-time choice: only then is the
   /// hero's saved reference photo resolved and placed on the PDF cover. A
@@ -34,34 +35,54 @@ class StoryExportController {
   ///
   /// Page illustrations are story content rather than private likeness, so
   /// every picture this device already downloaded prints unconditionally on the
-  /// page it was drawn for.
-  Future<bool> export(
-    StoryBook story,
-    String dialogTitle, {
+  /// page it was drawn for. The result's gaps name the pages that expected a
+  /// picture and have none.
+  Future<PreparedPdf> prepare(
+    StoryBook story, {
     bool includePhoto = false,
   }) async {
     if (story.reviewStatus != StoryReviewStatus.approved) {
       throw StateError('Only approved stories can be exported.');
     }
-    final bytes = await _ref
+    final built = await _ref
         .read(storyPdfServiceProvider)
-        .build(
+        .buildWithGaps(
           story,
           coverPhotoBase64: includePhoto ? _coverPhoto(story) : null,
           illustrationBytesById: await _illustrations(story),
           kingdomSymbol: _kingdomSymbol(story),
         );
-    // The only file this app offers that carries no codec: the PDF is the
-    // family's to read anywhere, so it travels in the clear and needs nothing
-    // from the encrypted-file flow but its naming rule and the save dialog.
+    return PreparedPdf(
+      bytes: built.bytes,
+      fileName: '${safeFileStem(story.content.title, fallback: story.id)}.pdf',
+      title: story.content.title,
+      gaps: built.gaps,
+    );
+  }
+
+  /// Writes [pdf]'s exact bytes through the save dialog; false on cancel.
+  ///
+  /// The only file this app offers that carries no codec: the PDF is the
+  /// family's to read anywhere, so it travels in the clear and needs nothing
+  /// from the encrypted-file flow but its naming rule and the save dialog.
+  Future<bool> save(PreparedPdf pdf, String dialogTitle) {
     return _ref
         .read(encryptedFilePickerProvider)
         .save(
-          fileName:
-              '${safeFileStem(story.content.title, fallback: story.id)}.pdf',
-          bytes: bytes,
+          fileName: pdf.fileName,
+          bytes: pdf.bytes,
           dialogTitle: dialogTitle,
         );
+  }
+
+  /// Renders and saves one approved story without a preview.
+  Future<bool> export(
+    StoryBook story,
+    String dialogTitle, {
+    bool includePhoto = false,
+  }) async {
+    final pdf = await prepare(story, includePhoto: includePhoto);
+    return save(pdf, dialogTitle);
   }
 
   /// Reads the hero's favourite kingdom badge for the dedication page.

@@ -52,6 +52,9 @@ dependencies:
   # writes page images into. First-party Flutter plugin.
   path_provider: ^2.1.5
   pdf: 3.13.0
+  # Shows the finished PDF before it is saved. Bundles its own PDFium (wasm on
+  # the web, served from this app's assets), so nothing loads from a CDN.
+  pdfrx: ^2.4.8
   shared_preferences: ^2.5.3
   # IndexedDB bindings for the web illustration cache; page images are far too
   # large for localStorage, which is the only other browser store available.

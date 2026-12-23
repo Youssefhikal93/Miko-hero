@@ -972,6 +972,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'A saved PDF is not encrypted and leaves the app.';
 
   @override
+  String get pdfPreviewTitle => 'Check the book';
+
+  @override
+  String pdfPreviewMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages have no picture',
+      one: '1 page has no picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingPages(String pages) {
+    return 'Pages: $pages';
+  }
+
+  @override
+  String get pdfPreviewTextOnlyNote =>
+      'You can save the book with words only on those pages.';
+
+  @override
+  String get pdfPreviewSaveTextOnly => 'Save with words only';
+
+  @override
+  String get pdfPreviewUnavailable =>
+      'The preview could not be shown, but the PDF is ready to save.';
+
+  @override
   String pdfForHero(String name) {
     return 'for $name';
   }

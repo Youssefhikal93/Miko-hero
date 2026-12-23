@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
 import 'package:miko_hero/core/export/story_pdf_symbols.dart';
 import 'package:miko_hero/core/models/app_language.dart';
@@ -81,6 +82,29 @@ class StoryPdfService {
     Map<String, Uint8List> illustrationBytesById = const <String, Uint8List>{},
     KingdomSymbol? kingdomSymbol,
   }) async {
+    final result = await buildWithGaps(
+      story,
+      coverPhotoBase64: coverPhotoBase64,
+      illustrationBytesById: illustrationBytesById,
+      kingdomSymbol: kingdomSymbol,
+    );
+    return result.bytes;
+  }
+
+  /// Renders the book like [build] and also reports every page that expected
+  /// a picture but printed without one.
+  ///
+  /// A page expects a picture when its provenance names an illustration. The
+  /// gap is [PdfPictureGapReason.missing] when this device holds no bytes for
+  /// it and [PdfPictureGapReason.unreadable] when the bytes will not decode.
+  /// Stories with no illustration identities at all are text-only by design and
+  /// report no gaps. The gaps describe the very document in `bytes`.
+  Future<({Uint8List bytes, List<PdfPictureGap> gaps})> buildWithGaps(
+    StoryBook story, {
+    String? coverPhotoBase64,
+    Map<String, Uint8List> illustrationBytesById = const <String, Uint8List>{},
+    KingdomSymbol? kingdomSymbol,
+  }) async {
     final language = story.content.request.presentation.language;
     final fonts = await _loadFonts(language);
     final text = await AppLocalizations.delegate.load(language.locale);
@@ -106,7 +130,36 @@ class StoryPdfService {
       _addStoryPage(document, book, page, illustrations[page.number]);
     }
     _addBackCover(document, book);
-    return document.save();
+    return (
+      bytes: await document.save(),
+      gaps: _gaps(story, illustrations, illustrationBytesById),
+    );
+  }
+
+  /// Lists the pages that named a picture which did not reach the printout.
+  List<PdfPictureGap> _gaps(
+    StoryBook story,
+    Map<int, pw.MemoryImage> illustrations,
+    Map<String, Uint8List> illustrationBytesById,
+  ) {
+    final gaps = <PdfPictureGap>[];
+    for (final page in story.content.pages) {
+      if (illustrations.containsKey(page.number)) continue;
+      final provenance = BridgeStoryProvenance.fromSceneDescription(
+        page.sceneDescription,
+      );
+      if (provenance == null) continue;
+      final bytes = illustrationBytesById[provenance.illustrationId];
+      gaps.add(
+        PdfPictureGap(
+          pageNumber: page.number,
+          reason: bytes == null || bytes.isEmpty
+              ? PdfPictureGapReason.missing
+              : PdfPictureGapReason.unreadable,
+        ),
+      );
+    }
+    return gaps;
   }
 
   /// Decodes the optional cover photo, treating invalid bytes as absent.
@@ -115,7 +168,7 @@ class StoryPdfService {
     if (encodedPhoto == null || encodedPhoto.isEmpty) return null;
     try {
       return pw.MemoryImage(base64Decode(encodedPhoto));
-    } on Exception {
+    } on Object {
       return null;
     }
   }
@@ -141,7 +194,7 @@ class StoryPdfService {
       final width = illustration.width ?? 0;
       final height = illustration.height ?? 0;
       return width > 0 && height > 0 ? illustration : null;
-    } on Exception {
+    } on Object {
       return null;
     }
   }

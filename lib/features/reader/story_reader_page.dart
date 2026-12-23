@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
@@ -20,6 +21,7 @@ import 'package:miko_hero/features/reader/story_export_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/parent_gated_action.dart';
+import 'package:miko_hero/shared/pdf_preview_page.dart';
 import 'package:miko_hero/shared/reading_badge_view.dart';
 
 /// Full-screen illustrated reader with free device narration.
@@ -402,17 +404,32 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     );
   }
 
-  /// Renders and saves the PDF while keeping cancellation non-exceptional.
+  /// Renders the PDF, previews it, and saves it only if the parent approves.
+  ///
+  /// The preview and the save use the same prepared bytes. Cancelling at the
+  /// preview or at the save dialog is a normal "not saved" answer.
   Future<bool> _savePdf(StoryBook story, {required bool includePhoto}) async {
     final text = AppLocalizations.of(context);
+    final controller = ref.read(storyExportControllerProvider);
     setState(() => _exporting = true);
+    final PreparedPdf pdf;
     try {
-      return await ref
-          .read(storyExportControllerProvider)
-          .export(story, text.exportPdfDialogTitle, includePhoto: includePhoto);
+      pdf = await controller.prepare(story, includePhoto: includePhoto);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
+    if (!mounted) return false;
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        fullscreenDialog: true,
+        builder: (_) => PdfPreviewPage(
+          pdf: pdf,
+          onSave: (prepared) =>
+              controller.save(prepared, text.exportPdfDialogTitle),
+        ),
+      ),
+    );
+    return saved ?? false;
   }
 
   /// Explains a missing platform voice without blocking text-based reading.

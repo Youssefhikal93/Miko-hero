@@ -1830,6 +1830,42 @@ abstract class AppLocalizations {
   /// **'A saved PDF is not encrypted and leaves the app.'**
   String get exportPdfPhotoNotice;
 
+  /// No description provided for @pdfPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the book'**
+  String get pdfPreviewTitle;
+
+  /// No description provided for @pdfPreviewMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page has no picture} other{{count} pages have no picture}}'**
+  String pdfPreviewMissing(int count);
+
+  /// No description provided for @pdfPreviewMissingPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages: {pages}'**
+  String pdfPreviewMissingPages(String pages);
+
+  /// No description provided for @pdfPreviewTextOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save the book with words only on those pages.'**
+  String get pdfPreviewTextOnlyNote;
+
+  /// No description provided for @pdfPreviewSaveTextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Save with words only'**
+  String get pdfPreviewSaveTextOnly;
+
+  /// No description provided for @pdfPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview could not be shown, but the PDF is ready to save.'**
+  String get pdfPreviewUnavailable;
+
   /// No description provided for @pdfForHero.
   ///
   /// In en, this message translates to:

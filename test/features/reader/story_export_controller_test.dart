@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
@@ -53,6 +55,55 @@ void main() {
     expect(refused.savedBytes!.length, textOnly.savedBytes!.length);
   });
 
+  test('the prepared document is exactly what is saved', () async {
+    final store = InMemoryIllustrationStore();
+    await store.write('illustration-1', base64Decode(_pngPixel));
+    final file = FakeEncryptedFilePicker();
+    final container = _container(store, file);
+    addTearDown(container.dispose);
+    final controller = container.read(storyExportControllerProvider);
+
+    final pdf = await controller.prepare(_story());
+    await controller.save(pdf, 'Save story');
+
+    expect(file.savedBytes, same(pdf.bytes));
+    expect(file.savedFileName, pdf.fileName);
+  });
+
+  test('pages without a readable picture are reported as gaps', () async {
+    final store = InMemoryIllustrationStore();
+    await store.write('illustration-1', base64Decode(_pngPixel));
+    final container = _container(store, FakeEncryptedFilePicker());
+    addTearDown(container.dispose);
+    final controller = container.read(storyExportControllerProvider);
+
+    final partial = await controller.prepare(_story());
+    expect(partial.gaps.map((gap) => gap.pageNumber), <int>[2]);
+    expect(partial.gaps.single.reason, PdfPictureGapReason.missing);
+
+    await store.write('illustration-2', Uint8List.fromList(<int>[1, 2, 3]));
+    final corrupt = await controller.prepare(_story());
+    expect(corrupt.gaps.single.reason, PdfPictureGapReason.unreadable);
+
+    await store.write('illustration-2', base64Decode(_pngPixel));
+    final complete = await controller.prepare(_story());
+    expect(complete.gaps, isEmpty);
+  });
+
+  test('a story with no picture identities reports no gaps', () async {
+    final container = _container(
+      InMemoryIllustrationStore(),
+      FakeEncryptedFilePicker(),
+    );
+    addTearDown(container.dispose);
+
+    final pdf = await container
+        .read(storyExportControllerProvider)
+        .prepare(_story(withIdentities: false));
+
+    expect(pdf.gaps, isEmpty);
+  });
+
   test('a story still awaiting review is never exported', () async {
     final file = FakeEncryptedFilePicker();
     final container = _container(InMemoryIllustrationStore(), file);
@@ -97,6 +148,7 @@ ProviderContainer _container(
 /// Creates one bridge-generated book whose pages name their drawn pictures.
 StoryBook _story({
   StoryReviewStatus reviewStatus = StoryReviewStatus.approved,
+  bool withIdentities = true,
 }) {
   return StoryBook(
     id: 'story-drawn',
@@ -109,12 +161,16 @@ StoryBook _story({
         StoryPage(
           number: 1,
           text: 'Miko found a kind dragon.',
-          sceneDescription: _scene('illustration-1'),
+          sceneDescription: withIdentities
+              ? _scene('illustration-1')
+              : 'A dragon',
         ),
         StoryPage(
           number: 2,
           text: 'He helped his friends bravely.',
-          sceneDescription: _scene('illustration-2'),
+          sceneDescription: withIdentities
+              ? _scene('illustration-2')
+              : 'Friends',
         ),
       ],
     ),
