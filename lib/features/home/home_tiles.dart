@@ -6,7 +6,6 @@ import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/home/home_glass.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
-import 'package:miko_hero/shared/duo_icon.dart';
 import 'package:miko_hero/shared/story_card.dart';
 
 /// The book Home offers to open again: its cover, its name, and a play button.
@@ -16,13 +15,24 @@ import 'package:miko_hero/shared/story_card.dart';
 /// sit under the cover rather than on it, so the picture is all picture.
 class HomeKeepReadingTile extends StatelessWidget {
   /// Creates the tile for one unfinished story of the active child.
-  const HomeKeepReadingTile({required this.story, super.key});
+  const HomeKeepReadingTile({
+    required this.story,
+    this.wide = false,
+    super.key,
+  });
 
   /// Story opened when the tile is tapped.
   final StoryBook story;
 
+  /// Whether the tile spans a wide page, with the cover beside the words
+  /// instead of above them, so a full-width cover is not stretched thin.
+  final bool wide;
+
   /// Cover height, short enough that the title shows without scrolling.
   static const double coverHeight = 176;
+
+  /// Least height of the whole tile on a wide page, where it takes the full width.
+  static const double wideHeight = 220;
 
   @override
   /// Keeps the whole book one tap target that opens the reader.
@@ -41,128 +51,76 @@ class HomeKeepReadingTile extends StatelessWidget {
           ),
       ],
     );
-    return HomeGlass(
-      key: const ValueKey<String>('home-keep-reading'),
-      onTap: () => context.go('/story/${story.id}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final details = Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
         children: <Widget>[
-          SizedBox(height: coverHeight, child: cover),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        text.keepReading,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          // Light enough to read over whatever shows through.
-                          color: Color.lerp(
-                            colors.primary,
-                            AppTheme.light,
-                            0.55,
-                          ),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        story.content.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleLarge?.copyWith(height: 1.2),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        text.storyPageCount(story.content.pages.length),
-                        style: AppTheme.caption.copyWith(color: AppTheme.light),
-                      ),
-                    ],
+                Text(
+                  text.keepReading,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    // Light enough to read over whatever shows through.
+                    color: Color.lerp(colors.primary, AppTheme.light, 0.55),
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 12),
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: colors.primary,
-                  child: Icon(
-                    AppIcons.narrationPlay,
-                    size: 38,
-                    color: colors.onPrimary,
-                  ),
+                const SizedBox(height: 2),
+                Text(
+                  story.content.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(height: 1.2),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  text.storyPageCount(story.content.pages.length),
+                  style: AppTheme.caption.copyWith(color: AppTheme.light),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: colors.primary,
+            child: Icon(
+              AppIcons.narrationPlay,
+              size: 38,
+              color: colors.onPrimary,
             ),
           ),
         ],
       ),
     );
-  }
-}
-
-/// The one-tap path to a new story, in glass tinted with the active accent.
-class HomeNewStoryTile extends StatelessWidget {
-  /// Creates the create-story tile.
-  const HomeNewStoryTile({this.tall = false, super.key});
-
-  /// Whether the tile stands beside the book, as tall as it, instead of lying
-  /// across the page on its own row.
-  final bool tall;
-
-  @override
-  /// Sends the family to the existing creation form without pre-filling it.
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    // The solid disc is what the play button on the book is too: press here.
-    final wand = CircleAvatar(
-      radius: tall ? 58 : 34,
-      backgroundColor: colors.primary,
-      child: DuoIcon(
-        AppDuoIcon.create,
-        size: tall ? 72 : 42,
-        base: AppTheme.light,
-        detail: colors.onPrimary,
-      ),
-    );
-    final styles = Theme.of(context).textTheme;
-    final words = Text(
-      AppLocalizations.of(context).newStory,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      textAlign: tall ? TextAlign.center : TextAlign.start,
-      style: (tall ? styles.headlineSmall : styles.titleLarge)?.copyWith(
-        color: AppTheme.light,
-        fontWeight: FontWeight.w800,
-      ),
-    );
     return HomeGlass(
-      key: const ValueKey<String>('home-new-story'),
-      tint: colors.primary,
-      onTap: () => context.go('/create'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: tall
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Center(child: wand),
-                  const SizedBox(height: 16),
-                  words,
-                ],
-              )
-            : Row(
-                children: <Widget>[
-                  wand,
-                  const SizedBox(width: 18),
-                  Expanded(child: words),
-                ],
+      key: const ValueKey<String>('home-keep-reading'),
+      onTap: () => context.go('/story/${story.id}'),
+      child: wide
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: wideHeight),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(flex: 3, child: cover),
+                    Expanded(flex: 2, child: details),
+                  ],
+                ),
               ),
-      ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SizedBox(height: coverHeight, child: cover),
+                details,
+              ],
+            ),
     );
   }
 }

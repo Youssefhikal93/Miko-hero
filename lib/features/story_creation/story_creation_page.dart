@@ -8,6 +8,7 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
@@ -25,6 +26,7 @@ import 'package:miko_hero/shared/gender_selector.dart';
 import 'package:miko_hero/shared/hero_face.dart';
 import 'package:miko_hero/shared/icon_3d.dart';
 import 'package:miko_hero/shared/local_ai_messages.dart';
+import 'package:miko_hero/shared/new_story_button.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 
 /// Tap-first story request form backed by the parent's selected generator.
@@ -114,6 +116,12 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         .watch(aiConnectionControllerProvider)
         .value
         ?.usesLocalAi;
+    // The chosen child's own count decides; writing in progress never pauses.
+    final state = ref.watch(appControllerProvider).value;
+    final allowance = state == null || _draft.isGenerating
+        ? null
+        : newStoryAllowance(state, _draft.hero?.id);
+    final paused = allowance != null && !allowance.isAllowed;
     return ScreenLayout(
       maxWidth: 860,
       child: Form(
@@ -123,16 +131,22 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
           children: <Widget>[
             _StoryHeader(text: text, usesLocalAi: usesLocalAi, onBack: _goBack),
             const SizedBox(height: 20),
-            _StepProgress(step: _step),
-            const SizedBox(height: 24),
-            ...switch (_step) {
+            if (!paused) ...<Widget>[
+              _StepProgress(step: _step),
+              const SizedBox(height: 24),
+            ],
+            // A paused child keeps the hero choice, so a sibling can be picked.
+            ...switch (paused ? _StoryStep.hero : _step) {
               _StoryStep.hero => _heroStep(text),
               _StoryStep.adventure => _adventureStep(text),
               _StoryStep.lesson => _lessonStep(text),
               _StoryStep.book => _bookStep(text),
             },
             const SizedBox(height: 28),
-            _stepActions(text, generatorKnown: usesLocalAi != null),
+            if (paused)
+              _ReadFirstPanel(allowance: allowance)
+            else
+              _stepActions(text, generatorKnown: usesLocalAi != null),
             if (_draft.isGenerating) ...<Widget>[
               const SizedBox(height: 22),
               const _GenerationProgress(),
@@ -720,7 +734,13 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            error == CloudFailure.quota
+            error is NewStoryLimitException
+                ? newStoryActionLabel(
+                    text,
+                    error.allowance,
+                    allowedLabel: text.newStory,
+                  )
+                : error == CloudFailure.quota
                 ? text.cloudQuota
                 : error is CloudFailure
                 ? text.cloudFailed
@@ -747,6 +767,43 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       IllustrationStyle.watercolor => text.watercolorStyle,
       IllustrationStyle.colorful3d => text.threeDStyle,
     };
+  }
+}
+
+/// The friendly pause shown instead of the questions at the reading limit.
+class _ReadFirstPanel extends StatelessWidget {
+  /// Creates the invitation for a child who has books waiting.
+  const _ReadFirstPanel({required this.allowance});
+
+  /// The refusal this panel explains, with the route that leads on.
+  final NewStoryAllowance allowance;
+
+  @override
+  /// Says what to do next in a few words and offers the one button that does.
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final readFirst = allowance.verdict == NewStoryVerdict.readFirst;
+    return Card(
+      key: const ValueKey<String>('story-read-first'),
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              readFirst ? text.newStoryReadFirstTitle : text.newStoryGrownUp,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              readFirst ? text.newStoryReadFirstBody : text.newStoryGrownUpBody,
+            ),
+            const SizedBox(height: 18),
+            NewStoryButton(allowance: allowance),
+          ],
+        ),
+      ),
+    );
   }
 }
 

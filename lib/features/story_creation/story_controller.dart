@@ -6,6 +6,7 @@ import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
+import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
@@ -34,10 +35,16 @@ class StoryController {
   CancellableStoryGenerator? _runningGenerator;
 
   /// Generates and persists a new book for a saved, gender-matching profile.
+  ///
+  /// Throws [NewStoryLimitException] when that child is at the unread-books
+  /// limit; retrying a queued request is resuming, not a new story.
   Future<StoryBook> createStory(
     StoryRequest request, {
     CloudConsent? consent,
   }) async {
+    // Before consent is spent: a refused story must not use up a permission.
+    final allowance = newStoryAllowance(_currentState, request.profileId);
+    if (!allowance.isAllowed) throw NewStoryLimitException(allowance);
     if (cloudBooks && consent?.consume(request.profileId) != true) {
       throw CloudFailure.cancelled;
     }

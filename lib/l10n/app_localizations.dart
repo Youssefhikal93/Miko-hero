@@ -1068,6 +1068,72 @@ abstract class AppLocalizations {
   /// **'Set parent PIN'**
   String get setParentPin;
 
+  /// No description provided for @newStoryReadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a book first'**
+  String get newStoryReadFirst;
+
+  /// No description provided for @newStoryReadFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to read a book!'**
+  String get newStoryReadFirstTitle;
+
+  /// No description provided for @newStoryReadFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some books are waiting for you. Read one, then make a new story.'**
+  String get newStoryReadFirstBody;
+
+  /// No description provided for @newStoryGrownUp.
+  ///
+  /// In en, this message translates to:
+  /// **'A grown-up has a story to check'**
+  String get newStoryGrownUp;
+
+  /// No description provided for @newStoryGrownUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new story is waiting for a grown-up to look at. Ask them, then come back.'**
+  String get newStoryGrownUpBody;
+
+  /// No description provided for @unreadLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Books to read before a new story'**
+  String get unreadLimitTitle;
+
+  /// No description provided for @unreadLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A child with this many unread books reads one before making a new story.'**
+  String get unreadLimitBody;
+
+  /// No description provided for @unreadLimitValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Off} one{1 unread book} other{{count} unread books}}'**
+  String unreadLimitValue(int count);
+
+  /// No description provided for @unreadLimitChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread books before a pause'**
+  String get unreadLimitChooseTitle;
+
+  /// No description provided for @unreadLimitNoPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a parent PIN first'**
+  String get unreadLimitNoPinTitle;
+
+  /// No description provided for @unreadLimitNoPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a parent should change this. Create a parent PIN on this page, then come back.'**
+  String get unreadLimitNoPinBody;
+
   /// No description provided for @changeParentPin.
   ///
   /// In en, this message translates to:

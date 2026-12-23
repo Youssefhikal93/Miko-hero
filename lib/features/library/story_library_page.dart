@@ -5,6 +5,7 @@ import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/library/shelf_view.dart';
 import 'package:miko_hero/features/library/story_collections_dialog.dart';
@@ -21,6 +22,7 @@ import 'package:miko_hero/shared/duo_icon.dart';
 import 'package:miko_hero/shared/empty_state.dart';
 import 'package:miko_hero/shared/hero_face.dart';
 import 'package:miko_hero/shared/hero_label.dart';
+import 'package:miko_hero/shared/new_story_button.dart';
 import 'package:miko_hero/shared/parent_gated_action.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 import 'package:miko_hero/shared/story_card.dart';
@@ -117,7 +119,10 @@ class _ShelfState extends ConsumerState<_Shelf> {
           ),
           const SizedBox(height: 16),
           if (profile == null)
-            _EmptyShelf(text: text)
+            _EmptyShelf(
+              text: text,
+              allowance: newStoryAllowance(widget.state, profile?.id),
+            )
           else ...<Widget>[
             _FilterChips(
               picker: _ChildPicker(
@@ -134,7 +139,10 @@ class _ShelfState extends ConsumerState<_Shelf> {
             ),
             const SizedBox(height: 18),
             if (!view.hasBooks)
-              _EmptyShelf(text: text)
+              _EmptyShelf(
+                text: text,
+                allowance: newStoryAllowance(widget.state, profile.id),
+              )
             else if (view.stories.isEmpty)
               _NoMatchingStories(isSearching: _query.trim().isNotEmpty)
             else
@@ -566,9 +574,13 @@ class _NoMatchingStories extends StatelessWidget {
 /// Empty profile shelf with a direct story-creation action.
 class _EmptyShelf extends StatelessWidget {
   /// Creates the empty state from localized copy.
-  const _EmptyShelf({required this.text});
+  const _EmptyShelf({required this.text, required this.allowance});
 
   final AppLocalizations text;
+
+  /// Whether the shelf's child may start a story; at the limit the button
+  /// leads to a book to read, or to the parent, instead.
+  final NewStoryAllowance allowance;
 
   @override
   /// Makes the no-content state useful without inventing sample books.
@@ -578,8 +590,14 @@ class _EmptyShelf extends StatelessWidget {
       title: text.emptyLibraryTitle,
       body: text.emptyLibraryBody,
       action: FilledButton(
-        onPressed: () => context.go('/create'),
-        child: Text(text.createFirstStory),
+        onPressed: () => context.go(allowance.route),
+        child: Text(
+          newStoryActionLabel(
+            text,
+            allowance,
+            allowedLabel: text.createFirstStory,
+          ),
+        ),
       ),
     );
   }

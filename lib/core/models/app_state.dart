@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 
@@ -45,6 +46,7 @@ class AppState {
     required this.profiles,
     required this.stories,
     required this.activeProfileId,
+    this.unreadStoryLimit = defaultUnreadStoryLimit,
   });
 
   /// Creates an immutable snapshot after checking cross-model relationships.
@@ -53,6 +55,7 @@ class AppState {
     required List<ChildProfile> profiles,
     required List<StoryBook> stories,
     required String? activeProfileId,
+    int unreadStoryLimit = defaultUnreadStoryLimit,
   }) {
     final sortedStories = stories.toList()
       ..sort((left, right) => right.createdAt.compareTo(left.createdAt));
@@ -61,6 +64,7 @@ class AppState {
       profiles: List<ChildProfile>.unmodifiable(profiles),
       stories: List<StoryBook>.unmodifiable(sortedStories),
       activeProfileId: activeProfileId,
+      unreadStoryLimit: unreadStoryLimit,
     );
     state._validateRelationships();
     return state;
@@ -78,6 +82,12 @@ class AppState {
   /// Profile currently controlling the personalized application theme.
   final String? activeProfileId;
 
+  /// Unread books a child may have before new stories pause; 0 means off.
+  ///
+  /// Chosen by a parent behind the PIN. Absent from older saves, which read
+  /// as [defaultUnreadStoryLimit].
+  final int unreadStoryLimit;
+
   /// Converts the complete family snapshot into a portable JSON object.
   Map<String, Object?> toJson() {
     return <String, Object?>{
@@ -86,6 +96,7 @@ class AppState {
       'profiles': profiles.map((profile) => profile.toJson()).toList(),
       'stories': stories.map((story) => story.toJson()).toList(),
       'activeProfileId': activeProfileId,
+      'unreadStoryLimit': unreadStoryLimit,
     };
   }
 
@@ -113,6 +124,7 @@ class AppState {
       profiles: profiles,
       stories: stories,
       activeProfileId: activeProfileId as String?,
+      unreadStoryLimit: readUnreadStoryLimit(json['unreadStoryLimit']),
     );
   }
 
@@ -181,6 +193,18 @@ class AppState {
       profiles: profiles,
       stories: stories,
       activeProfileId: activeProfileId,
+      unreadStoryLimit: unreadStoryLimit,
+    );
+  }
+
+  /// Returns a snapshot with a newly persisted unread-books limit.
+  AppState withUnreadStoryLimit(int limit) {
+    return AppState(
+      locale: locale,
+      profiles: profiles,
+      stories: stories,
+      activeProfileId: activeProfileId,
+      unreadStoryLimit: limit,
     );
   }
 
@@ -194,6 +218,7 @@ class AppState {
       profiles: savedProfiles,
       stories: stories,
       activeProfileId: savedActiveProfileId,
+      unreadStoryLimit: unreadStoryLimit,
     );
   }
 
@@ -204,6 +229,7 @@ class AppState {
       profiles: profiles,
       stories: savedStories,
       activeProfileId: activeProfileId,
+      unreadStoryLimit: unreadStoryLimit,
     );
   }
 
@@ -214,6 +240,7 @@ class AppState {
       profiles: const <ChildProfile>[],
       stories: const <StoryBook>[],
       activeProfileId: null,
+      unreadStoryLimit: unreadStoryLimit,
     );
   }
 

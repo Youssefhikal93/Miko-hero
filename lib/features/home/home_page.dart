@@ -15,6 +15,7 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/icon_3d.dart';
+import 'package:miko_hero/shared/new_story_button.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 import 'package:miko_hero/shared/story_card.dart';
 
@@ -97,7 +98,7 @@ class _HomeContent extends StatelessWidget {
     );
   }
 
-  /// Space between Home's own tiles.
+  /// Space between the new-story button and the book.
   static const double _gap = 14;
 
   /// Hello and the trophies: on one line when there is room, stacked on a
@@ -126,32 +127,22 @@ class _HomeContent extends StatelessWidget {
     );
   }
 
-  /// The book waiting to be finished and the way to a new one.
+  /// The way to a new story, then the book waiting to be finished.
   ///
-  /// Side by side on a wide page, one over the other on a phone, and a new
-  /// story alone across the page while no book is waiting.
+  /// The new-story action is one flat button of its own, never one of the
+  /// book cards, and it sits above the book on every width. The book takes the
+  /// full width, with its cover beside the words when the page is wide.
   Widget _tiles(HomeView view, {required bool wide}) {
     final story = view.keepReading;
-    if (story == null) return const HomeNewStoryTile();
-    final book = HomeKeepReadingTile(story: story);
-    if (!wide) {
-      return Column(
-        children: <Widget>[
-          book,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        NewStoryButton(allowance: view.newStory),
+        if (story != null) ...<Widget>[
           const SizedBox(height: _gap),
-          const HomeNewStoryTile(),
+          HomeKeepReadingTile(story: story, wide: wide),
         ],
-      );
-    }
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Expanded(flex: 2, child: book),
-          const SizedBox(width: _gap),
-          const Expanded(child: HomeNewStoryTile(tall: true)),
-        ],
-      ),
+      ],
     );
   }
 

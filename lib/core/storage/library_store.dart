@@ -23,6 +23,9 @@ abstract interface class LibraryStore {
   /// Saves the profile currently controlling the application palette.
   Future<void> saveActiveProfileId(String profileId);
 
+  /// Saves how many unread books a child may have before new stories pause.
+  Future<void> saveUnreadStoryLimit(int limit);
+
   /// Replaces every restore-owned value as one all-or-nothing group.
   Future<void> replaceState(AppState restoredState);
 

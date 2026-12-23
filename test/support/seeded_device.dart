@@ -194,6 +194,7 @@ Future<void> seedDevice({
   Locale? locale,
   AiConnectionSettings? aiConnection,
   BridgeCredential? bridgeCredential,
+  int? unreadStoryLimit,
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{});
   final credentialStorage = InMemoryBridgeCredentialStorage();
@@ -206,6 +207,9 @@ Future<void> seedDevice({
   if (stories.isNotEmpty) await repository.saveStories(stories);
   if (activeProfileId != null) {
     await repository.saveActiveProfileId(activeProfileId);
+  }
+  if (unreadStoryLimit != null) {
+    await repository.saveUnreadStoryLimit(unreadStoryLimit);
   }
   if (aiConnection != null) {
     await repository.saveAiConnectionSettings(aiConnection);

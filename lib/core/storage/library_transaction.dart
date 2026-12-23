@@ -78,6 +78,7 @@ class LibraryTransaction {
       profiles: current.profiles,
       stories: update(current.stories),
       activeProfileId: current.activeProfileId,
+      unreadStoryLimit: current.unreadStoryLimit,
     );
     final store = await _store();
     await store.saveStories(nextState.stories);
@@ -105,6 +106,7 @@ class LibraryTransaction {
       profiles: savedProfiles,
       stories: current.stories,
       activeProfileId: activeProfileId ?? current.activeProfileId,
+      unreadStoryLimit: current.unreadStoryLimit,
     );
     final store = await _store();
     if (!identical(savedProfiles, current.profiles)) {
@@ -121,6 +123,13 @@ class LibraryTransaction {
     final store = await _store();
     await store.saveLocale(locale);
     return _publish(_currentState.withLocale(locale));
+  }
+
+  /// Persists the unread-books limit before the screens read the new value.
+  Future<AppState> setUnreadStoryLimit(int limit) async {
+    final store = await _store();
+    await store.saveUnreadStoryLimit(limit);
+    return _publish(_currentState.withUnreadStoryLimit(limit));
   }
 
   /// Swaps the entire snapshot for a decoded, parent-confirmed backup.
