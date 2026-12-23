@@ -336,6 +336,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get birthdayBookTitle => 'Birthday book';
+
+  @override
+  String get birthdayBookIntro =>
+      'A story that celebrates a birthday. Only the age and the highlights are sent. The dedication stays on this device.';
+
+  @override
+  String get birthdayAgeLabel => 'Age being celebrated';
+
+  @override
+  String birthdayAgeYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birthdayYounger => 'One year younger';
+
+  @override
+  String get birthdayOlder => 'One year older';
+
+  @override
+  String get birthdayHighlightsTitle => 'Highlights of the year (up to 5)';
+
+  @override
+  String get birthdayHighlightLabel => 'Highlight';
+
+  @override
+  String get birthdayHighlightHint => 'Learned to ride a bike';
+
+  @override
+  String get birthdayHighlightRemove => 'Remove this highlight';
+
+  @override
+  String get birthdayHighlightAdd => 'Add a highlight';
+
+  @override
+  String get birthdayFromBooks => 'From earlier books';
+
+  @override
+  String get birthdayDedicationLabel => 'Dedication (optional)';
+
+  @override
+  String get birthdayDedicationHint => 'Happy birthday from all of us';
+
+  @override
+  String get birthdayPreviewTitle => 'Birthday details sent with the story';
+
+  @override
+  String birthdayPreviewAge(int age) {
+    return 'Celebrating age $age';
+  }
+
+  @override
+  String birthdayPreviewHighlight(String text) {
+    return 'Highlight: $text';
+  }
+
+  @override
+  String birthdayPreviewDedication(String text) {
+    return 'Dedication, kept on this device: $text';
+  }
+
+  @override
   String get lookAndLanguage => 'Look and language';
 
   @override

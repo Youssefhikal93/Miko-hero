@@ -9,6 +9,7 @@ import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/illustrations/person_reference.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -544,16 +545,9 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       if (books.length >= maximumHistoryBooks) break;
       if (book.content.request.profileId != profileId) continue;
       // The writer never learns the child's name, in earlier titles either.
-      final names = <String>{
-        book.content.request.heroName,
-        profileFor(
-          profileId,
-        ).nameIn(book.content.request.presentation.language),
-      }.where((name) => name.trim().isNotEmpty);
-      String nameless(String value) =>
-          names.fold(value, (text, name) => text.replaceAll(name, 'HERO'));
-      final title = _cut(nameless(book.content.title), 80);
-      final theme = _cut(nameless(book.content.request.theme), 120);
+      final request = book.content.request;
+      final title = _cut(_nameless(book.content.title, request), 80);
+      final theme = _cut(_nameless(request.theme, request), 120);
       if (title.isEmpty || theme.isEmpty) continue;
       final plot = book.content.plot;
       books.add({
@@ -563,6 +557,20 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       });
     }
     return books.isEmpty ? const {} : {'history': books};
+  }
+
+  /// [value] with every spelling of the child's name replaced.
+  String _nameless(String value, StoryRequest request) {
+    final profile = profileFor(request.profileId);
+    final names =
+        <String>{
+            request.heroName,
+            profile.name,
+            for (final language in AppLanguage.values) profile.nameIn(language),
+          }.where((name) => name.trim().isNotEmpty).toList()
+          // Longest first, so a short spelling never leaves half a name.
+          ..sort((a, b) => b.length.compareTo(a.length));
+    return names.fold(value, (text, name) => text.replaceAll(name, 'HERO'));
   }
 
   static String _cut(String value, int most) {
@@ -596,6 +604,14 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'exclude': preferences.excludedTopics.map((topic) => topic.name).toList(),
       if (!request.prompt.memory.isEmpty)
         'memory': request.prompt.memory.toJson(),
+      if (request.prompt.birthday != null)
+        'birthday': request.prompt.birthday!
+            .withHighlights(
+              request.prompt.birthday!.highlights.map(
+                (highlight) => _nameless(highlight, request),
+              ),
+            )
+            .toWorkerJson(),
       'seed': plotSeed ?? Random().nextInt(1 << 30),
       ..._history(request.profileId),
     }, run);

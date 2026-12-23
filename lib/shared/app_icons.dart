@@ -96,6 +96,15 @@ abstract final class AppIcons {
   /// Every child profile on this device, together.
   static const IconData heroFamily = Icons.groups_2_rounded;
 
+  /// One more of something: add a highlight, raise a number.
+  static const IconData increase = Icons.add_rounded;
+
+  /// One less of something: lower a number.
+  static const IconData decrease = Icons.remove_rounded;
+
+  /// A birthday book: the cake.
+  static const IconData birthday = Icons.cake_rounded;
+
   /// Adding another child profile.
   static const IconData addHero = Icons.person_add_alt_1_rounded;
 

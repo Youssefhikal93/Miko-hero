@@ -15,6 +15,7 @@ import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/story_creation/birthday_book_section.dart';
 import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
@@ -188,7 +189,23 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
 
   /// The world the story happens in, in pictures or in the family's own words.
   List<Widget> _adventureStep(AppLocalizations text) {
+    final hero = _draft.hero;
     return <Widget>[
+      if (hero != null) ...<Widget>[
+        BirthdayBookSection(
+          key: ValueKey<String>('story-birthday-${hero.id}'),
+          birthday: _draft.birthday,
+          defaultAge: birthdayAgeFor(hero, DateTime.now()),
+          suggestions: birthdayHighlightSuggestions(
+            ref.watch(appControllerProvider).value?.stories ?? const [],
+            hero.id,
+          ),
+          enabled: _draft.acceptsInput,
+          onChanged: (birthday) =>
+              setState(() => _draft = _draft.withBirthday(birthday)),
+        ),
+        const SizedBox(height: 18),
+      ],
       Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 14,
@@ -684,6 +701,10 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
           if (memoryLines.isNotEmpty) ...<String>[
             t.storyMemoryPreviewTitle,
             ...memoryLines,
+          ],
+          if (_draft.birthday != null) ...<String>[
+            t.birthdayPreviewTitle,
+            ...birthdayPreviewLines(t, _draft.birthday),
           ],
         ].where((item) => item.isNotEmpty).join('\n'),
       ),

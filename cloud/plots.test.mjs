@@ -15,7 +15,7 @@ test('kinds used lately are avoided while others exist',()=>{
   for (let seed=0;seed<30;seed++) assert.equal(choosePlot({age:8,history,seed}).opening,ids.at(-1));
 });
 test('a full history still rotates to the kind used longest ago',()=>{
-  const ids=Object.keys(kinds.ending).filter(id=>kinds.ending[id].from<=8);
+  const ids=Object.keys(kinds.ending).filter(id=>kinds.ending[id].from<=8&&!kinds.ending[id].birthday);
   const history=[...ids].reverse().map(ending=>({ending}));
   assert.equal(choosePlot({age:8,history,seed:1}).ending,ids[0]);
 });

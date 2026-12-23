@@ -1,4 +1,5 @@
 import 'package:miko_hero/core/models/app_language.dart';
+import 'package:miko_hero/core/models/birthday_book.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -56,6 +57,7 @@ class StoryRequestDraft {
     this.textAmount = StoryTextAmount.some,
     this.mood,
     this.memory = StoryMemory.none,
+    this.birthday,
     this.style = IllustrationStyle.pictureBook,
     this.isGenerating = false,
     this.isSavingHero = false,
@@ -92,6 +94,9 @@ class StoryRequestDraft {
   /// Family details for this request only; they belong to [hero].
   final StoryMemory memory;
 
+  /// Birthday book choices, or null for an ordinary book; they belong to [hero].
+  final BirthdayBook? birthday;
+
   /// Illustration direction the parent chose.
   final IllustrationStyle style;
 
@@ -117,6 +122,8 @@ class StoryRequestDraft {
       textAmount: StoryPacing.recommendedTextAmount(chosen.age),
       // Details written about one child are never carried to another.
       memory: chosen.id == hero?.id ? memory : StoryMemory.none,
+      birthday: chosen.id == hero?.id ? birthday : null,
+      clearBirthday: chosen.id != hero?.id,
     );
   }
 
@@ -164,6 +171,10 @@ class StoryRequestDraft {
 
   /// Records the family details as the parent last edited them.
   StoryRequestDraft withMemory(StoryMemory chosen) => _copy(memory: chosen);
+
+  /// Records the birthday book choices; null makes it an ordinary book again.
+  StoryRequestDraft withBirthday(BirthdayBook? chosen) =>
+      _copy(birthday: chosen, clearBirthday: chosen == null);
 
   /// Minutes the book would take to read aloud, or null before a hero is chosen.
   int? get readingMinutes => hero == null
@@ -243,6 +254,7 @@ class StoryRequestDraft {
         preferences: chosen.storyPreferences,
         filters: Set.unmodifiable(filters),
         memory: memory,
+        birthday: birthday,
       ),
       presentation: StoryPresentation(
         language: language,
@@ -270,6 +282,8 @@ class StoryRequestDraft {
     StoryMood? mood,
     bool clearMood = false,
     StoryMemory? memory,
+    BirthdayBook? birthday,
+    bool clearBirthday = false,
     IllustrationStyle? style,
     bool? isGenerating,
     bool? isSavingHero,
@@ -284,6 +298,7 @@ class StoryRequestDraft {
       textAmount: textAmount ?? this.textAmount,
       mood: clearMood ? null : (mood ?? this.mood),
       memory: memory ?? this.memory,
+      birthday: clearBirthday ? null : (birthday ?? this.birthday),
       style: style ?? this.style,
       isGenerating: isGenerating ?? this.isGenerating,
       isSavingHero: isSavingHero ?? this.isSavingHero,

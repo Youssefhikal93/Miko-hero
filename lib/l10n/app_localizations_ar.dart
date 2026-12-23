@@ -336,6 +336,76 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get birthdayBookTitle => 'كتاب عيد ميلاد';
+
+  @override
+  String get birthdayBookIntro =>
+      'قصة تحتفل بعيد الميلاد. يُرسل العمر والمحطات فقط. أما الإهداء فيبقى على هذا الجهاز.';
+
+  @override
+  String get birthdayAgeLabel => 'العمر الذي نحتفل به';
+
+  @override
+  String birthdayAgeYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age سنوات',
+      two: 'سنتان',
+      one: 'سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birthdayYounger => 'أصغر بسنة';
+
+  @override
+  String get birthdayOlder => 'أكبر بسنة';
+
+  @override
+  String get birthdayHighlightsTitle => 'أجمل محطات العام (حتى 5)';
+
+  @override
+  String get birthdayHighlightLabel => 'محطة';
+
+  @override
+  String get birthdayHighlightHint => 'تعلّم ركوب الدراجة';
+
+  @override
+  String get birthdayHighlightRemove => 'احذف هذه المحطة';
+
+  @override
+  String get birthdayHighlightAdd => 'أضف محطة';
+
+  @override
+  String get birthdayFromBooks => 'من الكتب السابقة';
+
+  @override
+  String get birthdayDedicationLabel => 'الإهداء (اختياري)';
+
+  @override
+  String get birthdayDedicationHint => 'عيد ميلاد سعيد من كلنا';
+
+  @override
+  String get birthdayPreviewTitle => 'تفاصيل عيد الميلاد المرسلة مع القصة';
+
+  @override
+  String birthdayPreviewAge(int age) {
+    return 'نحتفل بعمر $age';
+  }
+
+  @override
+  String birthdayPreviewHighlight(String text) {
+    return 'محطة: $text';
+  }
+
+  @override
+  String birthdayPreviewDedication(String text) {
+    return 'الإهداء، يبقى على هذا الجهاز: $text';
+  }
+
+  @override
   String get lookAndLanguage => 'الشكل واللغة';
 
   @override

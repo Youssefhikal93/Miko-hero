@@ -335,6 +335,78 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get birthdayBookTitle => 'Buug dhalasho';
+
+  @override
+  String get birthdayBookIntro =>
+      'Sheeko u dabaaldegaysa dhalasho. Waxa la diraa oo kaliya da\'da iyo wakhtiyada ugu fiican. Hadiyadda qoraalka waxay ku hadhaysaa qalabkan.';
+
+  @override
+  String get birthdayAgeLabel => 'Da\'da la xusayo';
+
+  @override
+  String birthdayAgeYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age sano',
+      one: '1 sano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birthdayYounger => 'Hal sano yar';
+
+  @override
+  String get birthdayOlder => 'Hal sano weyn';
+
+  @override
+  String get birthdayHighlightsTitle =>
+      'Wakhtiyada ugu fiican sanadka (ilaa 5)';
+
+  @override
+  String get birthdayHighlightLabel => 'Wakhti fiican';
+
+  @override
+  String get birthdayHighlightHint => 'Wuxuu bartay inuu baaskiil kaxeeyo';
+
+  @override
+  String get birthdayHighlightRemove => 'Ka saar wakhtigan';
+
+  @override
+  String get birthdayHighlightAdd => 'Ku dar wakhti fiican';
+
+  @override
+  String get birthdayFromBooks => 'Buugaagta hore';
+
+  @override
+  String get birthdayDedicationLabel => 'Hadiyadda qoraalka (ikhtiyaari)';
+
+  @override
+  String get birthdayDedicationHint =>
+      'Dhalasho wanaagsan naga mid ah dhammaanteen';
+
+  @override
+  String get birthdayPreviewTitle =>
+      'Faahfaahinta dhalashada ee sheekada la socota';
+
+  @override
+  String birthdayPreviewAge(int age) {
+    return 'Waxaa la xusayaa da\'da $age';
+  }
+
+  @override
+  String birthdayPreviewHighlight(String text) {
+    return 'Wakhti fiican: $text';
+  }
+
+  @override
+  String birthdayPreviewDedication(String text) {
+    return 'Hadiyadda qoraalka, waxay ku hadhaysaa qalabkan: $text';
+  }
+
+  @override
   String get lookAndLanguage => 'Muuqaalka iyo luqadda';
 
   @override
