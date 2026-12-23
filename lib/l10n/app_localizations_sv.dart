@@ -2244,6 +2244,80 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dreamIdea => 'En sömnig räv på månen';
 
   @override
+  String get surpriseIdea01 => 'En liten stjärna som tappade sitt blink';
+
+  @override
+  String get surpriseIdea02 => 'En picknick på en snäll komet';
+
+  @override
+  String get surpriseIdea03 => 'En robot som vill lära sig dansa';
+
+  @override
+  String get surpriseIdea04 => 'En sköldpadda som bär på ett fyrtorn';
+
+  @override
+  String get surpriseIdea05 => 'En kapplöpning med sjöhästar bland korallerna';
+
+  @override
+  String get surpriseIdea06 =>
+      'Ett meddelande i en flaska från en vän långt borta';
+
+  @override
+  String get surpriseIdea07 => 'En liten drake som är rädd för eld';
+
+  @override
+  String get surpriseIdea08 =>
+      'En liten dinosaurie som hittar ett jättestort ägg';
+
+  @override
+  String get surpriseIdea09 => 'En dinosaurie som älskar att måla';
+
+  @override
+  String get surpriseIdea10 => 'En riddare som är rädd för mörkret';
+
+  @override
+  String get surpriseIdea11 => 'Ett slott där varje rum har sin egen årstid';
+
+  @override
+  String get surpriseIdea12 => 'Ett moln som vill röra vid bergen';
+
+  @override
+  String get surpriseIdea13 => 'En läggdagslykta som besöker sömniga djur';
+
+  @override
+  String get surpriseIdea14 => 'En katt som seglar på en kuddbåt';
+
+  @override
+  String get surpriseIdea15 => 'En regnbågsrutschkana till drömskogen';
+
+  @override
+  String get surpriseIdea16 => 'Ett lyktetåg genom gamla stan';
+
+  @override
+  String get surpriseIdea17 => 'En liten trädgård som växte över natten';
+
+  @override
+  String get surpriseIdea18 => 'En modig liten snigel på en lång resa';
+
+  @override
+  String get surpriseIdea19 => 'En skattkarta ritad av en vänlig björn';
+
+  @override
+  String get surpriseIdea20 => 'En regnig dag som förvandlas till en parad';
+
+  @override
+  String get surpriseIdea21 => 'Ett bageri där brödet berättar skämt';
+
+  @override
+  String get surpriseIdea22 => 'Ett tåg som åker genom alla fyra årstider';
+
+  @override
+  String get surpriseIdea23 => 'Två vänner som bygger en båt av kartonger';
+
+  @override
+  String get surpriseIdea24 => 'En bortflugen flygdrake som hittar hem';
+
+  @override
   String get kindLesson => 'Vänlighet';
 
   @override

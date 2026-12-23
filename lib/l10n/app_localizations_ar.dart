@@ -2219,6 +2219,78 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dreamIdea => 'ثعلب نعسان على القمر';
 
   @override
+  String get surpriseIdea01 => 'نجمة صغيرة فقدت لمعانها';
+
+  @override
+  String get surpriseIdea02 => 'نزهة على مذنّب لطيف';
+
+  @override
+  String get surpriseIdea03 => 'روبوت يريد أن يتعلم الرقص';
+
+  @override
+  String get surpriseIdea04 => 'سلحفاة تحمل منارة على ظهرها';
+
+  @override
+  String get surpriseIdea05 => 'سباق أحصنة البحر بين المرجان';
+
+  @override
+  String get surpriseIdea06 => 'رسالة في زجاجة من صديق بعيد';
+
+  @override
+  String get surpriseIdea07 => 'تنّين صغير يخاف من النار';
+
+  @override
+  String get surpriseIdea08 => 'ديناصور صغير يجد بيضة ضخمة';
+
+  @override
+  String get surpriseIdea09 => 'ديناصور يحب الرسم';
+
+  @override
+  String get surpriseIdea10 => 'فارس يخاف من الظلام';
+
+  @override
+  String get surpriseIdea11 => 'قلعة في كل غرفة منها فصل مختلف';
+
+  @override
+  String get surpriseIdea12 => 'سحابة تريد أن تلمس الجبال';
+
+  @override
+  String get surpriseIdea13 => 'فانوس النوم يزور الحيوانات النعسانة';
+
+  @override
+  String get surpriseIdea14 => 'قطة تبحر في قارب من وسائد';
+
+  @override
+  String get surpriseIdea15 => 'زحليقة قوس قزح إلى غابة الأحلام';
+
+  @override
+  String get surpriseIdea16 => 'موكب فوانيس في المدينة القديمة';
+
+  @override
+  String get surpriseIdea17 => 'حديقة صغيرة نمت في ليلة واحدة';
+
+  @override
+  String get surpriseIdea18 => 'حلزون صغير شجاع في رحلة كبيرة';
+
+  @override
+  String get surpriseIdea19 => 'خريطة كنز رسمها دبّ لطيف';
+
+  @override
+  String get surpriseIdea20 => 'يوم ماطر يتحول إلى احتفال';
+
+  @override
+  String get surpriseIdea21 => 'مخبز يحكي فيه الخبز النكات';
+
+  @override
+  String get surpriseIdea22 => 'قطار يعبر الفصول الأربعة';
+
+  @override
+  String get surpriseIdea23 => 'صديقان يبنيان قاربًا من الصناديق';
+
+  @override
+  String get surpriseIdea24 => 'طائرة ورقية ضائعة تجد طريقها إلى البيت';
+
+  @override
   String get kindLesson => 'اللطف';
 
   @override

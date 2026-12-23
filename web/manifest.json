@@ -1,11 +1,14 @@
 {
     "name": "Iam - hero",
     "short_name": "Iam - hero",
+    "id": ".",
+    "lang": "en",
+    "categories": ["kids", "education", "books"],
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0A0D18",
     "theme_color": "#0A0D18",
-    "description": "A private, local-first personalized storybook for one family.",
+    "description": "Personalized storybooks where your child is the hero, kept private on your own device.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

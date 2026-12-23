@@ -2222,6 +2222,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dreamIdea => 'A sleepy fox on the moon';
 
   @override
+  String get surpriseIdea01 => 'A tiny star that lost its twinkle';
+
+  @override
+  String get surpriseIdea02 => 'A picnic on a friendly comet';
+
+  @override
+  String get surpriseIdea03 => 'A robot who wants to learn to dance';
+
+  @override
+  String get surpriseIdea04 => 'A turtle who carries a lighthouse';
+
+  @override
+  String get surpriseIdea05 => 'A seahorse race through the coral';
+
+  @override
+  String get surpriseIdea06 => 'A message in a bottle from a faraway friend';
+
+  @override
+  String get surpriseIdea07 => 'A baby dragon who is afraid of fire';
+
+  @override
+  String get surpriseIdea08 => 'A little dinosaur who finds a giant egg';
+
+  @override
+  String get surpriseIdea09 => 'A dinosaur who loves to paint';
+
+  @override
+  String get surpriseIdea10 => 'A knight who is scared of the dark';
+
+  @override
+  String get surpriseIdea11 =>
+      'A castle where every room has a different season';
+
+  @override
+  String get surpriseIdea12 => 'A cloud that wants to touch the mountains';
+
+  @override
+  String get surpriseIdea13 => 'A bedtime lantern that visits sleepy animals';
+
+  @override
+  String get surpriseIdea14 => 'A cat who sails on a pillow boat';
+
+  @override
+  String get surpriseIdea15 => 'A rainbow slide into the dream forest';
+
+  @override
+  String get surpriseIdea16 => 'A lantern parade through the old town';
+
+  @override
+  String get surpriseIdea17 => 'A tiny garden that grew overnight';
+
+  @override
+  String get surpriseIdea18 => 'A brave little snail on a big journey';
+
+  @override
+  String get surpriseIdea19 => 'A treasure map drawn by a friendly bear';
+
+  @override
+  String get surpriseIdea20 => 'A rainy day that turns into a parade';
+
+  @override
+  String get surpriseIdea21 => 'A bakery where the bread tells jokes';
+
+  @override
+  String get surpriseIdea22 => 'A train that rides through all four seasons';
+
+  @override
+  String get surpriseIdea23 => 'Two friends who build a boat from boxes';
+
+  @override
+  String get surpriseIdea24 => 'A lost kite that finds its way home';
+
+  @override
   String get kindLesson => 'Kindness';
 
   @override
