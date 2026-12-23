@@ -8,6 +8,7 @@ import 'package:miko_hero/features/settings/ai_connection_controller.dart';
 import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
+import 'package:miko_hero/features/story_creation/live_book_view.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -176,13 +177,8 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            error == CloudFailure.quota
-                ? text.cloudQuota
-                : error == CloudFailure.storage
-                ? text.cloudStorageFull
-                : error is CloudFailure
-                ? text.cloudFailed
-                : localAiFailureMessage(text, error),
+            cloudFailureMessage(context, text, error) ??
+                localAiFailureMessage(text, error),
           ),
         ),
       );
@@ -271,7 +267,9 @@ class _ReadinessRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon),
       title: Text(title),
-      trailing: Text(status, style: TextStyle(color: statusColor)),
+      // Below the title, not beside it: beside it a long status leaves the
+      // title no width at large text sizes.
+      subtitle: Text(status, style: TextStyle(color: statusColor)),
     );
   }
 }
@@ -331,6 +329,7 @@ class _GenerationJobCard extends StatelessWidget {
                       ),
                       key: ValueKey<String>('job-pictures-${job.id}'),
                     ),
+                  LiveBookDetails(job: job),
                   if (picturesDrawn != null &&
                       !isBusy &&
                       job.status != GenerationJobStatus.running)

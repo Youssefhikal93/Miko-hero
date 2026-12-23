@@ -2190,6 +2190,49 @@ class AppLocalizationsSv extends AppLocalizations {
   String get keepWithoutPictures => 'Behåll utan de saknade bilderna';
 
   @override
+  String get liveStageWriting => 'Berättelsen skrivs';
+
+  @override
+  String get liveStageHero => 'Hjälten görs redo';
+
+  @override
+  String get liveStageFinishing => 'Boken sätts ihop';
+
+  @override
+  String get liveKeepOpen =>
+      'Låt appen vara öppen medan boken görs. Stänger du fliken stannar den. Öppna appen igen och tryck på pilen vid boken för att fortsätta där den slutade.';
+
+  @override
+  String get liveDraftNotice =>
+      'Utkastbilder som inte är godkända än. Bara en förälder ser dem här.';
+
+  @override
+  String liveEstimate(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minuter',
+      one: '1 minut',
+    );
+    return 'Cirka $_temp0 kvar';
+  }
+
+  @override
+  String get liveBookInProgress => 'En bok görs just nu';
+
+  @override
+  String get liveSeeProgress => 'Se hur långt den har kommit';
+
+  @override
+  String cloudQuotaDaily(String time) {
+    return 'Dagens gratis AI-kvot är slut. Den börjar om kl. $time. Färdiga sidor sparas.';
+  }
+
+  @override
+  String get cloudQuotaShort =>
+      'AI:n är upptagen en stund. Vänta några minuter och fortsätt sedan.';
+
+  @override
   String get storyFlavors => 'Berättelsens stil';
 
   @override

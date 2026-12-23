@@ -46,6 +46,14 @@ test('provider failures keep prompts out of responses',async()=>{
   assert.equal(result.status,429);
   assert.deepEqual(await result.json(),{error:'quota'});
 });
+test('a used-up daily allowance is told apart from a short rate limit',async()=>{
+  const daily=await post(data,()=>{throw new Error('4006: you have used up your daily free allocation of 10,000 neurons')});
+  assert.equal(daily.status,429);
+  assert.deepEqual(await daily.json(),{error:'daily'});
+  const rate=await post(data,()=>{throw Object.assign(new Error('Too many requests'),{status:429})});
+  assert.equal(rate.status,429);
+  assert.deepEqual(await rate.json(),{error:'quota'});
+});
 
 test('Ramadan settings and filters guide writing and each independently drawn page', async()=>{
   for (const theme of ['Ramadan nights in Egypt','ليالي رمضان في مصر','Ramadankvällar i Egypten','Habeennada Ramadaanka ee Masar']) {

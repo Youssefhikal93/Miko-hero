@@ -8,6 +8,7 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
@@ -15,6 +16,8 @@ import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
 import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
+import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
+import 'package:miko_hero/features/story_creation/live_book_view.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/features/story_creation/story_request_draft.dart';
 import 'package:miko_hero/features/story_creation/story_sample.dart';
@@ -150,6 +153,9 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
             if (_draft.isGenerating) ...<Widget>[
               const SizedBox(height: 22),
               const _GenerationProgress(),
+            ] else if (_bookRunning) ...<Widget>[
+              const SizedBox(height: 22),
+              const _BookInProgress(),
             ],
           ],
         ),
@@ -695,9 +701,18 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     );
   }
 
+  /// Whether a book is being made, even one started on an earlier visit.
+  bool get _bookRunning {
+    final jobs = ref.watch(generationQueueControllerProvider).value;
+    return jobs?.any((job) => job.status == GenerationJobStatus.running) ??
+        false;
+  }
+
   /// Prevents duplicate generation and waits for the saved generator selection.
   Widget _writeButton(AppLocalizations text, {required bool generatorKnown}) {
-    final blocked = !_draft.canWrite(generatorKnown: generatorKnown);
+    // A second book would stop the one being made, so wait for it.
+    final blocked =
+        !_draft.canWrite(generatorKnown: generatorKnown) || _bookRunning;
     return FilledButton.icon(
       key: const ValueKey<String>('story-submit'),
       onPressed: blocked ? null : _generateStory,
@@ -779,13 +794,8 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
                     error.allowance,
                     allowedLabel: text.newStory,
                   )
-                : error == CloudFailure.quota
-                ? text.cloudQuota
-                : error == CloudFailure.storage
-                ? text.cloudStorageFull
-                : error is CloudFailure
-                ? text.cloudFailed
-                : localAiFailureMessage(text, error),
+                : cloudFailureMessage(context, text, error) ??
+                      localAiFailureMessage(text, error),
           ),
         ),
       );
@@ -1340,6 +1350,31 @@ class _SavedPreferencesNotice extends StatelessWidget {
       style: Theme.of(
         context,
       ).textTheme.bodySmall?.copyWith(color: AppTheme.mutedDeep),
+    );
+  }
+}
+
+/// Tells a parent who returned to this page that a book is still being made.
+///
+/// Shows no picture or name, so a child who reaches this page sees nothing
+/// from the unapproved draft.
+class _BookInProgress extends StatelessWidget {
+  /// Creates the notice with a way to the parent-only progress page.
+  const _BookInProgress();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return Card(
+      child: ListTile(
+        key: const ValueKey<String>('book-in-progress'),
+        leading: const CircularProgressIndicator(),
+        title: Text(text.liveBookInProgress),
+        trailing: TextButton(
+          onPressed: () => context.go('/generation'),
+          child: Text(text.liveSeeProgress),
+        ),
+      ),
     );
   }
 }

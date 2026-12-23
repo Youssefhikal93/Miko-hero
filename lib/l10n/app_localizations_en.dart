@@ -2168,6 +2168,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepWithoutPictures => 'Keep without the missing pictures';
 
   @override
+  String get liveStageWriting => 'Writing the story';
+
+  @override
+  String get liveStageHero => 'Getting the hero ready';
+
+  @override
+  String get liveStageFinishing => 'Putting the book together';
+
+  @override
+  String get liveKeepOpen =>
+      'Keep this app open while the book is made. Closing the tab stops it. Open the app again and tap the arrow on this book to pick up where it stopped.';
+
+  @override
+  String get liveDraftNotice =>
+      'Draft pictures, not approved yet. Only a parent can see them here.';
+
+  @override
+  String liveEstimate(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'About $_temp0 left';
+  }
+
+  @override
+  String get liveBookInProgress => 'A book is being made';
+
+  @override
+  String get liveSeeProgress => 'See how far it is';
+
+  @override
+  String cloudQuotaDaily(String time) {
+    return 'Today\'s free AI allowance is used up. It starts again at $time. Finished pages are kept.';
+  }
+
+  @override
+  String get cloudQuotaShort =>
+      'The AI is busy for a moment. Wait a few minutes, then continue.';
+
+  @override
   String get storyFlavors => 'Story flavors';
 
   @override
