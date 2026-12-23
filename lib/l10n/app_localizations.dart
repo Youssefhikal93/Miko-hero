@@ -672,6 +672,114 @@ abstract class AppLocalizations {
   /// **'{name}, {role}'**
   String storyMemoryPreviewPerson(String name, String role);
 
+  /// No description provided for @birthdayBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday book'**
+  String get birthdayBookTitle;
+
+  /// No description provided for @birthdayBookIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A story that celebrates a birthday. Only the age and the highlights are sent. The dedication stays on this device.'**
+  String get birthdayBookIntro;
+
+  /// No description provided for @birthdayAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age being celebrated'**
+  String get birthdayAgeLabel;
+
+  /// No description provided for @birthdayAgeYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{age, plural, =1{1 year} other{{age} years}}'**
+  String birthdayAgeYears(int age);
+
+  /// No description provided for @birthdayYounger.
+  ///
+  /// In en, this message translates to:
+  /// **'One year younger'**
+  String get birthdayYounger;
+
+  /// No description provided for @birthdayOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'One year older'**
+  String get birthdayOlder;
+
+  /// No description provided for @birthdayHighlightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights of the year (up to 5)'**
+  String get birthdayHighlightsTitle;
+
+  /// No description provided for @birthdayHighlightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get birthdayHighlightLabel;
+
+  /// No description provided for @birthdayHighlightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned to ride a bike'**
+  String get birthdayHighlightHint;
+
+  /// No description provided for @birthdayHighlightRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this highlight'**
+  String get birthdayHighlightRemove;
+
+  /// No description provided for @birthdayHighlightAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a highlight'**
+  String get birthdayHighlightAdd;
+
+  /// No description provided for @birthdayFromBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'From earlier books'**
+  String get birthdayFromBooks;
+
+  /// No description provided for @birthdayDedicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedication (optional)'**
+  String get birthdayDedicationLabel;
+
+  /// No description provided for @birthdayDedicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy birthday from all of us'**
+  String get birthdayDedicationHint;
+
+  /// No description provided for @birthdayPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday details sent with the story'**
+  String get birthdayPreviewTitle;
+
+  /// No description provided for @birthdayPreviewAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrating age {age}'**
+  String birthdayPreviewAge(int age);
+
+  /// No description provided for @birthdayPreviewHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight: {text}'**
+  String birthdayPreviewHighlight(String text);
+
+  /// No description provided for @birthdayPreviewDedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedication, kept on this device: {text}'**
+  String birthdayPreviewDedication(String text);
+
   /// No description provided for @lookAndLanguage.
   ///
   /// In en, this message translates to:

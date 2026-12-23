@@ -335,6 +335,76 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get birthdayBookTitle => 'Födelsedagsbok';
+
+  @override
+  String get birthdayBookIntro =>
+      'En berättelse som firar en födelsedag. Bara åldern och höjdpunkterna skickas. Dedikationen stannar på den här enheten.';
+
+  @override
+  String get birthdayAgeLabel => 'Åldern som firas';
+
+  @override
+  String birthdayAgeYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age år',
+      one: '1 år',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birthdayYounger => 'Ett år yngre';
+
+  @override
+  String get birthdayOlder => 'Ett år äldre';
+
+  @override
+  String get birthdayHighlightsTitle => 'Årets höjdpunkter (högst 5)';
+
+  @override
+  String get birthdayHighlightLabel => 'Höjdpunkt';
+
+  @override
+  String get birthdayHighlightHint => 'Lärde sig cykla';
+
+  @override
+  String get birthdayHighlightRemove => 'Ta bort den här höjdpunkten';
+
+  @override
+  String get birthdayHighlightAdd => 'Lägg till en höjdpunkt';
+
+  @override
+  String get birthdayFromBooks => 'Från tidigare böcker';
+
+  @override
+  String get birthdayDedicationLabel => 'Dedikation (valfritt)';
+
+  @override
+  String get birthdayDedicationHint => 'Grattis på födelsedagen från oss alla';
+
+  @override
+  String get birthdayPreviewTitle =>
+      'Födelsedagsuppgifter som skickas med berättelsen';
+
+  @override
+  String birthdayPreviewAge(int age) {
+    return 'Firar $age år';
+  }
+
+  @override
+  String birthdayPreviewHighlight(String text) {
+    return 'Höjdpunkt: $text';
+  }
+
+  @override
+  String birthdayPreviewDedication(String text) {
+    return 'Dedikation, stannar på den här enheten: $text';
+  }
+
+  @override
   String get lookAndLanguage => 'Utseende och språk';
 
   @override

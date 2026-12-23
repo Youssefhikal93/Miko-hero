@@ -471,6 +471,8 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'exclude': preferences.excludedTopics.map((topic) => topic.name).toList(),
       if (!request.prompt.memory.isEmpty)
         'memory': request.prompt.memory.toJson(),
+      if (request.prompt.birthday != null)
+        'birthday': request.prompt.birthday!.toWorkerJson(),
       'seed': plotSeed ?? Random().nextInt(1 << 30),
       ..._history(request.profileId),
     }, run);

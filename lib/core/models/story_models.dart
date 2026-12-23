@@ -1,4 +1,5 @@
 import 'package:miko_hero/core/models/app_language.dart';
+import 'package:miko_hero/core/models/birthday_book.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
@@ -240,7 +241,11 @@ class StoryPrompt {
     required this.preferences,
     this.filters = const <StoryFilter>{},
     this.memory = StoryMemory.none,
+    this.birthday,
   });
+
+  /// Birthday choices for this request, or null for an ordinary book.
+  final BirthdayBook? birthday;
 
   /// Family details the parent added to this one request; empty by default.
   final StoryMemory memory;
@@ -265,6 +270,7 @@ class StoryPrompt {
       'preferences': preferences.toJson(),
       if (filters.isNotEmpty) 'filters': filters.map((f) => f.name).toList(),
       if (!memory.isEmpty) 'memory': memory.toJson(),
+      if (birthday != null) 'birthday': birthday!.toJson(),
     };
   }
 
@@ -294,6 +300,8 @@ class StoryPrompt {
       ),
       // Requests saved before memories existed carry none.
       memory: StoryMemory.fromJson(json['memory']),
+      // Requests saved before birthday books carry none.
+      birthday: BirthdayBook.fromJson(json['birthday']),
     );
   }
 

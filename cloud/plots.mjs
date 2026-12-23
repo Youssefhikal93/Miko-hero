@@ -35,7 +35,10 @@ const endings = {
   homeQuiet: {text: "a quiet moment at home with the family, thinking over the day", from: 1, gentle: true},
   celebration: {text: "a small cheerful celebration with everyone who helped", from: 2, gentle: false},
   tomorrow: {text: "the hero looks forward to what tomorrow will bring", from: 3, gentle: true},
-  promise: {text: "the hero makes a kind promise that fits the lesson", from: 5, gentle: true}
+  promise: {text: "the hero makes a kind promise that fits the lesson", from: 5, gentle: true},
+  // Birthday endings are chosen only for a birthday book, never by pick().
+  birthday: {text: "a warm birthday celebration with the family and friends who joined in, a cake, candles and a wish", from: 1, gentle: false, birthday: true},
+  birthdayQuiet: {text: "a quiet, cosy birthday moment at home with the family, a small cake and a gentle wish", from: 1, gentle: true, birthday: true}
 };
 
 /** The bundled lists, keyed by the kind that is saved with a story. */
@@ -82,8 +85,9 @@ function generator(seed) {
 // Of the kinds that suit, the ones not used lately come first; among those the
 // one used longest ago, so even a full history keeps rotating. Ties are random.
 function pick(group, {age, gentle}, history, random) {
-  let suited = Object.entries(kinds[group]).filter(([, k]) => age >= k.from && (!gentle || k.gentle));
-  if (!suited.length) suited = Object.entries(kinds[group]).filter(([, k]) => !gentle || k.gentle);
+  const everyday = Object.entries(kinds[group]).filter(([, k]) => !k.birthday);
+  let suited = everyday.filter(([, k]) => age >= k.from && (!gentle || k.gentle));
+  if (!suited.length) suited = everyday.filter(([, k]) => !gentle || k.gentle);
   const since = id => {
     const index = history.findIndex(book => book[group] === id);
     return index === -1 ? Infinity : index;
@@ -95,18 +99,21 @@ function pick(group, {age, gentle}, history, random) {
 
 /**
  * Picks the opening, problem and ending for a story. Calm moods and bedtime
- * stories only get gentle kinds. [seed] makes the choice reproducible; without
+ * stories only get gentle kinds. A [birthday] book gets a birthday ending. [seed] makes the choice reproducible; without
  * one it is random.
  */
-export function choosePlot({age, mood, filters = [], history = [], seed}) {
+export function choosePlot({age, mood, filters = [], history = [], seed, birthday = false}) {
   const random = generator(seed);
   const gentle = mood === "calm" || filters.includes("bedtime");
   const options = {age, gentle};
-  return {
+  const plot = {
     opening: pick("opening", options, history, random),
     problem: pick("problem", options, history, random),
     ending: pick("ending", options, history, random)
   };
+  // A birthday book closes on a birthday; calm and bedtime books keep it quiet.
+  if (birthday) plot.ending = gentle ? "birthdayQuiet" : "birthday";
+  return plot;
 }
 
 /** The prompt lines for [plot]; [hasMemory] ties the family details into the plot. */

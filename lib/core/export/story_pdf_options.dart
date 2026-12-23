@@ -1,3 +1,5 @@
+import 'package:miko_hero/core/models/birthday_book.dart';
+
 /// Longest personal message the dedication page prints, in characters.
 ///
 /// The options sheet enforces the same limit while the parent types, so a
@@ -24,6 +26,13 @@ class StoryPdfOptions {
     this.activityPage = false,
     this.certificate = false,
   });
+
+  /// The choices a book starts on: the defaults, except that a birthday book
+  /// brings its dedication and leaves the date off.
+  factory StoryPdfOptions.forBook(BirthdayBook? birthday) {
+    if (birthday == null) return const StoryPdfOptions();
+    return StoryPdfOptions(dedication: birthday.dedication, showDate: false);
+  }
 
   /// Personal message for the dedication page; blank prints none.
   final String dedication;

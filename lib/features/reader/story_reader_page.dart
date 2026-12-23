@@ -495,7 +495,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   ) {
     return showPdfOptionsSheet(
       context,
-      current: const StoryPdfOptions(),
+      current: StoryPdfOptions.forBook(story.content.request.prompt.birthday),
       heroName: story.content.request.heroName,
       canIncludePhoto: profile != null && profile.photoBase64.isNotEmpty,
     );
