@@ -105,6 +105,9 @@ abstract final class AppIcons {
   /// A birthday book: the cake.
   static const IconData birthday = Icons.cake_rounded;
 
+  /// Putting a book into a family volume.
+  static const IconData addBook = Icons.add_circle_rounded;
+
   /// Adding another child profile.
   static const IconData addHero = Icons.person_add_alt_1_rounded;
 

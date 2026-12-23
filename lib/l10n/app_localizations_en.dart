@@ -1585,6 +1585,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coloringBookFailed => 'Could not make the coloring book';
 
   @override
+  String get pdfVolumeContents => 'Contents';
+
+  @override
+  String pdfVolumeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stories',
+      one: '1 story',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingInBook(String title, String pages) {
+    return '$title: pages $pages';
+  }
+
+  @override
+  String get familyBookAction => 'Make a family book';
+
+  @override
+  String get familyBookDialogTitle => 'Family book';
+
+  @override
+  String get familyBookExplain =>
+      'Put approved books of any child into one PDF to print or keep.';
+
+  @override
+  String get familyBookChosenHeading => 'In the book, in order';
+
+  @override
+  String get familyBookAvailableHeading => 'Approved books to add';
+
+  @override
+  String get familyBookNoBooks =>
+      'There are no approved books yet. Drafts are never included.';
+
+  @override
+  String familyBookChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count books chosen',
+      one: '1 book chosen',
+      zero: 'Choose at least one book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyBookTitleLabel => 'Title of the family book';
+
+  @override
+  String get familyBookDefaultTitle => 'Our family book';
+
+  @override
+  String get familyBookDedicationLabel => 'Dedication (optional)';
+
+  @override
+  String get familyBookPhotos =>
+      'Print each child\'s photo on their story\'s first page';
+
+  @override
+  String familyBookLimit(int max) {
+    return 'A family book holds up to $max books, so the file stays small enough for this device.';
+  }
+
+  @override
+  String familyBookTooLong(int max) {
+    return 'Together these books are too long. A family book holds up to $max story pages.';
+  }
+
+  @override
+  String get familyBookMoveUp => 'Move up';
+
+  @override
+  String get familyBookMoveDown => 'Move down';
+
+  @override
+  String get familyBookRemove => 'Take out of the book';
+
+  @override
+  String get familyBookAdd => 'Add to the book';
+
+  @override
+  String get familyBookMake => 'Make the book';
+
+  @override
+  String familyBookWorking(int current, int total) {
+    return 'Adding book $current of $total…';
+  }
+
+  @override
+  String get familyBookFailed => 'Could not make the family book';
+
+  @override
+  String get familyBookTooBig =>
+      'The finished book would be too long. Choose fewer books.';
+
+  @override
   String get pdfQuestionsHeading => 'Let\'s talk about the story';
 
   @override

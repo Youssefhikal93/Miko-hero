@@ -25,6 +25,11 @@ void main() {
     await _seed(8);
     await _pump(tester);
     expect(_cards(), findsNWidgets(8));
+    // The parent's family-book action sits in the header, not in the way.
+    expect(
+      find.byKey(const ValueKey<String>('family-book-action')),
+      findsOneWidget,
+    );
     expect(
       tester.widget<StoryCard>(_cards().first).variant,
       StoryCardVariant.large,

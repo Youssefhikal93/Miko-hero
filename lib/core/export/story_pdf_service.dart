@@ -154,6 +154,68 @@ class StoryPdfService {
     );
   }
 
+  /// Appends one story to a larger [document] — the family volume — as a title
+  /// page, its story pages and a closing page, and reports where it landed.
+  ///
+  /// The story keeps its own language, reading direction, palette and
+  /// pictures: the sheets carry their own theme, so a Swedish and an Arabic
+  /// book can share one file. Fonts come from [fonts], which loads each script
+  /// once per volume so the file embeds every face a single time. Returned
+  /// `firstPage` is 1-based and counts what [document] already held, so it is
+  /// the page number the finished file prints for this story's title page.
+  /// `picture` is the story's first picture, if it has one that prints.
+  Future<
+    ({
+      int firstPage,
+      int pageCount,
+      List<PdfPictureGap> gaps,
+      pw.MemoryImage? picture,
+    })
+  >
+  addToVolume(
+    pw.Document document,
+    StoryBook story, {
+    required StoryPdfFontCache fonts,
+    String? coverPhotoBase64,
+    Map<String, Uint8List> illustrationBytesById = const <String, Uint8List>{},
+    KingdomSymbol? kingdomSymbol,
+  }) async {
+    final language = story.content.request.presentation.language;
+    await fonts.ensure(this, language);
+    final text = await AppLocalizations.delegate.load(language.locale);
+    final book = _Book(
+      story: story,
+      fonts: fonts._of(language),
+      text: text,
+      layout: StoryPdfLayout(language),
+      palette: StoryPdfPalette.forStyle(
+        story.content.request.presentation.style,
+      ),
+      kingdomSymbol: kingdomSymbol,
+      options: const StoryPdfOptions(),
+      theme: fonts.themeFor(language),
+    );
+    final illustrations = <int, pw.MemoryImage>{
+      for (final page in story.content.pages)
+        page.number: ?_illustration(page, illustrationBytesById),
+    };
+    final before = document.document.pdfPageList.pages.length;
+    _addCover(document, book, _coverPhoto(coverPhotoBase64), illustrations);
+    for (final page in story.content.pages) {
+      _addStoryPage(document, book, page, illustrations[page.number]);
+    }
+    _addBackCover(document, book);
+    return (
+      firstPage: before + 1,
+      pageCount: document.document.pdfPageList.pages.length - before,
+      gaps: _gaps(story, illustrations, illustrationBytesById),
+      picture: story.content.pages
+          .map((page) => illustrations[page.number])
+          .nonNulls
+          .firstOrNull,
+    );
+  }
+
   /// Lists the pages that named a picture which did not reach the printout.
   List<PdfPictureGap> _gaps(
     StoryBook story,
@@ -264,6 +326,7 @@ class StoryPdfService {
       pageFormat: spread ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
       margin: margin,
       textDirection: book.layout.textDirection,
+      theme: book.theme,
       buildBackground: (_) => pw.Container(color: book.palette.wash),
     );
   }
@@ -1052,7 +1115,12 @@ class _Book {
     required this.palette,
     required this.kingdomSymbol,
     required this.options,
+    this.theme,
   });
+
+  /// Theme carried by every sheet of this book when it shares a document with
+  /// books in other scripts; null lets the document's own theme apply.
+  final pw.ThemeData? theme;
 
   final StoryBook story;
   final _StoryPdfFonts fonts;
@@ -1112,4 +1180,47 @@ class _StoryPdfFonts {
 
   /// Fallbacks for display text, so a title never prints a blank box.
   List<pw.Font> get fallbacks => <pw.Font>[body, bodyFallback];
+}
+
+/// Fonts shared by every book of one family volume.
+///
+/// One entry per script (Latin or Arabic), so a volume of three English books
+/// and one Arabic book embeds two body faces instead of four, and the volume's
+/// own pages use the very faces the stories use.
+class StoryPdfFontCache {
+  final Map<bool, _StoryPdfFonts> _byScript = <bool, _StoryPdfFonts>{};
+
+  /// Loads the faces [language] needs through [service], once per script.
+  Future<void> ensure(StoryPdfService service, AppLanguage language) async {
+    final isArabic = language == AppLanguage.arabic;
+    if (_byScript.containsKey(isArabic)) return;
+    _byScript[isArabic] = await service._loadFonts(language);
+  }
+
+  _StoryPdfFonts _of(AppLanguage language) {
+    final fonts = _byScript[language == AppLanguage.arabic];
+    if (fonts == null) {
+      throw StateError('Fonts for ${language.code} have not been loaded.');
+    }
+    return fonts;
+  }
+
+  /// Document theme (body face plus fallbacks) for [language]'s script.
+  pw.ThemeData themeFor(AppLanguage language) {
+    final fonts = _of(language);
+    return pw.ThemeData.withFont(
+      base: fonts.body,
+      bold: fonts.body,
+      fontFallback: <pw.Font>[fonts.bodyFallback, fonts.display],
+    );
+  }
+
+  /// The rounded display face for titles in [language]'s script.
+  pw.Font displayFor(AppLanguage language) => _of(language).display;
+
+  /// Fonts a display string should fall back to, so no title prints a box.
+  List<pw.Font> fallbacksFor(AppLanguage language) => _of(language).fallbacks;
+
+  /// The app wordmark face; identical for every language.
+  pw.Font wordmarkFor(AppLanguage language) => _of(language).wordmark;
 }

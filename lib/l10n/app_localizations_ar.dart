@@ -1591,6 +1591,112 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coloringBookFailed => 'تعذّر صنع كتاب التلوين';
 
   @override
+  String get pdfVolumeContents => 'المحتويات';
+
+  @override
+  String pdfVolumeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قصة',
+      many: '$count قصة',
+      few: '$count قصص',
+      two: 'قصتان',
+      one: 'قصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingInBook(String title, String pages) {
+    return '$title: الصفحات $pages';
+  }
+
+  @override
+  String get familyBookAction => 'اصنع كتاب العائلة';
+
+  @override
+  String get familyBookDialogTitle => 'كتاب العائلة';
+
+  @override
+  String get familyBookExplain =>
+      'اجمع الكتب المعتمدة لأي طفل في ملف PDF واحد للطباعة أو الحفظ.';
+
+  @override
+  String get familyBookChosenHeading => 'في الكتاب، بالترتيب';
+
+  @override
+  String get familyBookAvailableHeading => 'كتب معتمدة يمكن إضافتها';
+
+  @override
+  String get familyBookNoBooks =>
+      'لا توجد كتب معتمدة بعد. لا تُضاف المسودات أبدًا.';
+
+  @override
+  String familyBookChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اختير $count كتابًا',
+      many: 'اختير $count كتابًا',
+      few: 'اختيرت $count كتب',
+      two: 'اختير كتابان',
+      one: 'اختير كتاب واحد',
+      zero: 'اختر كتابًا واحدًا على الأقل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyBookTitleLabel => 'عنوان كتاب العائلة';
+
+  @override
+  String get familyBookDefaultTitle => 'كتاب عائلتنا';
+
+  @override
+  String get familyBookDedicationLabel => 'إهداء (اختياري)';
+
+  @override
+  String get familyBookPhotos => 'اطبع صورة كل طفل على أول صفحة من قصته';
+
+  @override
+  String familyBookLimit(int max) {
+    return 'يتسع كتاب العائلة لما يصل إلى $max كتبًا، حتى يبقى الملف صغيرًا بما يكفي لهذا الجهاز.';
+  }
+
+  @override
+  String familyBookTooLong(int max) {
+    return 'الكتب معًا طويلة جدًا. يتسع كتاب العائلة لما يصل إلى $max صفحة قصة.';
+  }
+
+  @override
+  String get familyBookMoveUp => 'انقل للأعلى';
+
+  @override
+  String get familyBookMoveDown => 'انقل للأسفل';
+
+  @override
+  String get familyBookRemove => 'أخرجه من الكتاب';
+
+  @override
+  String get familyBookAdd => 'أضفه إلى الكتاب';
+
+  @override
+  String get familyBookMake => 'اصنع الكتاب';
+
+  @override
+  String familyBookWorking(int current, int total) {
+    return 'إضافة الكتاب $current من $total…';
+  }
+
+  @override
+  String get familyBookFailed => 'تعذّر صنع كتاب العائلة';
+
+  @override
+  String get familyBookTooBig =>
+      'سيكون الكتاب النهائي طويلًا جدًا. اختر كتبًا أقل.';
+
+  @override
   String get pdfQuestionsHeading => 'لنتحدث عن القصة';
 
   @override

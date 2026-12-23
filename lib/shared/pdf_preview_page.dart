@@ -206,6 +206,14 @@ class _GapWarning extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final pages = gaps.map((gap) => gap.pageNumber).join(', ');
+    // A volume holds several books, so its gaps are listed under each title.
+    final perBook = <String, List<int>>{};
+    for (final gap in gaps) {
+      final title = gap.bookTitle;
+      if (title != null) {
+        perBook.putIfAbsent(title, () => <int>[]).add(gap.pageNumber);
+      }
+    }
     return Semantics(
       container: true,
       child: DecoratedBox(
@@ -237,10 +245,20 @@ class _GapWarning extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text(
-                text.pdfPreviewMissingPages(pages),
-                style: TextStyle(color: scheme.onTertiaryContainer),
-              ),
+              if (perBook.isEmpty)
+                Text(
+                  text.pdfPreviewMissingPages(pages),
+                  style: TextStyle(color: scheme.onTertiaryContainer),
+                )
+              else
+                for (final book in perBook.entries)
+                  Text(
+                    text.pdfPreviewMissingInBook(
+                      book.key,
+                      book.value.join(', '),
+                    ),
+                    style: TextStyle(color: scheme.onTertiaryContainer),
+                  ),
               Text(
                 text.pdfPreviewTextOnlyNote,
                 style: TextStyle(color: scheme.onTertiaryContainer),
