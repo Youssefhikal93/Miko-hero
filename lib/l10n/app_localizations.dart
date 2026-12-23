@@ -1572,6 +1572,96 @@ abstract class AppLocalizations {
   /// **'Page {number}'**
   String reviewPageNumber(int number);
 
+  /// No description provided for @reviewEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit words'**
+  String get reviewEdit;
+
+  /// No description provided for @reviewTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get reviewTitleLabel;
+
+  /// No description provided for @reviewSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get reviewSaveChanges;
+
+  /// No description provided for @reviewDiscardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get reviewDiscardChanges;
+
+  /// No description provided for @reviewFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be empty.'**
+  String get reviewFieldRequired;
+
+  /// No description provided for @reviewChangesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get reviewChangesSaved;
+
+  /// No description provided for @reviewPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get reviewPreview;
+
+  /// No description provided for @reviewPreviewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. This is not saved as reading.'**
+  String get reviewPreviewBanner;
+
+  /// No description provided for @reviewVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions'**
+  String get reviewVersions;
+
+  /// No description provided for @reviewNoVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier versions yet.'**
+  String get reviewNoVersions;
+
+  /// No description provided for @reviewRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get reviewRestore;
+
+  /// No description provided for @reviewVersionRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier version restored'**
+  String get reviewVersionRestored;
+
+  /// No description provided for @reviewPictureMayNotFit.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture may not match these words.'**
+  String get reviewPictureMayNotFit;
+
+  /// No description provided for @reviewPicturesMayNotFit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One page may need a new picture.} other{{count} pages may need new pictures.}}'**
+  String reviewPicturesMayNotFit(int count);
+
+  /// No description provided for @reviewVersionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {when}'**
+  String reviewVersionSaved(String when);
+
   /// No description provided for @noDrafts.
   ///
   /// In en, this message translates to:

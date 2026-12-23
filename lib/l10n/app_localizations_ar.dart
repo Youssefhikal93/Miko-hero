@@ -815,6 +815,65 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get reviewEdit => 'تعديل الكلمات';
+
+  @override
+  String get reviewTitleLabel => 'العنوان';
+
+  @override
+  String get reviewSaveChanges => 'حفظ التغييرات';
+
+  @override
+  String get reviewDiscardChanges => 'تجاهل التغييرات';
+
+  @override
+  String get reviewFieldRequired => 'لا يمكن ترك هذا فارغًا.';
+
+  @override
+  String get reviewChangesSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get reviewPreview => 'معاينة';
+
+  @override
+  String get reviewPreviewBanner => 'معاينة فقط. لا تُحسب كقراءة.';
+
+  @override
+  String get reviewVersions => 'النسخ السابقة';
+
+  @override
+  String get reviewNoVersions => 'لا توجد نسخ سابقة بعد.';
+
+  @override
+  String get reviewRestore => 'استعادة';
+
+  @override
+  String get reviewVersionRestored => 'تمت استعادة النسخة السابقة';
+
+  @override
+  String get reviewPictureMayNotFit => 'قد لا تطابق الصورة هذه الكلمات.';
+
+  @override
+  String reviewPicturesMayNotFit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة قد تحتاج إلى صور جديدة.',
+      many: '$count صفحة قد تحتاج إلى صور جديدة.',
+      few: '$count صفحات قد تحتاج إلى صور جديدة.',
+      two: 'صفحتان قد تحتاجان إلى صورة جديدة.',
+      one: 'صفحة واحدة قد تحتاج إلى صورة جديدة.',
+      zero: 'لا توجد صفحات تحتاج إلى صورة جديدة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewVersionSaved(String when) {
+    return 'حُفظت $when';
+  }
+
+  @override
   String get noDrafts => 'لا توجد قصص بانتظار المراجعة.';
 
   @override

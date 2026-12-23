@@ -826,6 +826,62 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reviewEdit => 'Edit words';
+
+  @override
+  String get reviewTitleLabel => 'Title';
+
+  @override
+  String get reviewSaveChanges => 'Save changes';
+
+  @override
+  String get reviewDiscardChanges => 'Discard changes';
+
+  @override
+  String get reviewFieldRequired => 'This cannot be empty.';
+
+  @override
+  String get reviewChangesSaved => 'Changes saved';
+
+  @override
+  String get reviewPreview => 'Preview';
+
+  @override
+  String get reviewPreviewBanner =>
+      'Preview only. This is not saved as reading.';
+
+  @override
+  String get reviewVersions => 'Earlier versions';
+
+  @override
+  String get reviewNoVersions => 'No earlier versions yet.';
+
+  @override
+  String get reviewRestore => 'Restore';
+
+  @override
+  String get reviewVersionRestored => 'Earlier version restored';
+
+  @override
+  String get reviewPictureMayNotFit => 'The picture may not match these words.';
+
+  @override
+  String reviewPicturesMayNotFit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages may need new pictures.',
+      one: 'One page may need a new picture.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewVersionSaved(String when) {
+    return 'Saved $when';
+  }
+
+  @override
   String get noDrafts => 'No stories are waiting for review.';
 
   @override

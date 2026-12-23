@@ -164,6 +164,21 @@ abstract final class AppIcons {
   /// Content written by the demo generator rather than by the PC.
   static const IconData demo = Icons.science_rounded;
 
+  /// Editing a draft's words.
+  static const IconData editStory = Icons.edit_note_rounded;
+
+  /// Seeing a draft the way the reader will show it.
+  static const IconData previewStory = Icons.visibility_rounded;
+
+  /// The earlier versions of a draft.
+  static const IconData versionHistory = Icons.history_rounded;
+
+  /// Putting an earlier version back.
+  static const IconData restoreVersion = Icons.restore_rounded;
+
+  /// A page whose picture may no longer match its words.
+  static const IconData pictureMayNotFit = Icons.image_not_supported_rounded;
+
   // --- The reader ---
 
   /// The page before this one.

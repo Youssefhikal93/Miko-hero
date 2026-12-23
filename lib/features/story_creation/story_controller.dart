@@ -99,6 +99,53 @@ class StoryController {
     );
   }
 
+  /// Saves a parent's corrected title and prose on one draft.
+  ///
+  /// The previous version is kept as the newest earlier one. A book that is no
+  /// longer a draft is refused as an [UnknownEntityException], so an approved
+  /// story a child reads is never rewritten from the review screen. Nothing is
+  /// published when the write fails, so the screen keeps what is on the device.
+  /// [now] defaults to the current moment and exists so tests control it.
+  Future<void> saveDraftEdit(
+    String storyId, {
+    required String title,
+    required List<String> pageTexts,
+    DateTime? now,
+  }) {
+    return _library.updateStory(
+      storyId,
+      (story) => _requireDraft(story).withEditedText(
+        title: title,
+        pageTexts: pageTexts,
+        now: now ?? DateTime.now(),
+      ),
+    );
+  }
+
+  /// Makes earlier version [revisionIndex] (newest first) the draft's text.
+  ///
+  /// The version it replaces is kept, so a restore can itself be undone.
+  Future<void> restoreDraftRevision(
+    String storyId,
+    int revisionIndex, {
+    DateTime? now,
+  }) {
+    return _library.updateStory(
+      storyId,
+      (story) => _requireDraft(
+        story,
+      ).withRestoredRevision(revisionIndex, now: now ?? DateTime.now()),
+    );
+  }
+
+  /// Refuses anything that is not a draft still waiting for its parent.
+  StoryBook _requireDraft(StoryBook story) {
+    if (story.reviewStatus != StoryReviewStatus.draft) {
+      throw const UnknownEntityException('draft');
+    }
+    return story;
+  }
+
   /// Toggles the child-facing favorite marker for one approved book.
   Future<void> toggleFavorite(String storyId) {
     return _library.updateStory(
