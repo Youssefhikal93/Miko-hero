@@ -5,6 +5,7 @@ import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/kingdom_scenery.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
 import 'package:miko_hero/core/models/local_identity.dart';
 import 'package:miko_hero/core/models/reading_badge.dart';
@@ -96,13 +97,28 @@ class ProfileController {
     String profileId,
     String storyId,
   ) async {
+    return (await completeStory(profileId, storyId))?.badge;
+  }
+
+  /// Counts one story as finished and describes what the child just won.
+  ///
+  /// Null when the story was already counted, so a reread can never award
+  /// anything twice.
+  Future<StoryFinishOutcome?> completeStory(
+    String profileId,
+    String storyId,
+  ) async {
     final profile = _requireProfile(_currentState, profileId);
     final savedProfile = profile.withFinishedStory(storyId);
     if (savedProfile.finishedStoryCount == profile.finishedStoryCount) {
       return null;
     }
     await _saveProfile(savedProfile);
-    return ReadingBadge.reachedAt(savedProfile.finishedStoryCount);
+    final count = savedProfile.finishedStoryCount;
+    return StoryFinishOutcome(
+      badge: ReadingBadge.reachedAt(count),
+      scenery: KingdomScenery.wonAt(count),
+    );
   }
 
   /// Drops one story from every child's reward history after it is deleted.
@@ -274,4 +290,16 @@ class ProfileController {
       takenIds: profiles.map((profile) => profile.id),
     );
   }
+}
+
+/// What one newly finished story won for a child.
+class StoryFinishOutcome {
+  /// Creates the outcome of a first completion.
+  const StoryFinishOutcome({this.badge, this.scenery});
+
+  /// Badge reached by this story, if any.
+  final ReadingBadge? badge;
+
+  /// Kingdom scenery unlocked by this story, if any.
+  final KingdomScenery? scenery;
 }

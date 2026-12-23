@@ -8,7 +8,6 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
-import 'package:miko_hero/core/models/reading_badge.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
@@ -17,6 +16,7 @@ import 'package:miko_hero/features/reader/reader_controls.dart';
 import 'package:miko_hero/features/reader/reader_dialogs.dart';
 import 'package:miko_hero/features/reader/reader_spread.dart';
 import 'package:miko_hero/features/reader/story_export_controller.dart';
+import 'package:miko_hero/features/reader/story_finished_celebration.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/parent_gated_action.dart';
@@ -50,7 +50,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   bool _bedtime = false;
   bool _sleepTimerChosen = false;
   bool _finishRecorded = false;
-  ReadingBadge? _newBadge;
+  StoryFinishOutcome? _finishOutcome;
 
   @override
   /// Builds the sentence queue around the provider-owned speech service.
@@ -117,7 +117,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     unawaited(
       _narration.checkVoice(story.content.request.presentation.language),
     );
-    final newBadge = _newBadge;
+    final finishOutcome = _finishOutcome;
     final book = Column(
       children: <Widget>[
         ReaderTopRow(
@@ -148,14 +148,15 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
                   );
                 },
               ),
-              if (newBadge != null)
+              if (finishOutcome != null)
                 Align(
                   alignment: Alignment.topCenter,
                   child: Padding(
                     padding: const EdgeInsets.all(12),
-                    child: BadgeCelebration(
-                      badge: newBadge,
-                      onDismiss: () => setState(() => _newBadge = null),
+                    child: StoryFinishedCelebration(
+                      badge: finishOutcome.badge,
+                      scenery: finishOutcome.scenery,
+                      onDismiss: () => setState(() => _finishOutcome = null),
                     ),
                   ),
                 ),
@@ -203,7 +204,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     unawaited(_narration.handlePageChange(pageIndex));
     setState(() {
       _pageIndex = pageIndex;
-      _newBadge = null;
+      _finishOutcome = null;
     });
     if (!_finishRecorded && pageIndex < story.content.pages.length - 1) {
       final profiles = ref.read(profileControllerProvider);
@@ -237,6 +238,8 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   /// tomorrow still counts only once.
   void _noteFinishedStory(StoryBook story, int pageIndex) {
     if (_finishRecorded || pageIndex != story.content.pages.length - 1) return;
+    // A parent previewing a draft is not a child finishing a book.
+    if (story.reviewStatus == StoryReviewStatus.draft) return;
     _finishRecorded = true;
     final profiles = ref.read(profileControllerProvider);
     _progress = _progress.then((_) => _recordFinishedStory(story, profiles));
@@ -248,16 +251,18 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     ProfileController profiles,
   ) async {
     try {
-      final badge = await profiles.recordFinishedStory(
+      final outcome = await profiles.completeStory(
         story.content.request.profileId,
         story.id,
       );
-      if (badge == null || !mounted) return;
+      if (outcome == null || !mounted) return;
       if (!_bedtime) {
-        setState(() => _newBadge = badge);
+        setState(() => _finishOutcome = outcome);
         return;
       }
       // A bouncing picture is the wrong thing to show a child falling asleep.
+      final badge = outcome.badge;
+      if (badge == null) return;
       final text = AppLocalizations.of(context);
       reportActionOutcome(
         ScaffoldMessenger.of(context),

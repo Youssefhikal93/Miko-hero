@@ -1275,6 +1275,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allBadgesEarned => 'تم الحصول على كل الأوسمة. قراءة رائعة!';
 
   @override
+  String get sceneryTitle => 'المناظر';
+
+  @override
+  String get sceneryNone => 'بلا منظر';
+
+  @override
+  String get sceneryHills => 'تلال خضراء';
+
+  @override
+  String get sceneryClouds => 'غيوم ناعمة';
+
+  @override
+  String get sceneryLanterns => 'فوانيس متوهجة';
+
+  @override
+  String get sceneryAurora => 'الشفق القطبي';
+
+  @override
+  String sceneryNext(String scenery) {
+    return 'التالي لتفوز به: $scenery';
+  }
+
+  @override
+  String sceneryLocked(String scenery) {
+    return '$scenery، لم تُكسب بعد';
+  }
+
+  @override
+  String get storyFinishedTitle => 'انتهت القصة!';
+
+  @override
+  String sceneryWon(String scenery) {
+    return 'منظر جديد فزت به: $scenery';
+  }
+
+  @override
   String storiesToNextTrophy(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

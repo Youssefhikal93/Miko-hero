@@ -2370,6 +2370,66 @@ abstract class AppLocalizations {
   /// **'Every badge earned. Wonderful reading!'**
   String get allBadgesEarned;
 
+  /// No description provided for @sceneryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenery'**
+  String get sceneryTitle;
+
+  /// No description provided for @sceneryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No scenery'**
+  String get sceneryNone;
+
+  /// No description provided for @sceneryHills.
+  ///
+  /// In en, this message translates to:
+  /// **'Green hills'**
+  String get sceneryHills;
+
+  /// No description provided for @sceneryClouds.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft clouds'**
+  String get sceneryClouds;
+
+  /// No description provided for @sceneryLanterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Glowing lanterns'**
+  String get sceneryLanterns;
+
+  /// No description provided for @sceneryAurora.
+  ///
+  /// In en, this message translates to:
+  /// **'Northern lights'**
+  String get sceneryAurora;
+
+  /// No description provided for @sceneryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next to win: {scenery}'**
+  String sceneryNext(String scenery);
+
+  /// No description provided for @sceneryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{scenery}, not won yet'**
+  String sceneryLocked(String scenery);
+
+  /// No description provided for @storyFinishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Story finished!'**
+  String get storyFinishedTitle;
+
+  /// No description provided for @sceneryWon.
+  ///
+  /// In en, this message translates to:
+  /// **'New scenery won: {scenery}'**
+  String sceneryWon(String scenery);
+
   /// No description provided for @storiesToNextTrophy.
   ///
   /// In en, this message translates to:

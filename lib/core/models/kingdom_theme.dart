@@ -1,3 +1,5 @@
+import 'package:miko_hero/core/models/kingdom_scenery.dart';
+
 /// Decorative castle drawn as the header of one child's My Kingdom page.
 enum CastleStyle {
   /// Square keeps with crenellated battlements.
@@ -94,6 +96,7 @@ class KingdomTheme {
     this.frame = AvatarFrameStyle.none,
     this.backdrop = KingdomBackdrop.nightSky,
     this.symbol = KingdomSymbol.star,
+    this.scenery = KingdomScenery.none,
   });
 
   /// Castle silhouette painted at the top of My Kingdom.
@@ -108,6 +111,9 @@ class KingdomTheme {
   /// Badge shown beside the hero name on My Kingdom and the library tab.
   final KingdomSymbol symbol;
 
+  /// Won scenery painted along the Kingdom banner; none until chosen.
+  final KingdomScenery scenery;
+
   /// Converts the decoration into a JSON-compatible profile field.
   Map<String, Object> toJson() {
     return <String, Object>{
@@ -115,6 +121,7 @@ class KingdomTheme {
       'frame': frame.name,
       'backdrop': backdrop.name,
       'symbol': symbol.name,
+      if (scenery != KingdomScenery.none) 'scenery': scenery.name,
     };
   }
 
@@ -149,6 +156,12 @@ class KingdomTheme {
         KingdomSymbol.star,
         'kingdom symbol',
       ),
+      scenery: _decodeChoice(
+        json['scenery'],
+        KingdomScenery.values,
+        KingdomScenery.none,
+        'kingdom scenery',
+      ),
     );
   }
 
@@ -159,6 +172,7 @@ class KingdomTheme {
       frame: frame,
       backdrop: backdrop,
       symbol: symbol,
+      scenery: scenery,
     );
   }
 
@@ -169,6 +183,7 @@ class KingdomTheme {
       frame: selected,
       backdrop: backdrop,
       symbol: symbol,
+      scenery: scenery,
     );
   }
 
@@ -179,6 +194,7 @@ class KingdomTheme {
       frame: frame,
       backdrop: selected,
       symbol: symbol,
+      scenery: scenery,
     );
   }
 
@@ -189,6 +205,18 @@ class KingdomTheme {
       frame: frame,
       backdrop: backdrop,
       symbol: selected,
+      scenery: scenery,
+    );
+  }
+
+  /// Returns the same decoration with one newly chosen piece of scenery.
+  KingdomTheme withScenery(KingdomScenery selected) {
+    return KingdomTheme(
+      castle: castle,
+      frame: frame,
+      backdrop: backdrop,
+      symbol: symbol,
+      scenery: selected,
     );
   }
 }

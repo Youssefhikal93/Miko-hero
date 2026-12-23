@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/kingdom_scenery.dart';
 import 'package:miko_hero/features/kingdom/kingdom_decorations.dart';
+import 'package:miko_hero/features/kingdom/kingdom_scenery_view.dart';
 import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
 import 'package:miko_hero/features/kingdom/reading_rewards_card.dart';
 import 'package:miko_hero/features/kingdom/story_preferences_card.dart';
@@ -227,7 +229,11 @@ class _HeroBanner extends StatelessWidget {
         ],
       ),
     );
-    return AccentPanel(
+    final scenery = KingdomScenery.shown(
+      profile.kingdomTheme.scenery,
+      profile.finishedStoryCount,
+    );
+    final panel = AccentPanel(
       child: LayoutBuilder(
         builder: (context, constraints) {
           final narrow = constraints.maxWidth < 420;
@@ -264,6 +270,8 @@ class _HeroBanner extends StatelessWidget {
                   ),
                 ],
               ),
+              // Keeps the content clear of the scenery strip below it.
+              if (scenery != KingdomScenery.none) const SizedBox(height: 28),
             ],
           );
           if (narrow) {
@@ -285,6 +293,26 @@ class _HeroBanner extends StatelessWidget {
           );
         },
       ),
+    );
+    if (scenery == KingdomScenery.none) return panel;
+    return Stack(
+      children: <Widget>[
+        panel,
+        PositionedDirectional(
+          start: 1,
+          end: 1,
+          bottom: 1,
+          height: 52,
+          child: IgnorePointer(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(27),
+              ),
+              child: KingdomSceneryView(scenery: scenery),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
