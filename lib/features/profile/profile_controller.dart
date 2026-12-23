@@ -130,6 +130,25 @@ class ProfileController {
     await _saveProfile(profile.withKingdomTheme(validatedTheme));
   }
 
+  /// Saves an app-wide theme together with the accent colour that suits it.
+  ///
+  /// One write, so a child is never left between a new world and an old
+  /// colour: the surfaces and the accent change on the same published snapshot.
+  Future<void> setKingdomLook(
+    String profileId, {
+    required KingdomTheme theme,
+    required int themeColorValue,
+  }) async {
+    if (!isValidProfileThemeColorValue(themeColorValue)) {
+      throw ArgumentError.value(themeColorValue, 'themeColorValue');
+    }
+    final profile = _requireProfile(_currentState, profileId);
+    final validatedTheme = KingdomTheme.fromJson(theme.toJson());
+    await _saveProfile(
+      profile.withKingdomTheme(validatedTheme).withThemeColor(themeColorValue),
+    );
+  }
+
   /// Persists a Girl/Boy choice and activates the selected story hero.
   Future<void> selectProfile(String profileId, ChildGender gender) async {
     if (!gender.isSpecified) throw ArgumentError.value(gender, 'gender');

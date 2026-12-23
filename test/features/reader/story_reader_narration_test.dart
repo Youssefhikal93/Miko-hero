@@ -82,6 +82,26 @@ void main() {
     expect(find.byTooltip('Play narration'), findsOneWidget);
   });
 
+  testWidgets('narration leaves the reader once no voice is certain', (
+    tester,
+  ) async {
+    final voice = _FakeVoice()..answer = Completer<bool>();
+    await _pumpReader(tester, voice);
+
+    expect(find.byTooltip('Play narration'), findsOneWidget);
+    expect(find.byTooltip('Sleep timer'), findsOneWidget);
+
+    voice.answer!.complete(false);
+    await tester.pumpAndSettle();
+
+    expect(voice.askedFor, <AppLanguage>[AppLanguage.english]);
+    expect(find.byTooltip('Play narration'), findsNothing);
+    expect(find.byTooltip('Sleep timer'), findsNothing);
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 of 2'), findsOneWidget);
+  });
+
   testWidgets('the narration dialog offers a sleep timer', (tester) async {
     final voice = _FakeVoice();
     await _pumpReader(tester, voice);
@@ -136,6 +156,12 @@ class _FakeVoice implements NarrationService {
   /// Requests handed to the platform boundary, in the order they arrived.
   final spoken = <NarrationRequest>[];
 
+  /// Languages the reader asked about, in order.
+  final askedFor = <AppLanguage>[];
+
+  /// Withheld answer about the device's voices, or null to say yes at once.
+  Completer<bool>? answer;
+
   Completer<void>? _utterance;
 
   /// Text of every request, which is what sentence order is asserted on.
@@ -144,8 +170,11 @@ class _FakeVoice implements NarrationService {
   }
 
   @override
-  /// Reports an installed voice so the reader never shows the missing-voice notice.
-  Future<bool> supports(AppLanguage language) async => true;
+  /// Reports an installed voice unless the test holds the answer back.
+  Future<bool> supports(AppLanguage language) async {
+    askedFor.add(language);
+    return await answer?.future ?? true;
+  }
 
   @override
   /// Holds the utterance open until [finishUtterance] reports completion.

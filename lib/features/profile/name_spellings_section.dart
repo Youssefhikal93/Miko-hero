@@ -126,9 +126,9 @@ class _NameSpellingsSectionState extends ConsumerState<NameSpellingsSection> {
             ),
             const SizedBox(height: 8),
             Text(
-              text.nameSpellingsBody(
-                heroName.isEmpty ? text.childName : heroName,
-              ),
+              heroName.isEmpty
+                  ? text.nameSpellingsBodyUnnamed
+                  : text.nameSpellingsBody(heroName),
             ),
             const SizedBox(height: 16),
             for (final language in AppLanguage.values) ...<Widget>[

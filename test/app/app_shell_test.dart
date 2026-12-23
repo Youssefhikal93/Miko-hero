@@ -64,9 +64,16 @@ void main() {
       expect(
         find.byType(AppBar),
         findsNothing,
-        reason: 'the rail replaces the bar above ${route.path}',
+        reason: 'the top bar replaces the header above ${route.path}',
       );
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('top-navigation')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('bottom-navigation')),
+        findsNothing,
+      );
     }
   });
 

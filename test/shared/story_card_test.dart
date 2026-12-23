@@ -33,11 +33,11 @@ void main() {
     }
   });
 
-  testWidgets('the wide row carries the badge, the heart, the meta and one '
-      'overflow control', (tester) async {
+  testWidgets('a small tile with commands carries the badge, the heart and '
+      'one overflow control', (tester) async {
     await _pumpCard(
       tester,
-      variant: StoryCardVariant.wide,
+      variant: StoryCardVariant.small,
       story: _story(isFavorite: true),
       actions: StoryCardActions(open: () {}, favorite: () {}, delete: () {}),
     );
@@ -45,18 +45,17 @@ void main() {
     expect(find.text('DEMO'), findsOneWidget);
     expect(find.byIcon(AppIcons.favourite), findsOneWidget);
     expect(find.text('Moon Garden'), findsOneWidget);
-    expect(find.textContaining('2 pages · '), findsOneWidget);
     expect(find.byIcon(AppIcons.moreActions), findsOneWidget);
     expect(find.byIcon(AppIcons.delete), findsNothing);
   });
 
-  testWidgets('the small tile shows the cover and the title only', (
+  testWidgets('a small tile without commands is only a cover and a title', (
     tester,
   ) async {
     await _pumpCard(
       tester,
       variant: StoryCardVariant.small,
-      actions: StoryCardActions(open: () {}, delete: () {}),
+      actions: StoryCardActions(open: () {}),
     );
 
     expect(find.text('Moon Garden'), findsOneWidget);

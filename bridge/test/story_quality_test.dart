@@ -15,6 +15,7 @@ StoryGenerationRequest request({
   StoryGenderContext gender = StoryGenderContext.girl,
   int ageYears = 6,
   int pageCount = 6,
+  StoryTextAmount textAmount = StoryTextAmount.some,
   String heroNameSpelling = '',
   String favoriteTopics = '',
   String recurringWorld = '',
@@ -29,6 +30,7 @@ StoryGenerationRequest request({
     theme: 'A lantern festival by the sea',
     moral: 'Sharing a small light makes it bigger',
     pageCount: pageCount,
+    textAmount: textAmount,
     illustrationStyle: StoryIllustrationStyle.pictureBook,
     favoriteTopics: favoriteTopics,
     recurringWorld: recurringWorld,
@@ -526,15 +528,18 @@ void main() {
       },
     );
 
+    test('the page prompt asks for the amount of text the family chose', () {
+      String prompt(StoryTextAmount amount) =>
+          buildStoryPagesPrompt(request(textAmount: amount), outline());
+
+      expect(prompt(StoryTextAmount.little), contains('Every page has 1 to 2'));
+      expect(prompt(StoryTextAmount.lots), contains('Every page has 6 to 9'));
+    });
+
     test('the page prompt demands vivid pages: senses, dialogue, feeling', () {
       final prompt = buildStoryPagesPrompt(request(), outline());
 
-      expect(
-        prompt,
-        contains('$minimumSentencesPerPage to $maximumSentencesPerPage'),
-      );
-      expect(minimumSentencesPerPage, greaterThanOrEqualTo(3));
-      expect(maximumSentencesPerPage, greaterThanOrEqualTo(5));
+      expect(prompt, contains('Every page has 3 to 5'));
       expect(prompt, contains('sees, hears, smells'));
       expect(prompt, contains('spoken dialogue'));
       expect(prompt, contains('quotation marks'));

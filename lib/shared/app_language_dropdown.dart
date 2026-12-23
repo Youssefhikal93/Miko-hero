@@ -41,20 +41,23 @@ class AppLanguageDropdown extends StatelessWidget {
   /// Whether the menu accepts a new selection.
   final bool enabled;
 
-  static const _menuStyle = MenuStyle(
-    backgroundColor: WidgetStatePropertyAll<Color>(AppTheme.tile),
-    surfaceTintColor: WidgetStatePropertyAll<Color>(Colors.transparent),
-    elevation: WidgetStatePropertyAll<double>(10),
-    padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-      EdgeInsets.symmetric(vertical: 8),
-    ),
-    shape: WidgetStatePropertyAll<OutlinedBorder>(
-      RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(18)),
-        side: BorderSide(color: AppTheme.hairline),
+  /// Menu surface in the active theme's tile and hairline.
+  static MenuStyle _menuStyle(AppSurfaces surfaces) {
+    return MenuStyle(
+      backgroundColor: WidgetStatePropertyAll<Color>(surfaces.tile),
+      surfaceTintColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+      elevation: const WidgetStatePropertyAll<double>(10),
+      padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+        EdgeInsets.symmetric(vertical: 8),
       ),
-    ),
-  );
+      shape: WidgetStatePropertyAll<OutlinedBorder>(
+        RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          side: BorderSide(color: surfaces.hairline),
+        ),
+      ),
+    );
+  }
 
   static const _entryStyle = ButtonStyle(
     minimumSize: WidgetStatePropertyAll<Size>(Size.fromHeight(54)),
@@ -79,22 +82,22 @@ class AppLanguageDropdown extends StatelessWidget {
       leadingIcon: Icon(AppIcons.language, color: primary),
       trailingIcon: const Icon(AppIcons.dropdownClosed),
       selectedTrailingIcon: const Icon(AppIcons.dropdownOpen),
-      inputDecorationTheme: _inputDecoration(primary),
-      menuStyle: _menuStyle,
+      inputDecorationTheme: _inputDecoration(primary, AppSurfaces.of(context)),
+      menuStyle: _menuStyle(AppSurfaces.of(context)),
       dropdownMenuEntries: _languageEntries(text, primary),
       onSelected: _notifySelection,
     );
   }
 
   /// Matches the field outline to the active child profile's accent.
-  InputDecorationTheme _inputDecoration(Color primary) {
+  InputDecorationTheme _inputDecoration(Color primary, AppSurfaces surfaces) {
     final outline = OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),
       borderSide: BorderSide(color: primary.withValues(alpha: 0.42)),
     );
     return InputDecorationTheme(
       filled: true,
-      fillColor: AppTheme.sunken,
+      fillColor: surfaces.sunken,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       border: outline,
       enabledBorder: outline,

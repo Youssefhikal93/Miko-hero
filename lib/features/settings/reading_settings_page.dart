@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/app/app_edition.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/features/settings/settings_group_page.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -27,15 +28,16 @@ class ReadingSettingsPage extends ConsumerWidget {
 }
 
 /// One reading-comfort block per child, then the note about narration.
-class _ReadingSettings extends StatelessWidget {
+class _ReadingSettings extends ConsumerWidget {
   /// Creates the group from one immutable state snapshot.
   const _ReadingSettings({required this.state});
 
   final AppState state;
 
   @override
-  /// Says plainly that narration is chosen per reading and stored nowhere.
-  Widget build(BuildContext context) {
+  /// Says plainly that narration is chosen per reading and stored nowhere,
+  /// except in the Cloudflare edition, which keeps to what can be set here.
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     return SettingsGroupPage(
       title: text.settingsReadingTitle,
@@ -66,22 +68,23 @@ class _ReadingSettings extends StatelessWidget {
                 ),
               ),
             ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(AppIcons.narrationPlay),
-                  title: Text(text.settingsNarrationTitle),
-                  subtitle: Text(text.settingsNarrationBody),
-                ),
-              ],
+        if (!ref.watch(cloudEditionProvider))
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(AppIcons.narrationPlay),
+                    title: Text(text.settingsNarrationTitle),
+                    subtitle: Text(text.settingsNarrationBody),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }

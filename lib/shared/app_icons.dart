@@ -158,9 +158,6 @@ abstract final class AppIcons {
   /// Reading a story file back in from another device.
   static const IconData import = Icons.file_open_rounded;
 
-  /// Saving a story as a PDF.
-  static const IconData savePdf = Icons.picture_as_pdf_rounded;
-
   /// What a parent may ask a story to be like.
   static const IconData storyPreferences = Icons.tune_rounded;
 
@@ -186,15 +183,6 @@ abstract final class AppIcons {
 
   /// Ending narration.
   static const IconData narrationStop = Icons.stop_rounded;
-
-  /// How fast the narration reads.
-  static const IconData narrationSpeed = Icons.speed_rounded;
-
-  /// The timer that stops narration on its own.
-  static const IconData sleepTimer = Icons.timer_rounded;
-
-  /// How large the prose is set.
-  static const IconData readerTextSize = Icons.text_fields_rounded;
 
   // --- Reading rewards and Kingdom decorations ---
 

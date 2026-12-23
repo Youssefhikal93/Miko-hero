@@ -82,3 +82,15 @@ test('a neutral hero is drawn once from a photo without scene details',async()=>
   },headers,'hero');
   assert.equal(result.status,200);
 });
+test('the chosen amount of text sets the sentences and the answer budget',async()=>{
+  for (const [textAmount,sentences,tokens] of [[undefined,/3 to 5 short sentences/,4800],['little',/1 or 2 short sentences/,3200],['lots',/6 to 9 short sentences/,8000]]) {
+    const result=await post({...data,textAmount},async(_,args)=>{
+      if(args.messages.length===1)return {response:'yellow hat'};
+      assert.match(args.messages[0].content,sentences);
+      assert.equal(args.max_tokens,tokens);
+      return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+    });
+    assert.equal(result.status,200);
+  }
+  assert.equal((await post({...data,textAmount:'toString'},()=>{})).status,400);
+});

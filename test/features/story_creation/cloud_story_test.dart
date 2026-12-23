@@ -36,6 +36,7 @@ void main() {
           final payload = jsonDecode(request.body) as Map<String, Object?>;
           calls.add(payload['photo']! as String);
           if (request.url.path == '/api/story') {
+            expect(payload['textAmount'], 'some');
             return http.Response(
               jsonEncode({
                 'title': 'HERO sings',

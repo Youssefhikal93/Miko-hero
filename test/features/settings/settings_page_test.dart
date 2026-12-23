@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:miko_hero/app/app_edition.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
@@ -9,7 +10,9 @@ import 'package:miko_hero/features/settings/ai_connection_controller.dart';
 import '../../support/fake_bridge_http_client.dart';
 import '../../support/seeded_device.dart';
 
-/// What the Settings root says, and that it says it without asking anything.
+/// What the PC edition's Settings root says, without asking anything.
+///
+/// `cloud_edition_test.dart` covers what the Cloudflare edition leaves out.
 ///
 /// The root is a list of groups over one live line each. Nothing is edited
 /// here, so the assertions below are about the sentences a parent reads and
@@ -177,8 +180,11 @@ void main() {
     await _storeFamily(usesLocalAi: true, isPaired: true);
     await _pumpRoot(tester, size: _phone, httpClient: _syncedBridge());
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('bottom-navigation')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('top-navigation')), findsNothing);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(const ValueKey<String>('settings-group-pc')));
@@ -194,8 +200,14 @@ void main() {
     await _storeFamily(usesLocalAi: true, isPaired: true);
     await _pumpRoot(tester, size: _desktop, httpClient: _syncedBridge());
 
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('top-navigation')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('bottom-navigation')),
+      findsNothing,
+    );
     for (final group in _groups) {
       expect(find.byKey(ValueKey<String>('settings-group-$group')), findsOne);
     }
@@ -242,9 +254,11 @@ Future<void> _pumpRoot(
   await pumpApp(
     tester,
     route: '/settings',
-    overrides: httpClient == null
-        ? const []
-        : [bridgeHttpClientProvider.overrideWithValue(httpClient)],
+    overrides: [
+      cloudEditionProvider.overrideWithValue(false),
+      if (httpClient != null)
+        bridgeHttpClientProvider.overrideWithValue(httpClient),
+    ],
   );
 }
 

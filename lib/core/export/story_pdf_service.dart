@@ -389,7 +389,9 @@ class StoryPdfService {
                   child: _framedPicture(book, illustration, height: 416),
                 ),
                 pw.SizedBox(width: 24),
-                pw.Expanded(child: _prosePanel(book, page, illustrated: true)),
+                pw.Expanded(
+                  child: _prosePanel(book, page, page.text, illustrated: true),
+                ),
               ],
             )
           else ...[
@@ -397,11 +399,24 @@ class StoryPdfService {
               _framedPicture(
                 book,
                 illustration,
-                height: _storyPictureHeight(illustration),
+                height: _storyPictureHeight(
+                  illustration,
+                  long: book.layout.isLong(page),
+                ),
               ),
               pw.SizedBox(height: 22),
             ],
-            _prosePanel(book, page, illustrated: illustration != null),
+            for (final (index, passage)
+                in book.layout.passagesOf(page).indexed) ...<pw.Widget>[
+              if (index > 0) pw.SizedBox(height: 14),
+              _prosePanel(
+                book,
+                page,
+                passage,
+                // Only the first panel opens the page with the title.
+                illustrated: illustration != null || index > 0,
+              ),
+            ],
           ],
         ],
       ),
@@ -409,13 +424,18 @@ class StoryPdfService {
   }
 
   /// Height one page picture prints at, capped to leave the prose its panel.
-  double _storyPictureHeight(pw.MemoryImage illustration) {
+  ///
+  /// A long passage takes a third of the picture's room.
+  double _storyPictureHeight(
+    pw.MemoryImage illustration, {
+    required bool long,
+  }) {
     final width = PdfPageFormat.a4.width - 80;
     final pixelWidth = (illustration.width ?? 1).toDouble();
     final pixelHeight = (illustration.height ?? 1).toDouble();
     final natural = width * pixelHeight / pixelWidth;
     final cap = (PdfPageFormat.a4.height - 88) * _illustrationHeightShare;
-    return math.min(natural, cap);
+    return math.min(natural, long ? cap * 2 / 3 : cap);
   }
 
   /// The page-number badge, in the corner reading starts from.
@@ -453,9 +473,11 @@ class StoryPdfService {
   /// book rather than as a paragraph adrift on A4.
   pw.Widget _prosePanel(
     _Book book,
-    StoryPage page, {
+    StoryPage page,
+    String passage, {
     required bool illustrated,
   }) {
+    final long = book.layout.isLong(page);
     return pw.Container(
       width: double.infinity,
       padding: book.layout.prosePanelInsets,
@@ -495,11 +517,11 @@ class StoryPdfService {
           ),
           pw.SizedBox(height: 16),
           pw.Text(
-            page.text,
+            passage,
             textAlign: pw.TextAlign.start,
             style: pw.TextStyle(
-              fontSize: 15.5,
-              lineSpacing: 8,
+              fontSize: long ? 13.5 : 15.5,
+              lineSpacing: long ? 5 : 8,
               color: book.palette.ink,
             ),
           ),

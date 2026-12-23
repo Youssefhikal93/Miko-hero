@@ -76,6 +76,7 @@ class OllamaTarget {
     required Map<String, Object?> format,
     List<String> images = const <String>[],
     double? temperature,
+    int? contextLength,
   }) {
     return OllamaGenerateRequest(
       baseUrl: baseUrl,
@@ -85,6 +86,7 @@ class OllamaTarget {
       timeout: callTimeout,
       images: images,
       temperature: temperature,
+      contextLength: contextLength,
     );
   }
 
@@ -109,6 +111,7 @@ class OllamaGenerateRequest {
     required this.timeout,
     this.images = const <String>[],
     this.temperature,
+    this.contextLength,
   });
 
   /// Base URL of the local Ollama API, e.g. `http://127.0.0.1:11434`.
@@ -141,6 +144,9 @@ class OllamaGenerateRequest {
   /// name-spelling and character-sheet request bodies unchanged.
   final double? temperature;
 
+  /// Context window in tokens, when the answer would not fit Ollama's own.
+  final int? contextLength;
+
   /// The `/api/generate` endpoint derived from [baseUrl].
   Uri get endpoint => baseUrl.resolve(ollamaGeneratePath);
 
@@ -159,7 +165,7 @@ class OllamaGenerateRequest {
   /// must keep the body it has always sent.
   ///
   /// `options` is written only for a caller that deliberately chooses a
-  /// sampling temperature. The other generation passes rely on Ollama's
+  /// sampling temperature or a context window. The other generation passes rely on Ollama's
   /// defaults and must keep their existing body shape.
   Map<String, Object?> toJson() {
     return <String, Object?>{
@@ -169,8 +175,11 @@ class OllamaGenerateRequest {
       'think': false,
       'format': format,
       if (images.isNotEmpty) 'images': images,
-      if (temperature != null)
-        'options': <String, Object?>{'temperature': temperature},
+      if (temperature != null || contextLength != null)
+        'options': <String, Object?>{
+          'temperature': ?temperature,
+          'num_ctx': ?contextLength,
+        },
     };
   }
 

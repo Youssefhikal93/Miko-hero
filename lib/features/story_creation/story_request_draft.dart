@@ -51,6 +51,7 @@ class StoryRequestDraft {
     this.theme = '',
     this.moral = '',
     this.length = StoryLength.short,
+    this.textAmount = StoryTextAmount.some,
     this.style = IllustrationStyle.pictureBook,
     this.isGenerating = false,
     this.isSavingHero = false,
@@ -77,6 +78,9 @@ class StoryRequestDraft {
 
   /// Page count the parent chose.
   final StoryLength length;
+
+  /// How much text the parent wants on each page.
+  final StoryTextAmount textAmount;
 
   /// Illustration direction the parent chose.
   final IllustrationStyle style;
@@ -135,6 +139,10 @@ class StoryRequestDraft {
 
   /// Records the chosen page count.
   StoryRequestDraft withLength(StoryLength chosen) => _copy(length: chosen);
+
+  /// Records how much text each page should carry.
+  StoryRequestDraft withTextAmount(StoryTextAmount chosen) =>
+      _copy(textAmount: chosen);
 
   /// Records the chosen illustration direction.
   StoryRequestDraft withStyle(IllustrationStyle chosen) => _copy(style: chosen);
@@ -208,6 +216,7 @@ class StoryRequestDraft {
       presentation: StoryPresentation(
         language: language,
         length: length,
+        textAmount: textAmount,
         style: style,
       ),
     );
@@ -225,6 +234,7 @@ class StoryRequestDraft {
     String? moral,
     AppLanguage? language,
     StoryLength? length,
+    StoryTextAmount? textAmount,
     IllustrationStyle? style,
     bool? isGenerating,
     bool? isSavingHero,
@@ -236,6 +246,7 @@ class StoryRequestDraft {
       moral: moral ?? this.moral,
       language: language ?? this.language,
       length: length ?? this.length,
+      textAmount: textAmount ?? this.textAmount,
       style: style ?? this.style,
       isGenerating: isGenerating ?? this.isGenerating,
       isSavingHero: isSavingHero ?? this.isSavingHero,

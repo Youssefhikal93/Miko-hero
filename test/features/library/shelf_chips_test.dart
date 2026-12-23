@@ -29,22 +29,35 @@ void main() {
     expect(find.text('Two kites over the harbour'), findsNothing);
   });
 
-  testWidgets('a child chip swaps the shelf for that child', (tester) async {
+  testWidgets('the child pill opens a list that swaps the shelf', (
+    tester,
+  ) async {
     await _storeFamily();
     await pumpApp(tester, route: '/library');
 
-    await tester.tap(_chip('Abbas hero'));
-    await tester.pumpAndSettle();
+    expect(find.text('Miko hero'), findsOneWidget);
+    expect(find.text('Abbas hero'), findsNothing);
+    await _chooseChild(tester, 'abbas');
 
     expect(find.text('Two kites over the harbour'), findsOneWidget);
     expect(find.text('The moon garden'), findsNothing);
     expect(find.text('The lantern path'), findsNothing);
 
-    await tester.tap(_chip('Miko hero'));
-    await tester.pumpAndSettle();
+    await _chooseChild(tester, 'miko');
 
     expect(find.text('The moon garden'), findsOneWidget);
     expect(find.text('Two kites over the harbour'), findsNothing);
+  });
+
+  testWidgets('an only child gets a pill with nothing to open', (tester) async {
+    await seedDevice(profiles: <ChildProfile>[child()]);
+    await pumpApp(tester, route: '/library');
+
+    expect(find.text('Miko hero'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('shelf-child-picker')),
+      findsNothing,
+    );
   });
 
   testWidgets('a filter chip narrows the shelf and All brings it back', (
@@ -72,6 +85,10 @@ void main() {
     await _storeFamily();
     await pumpApp(tester, route: '/library');
 
+    final toggle = find.byKey(const ValueKey<String>('shelf-search-toggle'));
+    expect(find.byKey(const ValueKey<String>('shelf-search')), findsNothing);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey<String>('shelf-search')),
       'lantern',
@@ -92,13 +109,24 @@ void main() {
       find.text('No title on this shelf matches that search.'),
       findsOneWidget,
     );
+
+    // Closing the search brings every book back rather than hiding a filter.
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('All 2'), findsOneWidget);
+    expect(find.text('The moon garden'), findsOneWidget);
   });
 }
 
-/// Finds the shelf chip that says [label], child chip or filter chip alike.
-///
-/// The shelf's two rows are the same shared chip, so a test asks for one the
-/// way a parent picks one: by what it says.
+/// Opens the child pill and picks the profile [id] from its list.
+Future<void> _chooseChild(WidgetTester tester, String id) async {
+  await tester.tap(find.byKey(const ValueKey<String>('shelf-child-picker')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey<String>('shelf-child-$id')));
+  await tester.pumpAndSettle();
+}
+
+/// Finds the filter chip that says [label], the way a parent picks one.
 Finder _chip(String label) {
   return find.widgetWithText(AccentChoiceChip, label);
 }

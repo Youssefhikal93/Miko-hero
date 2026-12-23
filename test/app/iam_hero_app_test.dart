@@ -26,7 +26,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    expect(find.text('Add a hero profile'), findsOneWidget);
+    expect(find.text('This castle needs a hero!'), findsOneWidget);
     expect(find.text('Add a profile'), findsWidgets);
     expect(find.text('Sign in'), findsNothing);
   });
@@ -38,7 +38,7 @@ void main() {
 
     await pumpApp(tester);
 
-    final prompt = find.text('أضف ملف بطل');
+    final prompt = find.text('هذه القلعة تحتاج إلى بطل!');
     expect(prompt, findsOneWidget);
     expect(Directionality.of(tester.element(prompt)), TextDirection.rtl);
   });
@@ -71,62 +71,58 @@ void main() {
     appRouter.go('/profiles/new');
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('bottom-navigation')),
+      findsOneWidget,
+    );
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     expect(find.text('My Kingdom'), findsWidgets);
     await tester.tap(find.text('My Kingdom').last);
     await tester.pumpAndSettle();
 
+    expect(find.text('Pick your look and see your badges.'), findsOneWidget);
     expect(
-      find.text(
-        'Choose a hero, update their profile, and give each child their own app color.',
-      ),
+      find.byKey(const ValueKey<String>('bottom-navigation')),
       findsOneWidget,
     );
-    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  testWidgets('the bottom bar shows icons the family can still name', (
-    tester,
-  ) async {
-    await seedDevice(
-      profiles: <ChildProfile>[_miko()],
-      activeProfileId: 'miko',
-    );
-    final semantics = tester.ensureSemantics();
-    await pumpApp(tester);
-
-    final bar = find.byType(NavigationBar);
-    expect(bar, findsOneWidget);
-    for (final label in _destinationLabels.values) {
-      expect(
-        find.descendant(of: bar, matching: find.text(label)),
-        findsNothing,
+  testWidgets(
+    'the bottom bar names only the current page and marks it in the accent',
+    (tester) async {
+      await seedDevice(
+        profiles: <ChildProfile>[_miko()],
+        activeProfileId: 'miko',
       );
-    }
-    _expectActiveDot(tester, '/', accent: AppTheme.girlPink);
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
 
-    for (final route in <String>[
-      '/create',
-      '/library',
-      '/kingdom',
-      '/settings',
-      '/',
-    ]) {
-      await tester.tap(
-        find.descendant(
-          of: bar,
-          matching: find.bySemanticsLabel(
-            RegExp('^${_destinationLabels[route]}'),
+      final bar = find.byKey(const ValueKey<String>('bottom-navigation'));
+      expect(bar, findsOneWidget);
+      _expectActivePill(tester, '/', accent: AppTheme.girlPink);
+
+      for (final route in <String>[
+        '/create',
+        '/library',
+        '/kingdom',
+        '/settings',
+        '/',
+      ]) {
+        await tester.tap(
+          find.descendant(
+            of: bar,
+            matching: find.bySemanticsLabel(
+              RegExp('^${_destinationLabels[route]}'),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      _expectActiveDot(tester, route, accent: AppTheme.girlPink);
-    }
-    semantics.dispose();
-  });
+        );
+        await tester.pumpAndSettle();
+        _expectActivePill(tester, route, accent: AppTheme.girlPink);
+      }
+      semantics.dispose();
+    },
+  );
 
   testWidgets('each hero restores the custom color saved in My Kingdom', (
     tester,
@@ -288,14 +284,17 @@ void main() {
       Theme.of(tester.element(storyTitle)).colorScheme.primary,
       AppTheme.boyCyan,
     );
+    await _nextStep(tester);
     await tester.enterText(
       find.byKey(const ValueKey<String>('story-theme')),
       'a moon garden',
     );
+    await _nextStep(tester);
     await tester.enterText(
       find.byKey(const ValueKey<String>('story-moral')),
       'kindness',
     );
+    await _nextStep(tester);
     final generateButton = find.text('Write the story');
     await tester.ensureVisible(generateButton);
     await tester.tap(generateButton);
@@ -314,7 +313,7 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.nextPage));
     await tester.pumpAndSettle();
     expect(
-      find.text(
+      find.textContaining(
         'He stepped forward with a curious heart and a very brave smile.',
       ),
       findsOneWidget,
@@ -322,12 +321,14 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Miko hero'), findsOneWidget);
     expect(find.text('Abbas hero'), findsOneWidget);
+    expect(find.text('Miko hero'), findsNothing);
     // The shelf opens on the child the app is reading as, which writing this
-    // story made Abbas; Miko's chip is the empty shelf beside it.
+    // story made Abbas; Miko's empty shelf is one tap away in the pill.
     expect(find.text("a moon garden: Abbas's Adventure"), findsWidgets);
-    await tester.tap(find.text('Miko hero'));
+    await tester.tap(find.byKey(const ValueKey<String>('shelf-child-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('shelf-child-miko')));
     await tester.pumpAndSettle();
     expect(find.text("a moon garden: Abbas's Adventure"), findsNothing);
   });
@@ -350,19 +351,26 @@ void main() {
     expect(find.text('7 · Girl'), findsOneWidget);
     expect(find.text('Is this hero a girl or a boy?'), findsNothing);
 
+    await _nextStep(tester);
     await tester.enterText(
       find.byKey(const ValueKey<String>('story-theme')),
       'a moon garden',
     );
+    await _nextStep(tester);
     await tester.enterText(
       find.byKey(const ValueKey<String>('story-moral')),
       'kindness',
     );
+    await _nextStep(tester);
     final eightPages = find.byKey(
       const ValueKey<String>('story-length-medium'),
     );
     await tester.ensureVisible(eightPages);
     await tester.tap(eightPages);
+    await tester.pumpAndSettle();
+    final lots = find.byKey(const ValueKey<String>('story-text-lots'));
+    await tester.ensureVisible(lots);
+    await tester.tap(lots);
     await tester.pumpAndSettle();
     final swedish = find.byKey(const ValueKey<String>('story-language-sv'));
     await tester.ensureVisible(swedish);
@@ -381,8 +389,68 @@ void main() {
     expect(request.theme, 'a moon garden');
     expect(request.moral, 'kindness');
     expect(request.presentation.length, StoryLength.medium);
+    expect(request.presentation.textAmount, StoryTextAmount.lots);
     expect(request.presentation.language, AppLanguage.swedish);
     expect(request.presentation.style, IllustrationStyle.pictureBook);
+  });
+
+  testWidgets('each step waits for its answer, and going back keeps it', (
+    tester,
+  ) async {
+    await seedDevice(profiles: <ChildProfile>[child()]);
+    await pumpApp(tester, route: '/create');
+
+    // No hero yet: the first question stays.
+    await _nextStep(tester);
+    expect(find.text('Who is the hero'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('story-hero-miko')));
+    await tester.pumpAndSettle();
+    await _nextStep(tester);
+    expect(find.text('What happens'), findsOneWidget);
+
+    // No adventure yet either.
+    await _nextStep(tester);
+    expect(find.text('What happens'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('world-1')));
+    await tester.pumpAndSettle();
+    await _nextStep(tester);
+
+    final brave = find.byKey(const ValueKey<String>('lesson-2'));
+    await tester.ensureVisible(brave);
+    await tester.tap(brave);
+    await tester.pumpAndSettle();
+    await _nextStep(tester);
+    expect(find.byKey(const ValueKey<String>('story-submit')), findsOneWidget);
+
+    final back = find.byKey(const ValueKey<String>('story-previous-step'));
+    await tester.ensureVisible(back);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey<String>('story-moral')),
+          )
+          .controller!
+          .text,
+      isNotEmpty,
+    );
+
+    // The header's arrow is one question back too, not a way to lose them all.
+    final arrow = find.byIcon(AppIcons.back);
+    await tester.ensureVisible(arrow);
+    await tester.tap(arrow);
+    await tester.pumpAndSettle();
+    expect(find.text('What happens'), findsOneWidget);
+
+    // Back at the first question the chosen hero still counts as an answer.
+    await tester.ensureVisible(arrow);
+    await tester.tap(arrow);
+    await tester.pumpAndSettle();
+    expect(find.text('Who is the hero'), findsOneWidget);
+    await _nextStep(tester);
+    expect(find.text('What happens'), findsOneWidget);
   });
 
   testWidgets('the header names the saved Local AI generator, never the demo', (
@@ -401,6 +469,14 @@ void main() {
     expect(find.text('Local AI'), findsOneWidget);
     expect(find.text('Demo'), findsNothing);
   });
+}
+
+/// Moves the creation form on to its next question.
+Future<void> _nextStep(WidgetTester tester) async {
+  final next = find.byKey(const ValueKey<String>('story-next-step'));
+  await tester.ensureVisible(next);
+  await tester.tap(next);
+  await tester.pumpAndSettle();
 }
 
 class _RecordingStoryGenerator implements StoryGenerator {
@@ -434,21 +510,31 @@ const _destinationLabels = <String, String>{
   '/settings': 'Settings',
 };
 
-/// Fails unless the dot marks [route] alone, drawn in the child's [accent].
-void _expectActiveDot(
+/// Fails unless [route] alone prints its name, in a pill of the [accent].
+void _expectActivePill(
   WidgetTester tester,
   String route, {
   required Color accent,
 }) {
   for (final candidate in _destinationLabels.keys) {
-    final dot = find.byKey(ValueKey<String>('nav-dot-$candidate'));
+    final button = find.byKey(ValueKey<String>('bottom-nav-$candidate'));
+    expect(button, findsOneWidget);
+    final name = find.descendant(
+      of: button,
+      matching: find.text(_destinationLabels[candidate]!),
+    );
+    final pill = tester.widget<AnimatedContainer>(
+      find.descendant(of: button, matching: find.byType(AnimatedContainer)),
+    );
+    final wash = (pill.decoration! as BoxDecoration).gradient!.colors.first;
     if (candidate != route) {
-      expect(dot, findsNothing);
+      expect(name, findsNothing);
+      expect(wash.a, 0);
       continue;
     }
-    expect(dot, findsOneWidget);
-    final decoration = tester.widget<Container>(dot).decoration;
-    expect((decoration! as BoxDecoration).color, accent);
-    expect(Theme.of(tester.element(dot)).colorScheme.primary, accent);
+    expect(name, findsOneWidget);
+    expect(wash.withValues(alpha: 1), accent);
+    expect(wash.a, greaterThan(0.3));
+    expect(Theme.of(tester.element(button)).colorScheme.primary, accent);
   }
 }

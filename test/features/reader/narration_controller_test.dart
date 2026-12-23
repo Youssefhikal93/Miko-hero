@@ -8,6 +8,41 @@ import 'package:miko_hero/features/reader/narration_controller.dart';
 
 /// Verifies sentence-by-sentence narration without a real device voice.
 void main() {
+  test('the voice answer is unknown until the device gives one', () async {
+    final voice = _SlowVoice();
+    final controller = NarrationController(voice);
+    var notified = 0;
+    controller.addListener(() => notified++);
+
+    unawaited(controller.checkVoice(AppLanguage.arabic));
+    unawaited(controller.checkVoice(AppLanguage.arabic));
+    await _settle();
+    expect(controller.voiceAvailable, isNull);
+    expect(voice.asked, 1);
+
+    voice.answer.complete(false);
+    await _settle();
+    expect(controller.voiceAvailable, isFalse);
+    expect(notified, 1);
+  });
+
+  test('a device that cannot be asked leaves the answer unknown', () async {
+    final voice = _SlowVoice();
+    final controller = NarrationController(voice);
+    var unavailable = 0;
+    controller.onUnavailable = () => unavailable++;
+
+    unawaited(controller.checkVoice(AppLanguage.english));
+    unawaited(_startPage(controller, 'One.'));
+    await _settle();
+    voice.answer.completeError(Exception('no engine'));
+    await _settle();
+
+    expect(controller.voiceAvailable, isNull);
+    expect(controller.playback, NarrationPlayback.idle);
+    expect(unavailable, 1);
+  });
+
   test('play speaks the sentences of a page in reading order', () async {
     final voice = _FakeVoice();
     final controller = NarrationController(voice);
@@ -176,6 +211,21 @@ Future<void> _startPage(NarrationController controller, String text) {
     pageIndex: 0,
     language: AppLanguage.english,
   );
+}
+
+/// Device whose answer about its voices arrives only when the test gives it.
+class _SlowVoice extends _FakeVoice {
+  /// Answer still owed to every caller.
+  final answer = Completer<bool>();
+
+  /// How often the device was asked.
+  int asked = 0;
+
+  @override
+  Future<bool> supports(AppLanguage language) {
+    asked++;
+    return answer.future;
+  }
 }
 
 /// Lets the controller's pending microtasks run before the next assertion.

@@ -354,6 +354,8 @@ class LibrarySync {
           presentation: StoryPresentation(
             language: _storyLanguage(story.languageCode),
             length: _storyLength(pages.length),
+            textAmount:
+                localRequest?.presentation.textAmount ?? StoryTextAmount.some,
             style:
                 localRequest?.presentation.style ??
                 IllustrationStyle.pictureBook,

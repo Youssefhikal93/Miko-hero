@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/models/reading_badge.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
@@ -48,6 +50,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   bool _bedtime = false;
   bool _sleepTimerChosen = false;
   bool _finishRecorded = false;
+  ReadingBadge? _newBadge;
 
   @override
   /// Builds the sentence queue around the provider-owned speech service.
@@ -111,7 +114,11 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
       );
     }
     _scheduleFinishCheck(story);
-    return Column(
+    unawaited(
+      _narration.checkVoice(story.content.request.presentation.language),
+    );
+    final newBadge = _newBadge;
+    final book = Column(
       children: <Widget>[
         ReaderTopRow(
           profile: profile,
@@ -120,22 +127,39 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
           onBedtime: _toggleBedtime,
         ),
         Expanded(
-          child: PageView.builder(
-            controller: _pageController,
-            itemCount: pages.length,
-            onPageChanged: (index) => _changePage(index, story),
-            itemBuilder: (context, index) {
-              return ReaderSpread(
-                pageContext: ReaderPageContext(
-                  story: story,
-                  page: pages[index],
-                  profile: profile,
-                  readingSettings: readingSettings,
-                  bedtime: _bedtime,
-                  highlightedSentence: _narration.highlightedSentence(index),
+          child: Stack(
+            children: <Widget>[
+              PageView.builder(
+                controller: _pageController,
+                itemCount: pages.length,
+                onPageChanged: (index) => _changePage(index, story),
+                itemBuilder: (context, index) {
+                  return ReaderSpread(
+                    pageContext: ReaderPageContext(
+                      story: story,
+                      page: pages[index],
+                      profile: profile,
+                      readingSettings: readingSettings,
+                      bedtime: _bedtime,
+                      highlightedSentence: _narration.highlightedSentence(
+                        index,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              if (newBadge != null)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: BadgeCelebration(
+                      badge: newBadge,
+                      onDismiss: () => setState(() => _newBadge = null),
+                    ),
+                  ),
                 ),
-              );
-            },
+            ],
           ),
         ),
         ReaderControls(
@@ -144,6 +168,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
             pageCount: pages.length,
             playback: _narration.playback,
             exporting: _exporting,
+            canNarrate: _narration.voiceAvailable != false,
           ),
           actions: ReaderActions(
             navigation: ReaderNavigation(
@@ -161,6 +186,13 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
         ),
       ],
     );
+    // A bedtime session keeps the dark page; by day the book sits in the same
+    // world as every other screen.
+    if (_bedtime) return book;
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: AppSurfaces.of(context).backdrop),
+      child: book,
+    );
   }
 
   /// Records the visible page and lets narration decide whether to continue.
@@ -169,7 +201,10 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   /// or arrow tap by the reader stops it and clears the highlight.
   void _changePage(int pageIndex, StoryBook story) {
     unawaited(_narration.handlePageChange(pageIndex));
-    setState(() => _pageIndex = pageIndex);
+    setState(() {
+      _pageIndex = pageIndex;
+      _newBadge = null;
+    });
     if (!_finishRecorded && pageIndex < story.content.pages.length - 1) {
       final profiles = ref.read(profileControllerProvider);
       _progress = _progress.then((_) async {
@@ -218,6 +253,11 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
         story.id,
       );
       if (badge == null || !mounted) return;
+      if (!_bedtime) {
+        setState(() => _newBadge = badge);
+        return;
+      }
+      // A bouncing picture is the wrong thing to show a child falling asleep.
       final text = AppLocalizations.of(context);
       reportActionOutcome(
         ScaffoldMessenger.of(context),

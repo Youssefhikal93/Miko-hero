@@ -3,6 +3,52 @@ import 'package:iam_hero_bridge/src/common/json_reader.dart';
 /// Page counts the app may request, matching `StoryLength` on the device.
 const List<int> allowedStoryPageCounts = <int>[6, 8, 10];
 
+/// How much prose the family wants on every page.
+enum StoryTextAmount {
+  /// One or two sentences, for the youngest listeners.
+  little('little', 1, 2),
+
+  /// The usual page, and what a request that names no amount gets.
+  ///
+  /// Raised from two sentences on 2026-09-03: two-sentence pages read as
+  /// captions, not a story (the owner's verdict on the first `qwen3.5:9b`
+  /// books, issue #25).
+  some('some', 3, 5),
+
+  /// A longer read.
+  ///
+  /// Ten pages of it, with the plan and the rules in front, do not fit the 4k
+  /// window Ollama picks on a small card, so this amount asks for a wider one.
+  lots('lots', 6, 9, contextLength: 8192);
+
+  const StoryTextAmount(
+    this.wireName,
+    this.minimumSentences,
+    this.maximumSentences, {
+    this.contextLength,
+  });
+
+  /// Value accepted on the wire.
+  final String wireName;
+
+  /// Fewest sentences demanded per page.
+  final int minimumSentences;
+
+  /// Most sentences demanded per page.
+  final int maximumSentences;
+
+  /// Context window both story passes need, or null for Ollama's own.
+  final int? contextLength;
+
+  /// Resolves [value] to an amount, or `null` when it is not supported.
+  static StoryTextAmount? fromWireName(String value) {
+    for (final amount in StoryTextAmount.values) {
+      if (amount.wireName == value) return amount;
+    }
+    return null;
+  }
+}
+
 /// Youngest reader age accepted by the bridge.
 const int minimumStoryAgeYears = 1;
 
@@ -175,6 +221,7 @@ class StoryGenerationRequest {
     required this.moral,
     required this.pageCount,
     required this.illustrationStyle,
+    this.textAmount = StoryTextAmount.some,
     this.heroNameSpelling = '',
     this.favoriteTopics = '',
     this.recurringWorld = '',
@@ -214,6 +261,9 @@ class StoryGenerationRequest {
 
   /// Exact number of pages to generate; one of [allowedStoryPageCounts].
   final int pageCount;
+
+  /// How much prose each page carries.
+  final StoryTextAmount textAmount;
 
   /// Illustration direction carried into the scene descriptions.
   final StoryIllustrationStyle illustrationStyle;
@@ -300,6 +350,15 @@ class StoryGenerationRequest {
       theme: theme,
       moral: moral,
       pageCount: pageCount,
+      // A device from before the choice existed says nothing here.
+      textAmount: json['textAmount'] == null
+          ? StoryTextAmount.some
+          : reader.namedChoice<StoryTextAmount>(
+              'textAmount',
+              resolve: StoryTextAmount.fromWireName,
+              expected: 'one of little, some, lots',
+              maxLength: 20,
+            ),
       illustrationStyle: reader.namedChoice<StoryIllustrationStyle>(
         'illustrationStyle',
         resolve: StoryIllustrationStyle.fromWireName,

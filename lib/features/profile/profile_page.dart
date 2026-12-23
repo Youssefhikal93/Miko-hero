@@ -197,6 +197,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   ChildGender? _gender;
   Map<AppLanguage, String> _nameSpellings = const <AppLanguage, String>{};
   bool _birthDateMissing = false;
+  bool _photoMissing = false;
   bool _saving = false;
 
   /// How the PC draws this child's hero, once it has answered.
@@ -292,7 +293,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               enabled: !_saving,
               onChanged: (spellings) => _nameSpellings = spellings,
             ),
-            if (_photoBase64 == null) ...<Widget>[
+            if (_photoMissing && _photoBase64 == null) ...<Widget>[
               const SizedBox(height: 12),
               Text(
                 text.photoRequired,
@@ -533,7 +534,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         photoBase64 == null ||
         gender == null ||
         age == null) {
-      setState(() => _birthDateMissing = age == null);
+      setState(() {
+        _birthDateMissing = age == null;
+        _photoMissing = photoBase64 == null;
+      });
       if (photoBase64 == null) _showMessage(text.photoRequired);
       if (age == null) _showMessage(text.birthDateRequired);
       return;

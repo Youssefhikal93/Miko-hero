@@ -88,11 +88,11 @@ void main() {
 
     await pumpApp(tester, route: '/');
 
-    final label = find.text('مليكة');
+    final label = find.text('مليكة!');
     expect(label, findsOneWidget);
     expect(Directionality.of(tester.element(label)), TextDirection.rtl);
     expect(
-      find.text('Malika'),
+      find.text('Malika!'),
       findsNothing,
       reason: 'the Latin spelling has no place in an Arabic interface',
     );
@@ -107,8 +107,8 @@ void main() {
 
     await pumpApp(tester, route: '/');
 
-    expect(find.text('Malika'), findsOneWidget);
-    expect(find.text('مليكة'), findsNothing);
+    expect(find.text('Malika!'), findsOneWidget);
+    expect(find.text('مليكة!'), findsNothing);
   });
 
   testWidgets('the hero switcher names every child in the read language', (
@@ -142,7 +142,7 @@ void main() {
 
     await pumpApp(tester, route: '/');
 
-    expect(find.text('Malika'), findsOneWidget);
+    expect(find.text('Malika!'), findsOneWidget);
   });
 
   testWidgets('an unpaired editor still lets the parent type the spellings', (

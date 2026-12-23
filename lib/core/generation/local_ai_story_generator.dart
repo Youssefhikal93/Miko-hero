@@ -132,6 +132,7 @@ class LocalAiStoryGenerator implements CancellableStoryGenerator {
   /// Converts the validated request into the bridge's exact field names.
   BridgeStoryRequest _bridgeRequest(StoryRequest request) {
     final age = resolveAgeYears(request);
+    final amount = request.presentation.textAmount;
     return BridgeStoryRequest(
       profileId: request.profileId,
       heroName: request.heroName,
@@ -142,6 +143,8 @@ class LocalAiStoryGenerator implements CancellableStoryGenerator {
       theme: request.theme,
       moral: request.moral,
       pageCount: request.presentation.length.pageCount,
+      // The usual amount goes unsaid, so a PC not yet updated sees no change.
+      textAmount: amount == StoryTextAmount.some ? '' : amount.name,
       illustrationStyle: request.presentation.style.name,
       favoriteTopics: request.prompt.preferences.favoriteThings,
       recurringWorld: request.prompt.preferences.recurringWorld,

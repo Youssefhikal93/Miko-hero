@@ -70,6 +70,8 @@ class NarrationController extends ChangeNotifier {
   NarrationScope _scope = NarrationScope.currentPage;
   NarrationSleepTimer _sleepTimer = NarrationSleepTimer.off;
   AppLanguage _language = AppLanguage.english;
+  AppLanguage? _voiceLanguage;
+  bool? _voiceAvailable;
   Timer? _sleepCountdown;
   DateTime? _sleepDeadline;
   int _position = 0;
@@ -85,6 +87,12 @@ class NarrationController extends ChangeNotifier {
 
   /// Current playback lifecycle observed by the reader controls.
   NarrationPlayback get playback => _playback;
+
+  /// Whether the device can read the open story aloud, or null while unknown.
+  ///
+  /// It stays unknown when the engine could not be asked at all, so the reader
+  /// only withdraws narration on a definite no.
+  bool? get voiceAvailable => _voiceAvailable;
 
   /// Whether narration is either speaking or paused on a remembered sentence.
   bool get isActive => _playback != NarrationPlayback.idle;
@@ -118,6 +126,15 @@ class NarrationController extends ChangeNotifier {
   int? highlightedSentence(int pageIndex) {
     final cue = currentCue;
     return cue != null && cue.pageIndex == pageIndex ? cue.sentenceIndex : null;
+  }
+
+  /// Asks the device once whether it has a voice for the story's [language].
+  ///
+  /// Safe to repeat on every build: the same language is not asked for twice.
+  Future<void> checkVoice(AppLanguage language) async {
+    if (_voiceLanguage == language) return;
+    _voiceAvailable = null;
+    await _hasVoice(language);
   }
 
   /// Speaks the selected scope from [pageIndex], one sentence at a time.
@@ -282,13 +299,23 @@ class NarrationController extends ChangeNotifier {
     return List<NarrationCue>.unmodifiable(cues);
   }
 
-  /// Treats a failing availability check as a device without a usable voice.
+  /// Looks for a voice and publishes the answer as [voiceAvailable].
+  ///
+  /// A failing check cannot start narration, but it proves nothing about the
+  /// device, so it leaves the published answer unknown.
   Future<bool> _hasVoice(AppLanguage language) async {
+    _voiceLanguage = language;
+    bool? available;
     try {
-      return await _service.supports(language);
+      available = await _service.supports(language);
     } on Exception {
-      return false;
+      available = null;
     }
+    if (_voiceLanguage == language && _voiceAvailable != available) {
+      _voiceAvailable = available;
+      _notify();
+    }
+    return available ?? false;
   }
 
   /// Restarts the bedtime countdown from now, or clears it when off.

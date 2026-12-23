@@ -82,6 +82,37 @@ void main() {
       expect(find.byTooltip('Stop narration'), findsNothing);
     });
 
+    testWidgets('a story no voice can read keeps only its other controls', (
+      tester,
+    ) async {
+      final called = <String>[];
+      await _pumpControls(
+        tester,
+        status: _status(canNarrate: false),
+        actions: _actions(
+          navigation: ReaderNavigation(
+            previous: () => called.add('previous'),
+            next: () => called.add('next'),
+          ),
+        ),
+      );
+
+      expect(find.text('Read to me'), findsNothing);
+      expect(find.byTooltip('Reading speed'), findsNothing);
+      expect(find.byTooltip('Sleep timer'), findsNothing);
+      expect(find.byTooltip('Text size'), findsOneWidget);
+      expect(find.byTooltip('Save PDF'), findsOneWidget);
+
+      final previous = tester.getSize(find.byTooltip('Previous'));
+      expect(previous, tester.getSize(find.byTooltip('Next')));
+      expect(previous.height, 56);
+      expect(previous.width, greaterThan(100));
+
+      await _tap(tester, find.byTooltip('Next'));
+      await _tap(tester, find.byTooltip('Previous'));
+      expect(called, <String>['next', 'previous']);
+    });
+
     testWidgets('a book being read offers pause and stop', (tester) async {
       await _pumpControls(
         tester,
@@ -234,12 +265,14 @@ ReaderStatus _status({
   int pageCount = 3,
   NarrationPlayback playback = NarrationPlayback.idle,
   bool exporting = false,
+  bool canNarrate = true,
 }) {
   return ReaderStatus(
     pageIndex: pageIndex,
     pageCount: pageCount,
     playback: playback,
     exporting: exporting,
+    canNarrate: canNarrate,
   );
 }
 

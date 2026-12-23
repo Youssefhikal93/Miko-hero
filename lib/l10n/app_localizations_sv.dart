@@ -27,11 +27,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get createFirstStory => 'Skapa en första berättelse';
 
   @override
-  String get profileIncompleteTitle => 'Lägg till en hjälteprofil';
+  String get profileIncompleteTitle => 'Det här slottet behöver en hjälte!';
 
   @override
   String get profileIncompleteBody =>
-      'Lägg till barnets namn, ålder, välj flicka eller pojke och lägg till ett referensfoto innan du skapar en berättelse.';
+      'Lägg till ett barn, så handlar alla berättelser här om barnet.';
 
   @override
   String get setUpProfile => 'Lägg till profil';
@@ -40,21 +40,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readingAs => 'Läser som';
 
   @override
-  String get greetingMorning => 'God morgon.';
+  String get greetingMorning => 'God morgon';
 
   @override
-  String get greetingAfternoon => 'God eftermiddag.';
+  String get greetingAfternoon => 'God eftermiddag';
 
   @override
-  String get greetingEvening => 'God kväll.';
+  String get greetingEvening => 'God kväll';
 
   @override
-  String get greetingNight => 'God natt.';
-
-  @override
-  String greetingContinueStory(String title) {
-    return '$title väntar på att bli utläst.';
-  }
+  String get greetingNight => 'God natt';
 
   @override
   String get greetingDraftsWaiting =>
@@ -223,6 +218,23 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pages => 'sidor';
+
+  @override
+  String get textPerPage => 'Text på varje sida';
+
+  @override
+  String get textLittle => 'Lite';
+
+  @override
+  String get textSome => 'Lagom';
+
+  @override
+  String get textLots => 'Mycket';
+
+  @override
+  String sentencesPerPage(int min, int max) {
+    return '$min–$max meningar';
+  }
 
   @override
   String get lookAndLanguage => 'Utseende och språk';
@@ -433,8 +445,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get kingdomTitle => 'Mitt kungarike';
 
   @override
-  String get kingdomSubtitle =>
-      'Välj en hjälte, uppdatera profilen och ge varje barn sin egen appfärg.';
+  String get kingdomSubtitle => 'Välj din stil och se dina märken.';
 
   @override
   String get activeHero => 'Aktiv hjälte';
@@ -470,6 +481,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get greenTheme => 'Grön';
+
+  @override
+  String get sunsetTheme => 'Orange';
 
   @override
   String get customColor => 'Egen färg';
@@ -1032,11 +1046,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get kingdomStyleTitle => 'Kungarikets stil';
+  String get kingdomStyleTitle => 'Min stil';
 
   @override
   String kingdomStyleBody(String name) {
-    return 'Välj slott, fotoram, bakgrund och symbol för ${name}s kungarike.';
+    return 'Välj tema, färg och favoritsymbol för $name. Temat ändrar hela appen.';
   }
 
   @override
@@ -1075,7 +1089,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get avatarFrameLaurel => 'Lagerkrans';
 
   @override
-  String get kingdomBackdrop => 'Bakgrund';
+  String get kingdomBackdrop => 'Tema';
 
   @override
   String get backdropNightSky => 'Natthimmel';
@@ -1211,6 +1225,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get allBadgesEarned => 'Alla märken tagna. Fantastisk läsning!';
+
+  @override
+  String storiesToNextTrophy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sagor kvar till nästa trofé!',
+      one: 'Bara en saga kvar till nästa trofé!',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shareStoryFile => 'Spara berättelsefil';
@@ -2023,4 +2048,24 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get heroReuse =>
       'Fotot används för att skriva sagan och skapa en tecknad hjälte. Figuren sparas i webbläsaren och används för varje bild. Ett nytt foto skapar en ny figur i nästa saga.';
+
+  @override
+  String get nameSpellingsBodyUnnamed =>
+      'Hur barnets namn skrivs på varje berättelsespråk. Lämna en ruta tom så används namnet precis som du skrev det.';
+
+  @override
+  String storyStep(int step, int count) {
+    return 'Steg $step av $count';
+  }
+
+  @override
+  String get celebrationTitle => 'Hurra!';
+
+  @override
+  String get importStoryFileBody =>
+      'Lägg till en berättelse som en annan familj har delat med dig.';
+
+  @override
+  String get iconCredits =>
+      'Navigeringsikoner: Solar av 480 Design, CC BY 4.0. 3D-bilder: Fluent Emoji av Microsoft, MIT.';
 }

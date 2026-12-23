@@ -45,6 +45,9 @@ dependencies:
   # Joins cache paths for the file-backed illustration store on desktop and
   # mobile; already resolved through Flutter, declared so it can be imported.
   path: ^1.9.1
+  # Reads the outlines of the navigation icons; already resolved through pdf,
+  # declared so it can be imported.
+  path_parsing: ^1.1.0
   # Resolves the per-platform application support folder the illustration cache
   # writes page images into. First-party Flutter plugin.
   path_provider: ^2.1.5
@@ -91,6 +94,8 @@ flutter:
     - assets/brand/generated/app_icon_foreground.png
     - assets/brand/adventures.png
     - assets/brand/styles.png
+    # Fluent Emoji 3D icons (MIT); see assets/icons3d/LICENSE-FluentEmoji.txt.
+    - assets/icons3d/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoNaskhArabic-Regular.ttf
     # Storybook display faces used only by the offline PDF export: Baloo 2 for

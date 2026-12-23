@@ -64,6 +64,9 @@ class ReaderSpread extends StatelessWidget {
   /// Everything this page is drawn from.
   final ReaderPageContext pageContext;
 
+  /// Characters past which a phone gives the words the larger share.
+  static const _wordyPage = 140;
+
   @override
   /// Switches between stacked phone content and a desktop two-column spread.
   Widget build(BuildContext context) {
@@ -72,13 +75,15 @@ class ReaderSpread extends StatelessWidget {
         final illustration = _PageIllustration(pageContext: pageContext);
         final prose = _StoryProse(pageContext: pageContext);
         if (!isWideReaderWidth(constraints.maxWidth)) {
+          // A picture leads a line or two; a longer page needs the room itself.
+          final wordy = pageContext.page.text.length > _wordyPage;
           return Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
               children: <Widget>[
-                Expanded(flex: 3, child: illustration),
+                Expanded(flex: wordy ? 2 : 3, child: illustration),
                 const SizedBox(height: 16),
-                Expanded(flex: 2, child: prose),
+                Expanded(flex: wordy ? 3 : 2, child: prose),
               ],
             ),
           );

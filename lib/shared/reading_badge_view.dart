@@ -1,18 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:miko_hero/core/models/reading_badge.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
-import 'package:miko_hero/shared/app_icons.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
 
-/// Bounded Material icon drawn for one reading badge.
+/// Bundled 3D picture drawn for one reading badge.
 ///
-/// Icons only: badges add no image asset and no download, exactly like the
-/// kingdom decorations.
-IconData readingBadgeIcon(ReadingBadge badge) {
+/// A book for the first finished story, then a star, a gold medal and a trophy
+/// as the count grows, so a child can tell the four apart without reading.
+AppIcon3D readingBadgeIcon(ReadingBadge badge) {
   return switch (badge) {
-    ReadingBadge.firstStory => AppIcons.stories,
-    ReadingBadge.fiveStories => AppIcons.star,
-    ReadingBadge.tenStories => AppIcons.crown,
-    ReadingBadge.twentyFiveStories => AppIcons.readingBadge,
+    ReadingBadge.firstStory => AppIcon3D.book,
+    ReadingBadge.fiveStories => AppIcon3D.glowingStar,
+    ReadingBadge.tenStories => AppIcon3D.medalGold,
+    ReadingBadge.twentyFiveStories => AppIcon3D.trophy,
   };
 }
 

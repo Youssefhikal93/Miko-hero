@@ -9,6 +9,7 @@ class ScreenLayout extends StatelessWidget {
     required this.child,
     this.maxWidth = 1160,
     this.backgroundGradient,
+    this.paintsBackdrop = true,
     super.key,
   });
 
@@ -24,12 +25,18 @@ class ScreenLayout extends StatelessWidget {
   /// gradient must stay dark enough for the shared light-on-dark text.
   final Gradient? backgroundGradient;
 
+  /// Whether the page is painted at all; false where the feature has already
+  /// put a picture behind it, as Home does with its castle.
+  final bool paintsBackdrop;
+
   @override
   /// Adds safe-area spacing and a subtle ambient background gradient.
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: backgroundGradient ?? _ambientGradient,
+        gradient: paintsBackdrop
+            ? backgroundGradient ?? AppSurfaces.of(context).backdrop
+            : null,
       ),
       child: SafeArea(
         bottom: false,
@@ -45,13 +52,6 @@ class ScreenLayout extends StatelessWidget {
       ),
     );
   }
-
-  /// Shared ambient wash used by every page without its own backdrop.
-  static const _ambientGradient = RadialGradient(
-    center: Alignment(0.8, -0.9),
-    radius: 1.2,
-    colors: <Color>[AppTheme.ambientGlow, AppTheme.night],
-  );
 }
 
 /// Width from which the application lays itself out for a desktop window.
@@ -244,7 +244,7 @@ class AccentPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: AppTheme.tile,
+        color: AppSurfaces.of(context).tile,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: accent.withValues(alpha: 0.55)),
       ),

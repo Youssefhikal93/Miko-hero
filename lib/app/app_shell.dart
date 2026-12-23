@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_routes.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
-import 'package:miko_hero/shared/app_icons.dart';
+import 'package:miko_hero/shared/duo_icon.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 
 /// Responsive navigation frame retained around every application route.
@@ -18,7 +18,7 @@ class AppShell extends StatelessWidget {
   final Widget child;
 
   @override
-  /// Keeps a drawer and bottom navigation on mobile or a rail on desktop.
+  /// Keeps a drawer and bottom navigation on mobile or a top bar on desktop.
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final destinations = _destinations(text);
@@ -45,24 +45,28 @@ class AppShell extends StatelessWidget {
   /// Builds the five localized destinations in their stable route order.
   List<_NavigationDestination> _destinations(AppLocalizations text) {
     return <_NavigationDestination>[
-      _NavigationDestination(icon: AppIcons.home, label: text.home, route: '/'),
       _NavigationDestination(
-        icon: AppIcons.sparkle,
+        icon: AppDuoIcon.home,
+        label: text.home,
+        route: '/',
+      ),
+      _NavigationDestination(
+        icon: AppDuoIcon.create,
         label: text.create,
         route: '/create',
       ),
       _NavigationDestination(
-        icon: AppIcons.shelf,
+        icon: AppDuoIcon.library,
         label: text.library,
         route: '/library',
       ),
       _NavigationDestination(
-        icon: AppIcons.kingdom,
+        icon: AppDuoIcon.kingdom,
         label: text.myKingdom,
         route: '/kingdom',
       ),
       _NavigationDestination(
-        icon: AppIcons.settings,
+        icon: AppDuoIcon.settings,
         label: text.settings,
         route: '/settings',
       ),
@@ -92,7 +96,7 @@ class _NavigationDestination {
     required this.route,
   });
 
-  final IconData icon;
+  final AppDuoIcon icon;
   final String label;
   final String route;
 }
@@ -134,96 +138,160 @@ class _MobileShell extends StatelessWidget {
         selectedIndex: selectedIndex,
       ),
       body: child,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: _BottomNavigation(
+        destinations: destinations,
         selectedIndex: selectedIndex,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-        indicatorColor: Colors.transparent,
-        onDestinationSelected: (index) {
-          context.go(destinations[index].route);
-        },
-        destinations: <Widget>[
-          for (var index = 0; index < destinations.length; index++)
-            _bottomDestination(destinations[index], index == selectedIndex),
-        ],
       ),
-    );
-  }
-
-  /// Adapts shared route data to an icon-only destination with an active dot.
-  ///
-  /// The printed label is empty because the bar carries icons alone; the
-  /// destination is still named for screen readers and hover text through its
-  /// own semantics label and tooltip, both in the interface language.
-  NavigationDestination _bottomDestination(
-    _NavigationDestination destination,
-    bool selected,
-  ) {
-    return NavigationDestination(
-      icon: Semantics(
-        label: destination.label,
-        child: _BottomDestinationIcon(
-          icon: destination.icon,
-          route: destination.route,
-          selected: selected,
-        ),
-      ),
-      label: '',
-      tooltip: destination.label,
     );
   }
 }
 
-/// Bottom-bar icon stacked over the dot that marks the current destination.
-class _BottomDestinationIcon extends StatelessWidget {
-  /// Creates the icon for one compact destination.
-  const _BottomDestinationIcon({
-    required this.icon,
-    required this.route,
-    required this.selected,
+/// Bar across the bottom of a phone-shaped window.
+///
+/// Every destination is a large 3D picture. The current one sits in a pill
+/// washed in the active child's colour and is the only one that prints its
+/// name, so five destinations fit a narrow phone without shrinking the
+/// pictures; the others keep their names for screen readers and hover text.
+class _BottomNavigation extends StatelessWidget {
+  /// Creates the bar from the same destinations the top bar uses.
+  const _BottomNavigation({
+    required this.destinations,
+    required this.selectedIndex,
   });
 
-  final IconData icon;
-  final String route;
-  final bool selected;
+  final List<_NavigationDestination> destinations;
+  final int selectedIndex;
 
   @override
-  /// Keeps every icon on the same baseline by reserving the dot's space.
+  /// Lets the current pill take whatever width the four pictures leave.
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Icon(icon),
-        const SizedBox(height: 4),
-        if (selected)
-          _ActiveDot(route: route)
-        else
-          const SizedBox.square(dimension: _ActiveDot.diameter),
-      ],
+    final surfaces = AppSurfaces.of(context);
+    return Container(
+      key: const ValueKey<String>('bottom-navigation'),
+      decoration: BoxDecoration(
+        color: surfaces.sunken.withValues(alpha: 0.96),
+        border: Border(top: BorderSide(color: surfaces.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                for (var index = 0; index < destinations.length; index++)
+                  if (index == selectedIndex)
+                    Flexible(
+                      child: _DestinationButton(
+                        destination: destinations[index],
+                        selected: true,
+                        alwaysLabelled: false,
+                        keyPrefix: 'bottom-nav',
+                      ),
+                    )
+                  else
+                    _DestinationButton(
+                      destination: destinations[index],
+                      selected: false,
+                      alwaysLabelled: false,
+                      keyPrefix: 'bottom-nav',
+                    ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
-/// Dot printed under the active destination in the active child's accent.
-class _ActiveDot extends StatelessWidget {
-  /// Creates the dot for the destination at [route].
-  const _ActiveDot({required this.route});
+/// One destination: its 3D picture, and its name when there is room for it.
+///
+/// Shared by both bars so the phone and the desktop mark the current page the
+/// same way: a pill whose colour is the app's accent, fading across its width
+/// so it follows whichever theme and colour the child picked.
+class _DestinationButton extends StatelessWidget {
+  /// Creates the button; [keyPrefix] names it `<prefix>-<route>` for tests.
+  const _DestinationButton({
+    required this.destination,
+    required this.selected,
+    required this.alwaysLabelled,
+    required this.keyPrefix,
+  });
 
-  /// Width and height of the dot, matching the design reference.
-  static const diameter = 5.0;
+  final _NavigationDestination destination;
+  final bool selected;
 
-  final String route;
+  /// Whether the name is printed even when this is not the current page.
+  final bool alwaysLabelled;
+  final String keyPrefix;
 
   @override
-  /// Names the dot by route so the marked destination is unambiguous.
+  /// Announces the destination once, whether or not its name is printed.
   Widget build(BuildContext context) {
-    return Container(
-      key: ValueKey<String>('nav-dot-$route'),
-      width: diameter,
-      height: diameter,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        shape: BoxShape.circle,
+    final accent = Theme.of(context).colorScheme.primary;
+    final showLabel = alwaysLabelled || selected;
+    void open() => context.go(destination.route);
+    final button = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: ValueKey<String>('$keyPrefix-${destination.route}'),
+        borderRadius: BorderRadius.circular(999),
+        onTap: open,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: showLabel
+              ? const EdgeInsetsDirectional.fromSTEB(8, 6, 16, 6)
+              : const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.centerStart,
+              end: AlignmentDirectional.centerEnd,
+              colors: <Color>[
+                accent.withValues(alpha: selected ? 0.4 : 0),
+                accent.withValues(alpha: selected ? 0.16 : 0),
+              ],
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              DuoIcon(destination.icon, size: 36),
+              if (showLabel) ...<Widget>[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      destination.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: selected ? AppTheme.light : AppTheme.muted,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
+    );
+    return Semantics(
+      label: destination.label,
+      button: true,
+      selected: selected,
+      onTap: open,
+      excludeSemantics: true,
+      child: showLabel
+          ? button
+          : Tooltip(message: destination.label, child: button),
     );
   }
 }
@@ -253,7 +321,7 @@ class _AppDrawer extends StatelessWidget {
         ),
         ...destinations.map((destination) {
           return NavigationDrawerDestination(
-            icon: Icon(destination.icon),
+            icon: DuoIcon(destination.icon, size: 28),
             label: Text(destination.label),
           );
         }),
@@ -262,9 +330,9 @@ class _AppDrawer extends StatelessWidget {
   }
 }
 
-/// Desktop shell with persistent branding and an extended navigation rail.
+/// Desktop shell with a navigation bar across the top of the window.
 class _DesktopShell extends StatelessWidget {
-  /// Creates the rail using already-localized destination labels.
+  /// Creates the top bar using already-localized destination labels.
   const _DesktopShell({
     required this.destinations,
     required this.selectedIndex,
@@ -279,65 +347,94 @@ class _DesktopShell extends StatelessWidget {
   /// Retains navigation while content scrolls or opens a detail route.
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Row(
+      body: Column(
         children: <Widget>[
-          Container(
-            width: 270,
-            decoration: const BoxDecoration(
-              color: AppTheme.sunken,
-              border: Border(right: BorderSide(color: AppTheme.hairline)),
-            ),
-            child: SafeArea(
-              child: Column(
-                children: <Widget>[
-                  const _Brand(),
-                  const SizedBox(height: 18),
-                  Expanded(child: _rail(context)),
-                ],
-              ),
-            ),
+          _TopNavigation(
+            destinations: destinations,
+            selectedIndex: selectedIndex,
           ),
           Expanded(child: child),
         ],
       ),
     );
   }
+}
 
-  /// Routes selections using the same stable destinations as mobile navigation.
-  Widget _rail(BuildContext context) {
-    return NavigationRail(
-      backgroundColor: Colors.transparent,
-      extended: true,
-      minExtendedWidth: 270,
-      selectedIndex: selectedIndex,
-      onDestinationSelected: (index) {
-        context.go(destinations[index].route);
-      },
-      destinations: destinations.map((destination) {
-        return NavigationRailDestination(
-          icon: Icon(destination.icon),
-          selectedIcon: Icon(
-            destination.icon,
-            color: Theme.of(context).colorScheme.primary,
+/// Bar across the top of a desktop window: the brand, then every destination.
+class _TopNavigation extends StatelessWidget {
+  /// Creates the bar from the same destinations the phone bar uses.
+  const _TopNavigation({
+    required this.destinations,
+    required this.selectedIndex,
+  });
+
+  final List<_NavigationDestination> destinations;
+  final int selectedIndex;
+
+  @override
+  /// Scrolls sideways rather than overflowing when long labels meet a
+  /// narrow window.
+  Widget build(BuildContext context) {
+    final surfaces = AppSurfaces.of(context);
+    return Container(
+      key: const ValueKey<String>('top-navigation'),
+      decoration: BoxDecoration(
+        color: surfaces.sunken,
+        border: Border(bottom: BorderSide(color: surfaces.hairline)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          child: Row(
+            children: <Widget>[
+              const _Brand(compact: true),
+              const SizedBox(width: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: Row(
+                    children: <Widget>[
+                      for (var index = 0; index < destinations.length; index++)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 6),
+                          child: _DestinationButton(
+                            destination: destinations[index],
+                            selected: index == selectedIndex,
+                            alwaysLabelled: true,
+                            keyPrefix: 'top-nav',
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-          label: Text(destination.label),
-        );
-      }).toList(),
+        ),
+      ),
     );
   }
 }
 
-/// Compact mascot lockup shared by the drawer and desktop rail.
+/// Compact mascot lockup shared by the drawer and the desktop top bar.
 class _Brand extends StatelessWidget {
-  /// Creates the shared drawer and rail header.
-  const _Brand();
+  /// Creates the shared header; [compact] drops the drawer's padding.
+  const _Brand({this.compact = false});
+
+  /// Whether the lockup sits inside a bar that already pads it.
+  final bool compact;
 
   @override
   /// Keeps the launch mascot and app name recognizable in navigation.
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 16, 12),
+      padding: compact
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(24, 24, 16, 12),
       child: Row(
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
         children: <Widget>[
           Container(
             width: 48,
@@ -368,12 +465,18 @@ class _Brand extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
+          if (compact)
+            const Text(
               'Iam - hero',
               style: TextStyle(fontWeight: FontWeight.w900),
+            )
+          else
+            const Expanded(
+              child: Text(
+                'Iam - hero',
+                style: TextStyle(fontWeight: FontWeight.w900),
+              ),
             ),
-          ),
         ],
       ),
     );

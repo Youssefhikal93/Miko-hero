@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/app/app_router.dart';
 import 'package:miko_hero/core/backup/encrypted_backup_codec.dart';
 import 'package:miko_hero/core/backup/story_share_codec.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
@@ -102,11 +103,12 @@ void main() {
       'family-safe-password',
     );
 
-    await _pumpLibrary(tester, codec, _pickerHolding(bytes));
+    await _pumpDataSettings(tester, codec, _pickerHolding(bytes));
 
+    await tester.ensureVisible(find.text('Import story file'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Import story file'));
     await tester.pumpAndSettle();
-    // The last field is the password dialog's; the first is the shelf search.
     await tester.enterText(find.byType(TextField).last, 'family-safe-password');
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -125,7 +127,11 @@ void main() {
     expect(find.text('Story imported: Moon Garden'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Abbas hero'));
+    appRouter.go('/library');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('shelf-child-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('shelf-child-abbas')));
     await tester.pumpAndSettle();
     final storyTile = find.text('Moon Garden').first;
     await tester.ensureVisible(storyTile);
@@ -149,12 +155,14 @@ void main() {
       'family-safe-password',
     );
 
-    await _pumpLibrary(
+    await _pumpDataSettings(
       tester,
       StoryShareCodec(deriver: _fakeBackupKey),
       _pickerHolding(backup),
     );
 
+    await tester.ensureVisible(find.text('Import story file'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Import story file'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'family-safe-password');
@@ -169,15 +177,15 @@ void main() {
   });
 }
 
-/// Opens the shelf with in-process crypto and a fake file picker.
-Future<void> _pumpLibrary(
+/// Opens Your data, where importing lives, with in-process crypto and a fake file picker.
+Future<void> _pumpDataSettings(
   WidgetTester tester,
   StoryShareCodec codec,
   FakeEncryptedFilePicker picker,
 ) {
   return pumpApp(
     tester,
-    route: '/library',
+    route: '/settings/data',
     overrides: [
       storyShareCodecProvider.overrideWithValue(codec),
       encryptedFilePickerProvider.overrideWithValue(picker),

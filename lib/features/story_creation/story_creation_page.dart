@@ -9,6 +9,7 @@ import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
 import 'package:miko_hero/features/story_creation/cloud_consent.dart';
@@ -22,6 +23,7 @@ import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/gender_selector.dart';
 import 'package:miko_hero/shared/hero_face.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
 import 'package:miko_hero/shared/local_ai_messages.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 
@@ -39,6 +41,26 @@ class StoryCreationPage extends ConsumerWidget {
           _StoryForm(profiles: snapshot.profiles, locale: snapshot.locale),
     );
   }
+}
+
+/// The four short questions a story is made from, in the order they are asked.
+enum _StoryStep {
+  /// Who the story is about.
+  hero(AppIcon3D.crown),
+
+  /// What happens, and in which flavor.
+  adventure(AppIcon3D.rocket),
+
+  /// What the story teaches.
+  lesson(AppIcon3D.lessonKind),
+
+  /// How the finished book looks, and the command that writes it.
+  book(AppIcon3D.book);
+
+  const _StoryStep(this.icon);
+
+  /// Picture marking this step in the progress row.
+  final AppIcon3D icon;
 }
 
 /// Temporary form state retained until a request is generated or abandoned.
@@ -65,6 +87,7 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
   final _moralController = TextEditingController();
   late StoryRequestDraft _draft;
   final _filters = <StoryFilter>{};
+  _StoryStep _step = _StoryStep.hero;
 
   @override
   /// Defaults story language to the parent's current interface language.
@@ -84,94 +107,32 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
   }
 
   @override
-  /// Lays the request out as four tapped sections above one written action.
+  /// Asks one question at a time, with the way on and back always beneath it.
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final selectedProfile = _profileById(_draft.hero?.id);
     final usesLocalAi = ref
         .watch(aiConnectionControllerProvider)
         .value
         ?.usesLocalAi;
     return ScreenLayout(
       maxWidth: 860,
-      backgroundGradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [AppTheme.storySky, AppTheme.night, AppTheme.sunken],
-        stops: [0, .5, 1],
-      ),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _StoryHeader(text: text, usesLocalAi: usesLocalAi),
+            _StoryHeader(text: text, usesLocalAi: usesLocalAi, onBack: _goBack),
+            const SizedBox(height: 20),
+            _StepProgress(step: _step),
+            const SizedBox(height: 24),
+            ...switch (_step) {
+              _StoryStep.hero => _heroStep(text),
+              _StoryStep.adventure => _adventureStep(text),
+              _StoryStep.lesson => _lessonStep(text),
+              _StoryStep.book => _bookStep(text),
+            },
             const SizedBox(height: 28),
-            _sectionTitle(text.whoIsTheHero),
-            const SizedBox(height: 10),
-            _heroField(text),
-            if (selectedProfile != null &&
-                !selectedProfile.gender.isSpecified) ...<Widget>[
-              const SizedBox(height: 18),
-              GenderSelector(
-                key: ValueKey<String>(selectedProfile.id),
-                selectedGender: _draft.gender,
-                enabled: _draft.acceptsInput,
-                onSelected: _genderSelected,
-              ),
-            ],
-            const SizedBox(height: 26),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 14,
-              children: [
-                _sectionTitle(text.whatHappens),
-                TextButton.icon(
-                  onPressed: _draft.isGenerating ? null : () => _surprise(text),
-                  icon: const Icon(AppIcons.sparkle),
-                  label: Text(text.surpriseBook),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _worldChoices(text),
-            const SizedBox(height: 8),
-            const SizedBox(height: 10),
-            _themeField(text),
-            const SizedBox(height: 10),
-            if (cloudBooks) ...[
-              _sectionTitle(text.storyFlavors),
-              _filterChoices(text),
-              const SizedBox(height: 18),
-            ],
-            _sectionTitle(text.moral),
-            _lessonChoices(text),
-            const SizedBox(height: 8),
-            _moralField(text),
-            const SizedBox(height: 26),
-            _sectionTitle(text.howLong),
-            const SizedBox(height: 10),
-            _lengthField(text),
-            const SizedBox(height: 26),
-            _sectionTitle(text.lookAndLanguage),
-            const SizedBox(height: 10),
-            _styleField(text),
-            const SizedBox(height: 12),
-            _languageField(text),
-            if (selectedProfile != null) ...<Widget>[
-              const SizedBox(height: 24),
-              _summary(text, selectedProfile),
-              _SavedPreferencesNotice(profile: selectedProfile),
-            ],
-            const SizedBox(height: 14),
-            if (cloudBooks) ...[
-              Center(
-                child: _GeneratorPill(text: text, usesLocalAi: usesLocalAi),
-              ),
-              const SizedBox(height: 10),
-            ],
-            _writeButton(text, generatorKnown: usesLocalAi != null),
+            _stepActions(text, generatorKnown: usesLocalAi != null),
             if (_draft.isGenerating) ...<Widget>[
               const SizedBox(height: 22),
               const _GenerationProgress(),
@@ -180,6 +141,150 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         ),
       ),
     );
+  }
+
+  /// Who the story is about, and Girl/Boy for a profile that never said.
+  List<Widget> _heroStep(AppLocalizations text) {
+    final hero = _profileById(_draft.hero?.id);
+    return <Widget>[
+      _sectionTitle(text.whoIsTheHero),
+      const SizedBox(height: 14),
+      _heroField(text),
+      if (hero != null && !hero.gender.isSpecified) ...<Widget>[
+        const SizedBox(height: 18),
+        GenderSelector(
+          key: ValueKey<String>(hero.id),
+          selectedGender: _draft.gender,
+          enabled: _draft.acceptsInput,
+          onSelected: _genderSelected,
+        ),
+      ],
+    ];
+  }
+
+  /// The world the story happens in, in pictures or in the family's own words.
+  List<Widget> _adventureStep(AppLocalizations text) {
+    return <Widget>[
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 14,
+        children: [
+          _sectionTitle(text.whatHappens),
+          TextButton.icon(
+            onPressed: _draft.isGenerating ? null : () => _surprise(text),
+            icon: const Icon3D(AppIcon3D.sparkles, size: 24),
+            label: Text(text.surpriseBook),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      _worldChoices(text),
+      const SizedBox(height: 18),
+      _themeField(text),
+      if (cloudBooks) ...<Widget>[
+        const SizedBox(height: 24),
+        _sectionTitle(text.storyFlavors),
+        const SizedBox(height: 12),
+        _filterChoices(text),
+      ],
+    ];
+  }
+
+  /// What the story teaches.
+  List<Widget> _lessonStep(AppLocalizations text) {
+    return <Widget>[
+      _sectionTitle(text.moral),
+      const SizedBox(height: 12),
+      _lessonChoices(text),
+      const SizedBox(height: 18),
+      _moralField(text),
+    ];
+  }
+
+  /// How the book looks, then everything chosen so far in one place.
+  List<Widget> _bookStep(AppLocalizations text) {
+    final hero = _profileById(_draft.hero?.id);
+    return <Widget>[
+      _sectionTitle(text.howLong),
+      const SizedBox(height: 10),
+      _lengthField(text),
+      const SizedBox(height: 24),
+      _sectionTitle(text.textPerPage),
+      const SizedBox(height: 10),
+      _textAmountField(text),
+      const SizedBox(height: 24),
+      _sectionTitle(text.lookAndLanguage),
+      const SizedBox(height: 10),
+      _styleField(text),
+      const SizedBox(height: 14),
+      _languageField(text),
+      if (hero != null) ...<Widget>[
+        const SizedBox(height: 22),
+        _summary(text, hero),
+        _SavedPreferencesNotice(profile: hero),
+      ],
+    ];
+  }
+
+  /// Back, then the way on: the next question, or writing the story.
+  Widget _stepActions(AppLocalizations text, {required bool generatorKnown}) {
+    final last = _step == _StoryStep.values.last;
+    return Row(
+      children: <Widget>[
+        if (_step != _StoryStep.values.first) ...<Widget>[
+          OutlinedButton(
+            key: const ValueKey<String>('story-previous-step'),
+            onPressed: _draft.isGenerating ? null : _previousStep,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+            child: Text(text.previousPage),
+          ),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: last
+              ? _writeButton(text, generatorKnown: generatorKnown)
+              : FilledButton(
+                  key: const ValueKey<String>('story-next-step'),
+                  onPressed: _draft.acceptsInput ? _nextStep : null,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  child: Text(text.nextPage),
+                ),
+        ),
+      ],
+    );
+  }
+
+  /// Moves on only once the question on screen has an answer.
+  ///
+  /// The form holds just the fields of this step, so its own validators say
+  /// what is still missing right where the family is looking.
+  void _nextStep() {
+    if (!_formKey.currentState!.validate()) return;
+    _showStep(_StoryStep.values[_step.index + 1]);
+  }
+
+  /// Returns to the question before this one, keeping every answer.
+  void _previousStep() => _showStep(_StoryStep.values[_step.index - 1]);
+
+  /// The header's arrow: one question back, and out only from the first, so a
+  /// child never loses the answers by reaching for the nearest arrow.
+  void _goBack() {
+    if (_step != _StoryStep.values.first) {
+      if (!_draft.isGenerating) _previousStep();
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/');
+    }
+  }
+
+  /// Shows one step from its top, wherever the last one was scrolled to.
+  void _showStep(_StoryStep step) {
+    FocusScope.of(context).unfocus();
+    Scrollable.maybeOf(_formKey.currentContext!)?.position.jumpTo(0);
+    setState(() => _step = step);
   }
 
   Widget _sectionTitle(String title) =>
@@ -361,42 +466,48 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     },
   );
 
-  Widget _filterChoices(AppLocalizations t) => Wrap(
-    spacing: 8,
-    runSpacing: 4,
+  Widget _filterChoices(AppLocalizations t) => _PictureChoices(
     children: [
       for (final filter in StoryFilter.values)
-        FilterChip(
+        _PictureChoice(
           key: ValueKey('filter-${filter.name}'),
-          label: Text(filter.label(t)),
+          icon: filter.icon,
+          label: filter.label(t),
           selected: _filters.contains(filter),
-          onSelected: _draft.isGenerating
-              ? null
-              : (value) => setState(() {
-                  if (value) {
-                    _filters.add(filter);
-                  } else {
-                    _filters.remove(filter);
-                  }
-                }),
+          onTap: () => _choose(() {
+            if (!_filters.remove(filter)) _filters.add(filter);
+          }),
         ),
     ],
   );
 
-  Widget _lessonChoices(AppLocalizations t) => Wrap(
-    spacing: 8,
-    runSpacing: 4,
+  Widget _lessonChoices(AppLocalizations t) => _PictureChoices(
     children: [
-      for (final lesson in _lessons(t))
-        AccentChoiceChip(
-          label: Text(lesson),
+      for (final (index, lesson) in _lessons(t).indexed)
+        _PictureChoice(
+          key: ValueKey('lesson-$index'),
+          icon: _lessonIcons[index],
+          label: lesson,
           selected: _moralController.text == lesson,
-          onSelected: _draft.isGenerating
-              ? null
-              : () => setState(() => _moralController.text = lesson),
+          onTap: () => _choose(() => _moralController.text = lesson),
         ),
     ],
   );
+
+  /// Pictures of [_lessons], in the same order.
+  static const _lessonIcons = <AppIcon3D>[
+    AppIcon3D.lessonKind,
+    AppIcon3D.lessonShare,
+    AppIcon3D.lessonBrave,
+    AppIcon3D.lessonPatient,
+    AppIcon3D.lessonGrateful,
+  ];
+
+  /// Applies one tapped choice, unless a story is already being written.
+  void _choose(VoidCallback change) {
+    if (_draft.isGenerating) return;
+    setState(change);
+  }
 
   Widget _lengthField(AppLocalizations t) => Wrap(
     spacing: 8,
@@ -414,11 +525,47 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     ],
   );
 
+  /// Shows each amount as the page it makes, so it is chosen by looking.
+  Widget _textAmountField(AppLocalizations text) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final amount in StoryTextAmount.values) ...<Widget>[
+            if (amount != StoryTextAmount.values.first)
+              const SizedBox(width: 10),
+            Expanded(
+              child: _TextAmountChoice(
+                key: ValueKey<String>('story-text-${amount.name}'),
+                amount: amount,
+                label: switch (amount) {
+                  StoryTextAmount.little => text.textLittle,
+                  StoryTextAmount.some => text.textSome,
+                  StoryTextAmount.lots => text.textLots,
+                },
+                sentences: _sentences(text, amount),
+                selected: _draft.textAmount == amount,
+                onTap: () {
+                  if (!_draft.acceptsInput) return;
+                  setState(() => _draft = _draft.withTextAmount(amount));
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _sentences(AppLocalizations text, StoryTextAmount amount) =>
+      text.sentencesPerPage(amount.minimumSentences, amount.maximumSentences);
+
   Widget _summary(AppLocalizations t, ChildProfile hero) {
     final parts = [
       hero.nameIn(_draft.language),
       ..._filters.map((f) => f.label(t)),
       '${_draft.length.pageCount} ${t.pages}',
+      _sentences(t, _draft.textAmount),
       _styleName(t, _draft.style),
       _storyLanguageName(t, _draft.language),
     ];
@@ -498,19 +645,17 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
   /// Prevents duplicate generation and waits for the saved generator selection.
   Widget _writeButton(AppLocalizations text, {required bool generatorKnown}) {
     final blocked = !_draft.canWrite(generatorKnown: generatorKnown);
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.icon(
-        key: const ValueKey<String>('story-submit'),
-        onPressed: blocked ? null : _generateStory,
-        icon: _draft.isGenerating
-            ? const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(AppIcons.sparkle),
-        label: Text(text.writeTheStory),
-      ),
+    return FilledButton.icon(
+      key: const ValueKey<String>('story-submit'),
+      onPressed: blocked ? null : _generateStory,
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+      icon: _draft.isGenerating
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(AppIcons.sparkle),
+      label: Text(text.writeTheStory),
     );
   }
 
@@ -608,26 +753,35 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
 /// Back control, screen name, and generator identity for the request in hand.
 class _StoryHeader extends StatelessWidget {
   /// Creates the header above an editable request.
-  const _StoryHeader({required this.text, required this.usesLocalAi});
+  const _StoryHeader({
+    required this.text,
+    required this.usesLocalAi,
+    required this.onBack,
+  });
 
   final AppLocalizations text;
   final bool? usesLocalAi;
+  final VoidCallback onBack;
 
   @override
   /// Keeps the title beside the pill naming the generator that will run.
   Widget build(BuildContext context) {
+    final surfaces = AppSurfaces.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          colors: [AppTheme.violet, AppTheme.mediaWell],
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [Color.lerp(surfaces.night, accent, 0.42)!, surfaces.tile],
         ),
       ),
       child: Row(
         children: <Widget>[
           IconButton.filledTonal(
-            onPressed: () => _leave(context),
+            onPressed: onBack,
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             icon: const Icon(AppIcons.back),
           ),
@@ -651,18 +805,13 @@ class _StoryHeader extends StatelessWidget {
       ),
     );
   }
-
-  /// Returns where the parent came from, or home when this was the entry point.
-  void _leave(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/');
-    }
-  }
 }
 
 /// Compact honest label for the generator this request will actually use.
+///
+/// Not shown in the Cloudflare build: a child does not need the name, and the
+/// parent reads the whole notice before every single request in the consent
+/// dialog.
 class _GeneratorPill extends StatelessWidget {
   /// Creates the pill, or a spinner while the saved selection is still loading.
   const _GeneratorPill({required this.text, required this.usesLocalAi});
@@ -683,11 +832,7 @@ class _GeneratorPill extends StatelessWidget {
         ),
       );
     }
-    final notice = cloudBooks
-        ? text.cloudNotice
-        : localAi
-        ? text.localAiModeNotice
-        : text.demoModeNotice;
+    final notice = localAi ? text.localAiModeNotice : text.demoModeNotice;
     return Tooltip(
       message: notice,
       child: Semantics(
@@ -705,21 +850,13 @@ class _GeneratorPill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
-                cloudBooks
-                    ? AppIcons.cloudBooks
-                    : localAi
-                    ? AppIcons.localAi
-                    : AppIcons.demo,
+                localAi ? AppIcons.localAi : AppIcons.demo,
                 size: 16,
                 color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(width: 6),
               Text(
-                cloudBooks
-                    ? 'Cloudflare'
-                    : localAi
-                    ? text.localAiGeneratorLabel
-                    : text.demoGeneratorLabel,
+                localAi ? text.localAiGeneratorLabel : text.demoGeneratorLabel,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -727,6 +864,216 @@ class _GeneratorPill extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the family is in the four questions, in pictures and in words.
+class _StepProgress extends StatelessWidget {
+  /// Creates the row with [step] as the question being asked.
+  const _StepProgress({required this.step});
+
+  final _StoryStep step;
+
+  @override
+  /// Lights every step reached so far and leaves the rest grey.
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final surfaces = AppSurfaces.of(context);
+    return Semantics(
+      label: AppLocalizations.of(
+        context,
+      ).storyStep(step.index + 1, _StoryStep.values.length),
+      child: Row(
+        children: <Widget>[
+          for (final entry in _StoryStep.values) ...<Widget>[
+            if (entry.index > 0)
+              Expanded(
+                child: Container(
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: entry.index <= step.index
+                        ? accent
+                        : surfaces.hairline,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: entry.index <= step.index
+                    ? accent.withValues(alpha: 0.22)
+                    : surfaces.sunken,
+                border: Border.all(
+                  color: entry == step ? accent : surfaces.hairline,
+                  width: 2.5,
+                ),
+              ),
+              child: Icon3D(
+                entry.icon,
+                size: 30,
+                dimmed: entry.index > step.index,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Picture tiles sized so that whole columns fill the available width.
+class _PictureChoices extends StatelessWidget {
+  /// Creates the grid around [children].
+  const _PictureChoices({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  /// One row on a wide page; on a phone three across, or pairs for four, so
+  /// no picture is left alone under the rest.
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 10.0;
+        final columns = box.maxWidth >= 560
+            ? children.length
+            : box.maxWidth < 300 || children.length == 4
+            ? 2
+            : 3;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: <Widget>[
+            for (final child in children)
+              SizedBox(
+                width: (box.maxWidth - gap * (columns - 1)) / columns,
+                child: child,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One answer a child can pick by its picture before they can read its name.
+class _PictureChoice extends StatelessWidget {
+  /// Creates the tile for one answer.
+  const _PictureChoice({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final AppIcon3D icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  /// Says "chosen" the way every picker in My Kingdom does.
+  Widget build(BuildContext context) {
+    return KingdomChoice(
+      selected: selected,
+      label: label,
+      showsLabel: true,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        child: Column(
+          children: <Widget>[
+            Icon3D(icon, size: 48),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(color: AppTheme.light),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One amount of text, drawn as the lines it puts on a page.
+class _TextAmountChoice extends StatelessWidget {
+  /// Creates the tile for [amount].
+  const _TextAmountChoice({
+    required this.amount,
+    required this.label,
+    required this.sentences,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final StoryTextAmount amount;
+  final String label;
+  final String sentences;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  /// A small page filling up, with the exact range for the parent underneath.
+  Widget build(BuildContext context) {
+    final styles = Theme.of(context).textTheme;
+    final ink = selected
+        ? Theme.of(context).colorScheme.primary
+        : AppTheme.muted;
+    return KingdomChoice(
+      selected: selected,
+      label: label,
+      showsLabel: true,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        child: Column(
+          children: <Widget>[
+            SizedBox(
+              width: 48,
+              height: 44,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  for (var line = 1; line <= amount.minimumSentences; line++)
+                    Container(
+                      // The last line stops short, the way a paragraph does.
+                      width: line == amount.minimumSentences ? 30 : 48,
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(vertical: 1.5),
+                      decoration: BoxDecoration(
+                        color: ink,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: styles.labelLarge?.copyWith(color: AppTheme.light),
+            ),
+            Text(
+              sentences,
+              textAlign: TextAlign.center,
+              style: styles.bodySmall?.copyWith(color: AppTheme.muted),
+            ),
+          ],
         ),
       ),
     );
@@ -764,18 +1111,42 @@ class _HeroCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          width: 100,
-          constraints: const BoxConstraints(minHeight: 128),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          width: 124,
+          constraints: const BoxConstraints(minHeight: 158),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
           decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.1) : null,
+            color: selected
+                ? accent.withValues(alpha: 0.26)
+                : AppSurfaces.of(context).sunken,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? accent : AppTheme.hairline),
+            border: Border.all(
+              color: selected ? accent : AppSurfaces.of(context).hairline,
+              width: selected ? 3 : 1,
+            ),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              HeroFace(profile: profile, size: 44),
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  HeroFace(profile: profile, size: 72),
+                  if (selected)
+                    PositionedDirectional(
+                      end: -6,
+                      bottom: -4,
+                      child: CircleAvatar(
+                        radius: 14,
+                        backgroundColor: accent,
+                        child: Icon(
+                          AppIcons.approveStory,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 8),
               Text(
                 profile.name,
@@ -827,11 +1198,11 @@ class _AddHeroCard extends StatelessWidget {
         onTap: enabled ? () => context.go('/profiles/new') : null,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          width: 100,
-          constraints: const BoxConstraints(minHeight: 128),
+          width: 124,
+          constraints: const BoxConstraints(minHeight: 158),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.hairline),
+            border: Border.all(color: AppSurfaces.of(context).hairline),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

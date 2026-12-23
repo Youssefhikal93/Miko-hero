@@ -3,6 +3,7 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
 
 /// Localized labels for the optional directions saved with a request.
 extension StoryFilterLabel on StoryFilter {
@@ -12,6 +13,14 @@ extension StoryFilterLabel on StoryFilter {
     StoryFilter.funny => text.funnyFlavor,
     StoryFilter.learning => text.learningFlavor,
     StoryFilter.bedtime => text.bedtimeFlavor,
+  };
+
+  /// Picture a child recognizes the filter by.
+  AppIcon3D get icon => switch (this) {
+    StoryFilter.islamic => AppIcon3D.flavorIslamic,
+    StoryFilter.funny => AppIcon3D.flavorFunny,
+    StoryFilter.learning => AppIcon3D.flavorLearning,
+    StoryFilter.bedtime => AppIcon3D.flavorBedtime,
   };
 }
 
@@ -56,12 +65,14 @@ class StorySample extends StatelessWidget {
             : const Duration(milliseconds: 160),
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: selected ? accent : AppTheme.hairline,
+          color: selected ? accent : AppSurfaces.of(context).hairline,
           borderRadius: radius,
           boxShadow: [
             BoxShadow(
               offset: const Offset(0, 4),
-              color: selected ? accent.withValues(alpha: .42) : AppTheme.night,
+              color: selected
+                  ? accent.withValues(alpha: .42)
+                  : AppSurfaces.of(context).night,
             ),
           ],
         ),
@@ -102,7 +113,7 @@ class StorySample extends StatelessWidget {
                   ),
                   Container(
                     alignment: Alignment.center,
-                    color: selected ? accent : AppTheme.tile,
+                    color: selected ? accent : AppSurfaces.of(context).tile,
                     constraints: const BoxConstraints(minHeight: 38),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 3,

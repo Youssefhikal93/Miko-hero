@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:miko_hero/app/app_theme.dart';
 
 /// A finite entrance that leaves content immediately visible under reduced motion.
 class StoryEntrance extends StatelessWidget {
@@ -29,6 +30,9 @@ class StoryEntrance extends StatelessWidget {
     );
   }
 }
+
+/// Corner every story tile is cut with, and its hover ring with it.
+const double storyTileRadius = 22;
 
 /// Pointer and keyboard feedback without adding a second action or tab stop.
 class StoryHover extends StatefulWidget {
@@ -65,11 +69,14 @@ class _StoryHoverState extends State<StoryHover> {
             !reducedMotion && _hovered ? -4 : 0,
             0,
           ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+          // Over the cover and in the card's own corners: a ring behind the
+          // artwork only showed through where the two shapes disagreed.
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(storyTileRadius),
             border: Border.all(
+              width: 2.5,
               color: _hovered || _focused
-                  ? Theme.of(context).colorScheme.primary
+                  ? AppTheme.onCover
                   : Colors.transparent,
             ),
           ),

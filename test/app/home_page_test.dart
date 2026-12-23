@@ -11,7 +11,7 @@ import 'package:miko_hero/core/security/parent_security.dart';
 import 'package:miko_hero/core/security/parent_security_service.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:miko_hero/features/settings/parent_access_controller.dart';
-import 'package:miko_hero/shared/accent_choice_chip.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
 
 import '../support/seeded_device.dart';
 
@@ -35,8 +35,8 @@ void main() {
     await _storeFamily(profiles: <ChildProfile>[_miko(), _abbas()]);
     await _pumpHome(tester, service);
 
-    expect(find.text('Reading as'), findsOneWidget);
-    expect(find.text('Miko'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Reading as Miko')), findsOneWidget);
+    expect(find.text('Miko!'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('home-hero-switcher')));
     await tester.pumpAndSettle();
@@ -44,9 +44,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('home-hero-abbas')));
     await tester.pumpAndSettle();
 
-    final header = find.text('Abbas');
+    final header = find.text('Abbas!');
     expect(header, findsOneWidget);
-    expect(find.text('Miko'), findsNothing);
+    expect(find.text('Miko!'), findsNothing);
     expect(
       Theme.of(tester.element(header)).colorScheme.primary,
       AppTheme.boyCyan,
@@ -76,16 +76,8 @@ void main() {
     );
     await _pumpHome(tester, service);
 
-    expect(find.text('KEEP READING'), findsOneWidget);
+    expect(find.text('Keep reading'), findsOneWidget);
     expect(find.text('2 pages'), findsOneWidget);
-    expect(
-      find.textContaining(
-        'The moon garden is waiting to be finished.',
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
-
     await tester.ensureVisible(
       find.byKey(const ValueKey<String>('home-keep-reading')),
     );
@@ -110,7 +102,7 @@ void main() {
       find.byKey(const ValueKey<String>('home-keep-reading')),
       findsNothing,
     );
-    expect(find.text('ON THE SHELF'), findsOneWidget);
+    expect(find.text('On the shelf'), findsOneWidget);
     expect(find.text('The moon garden'), findsOneWidget);
   });
 
@@ -146,8 +138,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('The shelf'), findsOneWidget);
-    expect(_chipIsSelected(tester, 'Abbas hero'), isTrue);
-    expect(_chipIsSelected(tester, 'Miko hero'), isFalse);
+    expect(find.text('Abbas hero'), findsOneWidget);
+    expect(find.text('Miko hero'), findsNothing);
     expect(find.text('The lantern path'), findsOneWidget);
     expect(find.text('The moon garden'), findsNothing);
   });
@@ -203,13 +195,59 @@ void main() {
     expect(find.text('Parent story review'), findsOneWidget);
   });
 
+  testWidgets('the trophies say how far the next one is and lead on', (
+    tester,
+  ) async {
+    for (final (finished, message) in <(int, String)>[
+      (0, 'One more story to your next trophy!'),
+      (3, '2 more stories to your next trophy!'),
+      (25, 'Every badge earned. Wonderful reading!'),
+    ]) {
+      await _storeFamily(
+        profiles: <ChildProfile>[
+          _miko(
+            finishedStoryIds: <String>[
+              for (var index = 0; index < finished; index++) 'read-$index',
+            ],
+          ),
+        ],
+      );
+      await tester.pumpWidget(const SizedBox());
+      await _pumpHome(tester, service);
+
+      expect(find.text(message), findsOneWidget, reason: '$finished finished');
+      expect(
+        tester
+            .widgetList<Icon3D>(
+              find.descendant(
+                of: find.byKey(const ValueKey<String>('home-reading-badges')),
+                matching: find.byType(Icon3D),
+              ),
+            )
+            .where((trophy) => trophy.dimmed),
+        hasLength(
+          finished == 0
+              ? 3
+              : finished == 3
+              ? 2
+              : 0,
+        ),
+        reason: 'the next trophy is ringed, only the ones after it are dim',
+      );
+    }
+
+    await tester.tap(find.byKey(const ValueKey<String>('home-reading-badges')));
+    await tester.pumpAndSettle();
+    expect(find.text('My Kingdom'), findsWidgets);
+  });
+
   testWidgets('a family with no profiles is asked for one first', (
     tester,
   ) async {
     await seedDevice();
     await _pumpHome(tester, service);
 
-    expect(find.text('Add a hero profile'), findsOneWidget);
+    expect(find.text('This castle needs a hero!'), findsOneWidget);
     expect(find.text('Add a profile'), findsWidgets);
     expect(find.byKey(const ValueKey<String>('home-new-story')), findsNothing);
     expect(
@@ -227,13 +265,6 @@ Future<void> _pumpHome(WidgetTester tester, ParentSecurityService service) {
     tester,
     overrides: [parentSecurityServiceProvider.overrideWithValue(service)],
   );
-}
-
-/// Reports whether the shelf chip naming [heroName] is the selected one.
-bool _chipIsSelected(WidgetTester tester, String heroName) {
-  return tester
-      .widget<AccentChoiceChip>(find.widgetWithText(AccentChoiceChip, heroName))
-      .selected;
 }
 
 /// Saves a verifier the way settings would, before the app is first built.

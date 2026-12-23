@@ -28,6 +28,37 @@ class StoryPdfLayout {
       page.text.runes.length <= 280 &&
       page.text.split('\n').length <= 4;
 
+  /// Whether a passage prints in smaller type beside a smaller picture, which
+  /// is what keeps a page of six to nine sentences on one sheet.
+  bool isLong(StoryPage page) => page.text.length > _longPassage;
+
+  /// Splits a passage into parts that each fit one sheet, whole when it does.
+  ///
+  /// A prose panel is never broken across sheets by the PDF package, and one
+  /// taller than a sheet fails the whole export, so the break is made here:
+  /// after a sentence where there is one, otherwise between two words.
+  List<String> passagesOf(StoryPage page) {
+    final passages = <String>[];
+    var rest = page.text.trim();
+    while (rest.length > _sheetPassage) {
+      final head = rest.substring(0, _sheetPassage);
+      final sentence = head.lastIndexOf(_sentenceEnd);
+      final word = head.lastIndexOf(' ');
+      final cut = sentence > 0
+          ? sentence + 1
+          : word > 0
+          ? word
+          : _sheetPassage;
+      passages.add(rest.substring(0, cut).trim());
+      rest = rest.substring(cut).trim();
+    }
+    return passages..add(rest);
+  }
+
+  static const _longPassage = 420;
+  static const _sheetPassage = 1100;
+  static final _sentenceEnd = RegExp(r'[.!?؟…"”»](?=\s)');
+
   /// Corner the page-number badge sits in: the side reading starts from.
   pw.Alignment get badgeAlignment =>
       isRtl ? pw.Alignment.topRight : pw.Alignment.topLeft;

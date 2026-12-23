@@ -27,11 +27,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createFirstStory => 'Create a first story';
 
   @override
-  String get profileIncompleteTitle => 'Add a hero profile';
+  String get profileIncompleteTitle => 'This castle needs a hero!';
 
   @override
   String get profileIncompleteBody =>
-      'Add a child\'s name, age, Girl/Boy choice, and reference photo before creating a story.';
+      'Add a child, and every story here will be about them.';
 
   @override
   String get setUpProfile => 'Add a profile';
@@ -40,21 +40,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingAs => 'Reading as';
 
   @override
-  String get greetingMorning => 'Good morning.';
+  String get greetingMorning => 'Good morning';
 
   @override
-  String get greetingAfternoon => 'Good afternoon.';
+  String get greetingAfternoon => 'Good afternoon';
 
   @override
-  String get greetingEvening => 'Good evening.';
+  String get greetingEvening => 'Good evening';
 
   @override
-  String get greetingNight => 'Good night.';
-
-  @override
-  String greetingContinueStory(String title) {
-    return '$title is waiting to be finished.';
-  }
+  String get greetingNight => 'Good night';
 
   @override
   String get greetingDraftsWaiting =>
@@ -224,6 +219,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pages => 'pages';
+
+  @override
+  String get textPerPage => 'Words on each page';
+
+  @override
+  String get textLittle => 'A little';
+
+  @override
+  String get textSome => 'Some';
+
+  @override
+  String get textLots => 'A lot';
+
+  @override
+  String sentencesPerPage(int min, int max) {
+    return '$min–$max sentences';
+  }
 
   @override
   String get lookAndLanguage => 'Look and language';
@@ -435,8 +447,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kingdomTitle => 'My Kingdom';
 
   @override
-  String get kingdomSubtitle =>
-      'Choose a hero, update their profile, and give each child their own app color.';
+  String get kingdomSubtitle => 'Pick your look and see your badges.';
 
   @override
   String get activeHero => 'Active hero';
@@ -472,6 +483,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get greenTheme => 'Green';
+
+  @override
+  String get sunsetTheme => 'Orange';
 
   @override
   String get customColor => 'Custom color';
@@ -1027,11 +1041,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kingdomStyleTitle => 'Kingdom style';
+  String get kingdomStyleTitle => 'My look';
 
   @override
   String kingdomStyleBody(String name) {
-    return 'Choose the castle, photo frame, backdrop, and symbol of $name\'s kingdom.';
+    return 'Pick the theme, color, and favourite symbol for $name. The theme changes the whole app.';
   }
 
   @override
@@ -1070,7 +1084,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avatarFrameLaurel => 'Laurel wreath';
 
   @override
-  String get kingdomBackdrop => 'Backdrop';
+  String get kingdomBackdrop => 'Theme';
 
   @override
   String get backdropNightSky => 'Night sky';
@@ -1206,6 +1220,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allBadgesEarned => 'Every badge earned. Wonderful reading!';
+
+  @override
+  String storiesToNextTrophy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more stories to your next trophy!',
+      one: 'One more story to your next trophy!',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shareStoryFile => 'Save story file';
@@ -2002,4 +2027,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get heroReuse =>
       'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A new photo creates a new hero on the next story.';
+
+  @override
+  String get nameSpellingsBodyUnnamed =>
+      'How this child\'s name is written in each story language. Leave one empty to use the name exactly as you typed it.';
+
+  @override
+  String storyStep(int step, int count) {
+    return 'Step $step of $count';
+  }
+
+  @override
+  String get celebrationTitle => 'Hooray!';
+
+  @override
+  String get importStoryFileBody =>
+      'Add a story another family shared with you.';
+
+  @override
+  String get iconCredits =>
+      'Navigation icons: Solar by 480 Design, CC BY 4.0. 3D pictures: Fluent Emoji by Microsoft, MIT.';
 }

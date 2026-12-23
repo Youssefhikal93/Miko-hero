@@ -2,20 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/app/app_edition.dart';
 import 'package:miko_hero/app/app_theme.dart';
-import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
 import 'package:miko_hero/features/settings/library_sync_controller.dart';
 import 'package:miko_hero/features/settings/parent_access_controller.dart';
 import 'package:miko_hero/features/settings/settings_summaries.dart';
+import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 
 /// The Settings root: six groups, each saying what is currently true.
+///
+/// The Cloudflare edition has no PC to set up, so it lists four groups: its
+/// retry page joins them only while a story is unfinished, and About is a quiet
+/// link underneath.
 ///
 /// Nothing is edited here. Every control a parent can change lives on the page
 /// of the group that owns it, so the root stays a short list a phone shows in
@@ -49,6 +54,7 @@ class _SettingsGroups extends ConsumerWidget {
     final connection = ref.watch(aiConnectionControllerProvider).value;
     final sync = ref.watch(librarySyncControllerProvider).value;
     final access = ref.watch(parentAccessControllerProvider).value;
+    final isCloud = ref.watch(cloudEditionProvider);
     final language = AppLanguage.fromCode(state.locale.languageCode);
     return ScreenLayout(
       maxWidth: 820,
@@ -74,14 +80,8 @@ class _SettingsGroups extends ConsumerWidget {
             summary: readingSummary(text, state.profiles),
             route: '/settings/reading',
           ),
-          if (cloudBooks)
-            _SettingsGroupRow(
-              group: 'cloud',
-              icon: AppIcons.cloudBooks,
-              title: 'Cloudflare',
-              summary: text.generationQueueTitle,
-              route: '/generation',
-            )
+          if (isCloud)
+            const _UnfinishedCloudStories()
           else
             _SettingsGroupRow(
               group: 'pc',
@@ -113,15 +113,44 @@ class _SettingsGroups extends ConsumerWidget {
             summary: dataSummary(text, state.stories.length),
             route: '/settings/data',
           ),
-          _SettingsGroupRow(
-            group: 'about',
-            icon: AppIcons.stories,
-            title: text.aboutTitle,
-            summary: text.settingsAboutSummary,
-            route: '/settings/about',
-          ),
+          if (isCloud)
+            TextButton(
+              key: const ValueKey<String>('settings-about-link'),
+              onPressed: () => context.go('/settings/about'),
+              style: TextButton.styleFrom(foregroundColor: AppTheme.muted),
+              child: Text(text.aboutTitle),
+            )
+          else
+            _SettingsGroupRow(
+              group: 'about',
+              icon: AppIcons.stories,
+              title: text.aboutTitle,
+              summary: text.settingsAboutSummary,
+              route: '/settings/about',
+            ),
         ],
       ),
+    );
+  }
+}
+
+/// The way back to a story Cloudflare did not finish, and nothing otherwise.
+class _UnfinishedCloudStories extends ConsumerWidget {
+  /// Creates the row that comes and goes with the generation queue.
+  const _UnfinishedCloudStories();
+
+  @override
+  /// A queue that cannot be read also needs its page, where it can be retried.
+  Widget build(BuildContext context, WidgetRef ref) {
+    final queue = ref.watch(generationQueueControllerProvider);
+    final isWaiting = queue.hasError || (queue.value?.isNotEmpty ?? false);
+    if (!isWaiting) return const SizedBox.shrink();
+    return _SettingsGroupRow(
+      group: 'cloud',
+      icon: AppIcons.cloudBooks,
+      title: 'Cloudflare',
+      summary: AppLocalizations.of(context).generationQueueTitle,
+      route: '/generation',
     );
   }
 }

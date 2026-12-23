@@ -141,13 +141,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileIncompleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add a hero profile'**
+  /// **'This castle needs a hero!'**
   String get profileIncompleteTitle;
 
   /// No description provided for @profileIncompleteBody.
   ///
   /// In en, this message translates to:
-  /// **'Add a child\'s name, age, Girl/Boy choice, and reference photo before creating a story.'**
+  /// **'Add a child, and every story here will be about them.'**
   String get profileIncompleteBody;
 
   /// No description provided for @setUpProfile.
@@ -165,32 +165,26 @@ abstract class AppLocalizations {
   /// No description provided for @greetingMorning.
   ///
   /// In en, this message translates to:
-  /// **'Good morning.'**
+  /// **'Good morning'**
   String get greetingMorning;
 
   /// No description provided for @greetingAfternoon.
   ///
   /// In en, this message translates to:
-  /// **'Good afternoon.'**
+  /// **'Good afternoon'**
   String get greetingAfternoon;
 
   /// No description provided for @greetingEvening.
   ///
   /// In en, this message translates to:
-  /// **'Good evening.'**
+  /// **'Good evening'**
   String get greetingEvening;
 
   /// No description provided for @greetingNight.
   ///
   /// In en, this message translates to:
-  /// **'Good night.'**
+  /// **'Good night'**
   String get greetingNight;
-
-  /// No description provided for @greetingContinueStory.
-  ///
-  /// In en, this message translates to:
-  /// **'{title} is waiting to be finished.'**
-  String greetingContinueStory(String title);
 
   /// No description provided for @greetingDraftsWaiting.
   ///
@@ -497,6 +491,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'pages'**
   String get pages;
+
+  /// No description provided for @textPerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Words on each page'**
+  String get textPerPage;
+
+  /// No description provided for @textLittle.
+  ///
+  /// In en, this message translates to:
+  /// **'A little'**
+  String get textLittle;
+
+  /// No description provided for @textSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Some'**
+  String get textSome;
+
+  /// No description provided for @textLots.
+  ///
+  /// In en, this message translates to:
+  /// **'A lot'**
+  String get textLots;
+
+  /// No description provided for @sentencesPerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} sentences'**
+  String sentencesPerPage(int min, int max);
 
   /// No description provided for @lookAndLanguage.
   ///
@@ -891,7 +915,7 @@ abstract class AppLocalizations {
   /// No description provided for @kingdomSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose a hero, update their profile, and give each child their own app color.'**
+  /// **'Pick your look and see your badges.'**
   String get kingdomSubtitle;
 
   /// No description provided for @activeHero.
@@ -959,6 +983,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Green'**
   String get greenTheme;
+
+  /// No description provided for @sunsetTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get sunsetTheme;
 
   /// No description provided for @customColor.
   ///
@@ -1917,13 +1947,13 @@ abstract class AppLocalizations {
   /// No description provided for @kingdomStyleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Kingdom style'**
+  /// **'My look'**
   String get kingdomStyleTitle;
 
   /// No description provided for @kingdomStyleBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose the castle, photo frame, backdrop, and symbol of {name}\'s kingdom.'**
+  /// **'Pick the theme, color, and favourite symbol for {name}. The theme changes the whole app.'**
   String kingdomStyleBody(String name);
 
   /// No description provided for @kingdomStyleSaved.
@@ -1995,7 +2025,7 @@ abstract class AppLocalizations {
   /// No description provided for @kingdomBackdrop.
   ///
   /// In en, this message translates to:
-  /// **'Backdrop'**
+  /// **'Theme'**
   String get kingdomBackdrop;
 
   /// No description provided for @backdropNightSky.
@@ -2237,6 +2267,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every badge earned. Wonderful reading!'**
   String get allBadgesEarned;
+
+  /// No description provided for @storiesToNextTrophy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One more story to your next trophy!} other{{count} more stories to your next trophy!}}'**
+  String storiesToNextTrophy(int count);
 
   /// No description provided for @shareStoryFile.
   ///
@@ -3605,6 +3641,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A new photo creates a new hero on the next story.'**
   String get heroReuse;
+
+  /// No description provided for @nameSpellingsBodyUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'How this child\'s name is written in each story language. Leave one empty to use the name exactly as you typed it.'**
+  String get nameSpellingsBodyUnnamed;
+
+  /// No description provided for @storyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {count}'**
+  String storyStep(int step, int count);
+
+  /// No description provided for @celebrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hooray!'**
+  String get celebrationTitle;
+
+  /// No description provided for @importStoryFileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a story another family shared with you.'**
+  String get importStoryFileBody;
+
+  /// No description provided for @iconCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation icons: Solar by 480 Design, CC BY 4.0. 3D pictures: Fluent Emoji by Microsoft, MIT.'**
+  String get iconCredits;
 }
 
 class _AppLocalizationsDelegate

@@ -288,6 +288,29 @@ void main() {
     expect(accents, hasLength(IllustrationStyle.values.length));
   });
 
+  test('nine long sentences share one sheet with their picture', () async {
+    const sentence =
+        'The wind hummed a quiet tune, and behind the tall blue gate somebody '
+        'small began to laugh. ';
+    final short = _illustratedStory(AppLanguage.english);
+    final pictures = <String, Uint8List>{
+      'illustration-1': base64Decode(_transparentPixel),
+      'illustration-2': base64Decode(_transparentPixel),
+    };
+    Future<int> sheets(String text) async => _pageCount(
+      await StoryPdfService().build(
+        _withPageText(short, text),
+        illustrationBytesById: pictures,
+      ),
+    );
+
+    final usual = await sheets(sentence);
+    expect(await sheets(sentence * 9), usual);
+    // Text no sheet could hold continues instead of failing the export.
+    expect(await sheets(sentence * 50), greaterThan(usual));
+    expect(await sheets('la' * 2000), greaterThan(usual));
+  });
+
   test('short even pages use spreads and long passages keep full width', () {
     for (final language in AppLanguage.values) {
       final layout = StoryPdfLayout(language);
@@ -450,6 +473,26 @@ StoryBook _illustratedStory(AppLanguage language) {
             illustrationId: 'illustration-2',
           ).toSceneDescription(),
         ),
+      ],
+    ),
+  );
+}
+
+/// Gives every page of [story] the same [text], keeping its pictures.
+StoryBook _withPageText(StoryBook story, String text) {
+  return StoryBook(
+    id: story.id,
+    createdAt: story.createdAt,
+    content: StoryContent(
+      title: story.content.title,
+      request: story.content.request,
+      pages: <StoryPage>[
+        for (final page in story.content.pages)
+          StoryPage(
+            number: page.number,
+            text: text,
+            sceneDescription: page.sceneDescription,
+          ),
       ],
     ),
   );

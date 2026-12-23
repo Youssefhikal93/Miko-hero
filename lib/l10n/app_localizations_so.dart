@@ -27,11 +27,11 @@ class AppLocalizationsSo extends AppLocalizations {
   String get createFirstStory => 'Abuur sheekada ugu horreysa';
 
   @override
-  String get profileIncompleteTitle => 'Ku dar bog halyey';
+  String get profileIncompleteTitle => 'Qalcaddan waxay u baahan tahay geesi!';
 
   @override
   String get profileIncompleteBody =>
-      'Ku dar magaca ilmaha iyo da\'da, dooro gabar ama wiil, dabadeedna ku dar sawir tixraac ah ka hor intaadan sheeko abuurin.';
+      'Ku dar ilmo, sheeko kasta oo halkan taalna isaga ama iyada ayay ku saabsanaan doontaa.';
 
   @override
   String get setUpProfile => 'Ku dar bog';
@@ -40,21 +40,16 @@ class AppLocalizationsSo extends AppLocalizations {
   String get readingAs => 'Waxaad u akhrinaysaa';
 
   @override
-  String get greetingMorning => 'Subax wanaagsan.';
+  String get greetingMorning => 'Subax wanaagsan';
 
   @override
-  String get greetingAfternoon => 'Galab wanaagsan.';
+  String get greetingAfternoon => 'Galab wanaagsan';
 
   @override
-  String get greetingEvening => 'Fiid wanaagsan.';
+  String get greetingEvening => 'Fiid wanaagsan';
 
   @override
-  String get greetingNight => 'Habeen wanaagsan.';
-
-  @override
-  String greetingContinueStory(String title) {
-    return '$title weli waxay sugaysaa in la dhammaystiro.';
-  }
+  String get greetingNight => 'Habeen wanaagsan';
 
   @override
   String get greetingDraftsWaiting =>
@@ -223,6 +218,23 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get pages => 'bog';
+
+  @override
+  String get textPerPage => 'Qoraalka bog kasta';
+
+  @override
+  String get textLittle => 'Yar';
+
+  @override
+  String get textSome => 'Dhexdhexaad';
+
+  @override
+  String get textLots => 'Badan';
+
+  @override
+  String sentencesPerPage(int min, int max) {
+    return '$min–$max weedhood';
+  }
 
   @override
   String get lookAndLanguage => 'Muuqaalka iyo luqadda';
@@ -435,8 +447,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get kingdomTitle => 'Boqortooyadayda';
 
   @override
-  String get kingdomSubtitle =>
-      'Dooro halyey, wax ka beddel boggiisa, ilmo kastana sii midab app oo u gaar ah.';
+  String get kingdomSubtitle => 'Dooro muuqaalkaaga oo arag calaamadahaaga.';
 
   @override
   String get activeHero => 'Halyeyga hadda';
@@ -472,6 +483,9 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get greenTheme => 'Cagaar';
+
+  @override
+  String get sunsetTheme => 'Oranji';
 
   @override
   String get customColor => 'Midab gaar ah';
@@ -1033,11 +1047,11 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get kingdomStyleTitle => 'Qaabka boqortooyada';
+  String get kingdomStyleTitle => 'Muuqaalkayga';
 
   @override
   String kingdomStyleBody(String name) {
-    return 'Dooro qalcadda, qaybta sawirka, gadaasha iyo calaamadda boqortooyada $name.';
+    return 'Dooro muuqaalka, midabka iyo calaamadda uu jecel yahay $name. Muuqaalku wuxuu beddelaa app-ka oo dhan.';
   }
 
   @override
@@ -1076,7 +1090,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get avatarFrameLaurel => 'Taaj caleemo ah';
 
   @override
-  String get kingdomBackdrop => 'Gadaasha';
+  String get kingdomBackdrop => 'Muuqaal';
 
   @override
   String get backdropNightSky => 'Cirka habeenkii';
@@ -1213,6 +1227,17 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get allBadgesEarned =>
       'Dhammaan calaamadaha waa la helay. Akhris cajiib ah!';
+
+  @override
+  String storiesToNextTrophy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sheeko ayaa ka hartay abaalmarinta xigta!',
+      one: 'Hal sheeko ayaa ka hartay abaalmarinta xigta!',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shareStoryFile => 'Kaydi faylka sheekada';
@@ -2023,4 +2048,23 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get heroReuse =>
       'Sawirka waxaa loo isticmaalaa qorista sheekada iyo abuurista halyeey la sawiray. Halyeeyga waxaa lagu kaydiyaa biraawsarkan oo loo adeegsadaa sawir kasta. Sawir cusub ayaa beddelaya halyeeyga sheekada xigta.';
+
+  @override
+  String get nameSpellingsBodyUnnamed =>
+      'Sida magaca ilmahan loogu qoro luqad kasta oo sheeko. Mid ka tag madhan si loo isticmaalo magaca sidii aad u qortay.';
+
+  @override
+  String storyStep(int step, int count) {
+    return 'Tallaabo $step oo ka mid ah $count';
+  }
+
+  @override
+  String get celebrationTitle => 'Hambalyo!';
+
+  @override
+  String get importStoryFileBody => 'Ku dar sheeko qoys kale kula wadaagay.';
+
+  @override
+  String get iconCredits =>
+      'Astaamaha hagidda: Solar oo ay samaysay 480 Design, CC BY 4.0. Sawirrada 3D: Fluent Emoji oo ay samaysay Microsoft, MIT.';
 }

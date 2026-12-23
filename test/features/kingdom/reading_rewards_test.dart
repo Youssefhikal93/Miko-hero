@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_controller.dart';
@@ -111,6 +112,9 @@ void main() {
 
     expect(find.text('Page 2 of 2'), findsOneWidget);
     expect(find.text('New badge earned: First story'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('dismiss-celebration')));
+    await tester.pumpAndSettle();
+    expect(find.text('New badge earned: First story'), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();

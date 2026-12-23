@@ -27,11 +27,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createFirstStory => 'أنشئ القصة الأولى';
 
   @override
-  String get profileIncompleteTitle => 'أضف ملف بطل';
+  String get profileIncompleteTitle => 'هذه القلعة تحتاج إلى بطل!';
 
   @override
-  String get profileIncompleteBody =>
-      'أضف اسم الطفل وعمره واختر فتاة أو فتى وأضف صورة مرجعية قبل إنشاء القصة.';
+  String get profileIncompleteBody => 'أضف طفلاً، وستكون كل القصص هنا عنه.';
 
   @override
   String get setUpProfile => 'إضافة ملف';
@@ -40,21 +39,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingAs => 'القراءة باسم';
 
   @override
-  String get greetingMorning => 'صباح الخير.';
+  String get greetingMorning => 'صباح الخير';
 
   @override
-  String get greetingAfternoon => 'طاب نهارك.';
+  String get greetingAfternoon => 'طاب نهارك';
 
   @override
-  String get greetingEvening => 'مساء الخير.';
+  String get greetingEvening => 'مساء الخير';
 
   @override
-  String get greetingNight => 'طابت ليلتك.';
-
-  @override
-  String greetingContinueStory(String title) {
-    return '$title تنتظر أن تُكمَل.';
-  }
+  String get greetingNight => 'طابت ليلتك';
 
   @override
   String get greetingDraftsWaiting => 'قصص جديدة تنتظر أن يقرأها أحد الوالدين.';
@@ -221,6 +215,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pages => 'صفحات';
+
+  @override
+  String get textPerPage => 'النص في كل صفحة';
+
+  @override
+  String get textLittle => 'قليل';
+
+  @override
+  String get textSome => 'متوسط';
+
+  @override
+  String get textLots => 'كثير';
+
+  @override
+  String sentencesPerPage(int min, int max) {
+    return 'من $min إلى $max جمل';
+  }
 
   @override
   String get lookAndLanguage => 'الشكل واللغة';
@@ -428,8 +439,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get kingdomTitle => 'مملكتي';
 
   @override
-  String get kingdomSubtitle =>
-      'اختر بطلاً، وعدّل ملفه، وامنح كل طفل لوناً خاصاً للتطبيق.';
+  String get kingdomSubtitle => 'اختر مظهرك وشاهد شاراتك.';
 
   @override
   String get activeHero => 'البطل الحالي';
@@ -465,6 +475,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get greenTheme => 'أخضر';
+
+  @override
+  String get sunsetTheme => 'برتقالي';
 
   @override
   String get customColor => 'لون مخصص';
@@ -1016,11 +1029,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get kingdomStyleTitle => 'طراز المملكة';
+  String get kingdomStyleTitle => 'مظهري';
 
   @override
   String kingdomStyleBody(String name) {
-    return 'اختر القلعة وإطار الصورة والخلفية والرمز لمملكة $name.';
+    return 'اختر المظهر واللون والرمز المفضل لـ $name. المظهر يغيّر التطبيق كله.';
   }
 
   @override
@@ -1059,7 +1072,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get avatarFrameLaurel => 'إكليل غار';
 
   @override
-  String get kingdomBackdrop => 'الخلفية';
+  String get kingdomBackdrop => 'المظهر';
 
   @override
   String get backdropNightSky => 'سماء الليل';
@@ -1195,6 +1208,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allBadgesEarned => 'تم الحصول على كل الأوسمة. قراءة رائعة!';
+
+  @override
+  String storiesToNextTrophy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count قصة للجائزة التالية!',
+      many: 'بقيت $count قصة للجائزة التالية!',
+      few: 'بقيت $count قصص للجائزة التالية!',
+      two: 'بقيت قصتان للجائزة التالية!',
+      one: 'بقيت قصة واحدة للجائزة التالية!',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shareStoryFile => 'حفظ ملف القصة';
@@ -1983,4 +2010,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get heroReuse =>
       'تُستخدم صورة البطل لكتابة القصة وإنشاء شخصية مرسومة تُحفظ في هذا المتصفح وتُستخدم في كل رسمة. عند تغيير الصورة تتجدد الشخصية في القصة التالية.';
+
+  @override
+  String get nameSpellingsBodyUnnamed =>
+      'كيف يُكتب اسم هذا الطفل في كل لغة من لغات القصص. اترك الخانة فارغة لاستخدام الاسم كما كتبته تمامًا.';
+
+  @override
+  String storyStep(int step, int count) {
+    return 'الخطوة $step من $count';
+  }
+
+  @override
+  String get celebrationTitle => 'يا للروعة!';
+
+  @override
+  String get importStoryFileBody => 'أضف قصة شاركتها معك عائلة أخرى.';
+
+  @override
+  String get iconCredits =>
+      'أيقونات التنقل: Solar من 480 Design، برخصة CC BY 4.0. الصور ثلاثية الأبعاد: Fluent Emoji من Microsoft، برخصة MIT.';
 }

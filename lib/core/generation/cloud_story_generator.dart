@@ -149,6 +149,7 @@ class CloudStoryGenerator implements CancellableStoryGenerator {
         'age': profile.age,
         'language': language.code,
         'count': count,
+        'textAmount': request.presentation.textAmount.name,
         'theme': request.theme,
         'moral': request.moral,
         'favorites': preferences.favoriteThings,

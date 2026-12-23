@@ -1,15 +1,6 @@
 import 'package:iam_hero_bridge/src/generation/story_generation_request.dart';
 import 'package:iam_hero_bridge/src/generation/story_outline.dart';
 
-/// Minimum number of sentences demanded per page.
-///
-/// Raised from two on 2026-09-03: two-sentence pages read as captions, not a
-/// story (the owner's verdict on the first `qwen3.5:9b` books, issue #25).
-const int minimumSentencesPerPage = 3;
-
-/// Maximum number of sentences demanded per page.
-const int maximumSentencesPerPage = 5;
-
 /// Builds the JSON schema handed to Ollama in the `format` field.
 ///
 /// Structured output alone is not trusted — the answer is validated again by
@@ -118,6 +109,7 @@ String buildStoryPagesPrompt(
   final language = request.language.englishName;
   final possessive = request.gender.pronoun;
   final pageCount = request.pageCount;
+  final amount = request.textAmount;
   final name = request.storyHeroName;
 
   return '''
@@ -140,7 +132,7 @@ Hard requirements:
    ${_languageRule(request)}
 2. Produce EXACTLY $pageCount pages, numbered 1 to $pageCount in order,
    with no missing or repeated numbers. Page N tells beat N of the plan.
-3. Every page has $minimumSentencesPerPage to $maximumSentencesPerPage
+3. Every page has ${amount.minimumSentences} to ${amount.maximumSentences}
    complete sentences of flowing prose — no headings, lists or page labels
    inside the text.
 3a. Make every page vivid and specific, never a caption. On each page put at

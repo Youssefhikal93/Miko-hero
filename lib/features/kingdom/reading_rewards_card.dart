@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/reading_badge.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
-import 'package:miko_hero/shared/app_icons.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
 import 'package:miko_hero/shared/reading_badge_view.dart';
 
 /// Earned reading badges and progress toward the next one for one child.
@@ -27,22 +28,35 @@ class ReadingRewardsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(AppIcons.readingBadge),
-              title: Text(text.readingBadgesTitle),
-              subtitle: Text(text.readingBadgesBody(profile.name)),
+            Row(
+              children: <Widget>[
+                const Icon3D(AppIcon3D.trophy, size: 44),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        text.readingBadgesTitle,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(text.storiesFinished(finished)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            Text(text.storiesFinished(finished)),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: ReadingBadge.values
-                  .map((badge) => _badgeChip(context, text, badge, finished))
+                  .map((badge) {
+                    return Expanded(child: _badge(context, text, badge));
+                  })
                   .toList(growable: false),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             ..._progress(context, text, finished),
           ],
         ),
@@ -50,22 +64,36 @@ class ReadingRewardsCard extends StatelessWidget {
     );
   }
 
-  /// Builds one badge chip that shows plainly whether it is earned yet.
-  Widget _badgeChip(
+  /// Builds one badge that shows plainly whether it is earned yet.
+  Widget _badge(
     BuildContext context,
     AppLocalizations text,
     ReadingBadge badge,
-    int finished,
   ) {
-    final earned = badge.isEarnedWith(finished);
-    final color = earned
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).disabledColor;
-    return Chip(
+    final earned = badge.isEarnedWith(profile.finishedStoryCount);
+    final name = readingBadgeName(text, badge);
+    return Semantics(
       key: ValueKey<String>('reading-badge-${badge.name}'),
-      avatar: Icon(readingBadgeIcon(badge), size: 18, color: color),
-      label: Text(readingBadgeName(text, badge)),
-      labelStyle: TextStyle(color: color),
+      label: name,
+      checked: earned,
+      child: Column(
+        children: <Widget>[
+          Icon3D(readingBadgeIcon(badge), size: 56, dimmed: !earned),
+          const SizedBox(height: 8),
+          ExcludeSemantics(
+            child: Text(
+              name,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.caption.copyWith(
+                color: earned ? AppTheme.light : AppTheme.mutedDeep,
+                fontWeight: earned ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -84,7 +112,7 @@ class ReadingRewardsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         child: LinearProgressIndicator(
           value: finished / next.requiredStories,
-          minHeight: 8,
+          minHeight: 12,
         ),
       ),
       const SizedBox(height: 10),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/features/settings/settings_group_page.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -34,6 +35,8 @@ class AboutSettingsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(cloudBooks ? text.cloudNotice : text.aboutBody),
+                const SizedBox(height: 14),
+                Text(text.iconCredits, style: AppTheme.caption),
               ],
             ),
           ),

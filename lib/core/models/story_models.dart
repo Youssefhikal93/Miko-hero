@@ -20,6 +20,30 @@ enum StoryLength {
   final int pageCount;
 }
 
+/// How much prose every page carries, chosen by the parent.
+///
+/// The sentence ranges are what the writers are asked for; the cloud worker
+/// and the PC bridge hold the same three names with the same ranges.
+enum StoryTextAmount {
+  /// One or two sentences, for the youngest listeners.
+  little(1, 2),
+
+  /// Three to five sentences; also what a request saved without a choice means.
+  some(3, 5),
+
+  /// Six to nine sentences, for a longer read.
+  lots(6, 9);
+
+  /// Associates a selection with the sentences it asks for.
+  const StoryTextAmount(this.minimumSentences, this.maximumSentences);
+
+  /// Fewest sentences asked for on one page.
+  final int minimumSentences;
+
+  /// Most sentences asked for on one page.
+  final int maximumSentences;
+}
+
 /// Illustration directions understood by the future ComfyUI adapter.
 enum IllustrationStyle {
   /// Gentle, rounded children's picture-book art.
@@ -49,11 +73,12 @@ const maximumStoryCollectionNameLength = 40;
 
 /// Story presentation settings that travel together to a generator.
 class StoryPresentation {
-  /// Creates the language, length, and visual style selection.
+  /// Creates the language, length, text amount, and visual style selection.
   const StoryPresentation({
     required this.language,
     required this.length,
     required this.style,
+    this.textAmount = StoryTextAmount.some,
   });
 
   /// Language used for every page of story text.
@@ -61,6 +86,9 @@ class StoryPresentation {
 
   /// Requested number of pages.
   final StoryLength length;
+
+  /// How much prose each of those pages carries.
+  final StoryTextAmount textAmount;
 
   /// Illustration direction for the future image pipeline.
   final IllustrationStyle style;
@@ -70,6 +98,7 @@ class StoryPresentation {
     return <String, Object>{
       'language': language.code,
       'length': length.name,
+      'textAmount': textAmount.name,
       'style': style.name,
     };
   }
@@ -79,7 +108,12 @@ class StoryPresentation {
     final language = json['language'];
     final length = json['length'];
     final style = json['style'];
-    if (language is! String || length is! String || style is! String) {
+    // Requests saved before the choice existed carry no amount.
+    final textAmount = json['textAmount'] ?? StoryTextAmount.some.name;
+    if (language is! String ||
+        length is! String ||
+        style is! String ||
+        textAmount is! String) {
       throw const FormatException('Malformed story presentation.');
     }
     try {
@@ -87,6 +121,7 @@ class StoryPresentation {
         language: AppLanguage.requireCode(language),
         length: StoryLength.values.byName(length),
         style: IllustrationStyle.values.byName(style),
+        textAmount: StoryTextAmount.values.byName(textAmount),
       );
     } on ArgumentError {
       throw const FormatException('Unsupported story presentation value.');

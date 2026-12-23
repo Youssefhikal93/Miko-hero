@@ -38,6 +38,16 @@ void main() {
       expect(picture.left, lessThan(prose.right));
     });
 
+    testWidgets('a long page takes the larger share of a phone', (
+      tester,
+    ) async {
+      await _pumpSpread(tester, _context());
+      final short = tester.getSize(find.byType(Card)).height;
+      await _pumpSpread(tester, _context(text: 'The garden glowed. ' * 9));
+
+      expect(tester.getSize(find.byType(Card)).height, greaterThan(short));
+    });
+
     testWidgets('a wide window puts the picture beside the prose', (
       tester,
     ) async {
@@ -182,6 +192,7 @@ void main() {
 /// [drawn] marks the page as one the PC wrote and illustrated, which is the
 /// only kind that can ever resolve to cached bytes.
 ReaderPageContext _context({
+  String? text,
   bool drawn = false,
   bool bedtime = false,
   int? highlightedSentence,
@@ -195,9 +206,11 @@ ReaderPageContext _context({
           illustrationId: 'illustration-1',
         ).toSceneDescription()
       : 'a glowing garden';
-  final prose = language == AppLanguage.arabic
-      ? 'استيقظت ميكو. أضاءت الحديقة.'
-      : 'Miko woke up. The garden glowed.';
+  final prose =
+      text ??
+      (language == AppLanguage.arabic
+          ? 'استيقظت ميكو. أضاءت الحديقة.'
+          : 'Miko woke up. The garden glowed.');
   final story = book(
     profileId: 'miko',
     language: language,

@@ -81,22 +81,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the shelf gives a 390 px phone one book per row', (
+  testWidgets('the shelf gives a 390 px phone two covers abreast', (
     tester,
   ) async {
     await _pumpShelfMosaic(tester, width: 390);
 
-    // Two columns, and every shelf tile asks for both: the cover because it is
-    // the newest book and each row because a half tile leaves no room for a
-    // title. So each book has the width to itself and starts its own row.
-    for (var index = 0; index < 5; index++) {
-      final tile = _rectOf(tester, 'tile-$index');
-      expect(tile.width, 390);
-      expect(tile.left, 0);
-      if (index > 0) {
-        expect(tile.top, greaterThan(_rectOf(tester, 'tile-${index - 1}').top));
-      }
-    }
+    // The newest book has the width to itself; the rest share it in pairs.
+    expect(_rectOf(tester, 'tile-0').width, 390);
+    const columnWidth = (390 - gap) / 2;
+    final first = _rectOf(tester, 'tile-1');
+    final second = _rectOf(tester, 'tile-2');
+    expect(first.width, moreOrLessEquals(columnWidth));
+    expect(second.width, moreOrLessEquals(columnWidth));
+    expect(second.top, first.top);
+    expect(second.left, moreOrLessEquals(first.right + gap));
+    expect(_rectOf(tester, 'tile-3').top, greaterThan(first.top));
     expect(tester.takeException(), isNull);
   });
 

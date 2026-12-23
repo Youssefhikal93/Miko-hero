@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/reading_badge.dart';
 import 'package:miko_hero/features/reader/narration_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/hero_face.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
+import 'package:miko_hero/shared/reading_badge_view.dart';
 
 /// The reader's chrome above and below the open book.
 ///
@@ -21,6 +24,7 @@ class ReaderStatus {
     required this.pageCount,
     required this.playback,
     required this.exporting,
+    this.canNarrate = true,
   });
 
   /// Page the child has open, counted from zero.
@@ -34,6 +38,11 @@ class ReaderStatus {
 
   /// Whether a PDF is being written, which disables asking for another.
   final bool exporting;
+
+  /// Whether the device may be able to read this story aloud.
+  ///
+  /// False only once it is known to have no voice for the story's language.
+  final bool canNarrate;
 }
 
 /// User commands exposed by the reader control bar.
@@ -117,16 +126,22 @@ class ReaderTopRow extends StatelessWidget {
             IconButton(
               onPressed: onClose,
               tooltip: text.close,
+              iconSize: 28,
+              color: AppTheme.light,
               icon: const Icon(AppIcons.close),
             ),
             IconButton(
               onPressed: onBedtime,
               tooltip: bedtime ? text.turnOffBedtimeMode : text.bedtimeMode,
               isSelected: bedtime,
-              icon: Icon(
-                AppIcons.bedtime,
-                color: bedtime ? Theme.of(context).colorScheme.primary : null,
+              style: IconButton.styleFrom(
+                backgroundColor: bedtime
+                    ? Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.3)
+                    : null,
               ),
+              icon: const Icon3D(AppIcon3D.themeNight, size: 32),
             ),
           ],
         ),
@@ -156,7 +171,7 @@ class _HeroAvatar extends StatelessWidget {
         profile: hero,
         size: _faceSize,
         ring: true,
-        background: AppTheme.tile,
+        background: AppSurfaces.of(context).tile,
       ),
     );
   }
@@ -188,18 +203,20 @@ class ReaderControls extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-        decoration: const BoxDecoration(
-          color: AppTheme.sunken,
-          border: Border(top: BorderSide(color: AppTheme.hairline)),
+        decoration: BoxDecoration(
+          color: AppSurfaces.of(context).sunken,
+          border: Border(
+            top: BorderSide(color: AppSurfaces.of(context).hairline),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            _narrationRow(text),
+            _narrationRow(context, text),
             const SizedBox(height: 12),
             _progressRow(context, text),
             const SizedBox(height: 4),
-            _toolRow(text),
+            _toolRow(context, text),
           ],
         ),
       ),
@@ -209,31 +226,46 @@ class ReaderControls extends StatelessWidget {
   /// Page turns around the one control that reads the story aloud.
   ///
   /// The row follows the interface direction, so an Arabic reader turns pages
-  /// with previous and next mirrored.
-  Widget _narrationRow(AppLocalizations text) {
+  /// with previous and next mirrored. Without a voice for the story the two
+  /// turns share the whole row instead of standing around a gap.
+  Widget _narrationRow(BuildContext context, AppLocalizations text) {
+    final previous = _pageTurnButton(
+      context: context,
+      tooltip: text.previousPage,
+      icon: AppIcons.previousPage,
+      onPressed: actions.navigation.previous,
+    );
+    final next = _pageTurnButton(
+      context: context,
+      tooltip: text.nextPage,
+      icon: AppIcons.nextPage,
+      onPressed: actions.navigation.next,
+    );
+    if (!status.canNarrate) {
+      return Row(
+        children: <Widget>[
+          Expanded(child: previous),
+          const SizedBox(width: 12),
+          Expanded(child: next),
+        ],
+      );
+    }
     return Row(
       children: <Widget>[
-        _pageTurnButton(
-          tooltip: text.previousPage,
-          icon: AppIcons.previousPage,
-          onPressed: actions.navigation.previous,
-        ),
+        previous,
         const SizedBox(width: 12),
         Expanded(child: _readToMeButton(text)),
         if (status.playback != NarrationPlayback.idle) ...<Widget>[
           const SizedBox(width: 12),
           _pageTurnButton(
+            context: context,
             tooltip: text.stopNarration,
             icon: AppIcons.narrationStop,
             onPressed: actions.stopNarration,
           ),
         ],
         const SizedBox(width: 12),
-        _pageTurnButton(
-          tooltip: text.nextPage,
-          icon: AppIcons.nextPage,
-          onPressed: actions.navigation.next,
-        ),
+        next,
       ],
     );
   }
@@ -256,24 +288,30 @@ class ReaderControls extends StatelessWidget {
     );
   }
 
-  /// One outlined circular control beside the read-aloud button.
+  /// One big round control beside the read-aloud button.
   Widget _pageTurnButton({
+    required BuildContext context,
     required String tooltip,
     required IconData icon,
     required VoidCallback? onPressed,
   }) {
+    final accent = Theme.of(context).colorScheme.primary;
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
+      iconSize: 30,
       icon: Icon(icon),
       style: IconButton.styleFrom(
-        side: const BorderSide(color: AppTheme.hairline),
-        minimumSize: const Size.square(46),
+        foregroundColor: AppTheme.light,
+        backgroundColor: accent.withValues(alpha: 0.3),
+        disabledForegroundColor: AppTheme.muted.withValues(alpha: 0.4),
+        disabledBackgroundColor: AppSurfaces.of(context).tile,
+        minimumSize: const Size.square(56),
       ),
     );
   }
 
-  /// Where the child is in the book, in words and in dots.
+  /// Where the child is in the book, in words and on a path to a star.
   Widget _progressRow(BuildContext context, AppLocalizations text) {
     return Row(
       children: <Widget>[
@@ -281,45 +319,88 @@ class ReaderControls extends StatelessWidget {
           text.pageProgress(status.pageIndex + 1, status.pageCount),
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: AppTheme.mutedDeep),
+          ).textTheme.labelLarge?.copyWith(color: AppTheme.light),
         ),
-        const Spacer(),
-        _PageDots(pageIndex: status.pageIndex, pageCount: status.pageCount),
+        const SizedBox(width: 14),
+        Expanded(
+          child: _PageDots(
+            pageIndex: status.pageIndex,
+            pageCount: status.pageCount,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon3D(
+          AppIcon3D.star,
+          size: 28,
+          dimmed: status.pageIndex < status.pageCount - 1,
+        ),
       ],
     );
   }
 
   /// Pace, bedtime limit, prose size, and the PDF the parent can save.
-  Widget _toolRow(AppLocalizations text) {
+  ///
+  /// The first two only serve narration, so they leave together with it.
+  Widget _toolRow(BuildContext context, AppLocalizations text) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: <Widget>[
-        IconButton(
-          onPressed: actions.narrationSettings,
-          tooltip: text.narrationSpeed,
-          icon: const Icon(AppIcons.narrationSpeed),
-        ),
-        IconButton(
-          onPressed: actions.narrationSettings,
-          tooltip: text.sleepTimer,
-          icon: const Icon(AppIcons.sleepTimer),
-        ),
-        IconButton(
-          onPressed: actions.textSize,
+        if (status.canNarrate) ...<Widget>[
+          _toolButton(
+            context: context,
+            tooltip: text.narrationSpeed,
+            icon: AppIcon3D.speed,
+            onPressed: actions.narrationSettings,
+          ),
+          _toolButton(
+            context: context,
+            tooltip: text.sleepTimer,
+            icon: AppIcon3D.timer,
+            onPressed: actions.narrationSettings,
+          ),
+        ],
+        _toolButton(
+          context: context,
           tooltip: text.readerTextSize,
-          icon: const Icon(AppIcons.readerTextSize),
+          icon: AppIcon3D.textSize,
+          onPressed: actions.textSize,
         ),
-        IconButton(
-          onPressed: status.exporting ? null : actions.export,
+        _toolButton(
+          context: context,
           tooltip: status.exporting ? text.exportingPdf : text.exportPdf,
-          icon: status.exporting
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(AppIcons.savePdf),
+          icon: AppIcon3D.printer,
+          busy: status.exporting,
+          onPressed: status.exporting ? null : actions.export,
         ),
       ],
+    );
+  }
+
+  /// One 3D tool, greyed out while it cannot be used.
+  Widget _toolButton({
+    required BuildContext context,
+    required String tooltip,
+    required AppIcon3D icon,
+    required VoidCallback? onPressed,
+    bool busy = false,
+  }) {
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: AppSurfaces.of(context).tile,
+        disabledBackgroundColor: AppSurfaces.of(context).tile,
+        minimumSize: const Size(60, 48),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+      ),
+      icon: busy
+          ? const SizedBox.square(
+              dimension: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon3D(icon, size: 32, dimmed: onPressed == null),
     );
   }
 
@@ -351,49 +432,128 @@ class ReaderControls extends StatelessWidget {
   }
 }
 
-/// The book's pages as dots, with the open one marked in the profile accent.
+/// The book's pages as one path, filled as far as the child has read.
 class _PageDots extends StatelessWidget {
-  /// Creates one dot per page of the open book.
+  /// Creates one segment per page of the open book.
   const _PageDots({required this.pageIndex, required this.pageCount});
 
   final int pageIndex;
   final int pageCount;
 
   @override
-  /// Names only the current dot, the way the bottom bar names its active one.
+  /// Shares the width between the pages, however many the book has.
+  ///
+  /// Only the open page's segment carries a key, the way the bars name only
+  /// the destination that is open.
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         for (var index = 0; index < pageCount; index++)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 5),
-            child: index == pageIndex
-                ? _PageDot(key: ValueKey<String>('page-dot-$index'), open: true)
-                : const _PageDot(open: false),
+          Expanded(
+            child: Container(
+              key: index == pageIndex
+                  ? ValueKey<String>('page-dot-$index')
+                  : null,
+              height: 10,
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              decoration: BoxDecoration(
+                color: index == pageIndex
+                    ? accent
+                    : index < pageIndex
+                    ? accent.withValues(alpha: 0.55)
+                    : AppSurfaces.of(context).hairline,
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+              ),
+            ),
           ),
       ],
     );
   }
 }
 
-/// One page mark, wider and warmer while its page is the one being read.
-class _PageDot extends StatelessWidget {
-  /// Creates a dot for a page that is either open or still waiting.
-  const _PageDot({required this.open, super.key});
+/// The moment a badge is earned: its picture, bouncing in over the page.
+///
+/// Laid over the top of the picture rather than opened as a dialog, because it
+/// appears as the last page opens and the child still has that page to read.
+class BadgeCelebration extends StatelessWidget {
+  /// Creates the celebration for [badge].
+  const BadgeCelebration({
+    required this.badge,
+    required this.onDismiss,
+    super.key,
+  });
 
-  final bool open;
+  /// Badge the child has just earned.
+  final ReadingBadge badge;
+
+  /// Puts the celebration away.
+  final VoidCallback onDismiss;
 
   @override
-  /// Keeps every dot on one baseline so only width and colour change.
+  /// Announces the badge to a screen reader and holds still when asked to.
   Widget build(BuildContext context) {
-    return Container(
-      width: open ? 22 : 14,
-      height: 3,
-      decoration: BoxDecoration(
-        color: open ? Theme.of(context).colorScheme.primary : AppTheme.hairline,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
+    final text = AppLocalizations.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
+    final surfaces = AppSurfaces.of(context);
+    final card = Semantics(
+      liveRegion: true,
+      child: Material(
+        elevation: 12,
+        color: Color.lerp(surfaces.tile, accent, 0.22),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: accent, width: 3),
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 4, 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon3D(readingBadgeIcon(badge), size: 72),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            text.celebrationTitle,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon3D(AppIcon3D.party, size: 28),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(text.badgeEarned(readingBadgeName(text, badge))),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: const ValueKey<String>('dismiss-celebration'),
+                onPressed: onDismiss,
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(AppIcons.close),
+              ),
+            ],
+          ),
+        ),
       ),
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return card;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.3, end: 1),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.elasticOut,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: card,
     );
   }
 }

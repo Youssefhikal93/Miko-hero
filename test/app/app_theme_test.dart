@@ -20,8 +20,8 @@ void main() {
     expect(AppTheme.onCandle, const Color(0xFF2A1900));
     expect(AppTheme.light, const Color(0xFFF2EFEA));
     expect(AppTheme.frost, const Color(0xFFC6CBDC));
-    expect(AppTheme.muted, const Color(0xFF9AA1B8));
-    expect(AppTheme.mutedDeep, const Color(0xFF6E7793));
+    expect(AppTheme.muted, const Color(0xFFB8BED0));
+    expect(AppTheme.mutedDeep, const Color(0xFFA5ACC2));
     expect(AppTheme.hairline, const Color(0xFF262D45));
     expect(AppTheme.hairlineWarm, const Color(0xFF3A3320));
   });
@@ -56,8 +56,6 @@ void main() {
     expect(AppTheme.overlineTile.fontSize, 11);
     expect(AppTheme.overlineTile.letterSpacing, 1.3);
     expect(AppTheme.overlineTile.fontWeight, FontWeight.w700);
-    expect(AppTheme.overlineSoft.fontSize, 11);
-    expect(AppTheme.overlineSoft.letterSpacing, 1.1);
     expect(AppTheme.badgeLabel.fontSize, 11);
     expect(AppTheme.badgeLabel.fontWeight, FontWeight.w900);
     expect(AppTheme.codeBadge.fontSize, 12);
@@ -70,7 +68,6 @@ void main() {
     expect(AppTheme.caption.color, AppTheme.mutedDeep);
     expect(AppTheme.coverCaption.color, AppTheme.frost);
     expect(AppTheme.overline.color, AppTheme.mutedDeep);
-    expect(AppTheme.overlineSoft.color, AppTheme.mutedDeep);
     expect(AppTheme.sectionLabel.color, AppTheme.mutedDeep);
     expect(AppTheme.overlineTile.color, AppTheme.candleLight);
     expect(AppTheme.caption.fontSize, AppTheme.coverCaption.fontSize);
@@ -294,7 +291,7 @@ void main() {
       isEmpty,
       reason:
           'Tracking is a type-scale decision: use AppTheme.overline, '
-          'overlineTile, overlineSoft, codeBadge or sectionLabel.\n'
+          'overlineTile, codeBadge or sectionLabel.\n'
           '${offenders.join('\n')}',
     );
   });
@@ -332,7 +329,6 @@ const _slots = <TextStyle>[
   AppTheme.coverCaption,
   AppTheme.overline,
   AppTheme.overlineTile,
-  AppTheme.overlineSoft,
   AppTheme.badgeLabel,
   AppTheme.codeBadge,
   AppTheme.sectionLabel,
