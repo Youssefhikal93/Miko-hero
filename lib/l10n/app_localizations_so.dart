@@ -1992,6 +1992,49 @@ class AppLocalizationsSo extends AppLocalizations {
   String get keepWithoutPictures => 'Ku hay sawirrada maqan la\'aantood';
 
   @override
+  String get liveStageWriting => 'Sheekada waa la qorayaa';
+
+  @override
+  String get liveStageHero => 'Geesiga waa la diyaarinayaa';
+
+  @override
+  String get liveStageFinishing => 'Buugga waa la isku dubaridayaa';
+
+  @override
+  String get liveKeepOpen =>
+      'Ha xirin app-ka inta buugga la sameynayo. Xirista tab-ka way joojisaa. Mar kale fur app-ka oo taabo fallaadhaha buuggan si uu u sii wado meeshii uu istaagay.';
+
+  @override
+  String get liveDraftNotice =>
+      'Sawirro qabyo ah oo aan wali la ansixin. Waalidka oo kaliya ayaa halkan ka arka.';
+
+  @override
+  String liveEstimate(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes daqiiqo',
+      one: '1 daqiiqo',
+    );
+    return 'Waxaa harsan qiyaastii $_temp0';
+  }
+
+  @override
+  String get liveBookInProgress => 'Buug ayaa la sameynayaa';
+
+  @override
+  String get liveSeeProgress => 'Arag intuu marayo';
+
+  @override
+  String cloudQuotaDaily(String time) {
+    return 'Xadka AI ee bilaashka ah ee maanta waa dhammaaday. Wuxuu dib u bilaabmayaa $time. Bogagga dhammaaday waa la kaydiyay.';
+  }
+
+  @override
+  String get cloudQuotaShort =>
+      'AI waa mashquul xoogaa. Sug daqiiqado dhawr ah, kaddib sii wad.';
+
+  @override
   String get storyFlavors => 'Nooca sheekada';
 
   @override

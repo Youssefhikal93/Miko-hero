@@ -15,8 +15,11 @@ const cloudBooks = bool.fromEnvironment('CLOUD_BOOKS');
 
 /// Safe failures shown without disclosing prompts or provider internals.
 enum CloudFailure implements Exception {
-  /// The AI allowance or rate limit was reached.
+  /// A short AI rate limit was reached; trying again soon can work.
   quota,
+
+  /// The free AI allowance for the day is used up until 00:00 UTC.
+  dailyQuota,
 
   /// A request could not be completed.
   unavailable,
@@ -113,9 +116,23 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
         )
         .timeout(const Duration(minutes: 3));
     if (run != _run) throw CloudFailure.cancelled;
-    if (response.statusCode == 429) throw CloudFailure.quota;
+    if (response.statusCode == 429) {
+      throw _isDaily(response.bodyBytes)
+          ? CloudFailure.dailyQuota
+          : CloudFailure.quota;
+    }
     if (response.statusCode != 200) throw CloudFailure.unavailable;
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  /// Whether a 429 body says the day's allowance, not a short rate limit.
+  bool _isDaily(List<int> body) {
+    try {
+      final data = jsonDecode(utf8.decode(body));
+      return data is Map && data['error'] == 'daily';
+    } on Object {
+      return false;
+    }
   }
 
   /// Keeps bytes on this device, or says there is no room for them.

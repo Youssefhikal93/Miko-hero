@@ -1957,6 +1957,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String get keepWithoutPictures => 'احتفظ بالكتاب بدون الصور الناقصة';
 
   @override
+  String get liveStageWriting => 'تُكتب القصة';
+
+  @override
+  String get liveStageHero => 'يُجهَّز البطل';
+
+  @override
+  String get liveStageFinishing => 'يُجمَع الكتاب';
+
+  @override
+  String get liveKeepOpen =>
+      'أبقِ التطبيق مفتوحًا أثناء صنع الكتاب. إغلاق التبويب يوقفه. افتح التطبيق مجددًا واضغط السهم على هذا الكتاب لإكمال ما توقف.';
+
+  @override
+  String get liveDraftNotice =>
+      'صور مسودة لم تُعتمد بعد. لا يراها هنا إلا الوالد.';
+
+  @override
+  String liveEstimate(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      many: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'متبقٍ نحو $_temp0';
+  }
+
+  @override
+  String get liveBookInProgress => 'يُصنع كتاب الآن';
+
+  @override
+  String get liveSeeProgress => 'شاهد مدى التقدم';
+
+  @override
+  String cloudQuotaDaily(String time) {
+    return 'انتهى حد الذكاء الاصطناعي المجاني لليوم. يبدأ من جديد في $time. الصفحات المكتملة محفوظة.';
+  }
+
+  @override
+  String get cloudQuotaShort =>
+      'الذكاء الاصطناعي مشغول لحظة. انتظر بضع دقائق ثم تابع.';
+
+  @override
   String get storyFlavors => 'طابع القصة';
 
   @override

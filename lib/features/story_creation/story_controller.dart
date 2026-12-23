@@ -195,6 +195,7 @@ class StoryController {
       return completed;
     }
     final generator = await _activeGenerator();
+    _ref.read(cloudFailureProvider.notifier).record(job.id, null);
     await queue.markRunning(job.id);
     _runningJobId = job.id;
     _runningGenerator = generator is CancellableStoryGenerator
@@ -215,6 +216,9 @@ class StoryController {
       await queue.remove(job.id);
       return story;
     } catch (error, stackTrace) {
+      _ref
+          .read(cloudFailureProvider.notifier)
+          .record(job.id, error is CloudFailure ? error : null);
       try {
         await queue.markFailed(job.id);
       } on Exception {

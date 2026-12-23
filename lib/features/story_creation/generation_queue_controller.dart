@@ -7,6 +7,7 @@ import 'package:miko_hero/core/models/local_identity.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
+import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 
 /// Supplies the UTC clock used for collision-free queue identities.
 final generationClockProvider = Provider<DateTime Function()>((ref) {
@@ -164,6 +165,8 @@ class GenerationQueueController extends AsyncNotifier<List<GenerationJob>> {
 final cloudDraftPicturesProvider = FutureProvider.autoDispose
     .family<int, String>((ref, jobId) async {
       final jobs = await ref.watch(generationQueueControllerProvider.future);
+      // Each page that starts means the one before it was kept.
+      ref.watch(cloudPictureProvider);
       final draft = jobs.where((job) => job.id == jobId).firstOrNull?.draft;
       if (draft == null) return 0;
       final store = ref.watch(illustrationStoreProvider);

@@ -3510,6 +3510,66 @@ abstract class AppLocalizations {
   /// **'Keep without the missing pictures'**
   String get keepWithoutPictures;
 
+  /// No description provided for @liveStageWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the story'**
+  String get liveStageWriting;
+
+  /// No description provided for @liveStageHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the hero ready'**
+  String get liveStageHero;
+
+  /// No description provided for @liveStageFinishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Putting the book together'**
+  String get liveStageFinishing;
+
+  /// No description provided for @liveKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this app open while the book is made. Closing the tab stops it. Open the app again and tap the arrow on this book to pick up where it stopped.'**
+  String get liveKeepOpen;
+
+  /// No description provided for @liveDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft pictures, not approved yet. Only a parent can see them here.'**
+  String get liveDraftNotice;
+
+  /// No description provided for @liveEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'About {minutes, plural, =1{1 minute} other{{minutes} minutes}} left'**
+  String liveEstimate(int minutes);
+
+  /// No description provided for @liveBookInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'A book is being made'**
+  String get liveBookInProgress;
+
+  /// No description provided for @liveSeeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'See how far it is'**
+  String get liveSeeProgress;
+
+  /// No description provided for @cloudQuotaDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s free AI allowance is used up. It starts again at {time}. Finished pages are kept.'**
+  String cloudQuotaDaily(String time);
+
+  /// No description provided for @cloudQuotaShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is busy for a moment. Wait a few minutes, then continue.'**
+  String get cloudQuotaShort;
+
   /// No description provided for @storyFlavors.
   ///
   /// In en, this message translates to:

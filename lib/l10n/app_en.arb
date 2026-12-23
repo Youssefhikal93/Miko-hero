@@ -648,6 +648,18 @@
   "generationPicturesDrawn": "{done} of {total, plural, =1{1 picture} other{{total} pictures}} drawn",
   "@generationPicturesDrawn": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "keepWithoutPictures": "Keep without the missing pictures",
+  "liveStageWriting": "Writing the story",
+  "liveStageHero": "Getting the hero ready",
+  "liveStageFinishing": "Putting the book together",
+  "liveKeepOpen": "Keep this app open while the book is made. Closing the tab stops it. Open the app again and tap the arrow on this book to pick up where it stopped.",
+  "liveDraftNotice": "Draft pictures, not approved yet. Only a parent can see them here.",
+  "liveEstimate": "About {minutes, plural, =1{1 minute} other{{minutes} minutes}} left",
+  "@liveEstimate": {"placeholders": {"minutes": {"type": "int"}}},
+  "liveBookInProgress": "A book is being made",
+  "liveSeeProgress": "See how far it is",
+  "cloudQuotaDaily": "Today's free AI allowance is used up. It starts again at {time}. Finished pages are kept.",
+  "@cloudQuotaDaily": {"placeholders": {"time": {"type": "String"}}},
+  "cloudQuotaShort": "The AI is busy for a moment. Wait a few minutes, then continue.",
   "@cloudConsentTitle": {
     "placeholders": {
       "name": {

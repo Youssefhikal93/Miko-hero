@@ -130,7 +130,10 @@ export default {
       if (url.pathname === "/api/picture") return await draw(env.AI,data);
       return json({error:"missing"},404);
     } catch (error) {
-      const limited = error?.status === 429 || /quota|rate limit|neuron|capacity|429/i.test(error?.message);
+      const message = String(error?.message ?? "");
+      // Workers AI words the used-up free allowance as a daily allocation (code 4006); a short rate limit has no such wording.
+      if (/daily|allocation|4006|10,?000 neurons/i.test(message)) return json({error:"daily"},429);
+      const limited = error?.status === 429 || /quota|rate limit|neuron|capacity|429/i.test(message);
       return limited ? json({error:"quota"},429) : json({error:"provider"},502);
     }
   }
