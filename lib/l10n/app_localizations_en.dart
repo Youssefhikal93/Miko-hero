@@ -918,6 +918,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'This backup was created by a newer version of the app.';
 
   @override
+  String get backupChoiceTitle => 'What should the backup hold?';
+
+  @override
+  String backupWithPicturesOption(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return 'With pictures ($_temp0): about $size';
+  }
+
+  @override
+  String backupWithoutPicturesOption(String size) {
+    return 'Without pictures: about $size';
+  }
+
+  @override
+  String backupPicturesTooBig(String size) {
+    return 'With pictures it would be about $size, which is too big for one file. Save it without pictures, or share your books one at a time.';
+  }
+
+  @override
+  String get backupWithPicturesButton => 'With pictures';
+
+  @override
+  String get backupWithoutPicturesButton => 'Without pictures';
+
+  @override
+  String confirmRestorePictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The backup also holds $count pictures.',
+      one: 'The backup also holds 1 picture.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fileStorageFull =>
+      'This device has no room for the pictures. Nothing was changed.';
+
+  @override
   String get storyPreferencesTitle => 'Story preferences and safety';
 
   @override
@@ -1697,7 +1742,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyFileNotice =>
-      'The story file is encrypted with this password. The child\'s photo is never included.';
+      'The story file is encrypted with this password. The book\'s pictures are included; the child\'s photo and hero portrait never are.';
 
   @override
   String get createStoryPasswordTitle => 'Create a story file password';

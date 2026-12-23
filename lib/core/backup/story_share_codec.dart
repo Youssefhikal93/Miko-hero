@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:miko_hero/core/backup/chunked_envelope_codec.dart';
 import 'package:miko_hero/core/backup/encrypted_backup_codec.dart';
 import 'package:miko_hero/core/models/shared_story.dart';
 
@@ -29,13 +30,25 @@ class StoryShareCodec {
         format: storyShareEnvelopeFormat,
         associatedData: storyShareAssociatedData,
         deriver: deriver,
+      ),
+      _chunked = ChunkedEnvelopeCodec(
+        kind: ChunkedFileKind.story,
+        deriver: deriver,
+        maximumBytes: maximumBackupBytes,
       );
 
   final EncryptedEnvelopeCodec _envelope;
+  final ChunkedEnvelopeCodec _chunked;
 
   /// Encrypts one story and its hero name with a new random salt and nonce.
+  ///
+  /// A story with no pictures keeps the original text format, so older builds
+  /// can still open it; one with pictures uses the chunked binary container.
   Future<Uint8List> encode(SharedStory story, String password) {
-    return _envelope.encode(story.toJson(), password);
+    if (story.pictures.isEmpty) {
+      return _envelope.encode(story.toJson(), password);
+    }
+    return _chunked.encode(story.toJson(), story.pictures, password);
   }
 
   /// Authenticates, decrypts, and fully validates one story share file.
@@ -43,9 +56,18 @@ class StoryShareCodec {
   /// A complete family backup is refused as [BackupFormatException] because it
   /// carries a different envelope format and associated data.
   Future<SharedStory> decode(Uint8List bytes, String password) async {
-    final payload = await _envelope.decode(bytes, password);
+    final isChunked = isChunkedContainer(bytes);
+    final contents = isChunked ? await _chunked.decode(bytes, password) : null;
+    final payload =
+        contents?.document ?? await _envelope.decode(bytes, password);
     try {
-      return SharedStory.fromJson(payload);
+      final shared = SharedStory.fromJson(payload);
+      if (contents == null) return shared;
+      return SharedStory(
+        story: shared.story,
+        heroName: shared.heroName,
+        pictures: contents.pictures,
+      );
     } on FormatException {
       throw const BackupFormatException();
     }

@@ -923,6 +923,51 @@ class AppLocalizationsSo extends AppLocalizations {
       'Kaydkan waxaa sameeyay nooc app ah oo ka cusub kan.';
 
   @override
+  String get backupChoiceTitle => 'Maxay kaydku ka koobnaan doonaa?';
+
+  @override
+  String backupWithPicturesOption(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sawir',
+      one: '1 sawir',
+    );
+    return 'Sawirro la socda ($_temp0): qiyaastii $size';
+  }
+
+  @override
+  String backupWithoutPicturesOption(String size) {
+    return 'Sawirro la\'aan: qiyaastii $size';
+  }
+
+  @override
+  String backupPicturesTooBig(String size) {
+    return 'Sawirro la socda waxay noqonaysaa qiyaastii $size, taasoo ka weyn hal fayl. Ku kaydi sawirro la\'aan, ama la wadaag buugaagta mid mid.';
+  }
+
+  @override
+  String get backupWithPicturesButton => 'Sawirro la socda';
+
+  @override
+  String get backupWithoutPicturesButton => 'Sawirro la\'aan';
+
+  @override
+  String confirmRestorePictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaydku wuxuu sidoo kale ka kooban yahay $count sawir.',
+      one: 'Kaydku wuxuu sidoo kale ka kooban yahay 1 sawir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fileStorageFull =>
+      'Qalabkan ma haysto booska sawirrada. Wax isbeddel ah lama samayn.';
+
+  @override
   String get storyPreferencesTitle => 'Doorbidka sheekada iyo badbaadada';
 
   @override
@@ -1710,7 +1755,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get storyFileNotice =>
-      'Faylka sheekada waxaa lagu sirgaliyay erayga sirtan, sawirka ilmaha marnaba lama darin.';
+      'Faylka sheekada waxaa lagu sirgaliyay erayga sirtan. Sawirrada buugga waa ku jiraan; sawirka ilmaha iyo sawirka geesiga marnaba lama darin.';
 
   @override
   String get createStoryPasswordTitle => 'Samee eray sir oo faylka sheekada';

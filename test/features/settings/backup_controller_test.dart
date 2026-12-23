@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/backup/backup_bundle_codec.dart';
 import 'package:miko_hero/core/backup/encrypted_backup_codec.dart';
 import 'package:miko_hero/core/files/encrypted_file_flow.dart';
 import 'package:miko_hero/core/models/app_language.dart';
@@ -125,8 +126,8 @@ Future<ProviderContainer> _container(
   final container = ProviderContainer(
     overrides: [
       encryptedFilePickerProvider.overrideWithValue(picker),
-      encryptedBackupCodecProvider.overrideWithValue(
-        EncryptedBackupCodec(deriver: _fakeBackupKey),
+      backupBundleCodecProvider.overrideWithValue(
+        BackupBundleCodec(deriver: _fakeBackupKey),
       ),
     ],
   );
