@@ -29,7 +29,8 @@ bool _speechUnlocked = false;
 /// Speaks one silent blank; call it synchronously from a tap.
 ///
 /// iPhone Safari ignores speech until a tap has spoken once, and says nothing
-/// about it. Once is enough for as long as the app stays open.
+/// about it. Once is enough for as long as the app stays open, and the call
+/// itself is what counts: cancelling the blank right after does no harm.
 void unlockBrowserSpeech() {
   final speech = web.window.speechSynthesis;
   if (_speechUnlocked || speech.speaking || speech.pending) return;
