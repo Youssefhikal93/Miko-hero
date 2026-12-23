@@ -1,6 +1,7 @@
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 
 /// Supported story sizes and their exact number of illustrated pages.
@@ -236,7 +237,11 @@ class StoryPrompt {
     required this.moral,
     required this.preferences,
     this.filters = const <StoryFilter>{},
+    this.memory = StoryMemory.none,
   });
+
+  /// Family details the parent added to this one request; empty by default.
+  final StoryMemory memory;
 
   /// The choices that travel with a saved or retried request.
   final Set<StoryFilter> filters;
@@ -257,6 +262,7 @@ class StoryPrompt {
       'moral': moral,
       'preferences': preferences.toJson(),
       if (filters.isNotEmpty) 'filters': filters.map((f) => f.name).toList(),
+      if (!memory.isEmpty) 'memory': memory.toJson(),
     };
   }
 
@@ -284,6 +290,8 @@ class StoryPrompt {
       filters: Set.unmodifiable(
         StoryFilter.values.where((f) => names.contains(f.name)),
       ),
+      // Requests saved before memories existed carry none.
+      memory: StoryMemory.fromJson(json['memory']),
     );
   }
 

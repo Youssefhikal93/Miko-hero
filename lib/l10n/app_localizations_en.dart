@@ -261,6 +261,81 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get storyMemoryTitle => 'A real moment (optional)';
+
+  @override
+  String get storyMemoryIntro =>
+      'Only these words are sent with the story. People are described in words, never by photo.';
+
+  @override
+  String get storyMemoryEvent => 'A real event';
+
+  @override
+  String get storyMemoryEventHint => 'The first day of school';
+
+  @override
+  String get storyMemoryObject => 'A favourite thing';
+
+  @override
+  String get storyMemoryObjectHint => 'A red backpack';
+
+  @override
+  String get personRoleMother => 'Mother';
+
+  @override
+  String get personRoleFather => 'Father';
+
+  @override
+  String get personRoleSister => 'Sister';
+
+  @override
+  String get personRoleBrother => 'Brother';
+
+  @override
+  String get personRoleGrandmother => 'Grandmother';
+
+  @override
+  String get personRoleGrandfather => 'Grandfather';
+
+  @override
+  String get storyMemoryPeople => 'Who comes along?';
+
+  @override
+  String get storyMemoryName => 'Name (optional)';
+
+  @override
+  String get personRoleFriend => 'Friend';
+
+  @override
+  String storyMemoryPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryPreviewTitle => 'Details sent with the story';
+
+  @override
+  String storyMemoryPreviewEvent(String event) {
+    return 'Event: $event';
+  }
+
+  @override
+  String storyMemoryPreviewObject(String object) {
+    return 'Favourite thing: $object';
+  }
+
+  @override
+  String storyMemoryPreviewPerson(String name, String role) {
+    return '$name, $role';
+  }
+
+  @override
   String get lookAndLanguage => 'Look and language';
 
   @override

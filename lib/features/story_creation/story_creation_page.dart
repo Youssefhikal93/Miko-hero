@@ -20,6 +20,7 @@ import 'package:miko_hero/features/story_creation/generation_progress_controller
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 import 'package:miko_hero/features/story_creation/live_book_view.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
+import 'package:miko_hero/features/story_creation/story_memory_section.dart';
 import 'package:miko_hero/features/story_creation/story_request_draft.dart';
 import 'package:miko_hero/features/story_creation/story_sample.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -210,6 +211,28 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         const SizedBox(height: 12),
         _filterChoices(text),
       ],
+      const SizedBox(height: 24),
+      // Keyed by the child, so another hero starts with nobody and no details.
+      StoryPeopleChoices(
+        key: ValueKey<String>('story-people-${_draft.hero?.id}'),
+        initial: _draft.memory.people,
+        enabled: _draft.acceptsInput,
+        onChanged: (people) => setState(
+          () => _draft = _draft.withMemory(_draft.memory.withPeople(people)),
+        ),
+      ),
+      const SizedBox(height: 16),
+      StoryMemorySection(
+        key: ValueKey<String>('story-memory-${_draft.hero?.id}'),
+        event: _draft.memory.event,
+        object: _draft.memory.object,
+        enabled: _draft.acceptsInput,
+        onChanged: (event, object) => setState(
+          () => _draft = _draft.withMemory(
+            _draft.memory.withEvent(event).withObject(object),
+          ),
+        ),
+      ),
     ];
   }
 
@@ -648,6 +671,7 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       _styleName(t, _draft.style),
       _storyLanguageName(t, _draft.language),
     ];
+    final memoryLines = storyMemoryPreviewLines(t, _draft.memory);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: HeroFace(profile: hero, size: 46),
@@ -657,6 +681,10 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
           parts.join(' · '),
           _themeController.text.trim(),
           _moralController.text.trim(),
+          if (memoryLines.isNotEmpty) ...<String>[
+            t.storyMemoryPreviewTitle,
+            ...memoryLines,
+          ],
         ].where((item) => item.isNotEmpty).join('\n'),
       ),
     );

@@ -552,6 +552,126 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{About one minute to read} other{About {count} minutes to read}}'**
   String readingMinutes(int count);
 
+  /// No description provided for @storyMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A real moment (optional)'**
+  String get storyMemoryTitle;
+
+  /// No description provided for @storyMemoryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these words are sent with the story. People are described in words, never by photo.'**
+  String get storyMemoryIntro;
+
+  /// No description provided for @storyMemoryEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'A real event'**
+  String get storyMemoryEvent;
+
+  /// No description provided for @storyMemoryEventHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first day of school'**
+  String get storyMemoryEventHint;
+
+  /// No description provided for @storyMemoryObject.
+  ///
+  /// In en, this message translates to:
+  /// **'A favourite thing'**
+  String get storyMemoryObject;
+
+  /// No description provided for @storyMemoryObjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A red backpack'**
+  String get storyMemoryObjectHint;
+
+  /// No description provided for @personRoleMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get personRoleMother;
+
+  /// No description provided for @personRoleFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get personRoleFather;
+
+  /// No description provided for @personRoleSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get personRoleSister;
+
+  /// No description provided for @personRoleBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get personRoleBrother;
+
+  /// No description provided for @personRoleGrandmother.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandmother'**
+  String get personRoleGrandmother;
+
+  /// No description provided for @personRoleGrandfather.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather'**
+  String get personRoleGrandfather;
+
+  /// No description provided for @storyMemoryPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Who comes along?'**
+  String get storyMemoryPeople;
+
+  /// No description provided for @storyMemoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get storyMemoryName;
+
+  /// No description provided for @personRoleFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get personRoleFriend;
+
+  /// No description provided for @storyMemoryPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String storyMemoryPeopleCount(int count);
+
+  /// No description provided for @storyMemoryPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details sent with the story'**
+  String get storyMemoryPreviewTitle;
+
+  /// No description provided for @storyMemoryPreviewEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event: {event}'**
+  String storyMemoryPreviewEvent(String event);
+
+  /// No description provided for @storyMemoryPreviewObject.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite thing: {object}'**
+  String storyMemoryPreviewObject(String object);
+
+  /// No description provided for @storyMemoryPreviewPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {role}'**
+  String storyMemoryPreviewPerson(String name, String role);
+
   /// No description provided for @lookAndLanguage.
   ///
   /// In en, this message translates to:

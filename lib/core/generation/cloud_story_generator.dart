@@ -323,6 +323,8 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'favorites': preferences.favoriteThings,
       'world': preferences.recurringWorld,
       'exclude': preferences.excludedTopics.map((topic) => topic.name).toList(),
+      if (!request.prompt.memory.isEmpty)
+        'memory': request.prompt.memory.toJson(),
     }, run);
     final raw = (result['pages'] as List).cast<Map<String, Object?>>();
     if (raw.length != count) throw CloudFailure.unavailable;

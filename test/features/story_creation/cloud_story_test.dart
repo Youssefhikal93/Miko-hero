@@ -38,6 +38,7 @@ void main() {
           if (request.url.path == '/api/story') {
             expect(payload['textAmount'], 'some');
             expect(payload.containsKey('mood'), isFalse);
+            expect(payload.containsKey('memory'), isFalse);
             return http.Response(
               jsonEncode({
                 'title': 'HERO sings',
