@@ -9,6 +9,7 @@ import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/hero_illustration_key.dart';
 import 'package:miko_hero/core/illustrations/illustration_store.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
 /// Only the authenticated same-origin web build enables cloud generation.
@@ -200,13 +201,22 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
   /// all share its limits: a failed attempt is tried at most
   /// [cloudPictureAttempts] times in all, and a used-up allowance stops it
   /// at once. A picture that arrives after the run was cancelled is not kept.
+  ///
+  /// [page] (zero-based) and [pages] pick the shot for this page, and
+  /// [lookBook] repeats the story's places, props and companions; leave them
+  /// out for a book that has none.
   Future<void> drawPage(
     StoryRequest request, {
     required String key,
     required String scene,
+    int? page,
+    int? pages,
+    StoryLookBook? lookBook,
   }) async {
     final run = _run;
-    await _drawPage(request, await _reference(request, run), key, scene, run);
+    final reference = await _reference(request, run);
+    final shot = _Shot(page, pages, lookBook);
+    await _drawPage(request, reference, key, scene, run, shot);
   }
 
   /// Draws one picture from [scene] and hands the bytes back, keeping nothing.
@@ -218,10 +228,14 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
   Future<Uint8List> drawCandidate(
     StoryRequest request, {
     required String scene,
+    int? page,
+    int? pages,
+    StoryLookBook? lookBook,
   }) async {
     final run = _run;
     final reference = await _reference(request, run);
-    return _drawBytes(request, reference, scene, run);
+    final shot = _Shot(page, pages, lookBook);
+    return _drawBytes(request, reference, scene, run, shot);
   }
 
   Future<void> _drawPage(
@@ -230,8 +244,9 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     String key,
     String scene,
     int run,
+    _Shot shot,
   ) async {
-    final bytes = await _drawBytes(request, reference, scene, run);
+    final bytes = await _drawBytes(request, reference, scene, run, shot);
     await _save(key, bytes);
     if (run != _run) {
       await store.removeForStory([key]);
@@ -244,6 +259,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     String reference,
     String scene,
     int run,
+    _Shot shot,
   ) async {
     final input = <String, Object>{
       'photo': reference,
@@ -252,6 +268,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       'filters': request.prompt.filters.map((f) => f.name).toList(),
       'style': request.presentation.style.name,
       'scene': scene,
+      ...shot.toJson(),
     };
     for (var attempt = 1; ; attempt++) {
       try {
@@ -298,7 +315,8 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
         final key = book.pictureKey(index);
         if (await _hasPicture(key)) continue;
         onPicture(index + 1, count);
-        await _drawPage(request, reference, key, page.scene, run);
+        final shot = _Shot(index, count, book.lookBook);
+        await _drawPage(request, reference, key, page.scene, run, shot);
       }
       return book.toBook(request, profile.nameIn(language));
     } catch (error) {
@@ -415,6 +433,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
             scene: page['scene'] as String,
           ),
       ],
+      lookBook: StoryLookBook.tryParse(result['look']),
     );
     if (run != _run) throw CloudFailure.cancelled;
     try {
@@ -424,4 +443,23 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     }
     return draft;
   }
+}
+
+/// Which page of how many is drawn, and the story's look book.
+///
+/// Sent with every picture request so the Worker can pick the framing and
+/// repeat the parts of the look book that belong to the page. Without a page
+/// position or a look book it adds nothing.
+class _Shot {
+  const _Shot(this.page, this.pages, this.lookBook);
+
+  final int? page;
+  final int? pages;
+  final StoryLookBook? lookBook;
+
+  Map<String, Object> toJson() => <String, Object>{
+    if (page != null && pages != null) 'page': page!,
+    if (page != null && pages != null) 'pages': pages!,
+    if (lookBook != null) 'look': lookBook!.toJson(),
+  };
 }

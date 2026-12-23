@@ -1,5 +1,6 @@
 import {amounts, outputBudget, pacingLines, validMood} from "./pacing.mjs";
 import {cleanMemory, memoryLines, memoryPayload, validMemory} from "./memory.mjs";
+import {cleanLook, lookInstructions, lookTokens, sceneAddition} from "./scenes.mjs";
 const languages = {en: "English", ar: "Arabic", sv: "Swedish", so: "Somali"};
 const styles = {
   pictureBook: "gouache picture book, expressive ink outlines and rich colors",
@@ -70,18 +71,20 @@ The fully clothed hero is a ${gender}. Use the exact literal HERO in place of th
 No adult content, danger, violence or frightening imagery. Also exclude: ${exclude.join(", ")}.
 Use concrete actions, playful dialogue and a choice midway that illustrates the lesson. End warmly without stating the moral.
 Every page has ${amounts[textAmount].sentences} complete sentences, never fewer. Fill them with what is seen, heard, said and felt, not repetition.
-Return only a JSON object with title and pages. Exactly ${count} pages.
+Return only a JSON object with title, pages and look. Exactly ${count} pages.
 Each page is {"text":"${amounts[textAmount].sentences} short sentences in ${languages[language]}","scene":"one short visual description of the action and setting in English"}.
-Each scene is an independent illustration prompt. Include the specific location, action, pose, and the species and color of every companion on EVERY page they appear. Give each supporting child a different hairstyle and contrasting clothes, described every time. Never use a companion name alone. Keep places consistent, vary framing and avoid lettering.`;
+Each scene is an independent illustration prompt. Include the specific location, action, pose, and the species and color of every companion on EVERY page they appear. Give each supporting child a different hairstyle and contrasting clothes, described every time. Never use a companion name alone. Keep places consistent, vary framing and avoid lettering.
+${lookInstructions}`;
   const result = await ai.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
     messages:[{role:"system", content:system}, {role:"user", content:JSON.stringify({theme,moral,favorites,world,visualDetail:portrait.response,...(family && {memory:memoryPayload(family)})})}],
-    response_format:{type:"json_object"}, max_tokens:outputBudget({age, language, count, textAmount})
+    response_format:{type:"json_object"}, max_tokens:outputBudget({age, language, count, textAmount}) + lookTokens
   });
   const book = typeof result.response === "string" ? JSON.parse(result.response) : result.response;
   if (!text(book?.title,200) || !Array.isArray(book.pages) || book.pages.length !== count
       || !book.pages.every(page => text(page?.text,3000) && text(page.scene,900))
       || !book.pages.some(page => page.text.includes("HERO"))) return json({error:"story"},502);
-  return json({title:book.title, pages:book.pages.map(({text,scene}) => ({text,scene}))});
+  const look = cleanLook(book.look);
+  return json({title:book.title, pages:book.pages.map(({text,scene}) => ({text,scene})), ...(look && {look})});
 }
 
 // What a parent can ask for when one page is written again.
@@ -128,7 +131,7 @@ Return only a JSON object {"text":"the new page in ${languages[language]}"}.`;
   return json({text:answer.text.trim()});
 }
 
-async function draw(ai, {style, scene, gender, photo, theme="", filters=[]}, hero=false) {
+async function draw(ai, {style, scene, gender, photo, theme="", filters=[], look, page, pages}, hero=false) {
   if(typeof theme!=="string" || theme.length>600 || !Array.isArray(filters) || filters.length>4 || !filters.every(f=>typeof f==="string" && Object.hasOwn(guidance,f))) return json({error:"request"},400);
   if(hero){
     scene="portrait";
@@ -138,7 +141,7 @@ async function draw(ai, {style, scene, gender, photo, theme="", filters=[]}, her
       || !validPortrait(photo)) return json({error:"request"},400);
   const prompt = hero
     ? `Illustrate only the same ${gender} as an original 3D picture book hero. Keep the distinctive facial proportions, eyes, hair, skin tone, glasses or head covering and outfit colors of the reference. Single full-body standing pose, front view, modest fully clothed outfit and shoes. Neutral light backdrop, no props, no writing. Soft modeled clay and friendly expression.`
-    : `Completely change the backdrop and pose. Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit. Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} New scene: ${scene.replaceAll("HERO","the child")}. Create a fresh children's book illustration, ${styles[style]}. Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors. Gentle, fully clothed, family friendly, no lettering or captions.`;
+    : `Completely change the backdrop and pose. Show the reference hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories. Only the hero wears this outfit. Give any other children distinct faces and contrasting clothes without matching accessories. Keep children safely on solid ground away from ledges. ${setting(theme)} ${filters.includes("islamic") ? guidance.islamic : ""} ${sceneAddition({look, scene, page, pages})} New scene: ${scene.replaceAll("HERO","the child")}. Create a fresh children's book illustration, ${styles[style]}. Use the reference only for the ${gender}’s recognizable face, hair, skin tone and clothing colors. Gentle, fully clothed, family friendly, no lettering or captions.`;
   const form = new FormData();
   form.set("prompt",prompt);
   form.set("width",hero ? "512":"768");

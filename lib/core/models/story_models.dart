@@ -1,6 +1,7 @@
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 
@@ -481,7 +482,13 @@ class StoryContent {
     required this.title,
     required this.request,
     required this.pages,
+    this.lookBook,
   });
+
+  /// The places, light, props and companions' looks fixed for every picture.
+  ///
+  /// Absent for stories written before it existed; those are drawn as before.
+  final StoryLookBook? lookBook;
 
   /// Localized title shown on the cover and in the library.
   final String title;
@@ -498,6 +505,7 @@ class StoryContent {
       'title': title,
       'request': request.toJson(),
       'pages': pages.map((page) => page.toJson()).toList(),
+      if (lookBook != null) 'lookBook': lookBook!.toJson(),
     };
   }
 
@@ -527,6 +535,7 @@ class StoryContent {
         fallbackGender: fallbackGender,
       ),
       pages: decodedPages,
+      lookBook: StoryLookBook.tryParse(json['lookBook']),
     );
   }
 
@@ -536,6 +545,7 @@ class StoryContent {
       title: title,
       request: request.withProfileId(savedProfileId),
       pages: pages,
+      lookBook: lookBook,
     );
   }
 }
@@ -704,6 +714,7 @@ class StoryBook {
         title: revision.title,
         request: content.request,
         pages: revision.pages,
+        lookBook: content.lookBook,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -729,6 +740,7 @@ class StoryBook {
         title: newTitle,
         request: content.request,
         pages: List<StoryPage>.unmodifiable(newPages),
+        lookBook: content.lookBook,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
@@ -759,6 +771,7 @@ class StoryBook {
           for (final (i, page) in pages.indexed)
             i == index ? page.withPictureConfirmed() : page,
         ],
+        lookBook: content.lookBook,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,

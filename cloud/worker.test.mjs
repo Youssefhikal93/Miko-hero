@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from './worker.mjs';
+import {lookTokens} from './scenes.mjs';
 
 const password='synthetic-testing-secret-only';
 const headers={Authorization:'Basic '+btoa('family:'+password),Origin:'https://books.test','Content-Type':'application/json','X-Hero-Consent':'portrait-v1'};
@@ -95,7 +96,7 @@ test('the chosen amount of text sets the sentences and the answer budget',async(
     const result=await post({...data,textAmount},async(_,args)=>{
       if(args.messages.length===1)return {response:'yellow hat'};
       assert.match(args.messages[0].content,sentences);
-      assert.equal(args.max_tokens,tokens);
+      assert.equal(args.max_tokens,tokens+lookTokens);
       return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
     });
     assert.equal(result.status,200);
@@ -212,4 +213,58 @@ test('a rewrite reports a bad answer, a provider failure and a used allowance',a
   const limited=await rewriteRoute(rewrite,()=>{throw new Error('daily neuron quota')});
   assert.equal(limited.status,429);
   assert.deepEqual(await limited.json(),{error:'daily'});
+});
+const look={places:['a mossy garden with a stone well'],light:'late afternoon gold',props:['red kite','blue watering can'],people:[{who:"the hero's grandmother",looks:'grey bun, green shawl, brown skirt'},{who:'Lina',looks:'short curly hair, yellow dress'}]};
+const story=(extra)=>async(_,args)=>{
+  if(args.messages.length===1)return {response:'yellow hat'};
+  return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'}),...extra}};
+};
+test('the look book comes back with the story, cleaned, and a bad one is dropped',async()=>{
+  const ok=await (await post(data,story({look:{...look,props:['red kite',7,'x'.repeat(61)],extra:'ignored'}}))).json();
+  assert.deepEqual(ok.look.props,['red kite']);
+  assert.equal(ok.look.people.length,2);
+  assert.equal('extra' in ok.look,false);
+  for (const bad of [undefined,'text',[],{places:'x'},{props:[1,2]},null]) {
+    const result=await post(data,story({look:bad}));
+    assert.equal(result.status,200);
+    assert.equal('look' in await result.json(),false);
+  }
+});
+test('the writer is asked for the look book and given room to answer it',async()=>{
+  let system='';
+  await post(data,async(_,args)=>{
+    if(args.messages.length===1)return {response:'yellow hat'};
+    system=args.messages[0].content;
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+  });
+  assert.match(system,/"look"/);
+  assert.match(system,/clothes different from the hero's/);
+});
+async function drawn(extra){
+  let prompt='';
+  const result=await post({...data,style:'watercolor',...extra},async(_,args)=>{
+    const form=await new Response(args.multipart.body,{headers:{'Content-Type':args.multipart.contentType}}).formData();
+    prompt=form.get('prompt');
+    return {image:photo};
+  },headers,'picture');
+  assert.equal(result.status,200);
+  return prompt;
+}
+test('each picture repeats only the look that belongs to its page, with its own framing',async()=>{
+  const first=await drawn({scene:'HERO flies the red kite beside the stone well',look,page:0,pages:6});
+  assert.match(first,/Shot: wide establishing/);
+  assert.match(first,/mossy garden/);
+  assert.match(first,/late afternoon gold/);
+  assert.match(first,/red kite/);
+  assert.doesNotMatch(first,/watering can|grey bun|Lina/);
+  const last=await drawn({scene:"HERO hugs the hero's grandmother near the well",look,page:5,pages:6});
+  assert.match(last,/Shot: warm wide closing/);
+  assert.match(last,/grey bun, green shawl/);
+  assert.match(last,/never in the hero's outfit/);
+});
+test('pictures without a look book or page are drawn as before',async()=>{
+  const plain=await drawn({scene:'A garden'});
+  assert.doesNotMatch(plain,/Shot:|Place, drawn/);
+  const broken=await drawn({scene:'A garden',look:'nonsense',page:'1',pages:-3});
+  assert.equal(broken,plain);
 });

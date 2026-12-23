@@ -1,4 +1,5 @@
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
 /// Placeholder the model writes where the hero's name belongs.
@@ -34,7 +35,7 @@ class CloudDraftPage {
 
 /// The written half of a cloud book, saved the moment the story arrives.
 ///
-/// It holds only text. Each picture lives in the illustration store under
+/// It holds only text and the story's look book. Each picture lives in the illustration store under
 /// [pictureKey], so "which pages still need drawing" is answered by asking the
 /// store, and a crash between a picture and any bookkeeping can never lose or
 /// duplicate one. No photo, name or request is kept here.
@@ -45,6 +46,7 @@ class CloudBookDraft {
     required this.createdAt,
     required this.title,
     required this.pages,
+    this.lookBook,
   });
 
   /// Reads one stored draft, refusing anything malformed.
@@ -73,6 +75,7 @@ class CloudBookDraft {
           return CloudDraftPage.fromJson(page);
         }),
       ),
+      lookBook: StoryLookBook.tryParse(json['lookBook']),
     );
   }
 
@@ -88,6 +91,11 @@ class CloudBookDraft {
   /// Every written page, in reading order.
   final List<CloudDraftPage> pages;
 
+  /// Places, light, props and companions' looks fixed for the whole story.
+  ///
+  /// Absent for drafts saved before it existed and when the writer gave none.
+  final StoryLookBook? lookBook;
+
   /// Store key of the picture for the zero-based page [index].
   String pictureKey(int index) => '$id-$index';
 
@@ -102,6 +110,7 @@ class CloudBookDraft {
     'createdAt': createdAt.toIso8601String(),
     'title': title,
     'pages': pages.map((page) => page.toJson()).toList(growable: false),
+    if (lookBook != null) 'lookBook': lookBook!.toJson(),
   };
 
   /// Builds the book with the hero's [heroName] in place of the placeholder.
@@ -118,6 +127,7 @@ class CloudBookDraft {
       content: StoryContent(
         title: personalized(title),
         request: request,
+        lookBook: lookBook,
         pages: <StoryPage>[
           for (final (index, page) in pages.indexed)
             StoryPage(
