@@ -1647,10 +1647,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfPreviewTextOnlyNote =>
-      'You can save the book with words only on those pages.';
+      'You can save the book anyway; those pages will have no picture.';
 
   @override
-  String get pdfPreviewSaveTextOnly => 'Save with words only';
+  String get pdfPreviewSaveTextOnly => 'Save anyway';
 
   @override
   String get pdfPreviewUnavailable =>
@@ -2241,16 +2241,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sceneryNone => 'No scenery';
 
   @override
-  String get sceneryHills => 'Green hills';
+  String get sceneryHills => 'Dinosaur valley';
 
   @override
-  String get sceneryClouds => 'Soft clouds';
+  String get sceneryClouds => 'Cloud castle';
 
   @override
-  String get sceneryLanterns => 'Glowing lanterns';
+  String get sceneryLanterns => 'Lantern garden';
 
   @override
-  String get sceneryAurora => 'Northern lights';
+  String get sceneryAurora => 'Rocket sky';
 
   @override
   String sceneryNext(String scenery) {
@@ -3078,7 +3078,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.';
+      'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. The hero’s name stays on this device; the names and descriptions of family members you choose for a story are sent. Keep private details out of prompts. Books stay in this browser.';
+
+  @override
+  String get cloudWordsTitle => 'Send the words of this story?';
+
+  @override
+  String get cloudWordsNotice =>
+      'Only the story’s words, the reading age and your content rules go to Cloudflare AI. No photo or picture is sent, and the hero’s name is replaced first.';
 
   @override
   String get cloudAccept => 'Allow for this book';

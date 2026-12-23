@@ -235,21 +235,6 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
   List<Widget> _adventureStep(AppLocalizations text) {
     final hero = _draft.hero;
     return <Widget>[
-      if (hero != null) ...<Widget>[
-        BirthdayBookSection(
-          key: ValueKey<String>('story-birthday-${hero.id}'),
-          birthday: _draft.birthday,
-          defaultAge: birthdayAgeFor(hero, DateTime.now()),
-          suggestions: birthdayHighlightSuggestions(
-            ref.watch(appControllerProvider).value?.stories ?? const [],
-            hero.id,
-          ),
-          enabled: _draft.acceptsInput,
-          onChanged: (birthday) =>
-              setState(() => _draft = _draft.withBirthday(birthday)),
-        ),
-        const SizedBox(height: 18),
-      ],
       Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 14,
@@ -308,6 +293,21 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
           ),
         ),
       ),
+      if (hero != null) ...<Widget>[
+        const SizedBox(height: 16),
+        BirthdayBookSection(
+          key: ValueKey<String>('story-birthday-${hero.id}'),
+          birthday: _draft.birthday,
+          defaultAge: birthdayAgeFor(hero, DateTime.now()),
+          suggestions: birthdayHighlightSuggestions(
+            ref.watch(appControllerProvider).value?.stories ?? const [],
+            hero.id,
+          ),
+          enabled: _draft.acceptsInput,
+          onChanged: (birthday) =>
+              setState(() => _draft = _draft.withBirthday(birthday)),
+        ),
+      ],
     ];
   }
 
@@ -765,7 +765,9 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       title: Text(t.yourBook),
       subtitle: Text(
         [
-          parts.join(' · '),
+          // Isolated, so a Latin name beside a number keeps its place in an
+          // Arabic line.
+          parts.map((part) => '\u2068$part\u2069').join(' · '),
           _themeController.text.trim(),
           _moralController.text.trim(),
           if (memoryLines.isNotEmpty) ...<String>[

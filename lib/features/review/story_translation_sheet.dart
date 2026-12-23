@@ -49,7 +49,7 @@ class StoryTranslationSheet extends ConsumerStatefulWidget {
   /// Creates the sheet for the stored approved book [storyId].
   const StoryTranslationSheet({
     required this.storyId,
-    this.askConsent = CloudConsent.ask,
+    this.askConsent = CloudConsent.askWords,
     super.key,
   });
 

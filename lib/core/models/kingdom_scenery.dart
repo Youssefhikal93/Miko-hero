@@ -1,6 +1,6 @@
 import 'package:miko_hero/core/models/reading_badge.dart';
 
-/// Optional scenery painted along the bottom of a child's Kingdom banner.
+/// Optional picture behind a child's Kingdom banner.
 ///
 /// Scenery is won, never bought: each piece belongs to one reading badge and
 /// opens when that badge is earned. [none] is always available, and every
@@ -9,16 +9,16 @@ enum KingdomScenery {
   /// No scenery; the banner stays as plain as it always was.
   none(null),
 
-  /// Soft rolling hills, won with the first finished story.
+  /// The dinosaur's green valley, won with the first finished story.
   hills(ReadingBadge.firstStory),
 
-  /// Drifting clouds, won with five finished stories.
+  /// The castle above the clouds, won with five finished stories.
   clouds(ReadingBadge.fiveStories),
 
-  /// A string of glowing lanterns, won with ten finished stories.
+  /// The mosque with its glowing lantern, won with ten finished stories.
   lanterns(ReadingBadge.tenStories),
 
-  /// Ribbons of light across the sky, won with twenty-five finished stories.
+  /// The rocket among the stars, won with twenty-five finished stories.
   aurora(ReadingBadge.twentyFiveStories);
 
   /// Ties one piece of scenery to the badge that opens it.

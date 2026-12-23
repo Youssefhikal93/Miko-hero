@@ -43,6 +43,20 @@ class LibraryTransaction {
 
   final Ref _ref;
 
+  /// Completes when the change made last is stored and published.
+  Future<void> _previous = Future<void>.value();
+
+  /// Runs [change] after every earlier change has been published.
+  ///
+  /// Each change starts from the snapshot on screen. Two at once (a book
+  /// finishing while a child marks another one) would both start from the same
+  /// snapshot, and the second would erase the first.
+  Future<AppState> _inTurn(Future<AppState> Function() change) {
+    final result = _previous.then((_) => change());
+    _previous = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
   /// Applies one metadata change to a single book, keeping the shelf order.
   ///
   /// Reports a book another screen already deleted as an
@@ -72,7 +86,7 @@ class LibraryTransaction {
   /// here rather than trusted from the caller.
   Future<AppState> mutateStories(
     List<StoryBook> Function(List<StoryBook> stories) update,
-  ) async {
+  ) => _inTurn(() async {
     final current = _currentState;
     final nextState = AppState.validated(
       locale: current.locale,
@@ -85,7 +99,7 @@ class LibraryTransaction {
     final store = await _store();
     await store.saveStories(nextState.stories);
     return _publish(nextState);
-  }
+  });
 
   /// Replaces the profile list, optionally activating one child with it.
   ///
@@ -100,7 +114,7 @@ class LibraryTransaction {
   Future<AppState> mutateProfiles(
     List<ChildProfile> Function(List<ChildProfile> profiles) update, {
     String? activeProfileId,
-  }) async {
+  }) => _inTurn(() async {
     final current = _currentState;
     final savedProfiles = update(current.profiles);
     final nextState = AppState.validated(
@@ -119,7 +133,7 @@ class LibraryTransaction {
       await store.saveActiveProfileId(activeProfileId);
     }
     return _publish(nextState);
-  }
+  });
 
   /// Replaces the household's saved people with the list the mutation returns.
   ///
@@ -127,7 +141,7 @@ class LibraryTransaction {
   /// written, so a refused list leaves both storage and the screen untouched.
   Future<AppState> mutateFamilyMembers(
     List<FamilyMember> Function(List<FamilyMember> members) update,
-  ) async {
+  ) => _inTurn(() async {
     final savedMembers = update(_currentState.familyMembers);
     if (savedMembers.length > maximumFamilyMembers) {
       throw const FormatException('Too many family members.');
@@ -142,39 +156,39 @@ class LibraryTransaction {
     final store = await _store();
     await store.saveFamilyMembers(savedMembers);
     return _publish(_currentState.withFamilyMembers(savedMembers));
-  }
+  });
 
   /// Persists an interface locale before any localized widget rebuilds.
-  Future<AppState> setLocale(Locale locale) async {
+  Future<AppState> setLocale(Locale locale) => _inTurn(() async {
     final store = await _store();
     await store.saveLocale(locale);
     return _publish(_currentState.withLocale(locale));
-  }
+  });
 
   /// Persists the unread-books limit before the screens read the new value.
-  Future<AppState> setUnreadStoryLimit(int limit) async {
+  Future<AppState> setUnreadStoryLimit(int limit) => _inTurn(() async {
     final store = await _store();
     await store.saveUnreadStoryLimit(limit);
     return _publish(_currentState.withUnreadStoryLimit(limit));
-  }
+  });
 
   /// Swaps the entire snapshot for a decoded, parent-confirmed backup.
   ///
   /// The one write that does not compute its own next state: the restored
   /// snapshot was already validated when the backup was decoded, and the
   /// repository replaces every restored key all-or-nothing.
-  Future<AppState> replaceState(AppState restoredState) async {
+  Future<AppState> replaceState(AppState restoredState) => _inTurn(() async {
     final store = await _store();
     await store.replaceState(restoredState);
     return _publish(restoredState);
-  }
+  });
 
   /// Erases every child, book, and queued request, keeping the interface language.
-  Future<AppState> clearFamilyData() async {
+  Future<AppState> clearFamilyData() => _inTurn(() async {
     final store = await _store();
     await store.clearAll();
     return _publish(_currentState.withoutFamilyData());
-  }
+  });
 
   /// Reads the loaded snapshot or preserves the provider's loading error.
   AppState get _currentState {

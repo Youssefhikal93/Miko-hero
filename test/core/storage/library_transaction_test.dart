@@ -49,6 +49,34 @@ void main() {
     expect(store.savedStories, isNull, reason: 'the write did not complete');
   });
 
+  test('two changes made at the same moment are both kept', () async {
+    final container = await _familyContainer(_RecordingStore());
+    final library = container.read(libraryTransactionProvider);
+
+    await Future.wait(<Future<AppState>>[
+      library.mutateStories(
+        (stories) => <StoryBook>[
+          _story('story-new', DateTime.utc(2026, 9, 1)),
+          ...stories,
+        ],
+      ),
+      library.mutateStories(
+        (stories) => <StoryBook>[
+          _story('story-other', DateTime.utc(2026, 8, 1)),
+          ...stories,
+        ],
+      ),
+      library.setUnreadStoryLimit(5),
+    ]);
+
+    final state = container.read(appControllerProvider).requireValue;
+    expect(state.stories.map((story) => story.id), <String>[
+      'story-new',
+      'story-other',
+    ]);
+    expect(state.unreadStoryLimit, 5);
+  });
+
   test('a shelf handed back out of order is stored newest first', () async {
     final store = _RecordingStore();
     final container = await _familyContainer(store);

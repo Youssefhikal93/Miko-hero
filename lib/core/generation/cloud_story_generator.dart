@@ -640,8 +640,9 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
   /// Asks for page [index] of [pages] to be written again and returns the
   /// words, keeping nothing.
   ///
-  /// Only that page, the pages either side of it, the lesson, the hero's name,
-  /// the language and the pacing go to the Worker. [instruction] is a parent's
+  /// Only that page, the pages either side of it, the lesson, the
+  /// language and the pacing go to the Worker, with the hero's name replaced by
+  /// `HERO`. [instruction] is a parent's
   /// own note when [kind] is [CloudRewriteKind.custom]; the Worker treats it as
   /// untrusted. Shares the picture requests' allowance and cancellation limits:
   /// a used-up allowance stops at once, and an answer that arrives after a
@@ -654,19 +655,22 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     String instruction = '',
   }) async {
     final run = _run;
+    final names = _childNames(request);
+    String nameless(String value) => namelessText(value, names);
     final input = <String, Object>{
       'kind': kind.name,
-      if (kind == CloudRewriteKind.custom) 'instruction': instruction.trim(),
-      'page': pages[index],
-      'before': index > 0 ? pages[index - 1] : '',
-      'after': index < pages.length - 1 ? pages[index + 1] : '',
+      if (kind == CloudRewriteKind.custom)
+        'instruction': nameless(instruction.trim()),
+      'page': nameless(pages[index]),
+      'before': index > 0 ? nameless(pages[index - 1]) : '',
+      'after': index < pages.length - 1 ? nameless(pages[index + 1]) : '',
       'ending': index == pages.length - 1,
       'number': index + 1,
       'count': pages.length,
       'age': profileFor(request.profileId).age,
       'language': request.presentation.language.code,
-      'heroName': request.heroName,
-      'moral': request.moral,
+      'heroName': heroPlaceholder,
+      'moral': nameless(request.moral),
       'exclude': profileFor(
         request.profileId,
       ).storyPreferences.excludedTopics.map((topic) => topic.name).toList(),
@@ -674,6 +678,9 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
       if (request.presentation.mood != null)
         'mood': request.presentation.mood!.name,
     };
+    final spelled = profileFor(
+      request.profileId,
+    ).nameIn(request.presentation.language);
     for (var attempt = 1; ; attempt++) {
       try {
         final answer = await _post('rewrite', input, run);
@@ -681,7 +688,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
         if (words is! String || words.trim().isEmpty) {
           throw CloudFailure.unavailable;
         }
-        return words.trim();
+        return words.trim().replaceAll(heroPlaceholder, spelled);
       } on CloudFailure catch (failure) {
         if (failure != CloudFailure.unavailable ||
             attempt >= cloudRewriteAttempts) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/kingdom_scenery.dart';
@@ -230,7 +231,10 @@ class _HeroBanner extends StatelessWidget {
       profile.kingdomTheme.scenery,
       profile.finishedStoryCount,
     );
-    final panel = AccentPanel(
+    return AccentPanel(
+      backdrop: scenery == KingdomScenery.none
+          ? null
+          : _BannerScenery(scenery: scenery),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final narrow = constraints.maxWidth < 420;
@@ -267,8 +271,6 @@ class _HeroBanner extends StatelessWidget {
                   ),
                 ],
               ),
-              // Keeps the content clear of the scenery strip below it.
-              if (scenery != KingdomScenery.none) const SizedBox(height: 28),
             ],
           );
           if (narrow) {
@@ -291,25 +293,60 @@ class _HeroBanner extends StatelessWidget {
         },
       ),
     );
-    if (scenery == KingdomScenery.none) return panel;
-    return Stack(
-      children: <Widget>[
-        panel,
-        PositionedDirectional(
-          start: 1,
-          end: 1,
-          bottom: 1,
-          height: 52,
-          child: IgnorePointer(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(27),
+  }
+}
+
+/// The chosen scenery melting into the banner: from the top behind the face on
+/// a phone, from the far end beside the words on a wide screen.
+class _BannerScenery extends StatelessWidget {
+  /// Creates the decorative picture of [scenery].
+  const _BannerScenery({required this.scenery});
+
+  final KingdomScenery scenery;
+
+  /// Height of the picture at the top of a narrow banner.
+  static const double _narrowHeight = 170;
+
+  @override
+  /// Fades the picture out before it reaches any words.
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final narrow = box.maxWidth < 476;
+          return Align(
+            alignment: narrow
+                ? Alignment.topCenter
+                : AlignmentDirectional.centerEnd,
+            child: SizedBox(
+              width: narrow ? box.maxWidth : box.maxWidth * 0.38,
+              height: narrow ? _narrowHeight : box.maxHeight,
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) =>
+                    LinearGradient(
+                      begin: narrow
+                          ? Alignment.topCenter
+                          : AlignmentDirectional.centerEnd,
+                      end: narrow
+                          ? Alignment.bottomCenter
+                          : AlignmentDirectional.centerStart,
+                      colors: const <Color>[
+                        AppTheme.night,
+                        AppTheme.night,
+                        Colors.transparent,
+                      ],
+                      stops: const <double>[0, 0.45, 1],
+                    ).createShader(
+                      bounds,
+                      textDirection: Directionality.of(context),
+                    ),
+                child: KingdomSceneryView(scenery: scenery),
               ),
-              child: KingdomSceneryView(scenery: scenery),
             ),
-          ),
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 }

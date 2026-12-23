@@ -19,7 +19,7 @@ void main() {
 
     expect(viewed, same(pdf));
     expect(find.text('Save PDF'), findsOneWidget);
-    expect(find.text('Save with words only'), findsNothing);
+    expect(find.text('Save anyway'), findsNothing);
     expect(find.textContaining('not encrypted'), findsOneWidget);
 
     await tester.tap(find.text('Save PDF'));
@@ -48,7 +48,7 @@ void main() {
     expect(find.text('Pages: 2, 5'), findsOneWidget);
     expect(find.text('Save PDF'), findsNothing);
 
-    await tester.tap(find.text('Save with words only'));
+    await tester.tap(find.text('Save anyway'));
     await tester.pumpAndSettle();
     expect(saved, hasLength(1));
   });

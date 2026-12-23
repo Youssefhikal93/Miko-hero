@@ -120,6 +120,16 @@ class _RecorderState extends ConsumerState<_Recorder>
             _PageCard(
               number: pages[index].number,
               pageText: pages[index].text,
+              direction:
+                  widget
+                      .story
+                      .content
+                      .request
+                      .presentation
+                      .language
+                      .usesLatinScript
+                  ? TextDirection.ltr
+                  : TextDirection.rtl,
               index: index,
               controller: _controller,
             ),
@@ -179,12 +189,16 @@ class _PageCard extends StatelessWidget {
   const _PageCard({
     required this.number,
     required this.pageText,
+    required this.direction,
     required this.index,
     required this.controller,
   });
 
   final int number;
   final String pageText;
+
+  /// Reading direction of the story, whatever the interface speaks.
+  final TextDirection direction;
   final int index;
   final NarrationRecordingController controller;
 
@@ -218,7 +232,14 @@ class _PageCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 6),
-            Text(pageText),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                pageText,
+                textDirection: direction,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
             const SizedBox(height: 10),
             Semantics(liveRegion: true, child: Text(status)),
             const SizedBox(height: 10),

@@ -13,6 +13,7 @@ import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/reader/reader_spread.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
+import 'package:miko_hero/shared/story_artwork.dart';
 
 import '../../support/in_memory_illustration_store.dart';
 import '../../support/seeded_device.dart';
@@ -53,7 +54,7 @@ void main() {
     ) async {
       await _pumpSpread(tester, _context(), width: wideReaderBreakpoint);
 
-      final picture = tester.getRect(_placeholderFace);
+      final picture = tester.getRect(find.byType(StoryPlaceholderArt));
       final prose = tester.getRect(_prose);
       expect(prose.left, greaterThan(picture.right));
       expect(prose.top, lessThan(picture.bottom));

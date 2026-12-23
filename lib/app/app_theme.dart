@@ -500,9 +500,15 @@ abstract final class AppTheme {
     final weight = style.fontWeight ?? FontWeight.w400;
     return style.copyWith(
       fontFamily: interfaceFontFamilyFor(language),
-      fontVariations: language.usesLatinScript
-          ? <FontVariation>[FontVariation('wght', weight.value.toDouble())]
-          : null,
+      // The Arabic face has no Latin letters, so a name like "Miko" comes from
+      // the Latin face; its weight axis is pinned in both cases, and the
+      // static Arabic face ignores it.
+      fontFamilyFallback: language.usesLatinScript
+          ? null
+          : const <String>[interfaceFontFamily],
+      fontVariations: <FontVariation>[
+        FontVariation('wght', weight.value.toDouble()),
+      ],
     );
   }
 

@@ -208,13 +208,13 @@ void main() {
     );
   });
 
-  test('the Arabic interface never asks for Outfit', () {
+  test('the Arabic interface takes only Latin letters from Outfit', () {
     final theme = AppTheme.dark(null, locale: const Locale('ar'));
 
     for (final style in _interfaceStyles(theme)) {
       expect(style.fontFamily, isNot(interfaceFontFamily));
       expect(style.fontFamily, arabicInterfaceFontFamily);
-      expect(style.fontVariations, isNull);
+      expect(style.fontFamilyFallback, contains(interfaceFontFamily));
     }
     expect(theme.chipTheme.labelStyle?.fontFamily, arabicInterfaceFontFamily);
     expect(

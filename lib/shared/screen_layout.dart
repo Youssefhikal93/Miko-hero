@@ -270,23 +270,38 @@ class _MosaicSegment {
 /// Reusable tile reserved for hero-level content.
 class AccentPanel extends StatelessWidget {
   /// Creates a highlighted panel around the supplied content.
-  const AccentPanel({required this.child, super.key});
+  const AccentPanel({required this.child, this.backdrop, super.key});
 
   /// Content displayed on the tile surface.
   final Widget child;
+
+  /// Decoration filling the tile behind [child], cut to its corners.
+  final Widget? backdrop;
 
   @override
   /// Renders a flat tile ringed by the active child's accent.
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    final backdrop = this.backdrop;
+    final content = Padding(padding: const EdgeInsets.all(28), child: child);
     return Container(
-      padding: const EdgeInsets.all(28),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppSurfaces.of(context).tile,
         borderRadius: BorderRadius.circular(28),
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(color: accent.withValues(alpha: 0.55)),
       ),
-      child: child,
+      child: backdrop == null
+          ? content
+          : Stack(
+              children: <Widget>[
+                Positioned.fill(child: backdrop),
+                content,
+              ],
+            ),
     );
   }
 }

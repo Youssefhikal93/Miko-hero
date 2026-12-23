@@ -88,9 +88,9 @@ class ReaderSpread extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             child: Column(
               children: <Widget>[
-                Expanded(flex: wordy ? 2 : 3, child: illustration),
+                Expanded(flex: wordy ? 4 : 6, child: illustration),
                 const SizedBox(height: 16),
-                Expanded(flex: wordy ? 3 : 2, child: prose),
+                Expanded(flex: wordy ? 5 : 4, child: prose),
               ],
             ),
           );
@@ -118,7 +118,7 @@ class _PageIllustration extends ConsumerWidget {
   final ReaderPageContext pageContext;
 
   @override
-  /// Shows the PC's picture once this device has it, and the gradient until
+  /// Shows the drawn picture once this device has it, and bundled art until
   /// then. No spinner ever appears over a child's page: a book that is waiting
   /// for artwork simply looks like the book it already was. Demo stories keep
   /// their DEMO chip, and the page number stays on top in both cases.
@@ -162,7 +162,7 @@ class _PageIllustration extends ConsumerWidget {
         fit: StackFit.expand,
         children: <Widget>[
           if (illustration == null)
-            _placeholderFace()
+            _placeholderPage(story)
           else
             _drawnPage(illustration),
           if (!BridgeStoryProvenance.marksStory(story))
@@ -179,7 +179,11 @@ class _PageIllustration extends ConsumerWidget {
             bottom: 18,
             child: Text(
               '${page.number}',
-              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w900,
+                shadows: <Shadow>[Shadow(blurRadius: 8, color: AppTheme.night)],
+              ),
             ),
           ),
           if (pageContext.bedtime)
@@ -207,21 +211,35 @@ class _PageIllustration extends ConsumerWidget {
         bytes,
         key: const ValueKey<String>('page-illustration'),
         fit: BoxFit.cover,
+        // Faces sit in the upper half of a scene; a wide frame keeps them.
+        alignment: const Alignment(0, -0.35),
         gaplessPlayback: true,
       ),
     );
   }
 
-  /// Centres the child's own photo, or a friendly face, over the gradient.
-  Widget _placeholderFace() {
-    return Center(
-      child: HeroFace(
-        key: const ValueKey<String>('page-placeholder-face'),
-        profile: pageContext.profile,
-        size: 144,
-        background: AppTheme.onCoverVeil,
-        fallbackIcon: AppIcons.hero,
-        fallbackColor: AppTheme.onCover,
+  /// The book's bundled 3D picture, with the child's own face in its corner.
+  Widget _placeholderPage(StoryBook story) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          StoryPlaceholderArt(art: StoryArtwork.placeholderArtOf(story)),
+          PositionedDirectional(
+            start: 14,
+            bottom: 14,
+            child: HeroFace(
+              key: const ValueKey<String>('page-placeholder-face'),
+              profile: pageContext.profile,
+              size: 72,
+              ring: true,
+              background: AppTheme.onCoverVeil,
+              fallbackIcon: AppIcons.hero,
+              fallbackColor: AppTheme.onCover,
+            ),
+          ),
+        ],
       ),
     );
   }

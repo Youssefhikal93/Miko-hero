@@ -1655,10 +1655,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pdfPreviewTextOnlyNote =>
-      'Du kan spara boken med bara text på de sidorna.';
+      'Du kan spara boken ändå; de sidorna får ingen bild.';
 
   @override
-  String get pdfPreviewSaveTextOnly => 'Spara med bara text';
+  String get pdfPreviewSaveTextOnly => 'Spara ändå';
 
   @override
   String get pdfPreviewUnavailable =>
@@ -2248,16 +2248,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sceneryNone => 'Inget landskap';
 
   @override
-  String get sceneryHills => 'Gröna kullar';
+  String get sceneryHills => 'Dinosauriedalen';
 
   @override
-  String get sceneryClouds => 'Mjuka moln';
+  String get sceneryClouds => 'Molnslottet';
 
   @override
-  String get sceneryLanterns => 'Glödande lyktor';
+  String get sceneryLanterns => 'Lyktträdgården';
 
   @override
-  String get sceneryAurora => 'Norrsken';
+  String get sceneryAurora => 'Rakethimlen';
 
   @override
   String sceneryNext(String scenery) {
@@ -3101,7 +3101,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI får ett förminskat foto, ett närbildsfoto av ansiktet, en kort beskrivning av hur hjälten ser ut, ålder, kön, idéer, önskemål och ämnen att undvika. Namnet läggs till lokalt. Undvik privata detaljer. Böckerna sparas i webbläsaren.';
+      'Cloudflare AI får ett förminskat foto, ett närbildsfoto av ansiktet, en kort beskrivning av hur hjälten ser ut, ålder, kön, idéer, önskemål och ämnen att undvika. Hjältens namn stannar på enheten; namn och beskrivningar på familjemedlemmar som du väljer till en saga skickas. Undvik privata detaljer. Böckerna sparas i webbläsaren.';
+
+  @override
+  String get cloudWordsTitle => 'Skicka sagans ord?';
+
+  @override
+  String get cloudWordsNotice =>
+      'Bara sagans ord, läsåldern och dina innehållsregler skickas till Cloudflare AI. Inget foto och ingen bild skickas, och hjältens namn byts ut först.';
 
   @override
   String get cloudAccept => 'Tillåt för denna bok';

@@ -1662,10 +1662,10 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get pdfPreviewTextOnlyNote =>
-      'Waxaad buugga ku keydin kartaa erayo kaliya boggaga kuwaas.';
+      'Weli waad keydin kartaa buugga; boggagaas sawir ma yeelan doonaan.';
 
   @override
-  String get pdfPreviewSaveTextOnly => 'Ku keydi erayo kaliya';
+  String get pdfPreviewSaveTextOnly => 'Si kasta u keydi';
 
   @override
   String get pdfPreviewUnavailable =>
@@ -2260,16 +2260,16 @@ class AppLocalizationsSo extends AppLocalizations {
   String get sceneryNone => 'Muuqaal la\'aan';
 
   @override
-  String get sceneryHills => 'Buuro cagaar ah';
+  String get sceneryHills => 'Dooxada dinosaurka';
 
   @override
-  String get sceneryClouds => 'Daruur jilicsan';
+  String get sceneryClouds => 'Qalcadda daruuraha';
 
   @override
-  String get sceneryLanterns => 'Laambado dhalaalaya';
+  String get sceneryLanterns => 'Beerta faynuusta';
 
   @override
-  String get sceneryAurora => 'Iftiinka waqooyi';
+  String get sceneryAurora => 'Cirka gantaalka';
 
   @override
   String sceneryNext(String scenery) {
@@ -3110,7 +3110,14 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI waxay helaysaa sawir la yareeyay, sawir dhow oo wejiga ah, sharaxaad gaaban oo ku saabsan muuqaalka halyeeyga, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca waxaa lagu daraa qalabkan. Ka fogow xog gaar ah. Buugaagtu waxay ku kaydsan yihiin biraawsarkan.';
+      'Cloudflare AI waxay helaysaa sawir la yareeyay, sawir dhow oo wejiga ah, sharaxaad gaaban oo ku saabsan muuqaalka halyeeyga, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca halyeeygu wuxuu ku harayaa qalabkan; magacyada iyo sharaxaadda xubnaha qoyska ee aad sheekada u doorato waa la diraa. Ka fogow xog gaar ah. Buugaagtu waxay ku kaydsan yihiin biraawsarkan.';
+
+  @override
+  String get cloudWordsTitle => 'Ma dirnaa erayada sheekadan?';
+
+  @override
+  String get cloudWordsNotice =>
+      'Kaliya erayada sheekada, da’da akhristaha iyo xeerarkaaga nuxurka ayaa loo diraa Cloudflare AI. Sawir lama diro, magaca halyeeygana marka hore waa la beddelaa.';
 
   @override
   String get cloudAccept => 'U oggolow buuggan';

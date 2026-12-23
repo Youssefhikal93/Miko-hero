@@ -45,6 +45,42 @@ class CloudConsent {
     String id,
     String name, {
     List<ConsentPerson> people = const <ConsentPerson>[],
+  }) {
+    final text = AppLocalizations.of(context);
+    return _confirm(
+      context,
+      ref,
+      id,
+      title: text.cloudConsentTitle(name),
+      notice: '${text.cloudNotice}\n\n${text.heroReuse}',
+      people: people,
+    );
+  }
+
+  /// Asks before words alone are sent, for a rewritten page or a translation.
+  static Future<CloudConsent?> askWords(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    String name,
+  ) {
+    final text = AppLocalizations.of(context);
+    return _confirm(
+      context,
+      ref,
+      id,
+      title: text.cloudWordsTitle,
+      notice: text.cloudWordsNotice,
+    );
+  }
+
+  static Future<CloudConsent?> _confirm(
+    BuildContext context,
+    WidgetRef ref,
+    String id, {
+    required String title,
+    required String notice,
+    List<ConsentPerson> people = const <ConsentPerson>[],
   }) async {
     if (!await requestParentAccess(context, ref) || !context.mounted) {
       return null;
@@ -56,7 +92,7 @@ class CloudConsent {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           scrollable: true,
-          title: Text(text.cloudConsentTitle(name)),
+          title: Text(title),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +116,7 @@ class CloudConsent {
                   ),
                 const SizedBox(height: 16),
               ],
-              Text('${text.cloudNotice}\n\n${text.heroReuse}'),
+              Text(notice),
             ],
           ),
           actions: [

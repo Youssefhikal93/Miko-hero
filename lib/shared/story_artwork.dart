@@ -177,12 +177,25 @@ abstract final class StoryArtwork {
 /// Which bundled atlas a picture-less cover is cut from.
 enum CoverAtlas {
   /// Six adventure worlds, three across and two down.
-  adventures('assets/brand/adventures.png', 1536, 1024, 3),
+  adventures('assets/brand/adventures.png', 1536, 1024, 3, <double>[
+    0.4,
+    0.42,
+    0.42,
+    0.26,
+    0.42,
+    0.5,
+  ]),
 
   /// The same fox in the three illustration styles, side by side.
-  styles('assets/brand/styles.png', 2172, 724, 3);
+  styles('assets/brand/styles.png', 2172, 724, 3, <double>[0.5, 0.5, 0.5]);
 
-  const CoverAtlas(this.asset, this.width, this.height, this.columns);
+  const CoverAtlas(
+    this.asset,
+    this.width,
+    this.height,
+    this.columns,
+    this.focus,
+  );
 
   /// Bundled image path.
   final String asset;
@@ -195,6 +208,9 @@ enum CoverAtlas {
 
   /// Square tiles per row.
   final int columns;
+
+  /// How far down each tile its face or main subject sits, 0 to 1.
+  final List<double> focus;
 
   /// Side of one square tile in atlas pixels.
   double get tileSide => width / columns;
@@ -235,8 +251,9 @@ class CoverPlaceholder {
   int get hashCode => Object.hash(atlas, tile, hueDegrees, mirrored);
 }
 
-/// Paints a [CoverPlaceholder] to fill its box, cropped from the middle of
-/// its square tile so a wide or tall cover never shows a neighbouring tile.
+/// Paints a [CoverPlaceholder] to fill its box, cropped inside its square tile
+/// so a wide or tall cover never shows a neighbouring tile. A wide box is
+/// aimed at the tile's own subject, so it never cuts through a face.
 class StoryPlaceholderArt extends StatelessWidget {
   /// Creates the picture for [art].
   const StoryPlaceholderArt({required this.art, super.key});
@@ -254,12 +271,16 @@ class StoryPlaceholderArt extends StatelessWidget {
         final scale = side / atlas.tileSide;
         final column = art.tile % atlas.columns;
         final row = art.tile ~/ atlas.columns;
+        final top = (box.maxHeight / 2 - atlas.focus[art.tile] * side).clamp(
+          box.maxHeight - side,
+          0.0,
+        );
         final picture = ClipRect(
           child: Stack(
             children: <Widget>[
               Positioned(
                 left: (box.maxWidth - side) / 2 - column * side,
-                top: (box.maxHeight - side) / 2 - row * side,
+                top: top - row * side,
                 width: atlas.width * scale,
                 height: atlas.height * scale,
                 child: Image.asset(

@@ -2859,13 +2859,13 @@ abstract class AppLocalizations {
   /// No description provided for @pdfPreviewTextOnlyNote.
   ///
   /// In en, this message translates to:
-  /// **'You can save the book with words only on those pages.'**
+  /// **'You can save the book anyway; those pages will have no picture.'**
   String get pdfPreviewTextOnlyNote;
 
   /// No description provided for @pdfPreviewSaveTextOnly.
   ///
   /// In en, this message translates to:
-  /// **'Save with words only'**
+  /// **'Save anyway'**
   String get pdfPreviewSaveTextOnly;
 
   /// No description provided for @pdfPreviewUnavailable.
@@ -3891,25 +3891,25 @@ abstract class AppLocalizations {
   /// No description provided for @sceneryHills.
   ///
   /// In en, this message translates to:
-  /// **'Green hills'**
+  /// **'Dinosaur valley'**
   String get sceneryHills;
 
   /// No description provided for @sceneryClouds.
   ///
   /// In en, this message translates to:
-  /// **'Soft clouds'**
+  /// **'Cloud castle'**
   String get sceneryClouds;
 
   /// No description provided for @sceneryLanterns.
   ///
   /// In en, this message translates to:
-  /// **'Glowing lanterns'**
+  /// **'Lantern garden'**
   String get sceneryLanterns;
 
   /// No description provided for @sceneryAurora.
   ///
   /// In en, this message translates to:
-  /// **'Northern lights'**
+  /// **'Rocket sky'**
   String get sceneryAurora;
 
   /// No description provided for @sceneryNext.
@@ -5289,8 +5289,20 @@ abstract class AppLocalizations {
   /// No description provided for @cloudNotice.
   ///
   /// In en, this message translates to:
-  /// **'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. Names are added locally. Keep private details out of prompts. Books stay in this browser.'**
+  /// **'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. The hero’s name stays on this device; the names and descriptions of family members you choose for a story are sent. Keep private details out of prompts. Books stay in this browser.'**
   String get cloudNotice;
+
+  /// No description provided for @cloudWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the words of this story?'**
+  String get cloudWordsTitle;
+
+  /// No description provided for @cloudWordsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the story’s words, the reading age and your content rules go to Cloudflare AI. No photo or picture is sent, and the hero’s name is replaced first.'**
+  String get cloudWordsNotice;
 
   /// No description provided for @cloudAccept.
   ///

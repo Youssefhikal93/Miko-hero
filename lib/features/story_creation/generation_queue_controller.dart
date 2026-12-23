@@ -26,7 +26,10 @@ class GenerationQueueController extends AsyncNotifier<List<GenerationJob>> {
   /// Loads jobs, validates profile references, and safely requeues interruptions.
   Future<List<GenerationJob>> build() async {
     final repository = await ref.watch(localRepositoryProvider.future);
-    final appState = await ref.watch(appControllerProvider.future);
+    // Read once: watching would reload the queue at every saved change, and a
+    // book being written would fall back to waiting. Restoring a backup and
+    // clearing the family reload it themselves.
+    final appState = await ref.read(appControllerProvider.future);
     final jobs = await repository.readGenerationJobs();
     for (final job in jobs) {
       if (appState.profileById(job.request.profileId) == null) {

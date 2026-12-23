@@ -41,7 +41,7 @@ class StoryRewriteSheet extends ConsumerStatefulWidget {
   /// Creates the sheet for the stored draft [storyId].
   const StoryRewriteSheet({
     required this.storyId,
-    this.askConsent = CloudConsent.ask,
+    this.askConsent = CloudConsent.askWords,
     super.key,
   });
 

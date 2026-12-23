@@ -78,6 +78,7 @@ class AppShell extends StatelessWidget {
     if (path.startsWith('/create') || path.startsWith('/generation')) return 1;
     if (path.startsWith('/library') ||
         path.startsWith('/story/') ||
+        path.startsWith('/narration/') ||
         path.startsWith('/review')) {
       return 2;
     }
@@ -101,7 +102,8 @@ class _NavigationDestination {
   final String route;
 }
 
-/// Mobile frame with both an always-available drawer and compact bottom routes.
+/// Mobile frame with a drawer and compact bottom routes around every screen
+/// but an open book.
 class _MobileShell extends StatelessWidget {
   /// Creates the mobile frame around any primary or detail route.
   const _MobileShell({
@@ -138,10 +140,14 @@ class _MobileShell extends StatelessWidget {
         selectedIndex: selectedIndex,
       ),
       body: child,
-      bottomNavigationBar: _BottomNavigation(
-        destinations: destinations,
-        selectedIndex: selectedIndex,
-      ),
+      // An open book has its own close button and needs the room for its
+      // picture; a small hand also cannot leave it by accident.
+      bottomNavigationBar: location.startsWith('/story/')
+          ? null
+          : _BottomNavigation(
+              destinations: destinations,
+              selectedIndex: selectedIndex,
+            ),
     );
   }
 }

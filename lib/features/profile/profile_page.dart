@@ -867,6 +867,7 @@ class _PhotoEditor extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 8,
                     runSpacing: 8,
                     children: <Widget>[

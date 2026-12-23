@@ -22,7 +22,7 @@ const maximumPicturesPerFile = 5000;
 const maximumPictureBytes = 16 * 1024 * 1024;
 
 /// Largest JSON document (the library or one story) accepted from a file.
-const maximumDocumentBytes = 32 * 1024 * 1024;
+const maximumDocumentBytes = 64 * 1024 * 1024;
 
 /// Size of one independently authenticated piece of the encrypted stream.
 const chunkPlaintextBytes = 1024 * 1024;
@@ -123,6 +123,10 @@ class ChunkedEnvelopeCodec {
       throw ArgumentError.value(password, 'password');
     }
     final documentBytes = utf8.encode(jsonEncode(document));
+    // A document this codec would refuse to read back is never written.
+    if (documentBytes.length > maximumDocumentBytes) {
+      throw const BackupTooLargeException();
+    }
     final usable = pictures
         .where((slot) => _storable(slot))
         .take(maximumPicturesPerFile)

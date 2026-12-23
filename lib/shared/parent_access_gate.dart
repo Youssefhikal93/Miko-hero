@@ -258,12 +258,15 @@ class _ParentAccessError extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     return Center(
-      child: EmptyState(
-        icon: AppIcons.error,
-        title: text.somethingWentWrong,
-        action: FilledButton.tonal(
-          onPressed: () => ref.invalidate(parentAccessControllerProvider),
-          child: Text(text.retry),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: EmptyState(
+          icon: AppIcons.error,
+          title: text.somethingWentWrong,
+          action: FilledButton.tonal(
+            onPressed: () => ref.invalidate(parentAccessControllerProvider),
+            child: Text(text.retry),
+          ),
         ),
       ),
     );

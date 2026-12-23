@@ -56,7 +56,7 @@ void main() {
       expect(sent['ending'], isFalse);
       expect(sent['number'], 2);
       expect(sent['count'], 3);
-      expect(sent['heroName'], 'Miko');
+      expect(sent['heroName'], 'HERO', reason: 'the name stays here');
       expect(sent['moral'], 'sharing');
       expect(sent.containsKey('photo'), isFalse);
       expect(sent.containsKey('instruction'), isFalse);

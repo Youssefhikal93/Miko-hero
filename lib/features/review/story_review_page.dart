@@ -678,13 +678,17 @@ class _ReviewPage extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            SelectableText(
-              page.text,
-              key: const ValueKey<String>('review-page-text'),
-              style: readingProseStyle(
-                context,
-                settings: readingSettings,
-                language: language,
+            SizedBox(
+              width: double.infinity,
+              child: SelectableText(
+                page.text,
+                key: const ValueKey<String>('review-page-text'),
+                textDirection: _directionOf(language),
+                style: readingProseStyle(
+                  context,
+                  settings: readingSettings,
+                  language: language,
+                ),
               ),
             ),
             if (page.pictureMayNotFit) ...<Widget>[

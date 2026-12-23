@@ -140,7 +140,9 @@ class _Thumbnail extends ConsumerWidget {
                   fit: BoxFit.cover,
                   cacheWidth: 240,
                   gaplessPlayback: true,
-                ),
+                )
+              else
+                StoryPlaceholderArt(art: StoryArtwork.placeholderArtOf(story)),
               PositionedDirectional(
                 end: 6,
                 bottom: 4,

@@ -137,7 +137,14 @@ class _HomeContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        NewStoryButton(allowance: view.newStory),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            // On a wide page the castle gate stays in view beside it.
+            constraints: BoxConstraints(maxWidth: wide ? 420 : double.infinity),
+            child: NewStoryButton(allowance: view.newStory),
+          ),
+        ),
         if (story != null) ...<Widget>[
           const SizedBox(height: _gap),
           HomeKeepReadingTile(story: story, wide: wide),

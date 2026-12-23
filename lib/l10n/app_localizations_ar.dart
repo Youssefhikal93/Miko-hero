@@ -1651,10 +1651,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pdfPreviewTextOnlyNote =>
-      'يمكنك حفظ الكتاب بالكلمات فقط في هذه الصفحات.';
+      'يمكنك حفظ الكتاب على أي حال، وستكون هذه الصفحات بلا صورة.';
 
   @override
-  String get pdfPreviewSaveTextOnly => 'احفظ بالكلمات فقط';
+  String get pdfPreviewSaveTextOnly => 'احفظ على أي حال';
 
   @override
   String get pdfPreviewUnavailable =>
@@ -2248,16 +2248,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sceneryNone => 'بلا منظر';
 
   @override
-  String get sceneryHills => 'تلال خضراء';
+  String get sceneryHills => 'وادي الديناصور';
 
   @override
-  String get sceneryClouds => 'غيوم ناعمة';
+  String get sceneryClouds => 'قلعة الغيوم';
 
   @override
-  String get sceneryLanterns => 'فوانيس متوهجة';
+  String get sceneryLanterns => 'حديقة الفانوس';
 
   @override
-  String get sceneryAurora => 'الشفق القطبي';
+  String get sceneryAurora => 'سماء الصاروخ';
 
   @override
   String sceneryNext(String scenery) {
@@ -3079,7 +3079,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'يتلقى Cloudflare AI صورة مصغرة ولقطة قريبة للوجه ووصفًا قصيرًا لشكل البطل والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يُضاف الاسم محليًا. تجنب التفاصيل الخاصة. تُحفظ الكتب في هذا المتصفح.';
+      'يتلقى Cloudflare AI صورة مصغرة ولقطة قريبة للوجه ووصفًا قصيرًا لشكل البطل والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يبقى اسم البطل على هذا الجهاز، أما أسماء أفراد العائلة الذين تختارهم للقصة وأوصافهم فتُرسل. تجنب التفاصيل الخاصة. تُحفظ الكتب في هذا المتصفح.';
+
+  @override
+  String get cloudWordsTitle => 'إرسال كلمات هذه القصة؟';
+
+  @override
+  String get cloudWordsNotice =>
+      'تُرسل إلى Cloudflare AI كلمات القصة وعمر القارئ وقواعد المحتوى فقط. لا تُرسل أي صورة، ويُستبدل اسم البطل أولًا.';
 
   @override
   String get cloudAccept => 'السماح لهذا الكتاب';

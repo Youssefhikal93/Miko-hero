@@ -32,12 +32,15 @@ class AppStateBoundary extends ConsumerWidget {
         return Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
-            child: EmptyState(
-              icon: AppIcons.error,
-              title: text.somethingWentWrong,
-              action: FilledButton.tonal(
-                onPressed: () => ref.invalidate(appControllerProvider),
-                child: Text(text.retry),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: EmptyState(
+                icon: AppIcons.error,
+                title: text.somethingWentWrong,
+                action: FilledButton.tonal(
+                  onPressed: () => ref.invalidate(appControllerProvider),
+                  child: Text(text.retry),
+                ),
               ),
             ),
           ),
