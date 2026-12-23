@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
@@ -39,11 +41,11 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SectionHeading(
-            title: text.generationCenterTitle,
-            subtitle: text.generationCenterBody,
+            title: cloudBooks ? 'Cloudflare' : text.generationCenterTitle,
+            subtitle: cloudBooks ? text.cloudNotice : text.generationCenterBody,
           ),
           const SizedBox(height: 20),
-          const _ActiveGeneratorCard(),
+          if (!cloudBooks) const _ActiveGeneratorCard(),
           const SizedBox(height: 20),
           Text(
             text.generationQueueTitle,
@@ -96,11 +98,20 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
   /// Retries one job and routes its successfully saved draft to review.
   Future<void> _retry(GenerationJob job) async {
     if (_activeJobId != null) return;
+    final consent = cloudBooks
+        ? await CloudConsent.ask(
+            context,
+            ref,
+            job.request.profileId,
+            job.request.heroName,
+          )
+        : null;
+    if (!mounted || (cloudBooks && consent == null)) return;
     setState(() => _activeJobId = job.id);
     try {
       final story = await ref
           .read(storyControllerProvider)
-          .retryGeneration(job.id);
+          .retryGeneration(job.id, consent: consent);
       if (mounted) context.go('/review/${story.id}');
     } on Exception catch (error) {
       if (!mounted) return;
@@ -146,7 +157,15 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(localAiFailureMessage(text, error))),
+        SnackBar(
+          content: Text(
+            error == CloudFailure.quota
+                ? text.cloudQuota
+                : error is CloudFailure
+                ? text.cloudFailed
+                : localAiFailureMessage(text, error),
+          ),
+        ),
       );
   }
 }

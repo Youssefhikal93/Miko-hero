@@ -1,0 +1,86 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/export/story_pdf_service.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
+import 'package:miko_hero/core/models/story_models.dart';
+
+import '../../support/in_memory_illustration_store.dart';
+import '../../support/seeded_device.dart';
+
+/// Exercises the reference, story, cache and print path with no network.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  for (final limited in [false, true]) {
+    test(
+      limited
+          ? 'quota failure removes partial drawings'
+          : 'each page uses the portrait and the approved book prints',
+      () async {
+        final store = InMemoryIllustrationStore();
+        final request = book(profileId: 'miko').content.request;
+        final calls = <String>[];
+        final client = MockClient((request) async {
+          expect(request.url.origin, 'https://fiction.test');
+          expect(request.headers['X-Hero-Consent'], 'portrait-v1');
+          expect(request.body, isNot(contains('Miko')));
+          final payload = jsonDecode(request.body) as Map<String, Object?>;
+          calls.add(payload['photo']! as String);
+          if (request.url.path == '/api/story') {
+            return http.Response(
+              jsonEncode({
+                'title': 'HERO sings',
+                'pages': List.filled(6, {
+                  'scene': 'a garden',
+                  'text': 'HERO sang.',
+                }),
+              }),
+              200,
+            );
+          }
+          if (limited && calls.length == 3) return http.Response('', 429);
+          return http.Response(
+            jsonEncode({'image': transparentPixelPhoto}),
+            200,
+          );
+        });
+        final generator = CloudStoryGenerator(
+          client: client,
+          store: store,
+          profileFor: (_) => child(),
+          origin: Uri.parse('https://fiction.test'),
+          onPicture: (_, _) {},
+        );
+        if (limited) {
+          await expectLater(
+            generator.generate(request),
+            throwsA(CloudFailure.quota),
+          );
+          expect(store.illustrationIds, isEmpty);
+          return;
+        }
+        final draft = await generator.generate(request);
+        expect(calls, hasLength(7));
+        expect(calls.toSet(), hasLength(1));
+        expect(calls.first, startsWith('iVBOR'));
+        expect(draft.content.title, 'Miko sings');
+        expect(draft.reviewStatus, StoryReviewStatus.draft);
+        expect(BridgeStoryProvenance.storyIdOf(draft), isNull);
+        final ids = BridgeStoryProvenance.illustrationIdsOf(draft);
+        expect(ids, hasLength(6));
+        final images = <String, Uint8List>{
+          for (final id in ids) id: (await store.read(id))!.bytes,
+        };
+        final pdf = await StoryPdfService().build(
+          draft.withReviewStatus(StoryReviewStatus.approved),
+          illustrationBytesById: images,
+        );
+        expect(ascii.decode(pdf.take(4).toList()), '%PDF');
+      },
+    );
+  }
+}

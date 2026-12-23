@@ -207,7 +207,7 @@
   "backupFailed": "تعذر إكمال إجراء النسخة الاحتياطية.",
   "backupNewerVersion": "أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من التطبيق.",
   "storyPreferencesTitle": "تفضيلات القصة والأمان",
-  "storyPreferencesBody": "اختر ما يلهم قصص {name} وما يجب على الذكاء الاصطناعي المحلي تجنبه.",
+  "storyPreferencesBody": "اختر ما يلهم قصص {name} وما يجب على الذكاء الاصطناعي تجنبه.",
   "editStoryPreferences": "تعديل تفضيلات القصة",
   "defaultStoryLanguage": "لغة القصة الافتراضية",
   "defaultStoryLanguageValue": "اللغة الافتراضية: {language}",
@@ -218,7 +218,7 @@
   "recurringWorldHint": "مثال: مملكة السحابة الذهبية",
   "recurringWorldValue": "العالم المتكرر: {value}",
   "safetyControls": "مواضيع يجب تجنبها",
-  "safetyControlsHint": "ستُمرر هذه الاستثناءات إلى توليد القصص والصور المحلي مستقبلاً.",
+  "safetyControlsHint": "ستُمرر هذه الاستثناءات إلى طلبات القصص مستقبلاً.",
   "safetyRulesValue": "استثناءات الأمان: {count}",
   "avoidFrighteningContent": "محتوى مخيف",
   "avoidViolence": "العنف أو الإصابة",
@@ -576,5 +576,10 @@
   "nameSpellingsSuggestFailed": "لم يستطع الكمبيوتر اقتراح الكتابة. يمكنك كتابتها بنفسك.",
   "nameSpellingsNeedName": "اكتب الاسم أولًا.",
   "nameSpellingsNeedPc": "اربط كمبيوتر العائلة ليملأها لك.",
-  "nameSpellingTooLong": "هذا أطول من أن يكون اسمًا."
+  "nameSpellingTooLong": "هذا أطول من أن يكون اسمًا.",
+  "cloudConsentTitle": "استخدام صورة {name}؟",
+  "cloudNotice": "يتلقى Cloudflare AI صورة مصغرة للقصة ولكل رسمة، بالإضافة إلى العمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يُضاف الاسم على جهازك. تجنب التفاصيل الخاصة في طلبك. تُحفظ الكتب في هذا المتصفح.",
+  "cloudAccept": "السماح لهذا الكتاب",
+  "cloudQuota": "بلغت حد الاستخدام. أعد محاولة الطلب المحفوظ لاحقًا.",
+  "cloudFailed": "تعذر إكمال الكتاب. تحقق من اتصالك وأعد محاولة الطلب المحفوظ."
 }

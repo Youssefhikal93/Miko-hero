@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/features/settings/backup_settings_card.dart';
 import 'package:miko_hero/features/settings/settings_controller.dart';
 import 'package:miko_hero/features/settings/settings_group_page.dart';
@@ -89,11 +90,11 @@ class _PrivacyCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    text.privacyTitle,
+                    cloudBooks ? 'Cloudflare' : text.privacyTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 6),
-                  Text(text.privacyBody),
+                  Text(cloudBooks ? text.cloudNotice : text.privacyBody),
                 ],
               ),
             ),

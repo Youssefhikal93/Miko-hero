@@ -226,7 +226,7 @@
   "backupFailed": "The backup action could not be completed.",
   "backupNewerVersion": "This backup was created by a newer version of the app.",
   "storyPreferencesTitle": "Story preferences and safety",
-  "storyPreferencesBody": "Choose what inspires {name}'s stories and what local AI must avoid.",
+  "storyPreferencesBody": "Choose what inspires {name}'s stories and what AI must avoid.",
   "@storyPreferencesBody": {"placeholders": {"name": {"type": "String"}}},
   "editStoryPreferences": "Edit story preferences",
   "defaultStoryLanguage": "Default story language",
@@ -241,7 +241,7 @@
   "recurringWorldValue": "Recurring world: {value}",
   "@recurringWorldValue": {"placeholders": {"value": {"type": "String"}}},
   "safetyControls": "Topics to avoid",
-  "safetyControlsHint": "These exclusions will be passed to future local story and image generation.",
+  "safetyControlsHint": "These exclusions will be passed to future story requests.",
   "safetyRulesValue": "Safety exclusions: {count}",
   "@safetyRulesValue": {"placeholders": {"count": {"type": "int"}}},
   "avoidFrighteningContent": "Frightening content",
@@ -631,5 +631,17 @@
   "nameSpellingsSuggestFailed": "The PC could not suggest spellings. You can type them yourself.",
   "nameSpellingsNeedName": "Type the name first.",
   "nameSpellingsNeedPc": "Connect the family PC to have these filled in for you.",
-  "nameSpellingTooLong": "That is too long for a name."
+  "nameSpellingTooLong": "That is too long for a name.",
+  "cloudConsentTitle": "Use the photo of {name}?",
+  "cloudNotice": "Cloudflare AI receives a resized photo for the story and each picture, plus age, gender, story ideas, preferences and exclusions. Names are added on this device. Avoid private details in your prompts. Books are saved in this browser.",
+  "cloudAccept": "Allow for this book",
+  "cloudQuota": "The AI limit was reached. Retry the saved request later.",
+  "cloudFailed": "Could not finish this book. Check your connection and retry the saved request.",
+  "@cloudConsentTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

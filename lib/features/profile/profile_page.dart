@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/ai_connection/bridge_models.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/features/profile/hero_sheet_controller.dart';
@@ -253,7 +254,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             ),
             const SizedBox(height: 12),
             Text(
-              text.profileIntro,
+              cloudBooks ? text.cloudNotice : text.profileIntro,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 24),

@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:miko_hero/core/ai_connection/bridge_client.dart';
 import 'package:miko_hero/core/files/encrypted_file_picker.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/generation/demo_story_generator.dart';
 import 'package:miko_hero/core/generation/local_ai_story_generator.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
+import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -57,6 +59,17 @@ final localAiPollIntervalProvider = Provider<Duration>((ref) {
 /// while the settings are still loading and whenever Demo is the saved mode,
 /// never as a silent fallback for a local AI call that failed.
 final storyGeneratorProvider = Provider<StoryGenerator>((ref) {
+  if (cloudBooks) {
+    return CloudStoryGenerator(
+      client: ref.watch(bridgeHttpClientProvider),
+      store: ref.watch(illustrationStoreProvider),
+      origin: Uri.base,
+      profileFor: (id) =>
+          ref.read(appControllerProvider).requireValue.profileById(id)!,
+      onPicture: (index, total) =>
+          ref.read(cloudPictureProvider.notifier).report(index, total),
+    );
+  }
   final connection = ref.watch(aiConnectionControllerProvider).value;
   if (connection == null || !connection.usesLocalAi) {
     return DemoStoryGenerator(

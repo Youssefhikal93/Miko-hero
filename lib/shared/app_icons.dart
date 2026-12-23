@@ -233,6 +233,9 @@ abstract final class AppIcons {
 
   // --- The PC ---
 
+  /// Hosted story and picture generation.
+  static const IconData cloudBooks = Icons.cloud_rounded;
+
   /// The bridge on the family PC.
   static const IconData bridge = Icons.hub_rounded;
 

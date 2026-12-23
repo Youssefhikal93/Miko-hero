@@ -207,7 +207,7 @@
   "backupFailed": "Hawsha kaydka lama dhammaystiri karin.",
   "backupNewerVersion": "Kaydkan waxaa sameeyay nooc app ah oo ka cusub kan.",
   "storyPreferencesTitle": "Doorbidka sheekada iyo badbaadada",
-  "storyPreferencesBody": "Dooro waxa dhiirrigeliya sheekooyinka {name} iyo waxa AI-ga maxalliga ahi ka fogaanayo.",
+  "storyPreferencesBody": "Dooro waxa dhiirrigeliya sheekooyinka {name} iyo waxa AI-gu ka fogaanayo.",
   "editStoryPreferences": "Beddel doorbidka sheekada",
   "defaultStoryLanguage": "Luqadda sheekada ee caadiga ah",
   "defaultStoryLanguageValue": "Luqadda caadiga ah: {language}",
@@ -218,7 +218,7 @@
   "recurringWorldHint": "Tusaale: Boqortooyada Daruurta Dahabka",
   "recurringWorldValue": "Dunida soo noqnoqota: {value}",
   "safetyControls": "Mawduucyada laga fogaado",
-  "safetyControlsHint": "Ka-reebitaannadan waxaa loo gudbin doonaa samaynta sheeko iyo sawir ee maxalliga ah mustaqbalka.",
+  "safetyControlsHint": "Ka-reebitaannadan waxaa loo gudbin doonaa codsiyada sheekooyinka dambe.",
   "safetyRulesValue": "Ka-reebitaannada badbaadada: {count}",
   "avoidFrighteningContent": "Waxyaabo cabsi leh",
   "avoidViolence": "Rabshad ama dhaawac",
@@ -576,5 +576,10 @@
   "nameSpellingsSuggestFailed": "PC-gu ma soo jeedin karin qorista. Adigu waad qori kartaa.",
   "nameSpellingsNeedName": "Marka hore qor magaca.",
   "nameSpellingsNeedPc": "Ku xir PC-ga qoyska si laguu buuxiyo.",
-  "nameSpellingTooLong": "Taasi waa u dheer tahay magac."
+  "nameSpellingTooLong": "Taasi waa u dheer tahay magac.",
+  "cloudConsentTitle": "Ma isticmaashaa sawirka {name}?",
+  "cloudNotice": "Cloudflare AI waxay helaysaa sawir la yareeyay oo loogu talagalay sheekada iyo sawir kasta, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca waxaa lagu daraa qalabkan. Ha qorin xog gaar ah. Buuggu wuxuu ku kaydsan yahay biraawsarkan.",
+  "cloudAccept": "U oggolow buuggan",
+  "cloudQuota": "Xadka AI ayaa la gaaray. Mar kale isku day codsiga kaydsan.",
+  "cloudFailed": "Buuggu ma dhammaan. Hubi internetka oo mar kale isku day."
 }

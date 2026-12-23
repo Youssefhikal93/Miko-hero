@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/features/story_creation/story_request_draft.dart';
@@ -378,12 +380,16 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     final submitted = _completedDraft();
     final hero = submitted.hero!;
     final gender = submitted.gender!;
+    final consent = cloudBooks
+        ? await CloudConsent.ask(context, ref, hero.id, hero.name)
+        : null;
+    if (!mounted || (cloudBooks && consent == null)) return;
     setState(() => _draft = submitted.withGenerating(running: true));
     try {
       await ref.read(profileControllerProvider).selectProfile(hero.id, gender);
       final story = await ref
           .read(storyControllerProvider)
-          .createStory(submitted.toRequest());
+          .createStory(submitted.toRequest(), consent: consent);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).storyCreated)),
@@ -424,7 +430,15 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(localAiFailureMessage(text, error))),
+        SnackBar(
+          content: Text(
+            error == CloudFailure.quota
+                ? text.cloudQuota
+                : error is CloudFailure
+                ? text.cloudFailed
+                : localAiFailureMessage(text, error),
+          ),
+        ),
       );
   }
 
@@ -518,7 +532,11 @@ class _GeneratorPill extends StatelessWidget {
         ),
       );
     }
-    final notice = localAi ? text.localAiModeNotice : text.demoModeNotice;
+    final notice = cloudBooks
+        ? text.cloudNotice
+        : localAi
+        ? text.localAiModeNotice
+        : text.demoModeNotice;
     return Tooltip(
       message: notice,
       child: Semantics(
@@ -536,13 +554,21 @@ class _GeneratorPill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
-                localAi ? AppIcons.localAi : AppIcons.demo,
+                cloudBooks
+                    ? AppIcons.cloudBooks
+                    : localAi
+                    ? AppIcons.localAi
+                    : AppIcons.demo,
                 size: 16,
                 color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(width: 6),
               Text(
-                localAi ? text.localAiGeneratorLabel : text.demoGeneratorLabel,
+                cloudBooks
+                    ? 'Cloudflare'
+                    : localAi
+                    ? text.localAiGeneratorLabel
+                    : text.demoGeneratorLabel,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -840,6 +866,7 @@ class _GenerationProgress extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final progress = ref.watch(generationProgressProvider);
+    final picture = ref.watch(cloudPictureProvider);
     return Semantics(
       liveRegion: true,
       child: Card(
@@ -859,7 +886,9 @@ class _GenerationProgress extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      progress == null
+                      picture != null
+                          ? text.illustrationsDrawing(picture.$1, picture.$2)
+                          : progress == null
                           ? text.generatingBody
                           : localAiProgressMessage(text, progress),
                     ),

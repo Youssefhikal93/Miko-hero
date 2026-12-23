@@ -674,7 +674,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String storyPreferencesBody(String name) {
-    return 'اختر ما يلهم قصص $name وما يجب على الذكاء الاصطناعي المحلي تجنبه.';
+    return 'اختر ما يلهم قصص $name وما يجب على الذكاء الاصطناعي تجنبه.';
   }
 
   @override
@@ -715,7 +715,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get safetyControlsHint =>
-      'ستُمرر هذه الاستثناءات إلى توليد القصص والصور المحلي مستقبلاً.';
+      'ستُمرر هذه الاستثناءات إلى طلبات القصص مستقبلاً.';
 
   @override
   String safetyRulesValue(int count) {
@@ -1887,4 +1887,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nameSpellingTooLong => 'هذا أطول من أن يكون اسمًا.';
+
+  @override
+  String cloudConsentTitle(String name) {
+    return 'استخدام صورة $name؟';
+  }
+
+  @override
+  String get cloudNotice =>
+      'يتلقى Cloudflare AI صورة مصغرة للقصة ولكل رسمة، بالإضافة إلى العمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يُضاف الاسم على جهازك. تجنب التفاصيل الخاصة في طلبك. تُحفظ الكتب في هذا المتصفح.';
+
+  @override
+  String get cloudAccept => 'السماح لهذا الكتاب';
+
+  @override
+  String get cloudQuota =>
+      'بلغت حد الاستخدام. أعد محاولة الطلب المحفوظ لاحقًا.';
+
+  @override
+  String get cloudFailed =>
+      'تعذر إكمال الكتاب. تحقق من اتصالك وأعد محاولة الطلب المحفوظ.';
 }

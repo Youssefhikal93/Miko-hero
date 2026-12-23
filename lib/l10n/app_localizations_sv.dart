@@ -686,7 +686,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String storyPreferencesBody(String name) {
-    return 'Välj vad som inspirerar ${name}s berättelser och vad lokal AI ska undvika.';
+    return 'Välj vad som inspirerar ${name}s berättelser och vad AI ska undvika.';
   }
 
   @override
@@ -727,7 +727,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get safetyControlsHint =>
-      'Undantagen skickas till framtida lokal berättelse- och bildgenerering.';
+      'Undantagen skickas till framtida berättelser.';
 
   @override
   String safetyRulesValue(int count) {
@@ -1928,4 +1928,23 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get nameSpellingTooLong => 'Det är för långt för ett namn.';
+
+  @override
+  String cloudConsentTitle(String name) {
+    return 'Använd fotot på $name?';
+  }
+
+  @override
+  String get cloudNotice =>
+      'Cloudflare AI får ett förminskat foto för berättelsen och varje bild samt ålder, kön, idéer, önskemål och ämnen att undvika. Namnet läggs till på enheten. Undvik privata detaljer i texten. Böcker sparas i den här webbläsaren.';
+
+  @override
+  String get cloudAccept => 'Tillåt för denna bok';
+
+  @override
+  String get cloudQuota => 'Gränsen för AI har nåtts. Försök igen senare.';
+
+  @override
+  String get cloudFailed =>
+      'Boken kunde inte slutföras. Kontrollera anslutningen och försök igen.';
 }

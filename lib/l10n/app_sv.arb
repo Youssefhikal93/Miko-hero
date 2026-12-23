@@ -207,7 +207,7 @@
   "backupFailed": "Säkerhetskopieringen kunde inte slutföras.",
   "backupNewerVersion": "Den här säkerhetskopian skapades av en nyare version av appen.",
   "storyPreferencesTitle": "Berättelseval och trygghet",
-  "storyPreferencesBody": "Välj vad som inspirerar {name}s berättelser och vad lokal AI ska undvika.",
+  "storyPreferencesBody": "Välj vad som inspirerar {name}s berättelser och vad AI ska undvika.",
   "editStoryPreferences": "Redigera berättelseval",
   "defaultStoryLanguage": "Förvalt berättelsespråk",
   "defaultStoryLanguageValue": "Förvalt språk: {language}",
@@ -218,7 +218,7 @@
   "recurringWorldHint": "Till exempel: Det gyllene molnriket",
   "recurringWorldValue": "Återkommande värld: {value}",
   "safetyControls": "Ämnen att undvika",
-  "safetyControlsHint": "Undantagen skickas till framtida lokal berättelse- och bildgenerering.",
+  "safetyControlsHint": "Undantagen skickas till framtida berättelser.",
   "safetyRulesValue": "Trygghetsundantag: {count}",
   "avoidFrighteningContent": "Skrämmande innehåll",
   "avoidViolence": "Våld eller skada",
@@ -576,5 +576,10 @@
   "nameSpellingsSuggestFailed": "Datorn kunde inte föreslå stavningar. Du kan skriva dem själv.",
   "nameSpellingsNeedName": "Skriv namnet först.",
   "nameSpellingsNeedPc": "Anslut familjens dator så fylls de i åt dig.",
-  "nameSpellingTooLong": "Det är för långt för ett namn."
+  "nameSpellingTooLong": "Det är för långt för ett namn.",
+  "cloudConsentTitle": "Använd fotot på {name}?",
+  "cloudNotice": "Cloudflare AI får ett förminskat foto för berättelsen och varje bild samt ålder, kön, idéer, önskemål och ämnen att undvika. Namnet läggs till på enheten. Undvik privata detaljer i texten. Böcker sparas i den här webbläsaren.",
+  "cloudAccept": "Tillåt för denna bok",
+  "cloudQuota": "Gränsen för AI har nåtts. Försök igen senare.",
+  "cloudFailed": "Boken kunde inte slutföras. Kontrollera anslutningen och försök igen."
 }

@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
+import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -8,6 +11,7 @@ import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
 
@@ -30,7 +34,13 @@ class StoryController {
   CancellableStoryGenerator? _runningGenerator;
 
   /// Generates and persists a new book for a saved, gender-matching profile.
-  Future<StoryBook> createStory(StoryRequest request) async {
+  Future<StoryBook> createStory(
+    StoryRequest request, {
+    CloudConsent? consent,
+  }) async {
+    if (cloudBooks && consent?.consume(request.profileId) != true) {
+      throw CloudFailure.cancelled;
+    }
     _validateRequest(request);
     final queue = await _queueController();
     final job = await queue.enqueue(request);
@@ -38,9 +48,15 @@ class StoryController {
   }
 
   /// Retries one saved request without creating duplicate completed books.
-  Future<StoryBook> retryGeneration(String jobId) async {
+  Future<StoryBook> retryGeneration(
+    String jobId, {
+    CloudConsent? consent,
+  }) async {
     final queue = await _queueController();
     final job = queue.jobById(jobId);
+    if (cloudBooks && consent?.consume(job.request.profileId) != true) {
+      throw CloudFailure.cancelled;
+    }
     _validateRequest(job.request);
     return _generateJob(job, queue);
   }
@@ -62,11 +78,17 @@ class StoryController {
   /// Also drops the story from every child's reading-reward history, because a
   /// badge must never depend on a book that no longer exists on this device.
   Future<void> deleteStory(String storyId) async {
+    final book = _currentState.storyById(storyId);
     await _library.mutateStories(
       (stories) =>
           stories.where((story) => story.id != storyId).toList(growable: false),
     );
     await _ref.read(profileControllerProvider).forgetFinishedStory(storyId);
+    if (book != null && BridgeStoryProvenance.isCloud(book)) {
+      await _ref
+          .read(illustrationStoreProvider)
+          .removeForStory(BridgeStoryProvenance.illustrationIdsOf(book));
+    }
   }
 
   /// Makes one reviewed draft visible on child-facing shelves.
@@ -156,6 +178,7 @@ class StoryController {
       }
       Error.throwWithStackTrace(error, stackTrace);
     } finally {
+      _ref.read(cloudPictureProvider.notifier).clear();
       _runningJobId = null;
       _runningGenerator = null;
       _ref.read(generationProgressProvider.notifier).clear();

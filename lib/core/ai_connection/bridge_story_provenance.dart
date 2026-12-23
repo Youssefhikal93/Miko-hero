@@ -58,6 +58,14 @@ class BridgeStoryProvenance {
     return fromSceneDescription(pages.first.sceneDescription) != null;
   }
 
+  /// Cloud pages reuse the image cache but have no PC library record.
+  static bool isCloud(StoryBook story) =>
+      story.content.pages.isNotEmpty &&
+      (fromSceneDescription(
+            story.content.pages.first.sceneDescription,
+          )?.storyId.startsWith('cloud-') ??
+          false);
+
   /// Master-library identity of [story], or null for content from elsewhere.
   ///
   /// This is the identity the PC library, its manifest, and its deletion
@@ -67,7 +75,7 @@ class BridgeStoryProvenance {
   /// recognize one bridge story asks here instead of comparing local ids.
   static String? storyIdOf(StoryBook story) {
     final pages = story.content.pages;
-    if (pages.isEmpty) return null;
+    if (pages.isEmpty || isCloud(story)) return null;
     return fromSceneDescription(pages.first.sceneDescription)?.storyId;
   }
 

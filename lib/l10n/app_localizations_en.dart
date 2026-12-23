@@ -683,7 +683,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String storyPreferencesBody(String name) {
-    return 'Choose what inspires $name\'s stories and what local AI must avoid.';
+    return 'Choose what inspires $name\'s stories and what AI must avoid.';
   }
 
   @override
@@ -724,7 +724,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyControlsHint =>
-      'These exclusions will be passed to future local story and image generation.';
+      'These exclusions will be passed to future story requests.';
 
   @override
   String safetyRulesValue(int count) {
@@ -1906,4 +1906,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nameSpellingTooLong => 'That is too long for a name.';
+
+  @override
+  String cloudConsentTitle(String name) {
+    return 'Use the photo of $name?';
+  }
+
+  @override
+  String get cloudNotice =>
+      'Cloudflare AI receives a resized photo for the story and each picture, plus age, gender, story ideas, preferences and exclusions. Names are added on this device. Avoid private details in your prompts. Books are saved in this browser.';
+
+  @override
+  String get cloudAccept => 'Allow for this book';
+
+  @override
+  String get cloudQuota =>
+      'The AI limit was reached. Retry the saved request later.';
+
+  @override
+  String get cloudFailed =>
+      'Could not finish this book. Check your connection and retry the saved request.';
 }

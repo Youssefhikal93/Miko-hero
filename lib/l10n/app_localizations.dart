@@ -1341,7 +1341,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyPreferencesBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose what inspires {name}\'s stories and what local AI must avoid.'**
+  /// **'Choose what inspires {name}\'s stories and what AI must avoid.'**
   String storyPreferencesBody(String name);
 
   /// No description provided for @editStoryPreferences.
@@ -1407,7 +1407,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyControlsHint.
   ///
   /// In en, this message translates to:
-  /// **'These exclusions will be passed to future local story and image generation.'**
+  /// **'These exclusions will be passed to future story requests.'**
   String get safetyControlsHint;
 
   /// No description provided for @safetyRulesValue.
@@ -3425,6 +3425,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That is too long for a name.'**
   String get nameSpellingTooLong;
+
+  /// No description provided for @cloudConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the photo of {name}?'**
+  String cloudConsentTitle(String name);
+
+  /// No description provided for @cloudNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudflare AI receives a resized photo for the story and each picture, plus age, gender, story ideas, preferences and exclusions. Names are added on this device. Avoid private details in your prompts. Books are saved in this browser.'**
+  String get cloudNotice;
+
+  /// No description provided for @cloudAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow for this book'**
+  String get cloudAccept;
+
+  /// No description provided for @cloudQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI limit was reached. Retry the saved request later.'**
+  String get cloudQuota;
+
+  /// No description provided for @cloudFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish this book. Check your connection and retry the saved request.'**
+  String get cloudFailed;
 }
 
 class _AppLocalizationsDelegate

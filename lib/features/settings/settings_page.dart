@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
@@ -73,18 +74,27 @@ class _SettingsGroups extends ConsumerWidget {
             summary: readingSummary(text, state.profiles),
             route: '/settings/reading',
           ),
-          _SettingsGroupRow(
-            group: 'pc',
-            icon: AppIcons.bridge,
-            title: text.settingsPcTitle,
-            summary: pcSummary(
-              text,
-              connection: connection,
-              sync: sync,
-              localeName: Localizations.localeOf(context).toString(),
+          if (cloudBooks)
+            _SettingsGroupRow(
+              group: 'cloud',
+              icon: AppIcons.cloudBooks,
+              title: 'Cloudflare',
+              summary: text.generationQueueTitle,
+              route: '/generation',
+            )
+          else
+            _SettingsGroupRow(
+              group: 'pc',
+              icon: AppIcons.bridge,
+              title: text.settingsPcTitle,
+              summary: pcSummary(
+                text,
+                connection: connection,
+                sync: sync,
+                localeName: Localizations.localeOf(context).toString(),
+              ),
+              route: '/settings/pc',
             ),
-            route: '/settings/pc',
-          ),
           _SettingsGroupRow(
             group: 'safety',
             icon: AppIcons.parentSecurity,

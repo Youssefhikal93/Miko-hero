@@ -4,6 +4,25 @@ This document explains every source file in the repository, which feature it
 belongs to, and the architecture rules that keep the app maintainable. Update
 it whenever a file is added, moved, or changes responsibility.
 
+## Cloudflare web edition
+
+The release built with `--dart-define=CLOUD_BOOKS=true` serves Flutter and its AI requests at one HTTPS origin. It uses no PC for new books. The default build retains the original demo and PC modes.
+
+| File | Role |
+| --- | --- |
+| `cloud/wrangler.jsonc` | Serves the release web assets behind the Worker and binds Workers AI. |
+| `cloud/worker.mjs` | Verifies the family login before serving any assets. Checks the request origin, confirmation header and inputs. Describes a visible detail with Llama 4 Scout, writes the story, and passes the same portrait to FLUX.2 Klein for each page. |
+| `cloud/worker.test.mjs` | Exercises authorization, input filtering, errors and image reference forwarding using Node's built-in test runner. |
+| `lib/features/story_creation/cloud_consent.dart` | Requests parent access and one-use consent for a specific profile on both creation and retry. The story controller checks it before starting a cloud job. |
+| `lib/core/generation/cloud_story_generator.dart` | Re-encodes the selected portrait at 448 pixels on its longest edge, sends only selected inputs, substitutes the hero name locally and caches images. The app controller selects this in the cloud build. The progress controller reports page counts. |
+| `test/features/story_creation/cloud_story_test.dart` | Checks the portrait, local name substitution, failure cleanup, approval and PDF rendering with a fake HTTP server. |
+
+Cloud artwork uses the existing page image markers with a reserved `cloud-` story prefix. These books have no PC master record. The original photo and profile remain in browser storage. A resized copy goes to Workers AI for the description and each image after permission. Avoid writing identifiers into prompts. The Worker has no persistent library. Browser storage, including IndexedDB pictures, is specific to the origin and device. Keep the old site available during transition and save illustrated PDFs before clearing browser data. Encrypted library backups do not include the separate illustration cache.
+
+### Publish the Cloudflare edition
+
+Use the repository gates and run `node --test cloud/worker.test.mjs`. Build from the repository root with `flutter build web --release --dart-define=CLOUD_BOOKS=true`. From `cloud/`, deploy using `npx wrangler@4.177.0 deploy`. The initial deployment also requires `--secrets-file .dev.vars`, containing only `FAMILY_PASSWORD` set to a random 32-character base64url value. The username is `family`. Never bundle this file into Flutter. Rotate using Wrangler's secret command and update the local copy. The login is shared. Use the separate parental PIN inside the app. A failed job can be retried from Settings → Cloudflare with fresh consent. A retry regenerates the whole book.
+
 ## Architecture
 
 The dependency direction is one-way. Widgets never touch storage, crypto, or

@@ -685,7 +685,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String storyPreferencesBody(String name) {
-    return 'Dooro waxa dhiirrigeliya sheekooyinka $name iyo waxa AI-ga maxalliga ahi ka fogaanayo.';
+    return 'Dooro waxa dhiirrigeliya sheekooyinka $name iyo waxa AI-gu ka fogaanayo.';
   }
 
   @override
@@ -726,7 +726,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get safetyControlsHint =>
-      'Ka-reebitaannadan waxaa loo gudbin doonaa samaynta sheeko iyo sawir ee maxalliga ah mustaqbalka.';
+      'Ka-reebitaannadan waxaa loo gudbin doonaa codsiyada sheekooyinka dambe.';
 
   @override
   String safetyRulesValue(int count) {
@@ -1927,4 +1927,24 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get nameSpellingTooLong => 'Taasi waa u dheer tahay magac.';
+
+  @override
+  String cloudConsentTitle(String name) {
+    return 'Ma isticmaashaa sawirka $name?';
+  }
+
+  @override
+  String get cloudNotice =>
+      'Cloudflare AI waxay helaysaa sawir la yareeyay oo loogu talagalay sheekada iyo sawir kasta, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca waxaa lagu daraa qalabkan. Ha qorin xog gaar ah. Buuggu wuxuu ku kaydsan yahay biraawsarkan.';
+
+  @override
+  String get cloudAccept => 'U oggolow buuggan';
+
+  @override
+  String get cloudQuota =>
+      'Xadka AI ayaa la gaaray. Mar kale isku day codsiga kaydsan.';
+
+  @override
+  String get cloudFailed =>
+      'Buuggu ma dhammaan. Hubi internetka oo mar kale isku day.';
 }
