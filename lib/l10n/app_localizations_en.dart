@@ -878,6 +878,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoriteStories => 'Favorites';
 
   @override
+  String get notReadStories => 'Not read yet';
+
+  @override
+  String get finishedStories => 'Finished';
+
+  @override
   String get noStoriesInFilter => 'No stories match this filter yet.';
 
   @override

@@ -882,6 +882,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get favoriteStories => 'Favoriter';
 
   @override
+  String get notReadStories => 'Inte lästa än';
+
+  @override
+  String get finishedStories => 'Utlästa';
+
+  @override
   String get noStoriesInFilter => 'Inga berättelser matchar filtret ännu.';
 
   @override

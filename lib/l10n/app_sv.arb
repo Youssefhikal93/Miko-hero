@@ -260,6 +260,8 @@
   "collectionNameTooLong": "Varje samlingsnamn får vara högst {max} tecken.",
   "allStoriesCount": "Alla {count}",
   "favoriteStories": "Favoriter",
+  "notReadStories": "Inte lästa än",
+  "finishedStories": "Utlästa",
   "noStoriesInFilter": "Inga berättelser matchar filtret ännu.",
   "noStoriesMatchSearch": "Ingen titel på hyllan matchar sökningen.",
   "generationCenterTitle": "Lokalt skapandecenter",
