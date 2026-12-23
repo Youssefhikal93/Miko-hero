@@ -1576,6 +1576,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get readTogetherTitle => 'Read together';
+
+  @override
+  String get takeTurnsLabel => 'Take turns';
+
+  @override
+  String get takeTurnsHint =>
+      'The voice reads one page, then you read the next.';
+
+  @override
+  String get autoTurnLabel => 'Turn pages by itself';
+
+  @override
+  String get autoTurnHint =>
+      'After a page is read aloud, the book turns to the next page.';
+
+  @override
+  String get ambienceTitle => 'Quiet background sound';
+
+  @override
+  String get ambienceOff => 'Off';
+
+  @override
+  String get ambienceRain => 'Rain';
+
+  @override
+  String get ambienceWaves => 'Waves';
+
+  @override
+  String get ambienceSoft => 'Soft music';
+
+  @override
+  String get yourTurnTitle => 'Your turn';
+
+  @override
+  String get yourTurnGoOn => 'Go on';
+
+  @override
+  String get yourTurnAnnouncement =>
+      'Your turn to read this page. Press Go on when you are done.';
+
+  @override
   String get kingdomStyleTitle => 'My look';
 
   @override

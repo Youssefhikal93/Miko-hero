@@ -1577,6 +1577,47 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get readTogetherTitle => 'القراءة معًا';
+
+  @override
+  String get takeTurnsLabel => 'بالتناوب';
+
+  @override
+  String get takeTurnsHint => 'الصوت يقرأ صفحة ثم تقرأ أنت الصفحة التالية.';
+
+  @override
+  String get autoTurnLabel => 'قلب الصفحات تلقائيًا';
+
+  @override
+  String get autoTurnHint =>
+      'بعد قراءة الصفحة بصوت عالٍ ينتقل الكتاب إلى الصفحة التالية.';
+
+  @override
+  String get ambienceTitle => 'صوت خلفي هادئ';
+
+  @override
+  String get ambienceOff => 'متوقّف';
+
+  @override
+  String get ambienceRain => 'مطر';
+
+  @override
+  String get ambienceWaves => 'أمواج';
+
+  @override
+  String get ambienceSoft => 'موسيقى هادئة';
+
+  @override
+  String get yourTurnTitle => 'دورك';
+
+  @override
+  String get yourTurnGoOn => 'تابع';
+
+  @override
+  String get yourTurnAnnouncement =>
+      'دورك لقراءة هذه الصفحة. اضغط تابع عندما تنتهي.';
+
+  @override
   String get kingdomStyleTitle => 'مظهري';
 
   @override

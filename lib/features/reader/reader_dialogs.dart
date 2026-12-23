@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/narration/ambience/ambience.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 
@@ -24,17 +25,21 @@ Future<ReaderTextSize?> showTextSizeDialog(
   );
 }
 
-/// Asks for the session's speech pace, spoken scope, and bedtime limit.
+/// Asks for the session's speech pace, spoken scope, bedtime limit, and the
+/// three read-together options.
 ///
 /// Returns the applied [NarrationSelection], or null when the parent cancelled
-/// and every current choice stands.
+/// and every current choice stands. [onApplyTap] runs synchronously inside the
+/// Apply tap, before the dialog closes, so a browser can unlock sound output.
 Future<NarrationSelection?> showNarrationSettingsDialog(
   BuildContext context, {
   required NarrationSelection current,
+  VoidCallback? onApplyTap,
 }) {
   return showDialog<NarrationSelection>(
     context: context,
-    builder: (_) => _NarrationSettingsDialog(current: current),
+    builder: (_) =>
+        _NarrationSettingsDialog(current: current, onApplyTap: onApplyTap),
   );
 }
 
@@ -47,7 +52,23 @@ class NarrationSelection {
     required this.sleepTimer,
     this.sleepTimerChosen = false,
     this.remainingSleep,
+    this.takeTurns = false,
+    this.autoTurn = false,
+    this.ambience = AmbienceSound.off,
+    this.ambienceSupported = false,
   });
+
+  /// Whether the voice reads one page and the reader reads the next.
+  final bool takeTurns;
+
+  /// Whether the book turns by itself after a spoken page.
+  final bool autoTurn;
+
+  /// The quiet background sound, off unless someone chose one.
+  final AmbienceSound ambience;
+
+  /// Whether this device can make background sound; the choice hides if not.
+  final bool ambienceSupported;
 
   /// Device speech pace the narration runs at.
   final NarrationSpeed speed;
@@ -134,9 +155,10 @@ class _TextSizeDialogState extends State<_TextSizeDialog> {
 /// Session-only narration controls that do not alter a child's saved profile.
 class _NarrationSettingsDialog extends StatefulWidget {
   /// Creates settings from the reader's current narration choices.
-  const _NarrationSettingsDialog({required this.current});
+  const _NarrationSettingsDialog({required this.current, this.onApplyTap});
 
   final NarrationSelection current;
+  final VoidCallback? onApplyTap;
 
   @override
   /// Creates a disposable edit buffer for pace and spoken scope.
@@ -151,6 +173,9 @@ class _NarrationSettingsDialogState extends State<_NarrationSettingsDialog> {
   late NarrationScope _scope;
   late NarrationSleepTimer _sleepTimer;
   bool _sleepTimerChosen = false;
+  late bool _takeTurns;
+  late bool _autoTurn;
+  late AmbienceSound _ambience;
 
   @override
   /// Copies incoming values so dismissing the dialog changes nothing.
@@ -159,6 +184,9 @@ class _NarrationSettingsDialogState extends State<_NarrationSettingsDialog> {
     _speed = widget.current.speed;
     _scope = widget.current.scope;
     _sleepTimer = widget.current.sleepTimer;
+    _takeTurns = widget.current.takeTurns;
+    _autoTurn = widget.current.autoTurn;
+    _ambience = widget.current.ambience;
   }
 
   @override
@@ -190,8 +218,61 @@ class _NarrationSettingsDialogState extends State<_NarrationSettingsDialog> {
         const SizedBox(height: 8),
         _sleepTimerChoices(text),
         ..._remainingSleep(text),
+        const SizedBox(height: 20),
+        Text(text.readTogetherTitle),
+        SwitchListTile(
+          key: const ValueKey<String>('read-together-take-turns'),
+          contentPadding: EdgeInsets.zero,
+          value: _takeTurns,
+          onChanged: (value) => setState(() => _takeTurns = value),
+          title: Text(text.takeTurnsLabel),
+          subtitle: Text(text.takeTurnsHint),
+        ),
+        SwitchListTile(
+          key: const ValueKey<String>('read-together-auto-turn'),
+          contentPadding: EdgeInsets.zero,
+          value: _autoTurn,
+          onChanged: (value) => setState(() => _autoTurn = value),
+          title: Text(text.autoTurnLabel),
+          subtitle: Text(text.autoTurnHint),
+        ),
+        ..._ambienceChoices(text),
       ],
     );
+  }
+
+  /// Offers off and up to three quiet sounds, hidden where none can play.
+  List<Widget> _ambienceChoices(AppLocalizations text) {
+    if (!widget.current.ambienceSupported) return const <Widget>[];
+    return <Widget>[
+      const SizedBox(height: 12),
+      Text(text.ambienceTitle),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: AmbienceSound.values
+            .map((sound) {
+              return ChoiceChip(
+                key: ValueKey<String>('ambience-${sound.name}'),
+                selected: _ambience == sound,
+                onSelected: (_) => setState(() => _ambience = sound),
+                label: Text(_ambienceLabel(text, sound)),
+              );
+            })
+            .toList(growable: false),
+      ),
+    ];
+  }
+
+  /// Localizes one background sound.
+  String _ambienceLabel(AppLocalizations text, AmbienceSound sound) {
+    return switch (sound) {
+      AmbienceSound.off => text.ambienceOff,
+      AmbienceSound.rain => text.ambienceRain,
+      AmbienceSound.waves => text.ambienceWaves,
+      AmbienceSound.soft => text.ambienceSoft,
+    };
   }
 
   /// Builds the off, five, ten, and twenty minute bedtime limits.
@@ -273,14 +354,21 @@ class _NarrationSettingsDialogState extends State<_NarrationSettingsDialog> {
         child: Text(text.cancel),
       ),
       FilledButton(
-        onPressed: () => Navigator.of(context).pop(
-          NarrationSelection(
-            speed: _speed,
-            scope: _scope,
-            sleepTimer: _sleepTimer,
-            sleepTimerChosen: _sleepTimerChosen,
-          ),
-        ),
+        onPressed: () {
+          widget.onApplyTap?.call();
+          Navigator.of(context).pop(
+            NarrationSelection(
+              speed: _speed,
+              scope: _scope,
+              sleepTimer: _sleepTimer,
+              sleepTimerChosen: _sleepTimerChosen,
+              takeTurns: _takeTurns,
+              autoTurn: _autoTurn,
+              ambience: _ambience,
+              ambienceSupported: widget.current.ambienceSupported,
+            ),
+          );
+        },
         child: Text(text.applyNarrationSettings),
       ),
     ];

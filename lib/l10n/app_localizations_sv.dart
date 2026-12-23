@@ -1583,6 +1583,47 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get readTogetherTitle => 'Läs tillsammans';
+
+  @override
+  String get takeTurnsLabel => 'Turas om';
+
+  @override
+  String get takeTurnsHint => 'Rösten läser en sida och sedan läser du nästa.';
+
+  @override
+  String get autoTurnLabel => 'Bläddra av sig själv';
+
+  @override
+  String get autoTurnHint =>
+      'När en sida har lästs upp bläddrar boken till nästa sida.';
+
+  @override
+  String get ambienceTitle => 'Tyst bakgrundsljud';
+
+  @override
+  String get ambienceOff => 'Av';
+
+  @override
+  String get ambienceRain => 'Regn';
+
+  @override
+  String get ambienceWaves => 'Vågor';
+
+  @override
+  String get ambienceSoft => 'Mjuk musik';
+
+  @override
+  String get yourTurnTitle => 'Din tur';
+
+  @override
+  String get yourTurnGoOn => 'Fortsätt';
+
+  @override
+  String get yourTurnAnnouncement =>
+      'Din tur att läsa den här sidan. Tryck på Fortsätt när du är klar.';
+
+  @override
   String get kingdomStyleTitle => 'Min stil';
 
   @override

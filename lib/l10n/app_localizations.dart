@@ -2784,6 +2784,84 @@ abstract class AppLocalizations {
   /// **'Narration stops in about {minutes} min.'**
   String sleepTimerRemaining(int minutes);
 
+  /// No description provided for @readTogetherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read together'**
+  String get readTogetherTitle;
+
+  /// No description provided for @takeTurnsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take turns'**
+  String get takeTurnsLabel;
+
+  /// No description provided for @takeTurnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice reads one page, then you read the next.'**
+  String get takeTurnsHint;
+
+  /// No description provided for @autoTurnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pages by itself'**
+  String get autoTurnLabel;
+
+  /// No description provided for @autoTurnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After a page is read aloud, the book turns to the next page.'**
+  String get autoTurnHint;
+
+  /// No description provided for @ambienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet background sound'**
+  String get ambienceTitle;
+
+  /// No description provided for @ambienceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get ambienceOff;
+
+  /// No description provided for @ambienceRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get ambienceRain;
+
+  /// No description provided for @ambienceWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Waves'**
+  String get ambienceWaves;
+
+  /// No description provided for @ambienceSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft music'**
+  String get ambienceSoft;
+
+  /// No description provided for @yourTurnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get yourTurnTitle;
+
+  /// No description provided for @yourTurnGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on'**
+  String get yourTurnGoOn;
+
+  /// No description provided for @yourTurnAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn to read this page. Press Go on when you are done.'**
+  String get yourTurnAnnouncement;
+
   /// No description provided for @kingdomStyleTitle.
   ///
   /// In en, this message translates to:
