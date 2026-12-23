@@ -5,6 +5,7 @@ import 'package:miko_hero/features/kingdom/my_kingdom_page.dart';
 import 'package:miko_hero/features/library/story_library_page.dart';
 import 'package:miko_hero/features/profile/profile_page.dart';
 import 'package:miko_hero/features/reader/story_reader_page.dart';
+import 'package:miko_hero/features/review/story_preview_page.dart';
 import 'package:miko_hero/features/review/story_review_page.dart';
 import 'package:miko_hero/features/settings/about_settings_page.dart';
 import 'package:miko_hero/features/settings/data_settings_page.dart';
@@ -209,6 +210,19 @@ final List<AppRoute> appRoutes = <AppRoute>[
     builder: (context, state) {
       return ParentAccessGate(
         child: StoryReviewPage(storyId: state.pathParameters['storyId']!),
+      );
+    },
+  ),
+  AppRoute(
+    path: '/review/:storyId/preview',
+    builder: (context, state) {
+      return ParentAccessGate(
+        child: StoryPreviewPage(
+          storyId: state.pathParameters['storyId']!,
+          revisionIndex: int.tryParse(
+            state.uri.queryParameters['revision'] ?? '',
+          ),
+        ),
       );
     },
   ),

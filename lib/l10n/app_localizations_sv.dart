@@ -830,6 +830,63 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get reviewEdit => 'Ändra orden';
+
+  @override
+  String get reviewTitleLabel => 'Titel';
+
+  @override
+  String get reviewSaveChanges => 'Spara ändringar';
+
+  @override
+  String get reviewDiscardChanges => 'Släng ändringar';
+
+  @override
+  String get reviewFieldRequired => 'Det här får inte vara tomt.';
+
+  @override
+  String get reviewChangesSaved => 'Ändringarna sparades';
+
+  @override
+  String get reviewPreview => 'Förhandsgranska';
+
+  @override
+  String get reviewPreviewBanner =>
+      'Bara förhandsvisning. Det räknas inte som läsning.';
+
+  @override
+  String get reviewVersions => 'Tidigare versioner';
+
+  @override
+  String get reviewNoVersions => 'Inga tidigare versioner än.';
+
+  @override
+  String get reviewRestore => 'Återställ';
+
+  @override
+  String get reviewVersionRestored => 'Tidigare version återställd';
+
+  @override
+  String get reviewPictureMayNotFit =>
+      'Bilden kanske inte passar orden längre.';
+
+  @override
+  String reviewPicturesMayNotFit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor kan behöva nya bilder.',
+      one: 'En sida kan behöva en ny bild.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewVersionSaved(String when) {
+    return 'Sparad $when';
+  }
+
+  @override
   String get noDrafts => 'Inga berättelser väntar på granskning.';
 
   @override

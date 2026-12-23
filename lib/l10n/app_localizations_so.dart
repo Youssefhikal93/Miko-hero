@@ -829,6 +829,63 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get reviewEdit => 'Wax ka beddel erayada';
+
+  @override
+  String get reviewTitleLabel => 'Cinwaan';
+
+  @override
+  String get reviewSaveChanges => 'Kaydi isbeddellada';
+
+  @override
+  String get reviewDiscardChanges => 'Iska tuur isbeddellada';
+
+  @override
+  String get reviewFieldRequired => 'Tani madhan ma noqon karto.';
+
+  @override
+  String get reviewChangesSaved => 'Isbeddellada waa la kaydiyay';
+
+  @override
+  String get reviewPreview => 'Horay u eeg';
+
+  @override
+  String get reviewPreviewBanner =>
+      'Horay u eeg kaliya. Looma tirinayo akhris.';
+
+  @override
+  String get reviewVersions => 'Nuqulladii hore';
+
+  @override
+  String get reviewNoVersions => 'Weli nuqullo hore ma jiraan.';
+
+  @override
+  String get reviewRestore => 'Soo celi';
+
+  @override
+  String get reviewVersionRestored => 'Nuqulkii hore waa la soo celiyay';
+
+  @override
+  String get reviewPictureMayNotFit =>
+      'Sawirku laga yaabaa inuusan erayadan ku habboonayn.';
+
+  @override
+  String reviewPicturesMayNotFit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bog ayaa laga yaabaa inay u baahdaan sawirro cusub.',
+      one: 'Hal bog ayaa laga yaabaa inuu u baahdo sawir cusub.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewVersionSaved(String when) {
+    return 'La kaydiyay $when';
+  }
+
+  @override
   String get noDrafts => 'Sheeko dib-u-eegis sugaysa ma jirto.';
 
   @override

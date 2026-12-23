@@ -1,6 +1,7 @@
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/story_revision.dart';
 
 /// Supported story sizes and their exact number of illustrated pages.
 enum StoryLength {
@@ -376,7 +377,14 @@ class StoryPage {
     required this.number,
     required this.text,
     required this.sceneDescription,
+    this.pictureMayNotFit = false,
   });
+
+  /// Whether a parent changed this page's words after its picture was made.
+  ///
+  /// The picture itself is untouched; this only tells the parent it may no
+  /// longer match, so a new one can be asked for.
+  final bool pictureMayNotFit;
 
   /// One-based page number displayed to the reader.
   final int number;
@@ -393,7 +401,18 @@ class StoryPage {
       'number': number,
       'text': text,
       'sceneDescription': sceneDescription,
+      if (pictureMayNotFit) 'pictureMayNotFit': true,
     };
+  }
+
+  /// Returns this page with new prose, flagged when the words really changed.
+  StoryPage withText(String newText) {
+    return StoryPage(
+      number: number,
+      text: newText,
+      sceneDescription: sceneDescription,
+      pictureMayNotFit: pictureMayNotFit || newText != text,
+    );
   }
 
   /// Validates and restores a page from local storage.
@@ -401,13 +420,18 @@ class StoryPage {
     final number = json['number'];
     final text = json['text'];
     final sceneDescription = json['sceneDescription'];
-    if (number is! int || text is! String || sceneDescription is! String) {
+    final pictureMayNotFit = json['pictureMayNotFit'];
+    if (number is! int ||
+        text is! String ||
+        sceneDescription is! String ||
+        (pictureMayNotFit != null && pictureMayNotFit is! bool)) {
       throw const FormatException('Malformed story page.');
     }
     return StoryPage(
       number: number,
       text: text,
       sceneDescription: sceneDescription,
+      pictureMayNotFit: pictureMayNotFit as bool? ?? false,
     );
   }
 }
@@ -488,6 +512,7 @@ class StoryBook {
     this.reviewStatus = StoryReviewStatus.approved,
     this.isFavorite = false,
     this.collections = const <String>[],
+    this.revisions = const <StoryRevision>[],
   });
 
   /// Device-local identity used in routes and deletion commands.
@@ -508,6 +533,12 @@ class StoryBook {
   /// Parent-managed collection labels used to filter one child's shelf.
   final List<String> collections;
 
+  /// Earlier versions of a draft, newest first; empty once it is approved.
+  ///
+  /// Only a parent ever sees these: a draft is not on any shelf, and approval
+  /// drops them so no unapproved wording travels with a book the child reads.
+  final List<StoryRevision> revisions;
+
   /// Converts a book into a JSON-compatible local storage object.
   Map<String, Object> toJson() {
     return <String, Object>{
@@ -517,6 +548,8 @@ class StoryBook {
       'reviewStatus': reviewStatus.name,
       'isFavorite': isFavorite,
       'collections': collections,
+      if (revisions.isNotEmpty)
+        'revisions': revisions.map((revision) => revision.toJson()).toList(),
     };
   }
 
@@ -532,12 +565,14 @@ class StoryBook {
     final reviewStatus = json['reviewStatus'];
     final isFavorite = json['isFavorite'];
     final collections = json['collections'];
+    final revisions = json['revisions'];
     if (id is! String ||
         createdAt is! String ||
         content is! Map<String, Object?> ||
         (reviewStatus != null && reviewStatus is! String) ||
         (isFavorite != null && isFavorite is! bool) ||
-        (collections != null && collections is! List)) {
+        (collections != null && collections is! List) ||
+        (revisions != null && revisions is! List)) {
       throw const FormatException('Malformed story book.');
     }
     return StoryBook(
@@ -551,12 +586,119 @@ class StoryBook {
       reviewStatus: _reviewStatus(reviewStatus),
       isFavorite: isFavorite as bool? ?? false,
       collections: _storyCollections(collections),
+      revisions: _storyRevisions(revisions),
     );
   }
 
   /// Returns the same book after a parent review-state decision.
+  ///
+  /// Approving drops the draft's earlier versions: what the child reads is the
+  /// one version the parent chose, and nothing else rides along with it.
   StoryBook withReviewStatus(StoryReviewStatus status) {
-    return _copy(reviewStatus: status);
+    return _copy(
+      reviewStatus: status,
+      revisions: status == StoryReviewStatus.approved
+          ? const <StoryRevision>[]
+          : null,
+    );
+  }
+
+  /// Returns this draft with a parent's new title and prose, keeping the old
+  /// version as the newest earlier one.
+  ///
+  /// [pageTexts] holds exactly one entry per page, in page order. A page whose
+  /// words really changed is flagged so its picture can be reconsidered. The
+  /// same book comes back, with no new revision, when nothing changed. Throws
+  /// a [FormatException] for an empty or over-long title or page, or a wrong
+  /// number of pages, before anything is saved.
+  StoryBook withEditedText({
+    required String title,
+    required List<String> pageTexts,
+    required DateTime now,
+  }) {
+    final pages = content.pages;
+    final newTitle = title.trim();
+    if (pageTexts.length != pages.length ||
+        newTitle.isEmpty ||
+        newTitle.length > maximumStoryTitleLength) {
+      throw const FormatException('Malformed story edit.');
+    }
+    final newPages = <StoryPage>[];
+    for (var index = 0; index < pages.length; index++) {
+      final text = pageTexts[index].trim();
+      if (text.isEmpty || text.length > maximumStoryPageTextLength) {
+        throw const FormatException('Malformed story edit.');
+      }
+      // Only spaces around the words differ: that is not an edit.
+      newPages.add(
+        text == pages[index].text.trim()
+            ? pages[index]
+            : pages[index].withText(text),
+      );
+    }
+    final changed =
+        newTitle != content.title ||
+        pages.indexed.any((entry) => entry.$2.text != newPages[entry.$1].text);
+    if (!changed) return this;
+    return _withContentAndHistory(newTitle, newPages, now);
+  }
+
+  /// Returns this draft showing earlier version [index], keeping the version
+  /// it replaces as the newest earlier one so a restore can be undone too.
+  StoryBook withRestoredRevision(int index, {required DateTime now}) {
+    if (index < 0 || index >= revisions.length) {
+      throw RangeError.index(index, revisions, 'index');
+    }
+    final revision = revisions[index];
+    return _withContentAndHistory(revision.title, revision.pages, now);
+  }
+
+  /// Returns the book as one earlier version reads, for a preview only.
+  ///
+  /// Nothing about the stored book changes and its review status is kept, so a
+  /// draft stays a draft whichever version is on screen.
+  StoryBook viewingRevision(int index) {
+    final revision = revisions[index];
+    return StoryBook(
+      id: id,
+      createdAt: createdAt,
+      content: StoryContent(
+        title: revision.title,
+        request: content.request,
+        pages: revision.pages,
+      ),
+      reviewStatus: reviewStatus,
+      isFavorite: isFavorite,
+      collections: collections,
+    );
+  }
+
+  /// Swaps in new content, pushing the current version onto the history.
+  StoryBook _withContentAndHistory(
+    String newTitle,
+    List<StoryPage> newPages,
+    DateTime now,
+  ) {
+    final snapshot = StoryRevision(
+      savedAt: now.toUtc(),
+      title: content.title,
+      pages: List<StoryPage>.unmodifiable(content.pages),
+    );
+    return StoryBook(
+      id: id,
+      createdAt: createdAt,
+      content: StoryContent(
+        title: newTitle,
+        request: content.request,
+        pages: List<StoryPage>.unmodifiable(newPages),
+      ),
+      reviewStatus: reviewStatus,
+      isFavorite: isFavorite,
+      collections: collections,
+      revisions: List<StoryRevision>.unmodifiable(
+        <StoryRevision>[snapshot, ...revisions].take(maximumStoryRevisions),
+      ),
+    );
   }
 
   /// Returns the same book after a child-facing favorite change.
@@ -579,6 +721,7 @@ class StoryBook {
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
       collections: collections,
+      revisions: revisions,
     );
   }
 
@@ -594,6 +737,7 @@ class StoryBook {
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
       collections: collections,
+      revisions: revisions,
     );
   }
 
@@ -602,6 +746,7 @@ class StoryBook {
     StoryReviewStatus? reviewStatus,
     bool? isFavorite,
     List<String>? collections,
+    List<StoryRevision>? revisions,
   }) {
     return StoryBook(
       id: id,
@@ -610,6 +755,7 @@ class StoryBook {
       reviewStatus: reviewStatus ?? this.reviewStatus,
       isFavorite: isFavorite ?? this.isFavorite,
       collections: collections ?? this.collections,
+      revisions: revisions ?? this.revisions,
     );
   }
 }
@@ -622,6 +768,24 @@ StoryReviewStatus _reviewStatus(Object? encodedStatus) {
   } on ArgumentError {
     throw const FormatException('Unsupported story review status.');
   }
+}
+
+/// Decodes a draft's earlier versions, keeping only the bounded newest ones.
+List<StoryRevision> _storyRevisions(Object? encodedRevisions) {
+  if (encodedRevisions == null) return const <StoryRevision>[];
+  if (encodedRevisions is! List) {
+    throw const FormatException('Malformed story revisions.');
+  }
+  final revisions = <StoryRevision>[];
+  for (final value in encodedRevisions) {
+    if (value is! Map<String, Object?>) {
+      throw const FormatException('Malformed story revision.');
+    }
+    revisions.add(StoryRevision.fromJson(value));
+  }
+  return List<StoryRevision>.unmodifiable(
+    revisions.take(maximumStoryRevisions),
+  );
 }
 
 /// Normalizes collection labels while enforcing bounded unique metadata.
