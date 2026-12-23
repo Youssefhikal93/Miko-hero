@@ -8,7 +8,7 @@ import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
-import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:miko_hero/shared/adventure_ideas.dart';
 
 /// Every story's artwork: the picture the PC drew, or the colours standing in.
 ///
@@ -81,7 +81,7 @@ abstract final class StoryArtwork {
     final request = story.content.request;
     final hash = _stableHash(story.id);
     final world =
-        _worldOfTheme(request.prompt.theme) ??
+        AdventureIdeas.worldOf(request.prompt.theme) ??
         (request.prompt.filters.contains(StoryFilter.bedtime)
             ? 5
             : request.prompt.filters.contains(StoryFilter.islamic)
@@ -118,33 +118,6 @@ abstract final class StoryArtwork {
     }
     return hash;
   }
-
-  static List<List<String>>? _worldIdeas;
-
-  /// Index of the adventure world whose idea sentence is [theme], in any
-  /// language the app ships, or null for a theme a parent typed.
-  static int? _worldOfTheme(String theme) {
-    final wanted = theme.trim();
-    if (wanted.isEmpty) return null;
-    final ideas = _worldIdeas ??= <List<String>>[
-      for (final locale in AppLocalizations.supportedLocales)
-        _ideasIn(lookupAppLocalizations(locale)),
-    ];
-    for (final language in ideas) {
-      final index = language.indexOf(wanted);
-      if (index >= 0) return index;
-    }
-    return null;
-  }
-
-  static List<String> _ideasIn(AppLocalizations t) => <String>[
-    t.ramadanIdea,
-    t.spaceIdea,
-    t.oceanIdea,
-    t.dinoIdea,
-    t.castleIdea,
-    t.dreamIdea,
-  ];
 
   /// Cached bytes of [story]'s cover picture, or null while it has none.
   ///

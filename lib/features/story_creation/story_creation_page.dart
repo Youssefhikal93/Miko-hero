@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,7 @@ import 'package:miko_hero/features/story_creation/story_request_draft.dart';
 import 'package:miko_hero/features/story_creation/story_sample.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/accent_choice_chip.dart';
+import 'package:miko_hero/shared/adventure_ideas.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/gender_selector.dart';
@@ -31,6 +33,7 @@ import 'package:miko_hero/shared/icon_3d.dart';
 import 'package:miko_hero/shared/local_ai_messages.dart';
 import 'package:miko_hero/shared/new_story_button.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Tap-first story request form backed by the parent's selected generator.
 class StoryCreationPage extends ConsumerWidget {
@@ -460,14 +463,31 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     t.gratefulLesson,
   ];
 
-  void _surprise(AppLocalizations t) {
-    final choices = _worlds(t)..shuffle();
-    final lessons = _lessons(t)..shuffle();
+  /// Fills in an adventure from the bundled ideas, skipping the last few this
+  /// device showed, and a lesson. No AI is asked.
+  Future<void> _surprise(AppLocalizations t) async {
+    final preferences = await SharedPreferences.getInstance();
+    final recent = preferences.getStringList(AdventureIdeas.recentKey) ?? [];
+    final random = AdventureIdeas.randomOverride ?? math.Random();
+    final idea = AdventureIdeas.pick(
+      [
+        ...AdventureIdeas.presets(t),
+        for (final surprise in AdventureIdeas.surprises(t)) surprise.text,
+      ],
+      recent: recent,
+      current: _themeController.text,
+      random: random,
+    );
+    final lessons = _lessons(t);
+    final lesson = lessons[random.nextInt(lessons.length)];
+    await preferences.setStringList(
+      AdventureIdeas.recentKey,
+      AdventureIdeas.remember(recent, idea),
+    );
+    if (!mounted) return;
     setState(() {
-      _themeController.text = choices
-          .firstWhere((w) => w.$2 != _themeController.text)
-          .$2;
-      _moralController.text = lessons.first;
+      _themeController.text = idea;
+      _moralController.text = lesson;
     });
   }
 

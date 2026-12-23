@@ -2383,6 +2383,84 @@ class AppLocalizationsSo extends AppLocalizations {
   String get dreamIdea => 'Dawaco hurdoon oo dayaxa saaran';
 
   @override
+  String get surpriseIdea01 => 'Xiddig yar oo luntay iftiinkeedii';
+
+  @override
+  String get surpriseIdea02 => 'Cunto-dibadeed xiddig dabo leh dushiisa';
+
+  @override
+  String get surpriseIdea03 => 'Robot rabaa inuu baro sida loo qoob-ka-ciyaaro';
+
+  @override
+  String get surpriseIdea04 => 'Diin sita nal-dhaje';
+
+  @override
+  String get surpriseIdea05 =>
+      'Tartan fardo-badeed oo ku dhex jira dhagaxyada badda';
+
+  @override
+  String get surpriseIdea06 => 'Warqad dhalo ku jirta oo ka timid saaxiib fog';
+
+  @override
+  String get surpriseIdea07 => 'Masduulaag yar oo ka baqaya dabka';
+
+  @override
+  String get surpriseIdea08 => 'Dinosaur yar oo helay ukun weyn';
+
+  @override
+  String get surpriseIdea09 => 'Dinosaur jecel rinjiyeynta';
+
+  @override
+  String get surpriseIdea10 => 'Halyey ka baqaya gudcurka';
+
+  @override
+  String get surpriseIdea11 =>
+      'Qalcad qolkeeda kastaa leeyahay xilli kala duwan';
+
+  @override
+  String get surpriseIdea12 => 'Daruur doonaysa inay taabato buuraha';
+
+  @override
+  String get surpriseIdea13 => 'Faanuus hurdo oo booqda xayawaanka hurdada';
+
+  @override
+  String get surpriseIdea14 => 'Bisad ku shiraacsan doon barkimo ah';
+
+  @override
+  String get surpriseIdea15 =>
+      'Sibiibi qaanso roobaad oo geedka riyada ku geliya';
+
+  @override
+  String get surpriseIdea16 => 'Socod faanuusyo ah oo magaalada hore mara';
+
+  @override
+  String get surpriseIdea17 => 'Beer yar oo habeen ku koray';
+
+  @override
+  String get surpriseIdea18 =>
+      'Xamaarato yar oo geesi ah oo safar dheer tegaya';
+
+  @override
+  String get surpriseIdea19 =>
+      'Khariidad khasnad oo uu sawiray orso saaxiibtinimo leh';
+
+  @override
+  String get surpriseIdea20 => 'Maalin roob ah oo isu beddeshay xaflad';
+
+  @override
+  String get surpriseIdea21 => 'Dukaan rooti oo rootigu sheeko-qosol ka sheego';
+
+  @override
+  String get surpriseIdea22 => 'Tareen mara afarta xilli';
+
+  @override
+  String get surpriseIdea23 => 'Laba saaxiib oo doon ka dhisaya sanaaduuq';
+
+  @override
+  String get surpriseIdea24 =>
+      'Gorgor warqad ah oo luntay oo helay jidkii gurigiisa';
+
+  @override
   String get kindLesson => 'Naxariis';
 
   @override

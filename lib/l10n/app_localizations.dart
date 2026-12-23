@@ -4122,6 +4122,150 @@ abstract class AppLocalizations {
   /// **'A sleepy fox on the moon'**
   String get dreamIdea;
 
+  /// No description provided for @surpriseIdea01.
+  ///
+  /// In en, this message translates to:
+  /// **'A tiny star that lost its twinkle'**
+  String get surpriseIdea01;
+
+  /// No description provided for @surpriseIdea02.
+  ///
+  /// In en, this message translates to:
+  /// **'A picnic on a friendly comet'**
+  String get surpriseIdea02;
+
+  /// No description provided for @surpriseIdea03.
+  ///
+  /// In en, this message translates to:
+  /// **'A robot who wants to learn to dance'**
+  String get surpriseIdea03;
+
+  /// No description provided for @surpriseIdea04.
+  ///
+  /// In en, this message translates to:
+  /// **'A turtle who carries a lighthouse'**
+  String get surpriseIdea04;
+
+  /// No description provided for @surpriseIdea05.
+  ///
+  /// In en, this message translates to:
+  /// **'A seahorse race through the coral'**
+  String get surpriseIdea05;
+
+  /// No description provided for @surpriseIdea06.
+  ///
+  /// In en, this message translates to:
+  /// **'A message in a bottle from a faraway friend'**
+  String get surpriseIdea06;
+
+  /// No description provided for @surpriseIdea07.
+  ///
+  /// In en, this message translates to:
+  /// **'A baby dragon who is afraid of fire'**
+  String get surpriseIdea07;
+
+  /// No description provided for @surpriseIdea08.
+  ///
+  /// In en, this message translates to:
+  /// **'A little dinosaur who finds a giant egg'**
+  String get surpriseIdea08;
+
+  /// No description provided for @surpriseIdea09.
+  ///
+  /// In en, this message translates to:
+  /// **'A dinosaur who loves to paint'**
+  String get surpriseIdea09;
+
+  /// No description provided for @surpriseIdea10.
+  ///
+  /// In en, this message translates to:
+  /// **'A knight who is scared of the dark'**
+  String get surpriseIdea10;
+
+  /// No description provided for @surpriseIdea11.
+  ///
+  /// In en, this message translates to:
+  /// **'A castle where every room has a different season'**
+  String get surpriseIdea11;
+
+  /// No description provided for @surpriseIdea12.
+  ///
+  /// In en, this message translates to:
+  /// **'A cloud that wants to touch the mountains'**
+  String get surpriseIdea12;
+
+  /// No description provided for @surpriseIdea13.
+  ///
+  /// In en, this message translates to:
+  /// **'A bedtime lantern that visits sleepy animals'**
+  String get surpriseIdea13;
+
+  /// No description provided for @surpriseIdea14.
+  ///
+  /// In en, this message translates to:
+  /// **'A cat who sails on a pillow boat'**
+  String get surpriseIdea14;
+
+  /// No description provided for @surpriseIdea15.
+  ///
+  /// In en, this message translates to:
+  /// **'A rainbow slide into the dream forest'**
+  String get surpriseIdea15;
+
+  /// No description provided for @surpriseIdea16.
+  ///
+  /// In en, this message translates to:
+  /// **'A lantern parade through the old town'**
+  String get surpriseIdea16;
+
+  /// No description provided for @surpriseIdea17.
+  ///
+  /// In en, this message translates to:
+  /// **'A tiny garden that grew overnight'**
+  String get surpriseIdea17;
+
+  /// No description provided for @surpriseIdea18.
+  ///
+  /// In en, this message translates to:
+  /// **'A brave little snail on a big journey'**
+  String get surpriseIdea18;
+
+  /// No description provided for @surpriseIdea19.
+  ///
+  /// In en, this message translates to:
+  /// **'A treasure map drawn by a friendly bear'**
+  String get surpriseIdea19;
+
+  /// No description provided for @surpriseIdea20.
+  ///
+  /// In en, this message translates to:
+  /// **'A rainy day that turns into a parade'**
+  String get surpriseIdea20;
+
+  /// No description provided for @surpriseIdea21.
+  ///
+  /// In en, this message translates to:
+  /// **'A bakery where the bread tells jokes'**
+  String get surpriseIdea21;
+
+  /// No description provided for @surpriseIdea22.
+  ///
+  /// In en, this message translates to:
+  /// **'A train that rides through all four seasons'**
+  String get surpriseIdea22;
+
+  /// No description provided for @surpriseIdea23.
+  ///
+  /// In en, this message translates to:
+  /// **'Two friends who build a boat from boxes'**
+  String get surpriseIdea23;
+
+  /// No description provided for @surpriseIdea24.
+  ///
+  /// In en, this message translates to:
+  /// **'A lost kite that finds its way home'**
+  String get surpriseIdea24;
+
   /// No description provided for @kindLesson.
   ///
   /// In en, this message translates to:
