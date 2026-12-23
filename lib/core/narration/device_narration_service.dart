@@ -16,12 +16,13 @@ import 'package:miko_hero/core/narration/online_voices.dart';
 class DeviceNarrationService implements NarrationService {
   /// Creates a service around the platform plugin used by the application.
   ///
-  /// [inBrowser] and [onlineVoices] are injected so a test can stand in for a
-  /// browser without running in one.
+  /// [inBrowser], [onlineVoices] and [cancelSpeech] are injected so a test can
+  /// stand in for a browser without running in one.
   DeviceNarrationService(
     this._speechEngine, {
     this._inBrowser = kIsWeb,
     this._onlineVoices = listOnlineVoices,
+    this._cancelSpeech = cancelBrowserSpeech,
   }) {
     _speechEngine.setErrorHandler(_reportFailure);
   }
@@ -35,6 +36,7 @@ class DeviceNarrationService implements NarrationService {
   final FlutterTts _speechEngine;
   final bool _inBrowser;
   final Set<VoiceKey> Function() _onlineVoices;
+  final void Function() _cancelSpeech;
 
   /// Voices found so far; null means the engine chooses by language alone.
   ///
@@ -95,11 +97,12 @@ class DeviceNarrationService implements NarrationService {
   }
 
   @override
-  /// Delegates cancellation to the active platform speech engine.
+  /// Cancels the platform's speech, including a sentence about to begin.
   Future<void> stop() async {
     final utterance = _utterance;
     _utterance = null;
     if (utterance != null && !utterance.isCompleted) utterance.complete();
+    _cancelSpeech();
     await _speechEngine.stop();
   }
 

@@ -129,6 +129,12 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
   final _filters = <StoryFilter>{};
   _StoryStep _step = _StoryStep.hero;
 
+  /// The lesson the last surprise filled in, which the next may replace.
+  String? _surpriseLesson;
+
+  /// What the earlier book lends a sequel, kept across the steps.
+  SeriesRecapChoices? _recapChoices;
+
   @override
   /// Defaults story language to the parent's current interface language.
   void initState() {
@@ -148,6 +154,9 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         child,
         StorySeriesIndex(widget.library),
       );
+      if (_draft.series?.recap case final recap?) {
+        _recapChoices = SeriesRecapChoices(recap);
+      }
       _step = _StoryStep.adventure;
     }
   }
@@ -251,12 +260,13 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       _worldChoices(text),
       const SizedBox(height: 18),
       _themeField(text),
-      if (_draft.series?.recap case final recap?) ...<Widget>[
+      if (_recapChoices case final choices?
+          when _draft.series != null) ...<Widget>[
         const SizedBox(height: 24),
         SeriesContinuitySection(
           key: ValueKey<String>('series-${_draft.series!.previousBookId}'),
           volume: _draft.series!.volume,
-          recap: recap,
+          choices: choices,
           enabled: _draft.acceptsInput,
           onChanged: (edited) =>
               setState(() => _draft = _draft.withRecap(edited)),
@@ -485,7 +495,12 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
 
   /// Loads a profile's saved choice and applies its theme when already known.
   void _profileSelected(ChildProfile profile) {
-    setState(() => _draft = _draft.withHero(profile));
+    setState(() {
+      // At the reading limit the hero choice shows over a later step; a new
+      // hero starts from the first question, which may ask for Girl or Boy.
+      if (profile.id != _draft.hero?.id) _step = _StoryStep.hero;
+      _draft = _draft.withHero(profile);
+    });
     _heroFieldKey.currentState?.didChange(profile.id);
     final selectedGender = _draft.gender;
     if (selectedGender != null) {
@@ -612,7 +627,12 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     if (!mounted) return;
     setState(() {
       _themeController.text = idea;
-      _moralController.text = lesson;
+      // A lesson the parent wrote or picked is theirs to change.
+      final current = _moralController.text;
+      if (current.trim().isEmpty || current == _surpriseLesson) {
+        _moralController.text = lesson;
+        _surpriseLesson = lesson;
+      }
     });
   }
 
@@ -904,6 +924,7 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         : null;
     if (!mounted || (cloudBooks && consent == null)) return;
     setState(() => _draft = submitted.withGenerating(running: true));
+    final waiting = _queuedIds();
     try {
       await ref.read(profileControllerProvider).selectProfile(hero.id, gender);
       final story = await ref
@@ -921,8 +942,21 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       if (!mounted) return;
       setState(() => _draft = _draft.withGenerating(running: false));
       _showError(error);
+      // The request and its finished pages are saved: go to where it can be
+      // carried on, because writing it again here would make a second book.
+      if (_queuedIds().difference(waiting).isNotEmpty) {
+        context.go('/generation');
+      }
     }
   }
+
+  /// The saved requests waiting right now.
+  Set<String> _queuedIds() => <String>{
+    for (final job
+        in ref.read(generationQueueControllerProvider).value ??
+            const <GenerationJob>[])
+      job.id,
+  };
 
   /// Joins the two typed fields and the stored hero to the tapped choices.
   ///

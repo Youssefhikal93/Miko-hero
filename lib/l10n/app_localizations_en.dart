@@ -647,6 +647,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The recording did not work. Please try again.';
 
   @override
+  String get narrationRecordInterrupted =>
+      'The recording stopped because the app was no longer on screen. Please record this page again.';
+
+  @override
   String get narrationRecordSaveFailed =>
       'The recording could not be saved on this device.';
 

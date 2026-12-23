@@ -647,6 +647,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get narrationRecordFailed => 'لم ينجح التسجيل. حاول مرة أخرى.';
 
   @override
+  String get narrationRecordInterrupted =>
+      'توقف التسجيل لأن التطبيق لم يعد ظاهرًا على الشاشة. سجّل هذه الصفحة مرة أخرى.';
+
+  @override
   String get narrationRecordSaveFailed => 'تعذّر حفظ التسجيل على هذا الجهاز.';
 
   @override

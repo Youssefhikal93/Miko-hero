@@ -196,6 +196,7 @@
   "narrationRecordNoMic": "Ingen mikrofon hittades på den här enheten.",
   "narrationRecordUnsupported": "Den här webbläsaren kan inte spela in här. Öppna appen i Safari, Chrome eller Firefox via en säker länk.",
   "narrationRecordFailed": "Inspelningen fungerade inte. Försök igen.",
+  "narrationRecordInterrupted": "Inspelningen avbröts eftersom appen inte längre visades på skärmen. Spela in sidan igen.",
   "narrationRecordSaveFailed": "Inspelningen kunde inte sparas på den här enheten.",
   "narrationRecordEntry": "Spela in din röst",
   "settingsTitle": "Inställningar och integritet",

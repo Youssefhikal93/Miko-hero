@@ -1,7 +1,8 @@
-/// Resolves the browser's list of online voices, which only a browser has.
+/// Resolves what the speech plugin leaves out in a browser: which voices are
+/// online, a cancel that always works, and unlocking speech from a tap.
 ///
-/// Both platform files expose the same `listOnlineVoices()`, so the narration
-/// service calls it without knowing where it runs.
+/// Both platform files expose the same functions, so narration calls them
+/// without knowing where it runs.
 library;
 
 export 'online_voices_device.dart'

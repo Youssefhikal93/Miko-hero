@@ -40,17 +40,6 @@ class WebAmbiencePlayer implements AmbiencePlayer {
   set onInterrupted(VoidCallback? callback) => _interrupted = callback;
 
   @override
-  /// Creates and unlocks the audio context inside the tap that asked for it.
-  void prime() {
-    if (!isSupported) return;
-    try {
-      _resume(_context ??= web.AudioContext());
-    } on Object {
-      // Sound is a comfort; a browser that refuses it just stays quiet.
-    }
-  }
-
-  @override
   /// Starts [sound] from filtered noise or soft tones, replacing the last one.
   void play(AmbienceSound sound) {
     stop();

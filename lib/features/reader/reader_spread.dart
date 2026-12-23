@@ -128,17 +128,28 @@ class _PageIllustration extends ConsumerWidget {
     final illustration = StoryArtwork.pageOf(ref, page);
     final frame = _frame(context, story, page, illustration);
     if (illustration == null) return frame;
+    void enlarge() => showPictureZoom(context, illustration);
     // The picture, once drawn, opens large on a tap; without one there is
     // nothing to enlarge, so no control is offered.
     return Semantics(
       button: true,
       label: AppLocalizations.of(context).zoomPicture,
       excludeSemantics: true,
-      child: GestureDetector(
-        key: const ValueKey<String>('page-illustration-zoom'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => showPictureZoom(context, illustration),
-        child: frame,
+      onTap: enlarge,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          frame,
+          // Over the picture, so keyboard focus shows on top of it.
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: const ValueKey<String>('page-illustration-zoom'),
+              borderRadius: BorderRadius.circular(28),
+              onTap: enlarge,
+            ),
+          ),
+        ],
       ),
     );
   }

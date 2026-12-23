@@ -30,9 +30,6 @@ abstract interface class AmbiencePlayer {
   /// the tab was hidden. The sound does not restart until the next tap.
   set onInterrupted(VoidCallback? callback);
 
-  /// Unlocks audio output. Call synchronously from a tap, before any `await`.
-  void prime();
-
   /// Starts [sound] very quietly, replacing any sound that is playing.
   void play(AmbienceSound sound);
 

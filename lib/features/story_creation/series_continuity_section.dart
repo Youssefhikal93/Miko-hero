@@ -3,6 +3,43 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/story_series.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 
+/// What the parent keeps of an earlier book's recap.
+///
+/// Held by the form rather than the section, so a part switched off can be
+/// switched on again after leaving the step and coming back.
+class SeriesRecapChoices {
+  /// Starts with every part of [offered] switched on.
+  SeriesRecapChoices(this.offered)
+    : people = _on(offered.people),
+      places = _on(offered.places),
+      eventOn = _on(offered.events),
+      events = List<String>.of(offered.events);
+
+  /// What the earlier book offered; it never changes.
+  final StorySeriesRecap offered;
+
+  /// Which people, places and events are switched on.
+  final List<bool> people, places, eventOn;
+
+  /// The events as the parent worded them.
+  final List<String> events;
+
+  static List<bool> _on(List<String> items) =>
+      List<bool>.filled(items.length, true);
+
+  static List<String> _kept(List<String> items, List<bool> on) => <String>[
+    for (var i = 0; i < items.length; i++)
+      if (on[i]) items[i],
+  ];
+
+  /// The recap with only the chosen parts.
+  StorySeriesRecap get recap => offered.copyWith(
+    people: _kept(offered.people, people),
+    places: _kept(offered.places, places),
+    events: _kept(events, eventOn),
+  );
+}
+
 /// The preview a parent sees before a sequel is written: what the earlier book
 /// lends to the new one, each part switched on by default.
 ///
@@ -11,11 +48,11 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 /// that names the book it continues, so another book starts from its own
 /// recap.
 class SeriesContinuitySection extends StatefulWidget {
-  /// Creates the preview of [recap] for volume [volume]; [onChanged] gets the
+  /// Creates the preview of [choices] for volume [volume]; [onChanged] gets the
   /// recap the parent settled on after each edit.
   const SeriesContinuitySection({
     required this.volume,
-    required this.recap,
+    required this.choices,
     required this.onChanged,
     this.enabled = true,
     super.key,
@@ -24,8 +61,8 @@ class SeriesContinuitySection extends StatefulWidget {
   /// Volume number the new book will have.
   final int volume;
 
-  /// What the earlier book offers.
-  final StorySeriesRecap recap;
+  /// What the earlier book offers and what is kept of it.
+  final SeriesRecapChoices choices;
 
   /// Receives the recap with only the chosen parts, after each edit.
   final ValueChanged<StorySeriesRecap> onChanged;
@@ -39,19 +76,10 @@ class SeriesContinuitySection extends StatefulWidget {
 }
 
 class _SeriesContinuitySectionState extends State<SeriesContinuitySection> {
-  // What the earlier book offered; the parent's choices are applied to this,
-  // never to the recap the form currently holds, so a part switched off can be
-  // switched on again.
-  late final StorySeriesRecap _offered = widget.recap;
-  late final List<bool> _people = _on(_offered.people);
-  late final List<bool> _places = _on(_offered.places);
-  late final List<bool> _eventOn = _on(_offered.events);
+  late final SeriesRecapChoices _choices = widget.choices;
   late final List<TextEditingController> _events = <TextEditingController>[
-    for (final event in _offered.events) TextEditingController(text: event),
+    for (final event in _choices.events) TextEditingController(text: event),
   ];
-
-  static List<bool> _on(List<String> items) =>
-      List<bool>.filled(items.length, true);
 
   @override
   void dispose() {
@@ -61,23 +89,13 @@ class _SeriesContinuitySectionState extends State<SeriesContinuitySection> {
     super.dispose();
   }
 
-  List<String> _kept(List<String> items, List<bool> on) => <String>[
-    for (var i = 0; i < items.length; i++)
-      if (on[i]) items[i],
-  ];
-
   void _changed() {
-    setState(() {});
-    widget.onChanged(
-      _offered.copyWith(
-        people: _kept(_offered.people, _people),
-        places: _kept(_offered.places, _places),
-        events: <String>[
-          for (var i = 0; i < _events.length; i++)
-            if (_eventOn[i]) _events[i].text,
-        ],
-      ),
-    );
+    setState(() {
+      for (var i = 0; i < _events.length; i++) {
+        _choices.events[i] = _events[i].text;
+      }
+    });
+    widget.onChanged(_choices.recap);
   }
 
   Widget _heading(ThemeData theme, String label) => Padding(
@@ -110,7 +128,7 @@ class _SeriesContinuitySectionState extends State<SeriesContinuitySection> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final recap = _offered;
+    final recap = _choices.offered;
     return Material(
       key: const ValueKey<String>('series-continuity'),
       color: AppSurfaces.of(context).tile,
@@ -133,11 +151,11 @@ class _SeriesContinuitySectionState extends State<SeriesContinuitySection> {
             ),
             if (recap.people.isNotEmpty) ...<Widget>[
               _heading(theme, t.seriesPeopleHeading),
-              _switches('person', recap.people, _people),
+              _switches('person', recap.people, _choices.people),
             ],
             if (recap.places.isNotEmpty) ...<Widget>[
               _heading(theme, t.seriesPlacesHeading),
-              _switches('place', recap.places, _places),
+              _switches('place', recap.places, _choices.places),
             ],
             if (recap.events.isNotEmpty) ...<Widget>[
               _heading(theme, t.seriesEventsHeading),
@@ -146,10 +164,10 @@ class _SeriesContinuitySectionState extends State<SeriesContinuitySection> {
                   children: <Widget>[
                     Checkbox(
                       key: ValueKey<String>('series-event-on-$i'),
-                      value: _eventOn[i],
+                      value: _choices.eventOn[i],
                       onChanged: widget.enabled
                           ? (value) {
-                              _eventOn[i] = value ?? false;
+                              _choices.eventOn[i] = value ?? false;
                               _changed();
                             }
                           : null,
@@ -158,7 +176,7 @@ class _SeriesContinuitySectionState extends State<SeriesContinuitySection> {
                       child: TextField(
                         key: ValueKey<String>('series-event-$i'),
                         controller: _events[i],
-                        enabled: widget.enabled && _eventOn[i],
+                        enabled: widget.enabled && _choices.eventOn[i],
                         maxLength: StorySeriesRecap.maximumEventLength,
                         minLines: 1,
                         maxLines: 3,

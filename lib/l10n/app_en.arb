@@ -209,6 +209,7 @@
   "narrationRecordNoMic": "No microphone was found on this device.",
   "narrationRecordUnsupported": "This browser cannot record here. Open the app in Safari, Chrome or Firefox over a secure link.",
   "narrationRecordFailed": "The recording did not work. Please try again.",
+  "narrationRecordInterrupted": "The recording stopped because the app was no longer on screen. Please record this page again.",
   "narrationRecordSaveFailed": "The recording could not be saved on this device.",
   "narrationRecordEntry": "Record your voice",
   "settingsTitle": "Settings and privacy",

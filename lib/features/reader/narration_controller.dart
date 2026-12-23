@@ -7,6 +7,7 @@ import 'package:miko_hero/core/narration/clips/clip_audio.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/core/narration/narration_service.dart';
+import 'package:miko_hero/core/narration/online_voices.dart';
 import 'package:miko_hero/core/narration/sentence_splitter.dart';
 
 /// Countdown factory injected so tests expire a sleep timer deterministically.
@@ -68,7 +69,8 @@ class NarrationController extends ChangeNotifier {
   /// Creates a controller around one device speech boundary.
   ///
   /// [scheduleSleepTimer] and [clock] are injected together so a test can both
-  /// fire the countdown and read the remaining time it reports.
+  /// fire the countdown and read the remaining time it reports. [unlockSpeech]
+  /// is injected so a test can see when the browser voice is unlocked.
   NarrationController(
     this._service, {
     NarrationTimerFactory? scheduleSleepTimer,
@@ -76,6 +78,7 @@ class NarrationController extends ChangeNotifier {
     this._player,
     NarrationClipStore? clips,
     this._ambience,
+    this._unlockSpeech = unlockBrowserSpeech,
   }) : _clipStore = clips,
        _scheduleSleepTimer = scheduleSleepTimer ?? Timer.new,
        _clock = clock ?? DateTime.now {
@@ -86,6 +89,7 @@ class NarrationController extends ChangeNotifier {
   final ClipPlayer? _player;
   final NarrationClipStore? _clipStore;
   final AmbiencePlayer? _ambience;
+  final void Function() _unlockSpeech;
   Map<int, NarrationClip> _pageClips = const <int, NarrationClip>{};
   String? _clipSignature;
   final NarrationTimerFactory _scheduleSleepTimer;
@@ -111,7 +115,7 @@ class NarrationController extends ChangeNotifier {
   bool _ambienceRunning = false;
   List<String> _pageTexts = const <String>[];
   int? _turnPage;
-  bool _silentTurns = false;
+  bool _voiceless = false;
 
   /// Called with the page the queue moved to so the reader can turn the page.
   ValueChanged<int>? onPageChanged;
@@ -164,7 +168,13 @@ class NarrationController extends ChangeNotifier {
   }
 
   /// Unlocks audio output; call synchronously from the tap that starts playback.
-  void primeAudio() => _player?.prime();
+  ///
+  /// After a recorded page the device voice first speaks long after the tap, so
+  /// a book with recordings has its speech unlocked here as well.
+  void primeAudio() {
+    _player?.prime();
+    if (hasClips) _unlockSpeech();
+  }
 
   /// Whether narration is speaking, paused, or waiting for the reader's turn.
   bool get isActive => _playback != NarrationPlayback.idle;
@@ -183,6 +193,9 @@ class NarrationController extends ChangeNotifier {
 
   /// Whether a background sound is playing right now.
   bool get ambienceRunning => _ambienceRunning;
+
+  /// Whether every remaining page waits for the reader, for want of a voice.
+  bool get _silentTurns => _voiceless && _position >= _cues.length;
 
   /// Page the reader is asked to read, or null when it is not their turn.
   int? get turnPage =>
@@ -233,8 +246,9 @@ class NarrationController extends ChangeNotifier {
 
   /// Speaks the selected scope from [pageIndex], one sentence at a time.
   ///
-  /// Any earlier queue is dropped first. A page without spoken sentences and a
-  /// device without a voice for [language] both leave narration idle; the
+  /// Any earlier queue is dropped first. A device without a voice for
+  /// [language] still plays the recorded pages up to the first one without a
+  /// recording. A page with nothing to play leaves narration idle, and a
   /// missing voice additionally reports through [onUnavailable].
   Future<void> start({
     required List<String> pageTexts,
@@ -248,23 +262,25 @@ class NarrationController extends ChangeNotifier {
     final needsVoice = cues.any((cue) => cue.clip == null);
     final hasVoice = !needsVoice || await _hasVoice(language);
     if (token != _generation) return;
-    // Taking turns with no voice at all is a reading aid without sound: every
+    final playable = hasVoice
+        ? cues
+        : cues.takeWhile((cue) => cue.clip != null).toList(growable: false);
+    // Taking turns with nothing to play is a reading aid without sound: every
     // page waits for the reader instead of the device failing.
-    final silent = !hasVoice && _takeTurns;
-    if (!hasVoice && !silent) {
+    if (playable.isEmpty && !_takeTurns) {
       onUnavailable?.call();
       return;
     }
     _language = language;
     _pageTexts = pageTexts;
-    _cues = silent ? const <NarrationCue>[] : cues;
-    _silentTurns = silent;
+    _cues = playable;
+    _voiceless = !hasVoice;
     _position = 0;
     _announcedPage = pageIndex;
     _playback = NarrationPlayback.playing;
     _startSleepCountdown();
     _resumeAmbience();
-    if (silent) {
+    if (playable.isEmpty) {
       _enterTurn(pageIndex, turn: false);
       return;
     }
@@ -343,7 +359,7 @@ class NarrationController extends ChangeNotifier {
     _cues = const <NarrationCue>[];
     _position = 0;
     _turnPage = null;
-    _silentTurns = false;
+    _voiceless = false;
     _playback = NarrationPlayback.idle;
     // A bedtime limit keeps counting for a background sound that still plays.
     if (!_ambienceRunning) _cancelSleepCountdown();
@@ -413,6 +429,14 @@ class NarrationController extends ChangeNotifier {
       _startSleepCountdown();
     }
     _notify();
+  }
+
+  /// Stops the background sound for a moment that must be quiet.
+  ///
+  /// The choice is remembered, so the next reading starts it again.
+  void suspendAmbience() {
+    _haltAmbience();
+    _ambienceInterrupted();
   }
 
   /// Applies a new device pace, which the next spoken sentence already uses.

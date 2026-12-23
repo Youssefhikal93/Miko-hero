@@ -196,6 +196,7 @@
   "narrationRecordNoMic": "لم يتم العثور على ميكروفون في هذا الجهاز.",
   "narrationRecordUnsupported": "لا يستطيع هذا المتصفح التسجيل هنا. افتح التطبيق في Safari أو Chrome أو Firefox عبر رابط آمن.",
   "narrationRecordFailed": "لم ينجح التسجيل. حاول مرة أخرى.",
+  "narrationRecordInterrupted": "توقف التسجيل لأن التطبيق لم يعد ظاهرًا على الشاشة. سجّل هذه الصفحة مرة أخرى.",
   "narrationRecordSaveFailed": "تعذّر حفظ التسجيل على هذا الجهاز.",
   "narrationRecordEntry": "سجّل صوتك",
   "settingsTitle": "الإعدادات والخصوصية",

@@ -200,7 +200,10 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
               subtitle: text.reviewStoryBody,
             ),
             const SizedBox(height: 20),
-            StoryCover(story: story, height: 240),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: StoryCover(story: story, height: 240),
+            ),
             const SizedBox(height: 20),
             _RequestSummary(story: story),
             const SizedBox(height: 12),
@@ -631,6 +634,8 @@ class _RequestSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
+            // Fills the column, in line with the pages below it.
+            const SizedBox(width: double.infinity),
             Text(
               story.content.title,
               style: Theme.of(context).textTheme.titleLarge,

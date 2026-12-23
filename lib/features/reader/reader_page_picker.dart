@@ -112,15 +112,17 @@ class _Thumbnail extends ConsumerWidget {
     final accent = Theme.of(context).colorScheme.primary;
     final bytes = StoryArtwork.pageOf(ref, page);
     final label = AppLocalizations.of(context).pageProgress(index + 1, count);
+    void choose() => Navigator.of(context).pop(index);
     return Semantics(
       button: true,
       selected: open,
       label: label,
       excludeSemantics: true,
+      onTap: choose,
       child: InkWell(
         key: ValueKey<String>('page-thumbnail-$index'),
         borderRadius: BorderRadius.circular(16),
-        onTap: () => Navigator.of(context).pop(index),
+        onTap: choose,
         child: Container(
           decoration: BoxDecoration(
             gradient: StoryArtwork.gradientOf(story),

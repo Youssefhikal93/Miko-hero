@@ -388,25 +388,25 @@ class ReaderControls extends StatelessWidget {
 
   /// Pace, bedtime limit, prose size, and the PDF the parent can save.
   ///
-  /// The first two only serve narration, so they leave together with it.
+  /// Pace only serves a voice, so it leaves with it. The bedtime limit shares
+  /// its dialog with taking turns and the background sound, which need none.
   Widget _toolRow(BuildContext context, AppLocalizations text) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: <Widget>[
-        if (status.canNarrate) ...<Widget>[
+        if (status.canNarrate)
           _toolButton(
             context: context,
             tooltip: text.narrationSpeed,
             icon: AppIcon3D.speed,
             onPressed: actions.narrationSettings,
           ),
-          _toolButton(
-            context: context,
-            tooltip: text.sleepTimer,
-            icon: AppIcon3D.timer,
-            onPressed: actions.narrationSettings,
-          ),
-        ],
+        _toolButton(
+          context: context,
+          tooltip: text.sleepTimer,
+          icon: AppIcon3D.timer,
+          onPressed: actions.narrationSettings,
+        ),
         if (actions.pages != null)
           _toolButton(
             context: context,

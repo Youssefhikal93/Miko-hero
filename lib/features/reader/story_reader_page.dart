@@ -181,13 +181,6 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
                   );
                 },
               ),
-              if (_narration.playback == NarrationPlayback.yourTurn)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: ReaderTurnPrompt(
-                    onContinue: () => unawaited(_narration.continueTurn()),
-                  ),
-                ),
               if (finishOutcome != null)
                 Align(
                   alignment: Alignment.topCenter,
@@ -203,6 +196,13 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
             ],
           ),
         ),
+        // Under the page, never over it: these are words the child must read.
+        if (_narration.playback == NarrationPlayback.yourTurn)
+          ReaderTurnPrompt(
+            onContinue: _controlsVisible
+                ? null
+                : () => unawaited(_narration.continueTurn()),
+          ),
         if (_controlsVisible)
           ReaderControls(
             status: ReaderStatus(
@@ -210,8 +210,11 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
               pageCount: pages.length,
               playback: _narration.playback,
               exporting: _exporting,
+              // Taking turns also works in silence, so it needs its button.
               canNarrate:
-                  _narration.voiceAvailable != false || _narration.hasClips,
+                  _narration.voiceAvailable != false ||
+                  _narration.hasClips ||
+                  _narration.takeTurns,
             ),
             actions: ReaderActions(
               navigation: ReaderNavigation(
@@ -426,8 +429,11 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   }
 
   /// Opens the parent-gated recording page, then picks up what was recorded.
+  ///
+  /// A background sound stops too, or the microphone would record it.
   Future<void> _recordNarration(StoryBook story) async {
     await _narration.stop();
+    _narration.suspendAmbience();
     if (!mounted) return;
     await context.push('/narration/${story.id}');
     _narration.invalidateClips();

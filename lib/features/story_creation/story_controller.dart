@@ -48,6 +48,7 @@ class StoryController {
     CloudConsent? consent,
   }) async {
     // Before consent is spent: a refused story must not use up a permission.
+    _requireIdle();
     final allowance = newStoryAllowance(_currentState, request.profileId);
     if (!allowance.isAllowed) throw NewStoryLimitException(allowance);
     if (cloudBooks && consent?.consume(request.profileId) != true) {
@@ -87,6 +88,7 @@ class StoryController {
     String jobId, {
     CloudConsent? consent,
   }) async {
+    _requireIdle();
     final queue = await _queueController();
     final job = queue.jobById(jobId);
     if (cloudBooks && consent?.consume(job.request.profileId) != true) {
@@ -345,6 +347,16 @@ class StoryController {
     return _ref.read(generationQueueControllerProvider.notifier);
   }
 
+  /// Refuses a second book while one is being made.
+  ///
+  /// The generator makes one book at a time: starting another would stop the
+  /// first and take over its permissions.
+  void _requireIdle() {
+    if (_runningJobId != null) {
+      throw const UnknownEntityException('idle story generator');
+    }
+  }
+
   /// Runs one job and saves a queue-derived draft identity exactly once.
   Future<StoryBook> _generateJob(
     GenerationJob job,
@@ -357,14 +369,16 @@ class StoryController {
       await queue.remove(job.id);
       return completed;
     }
-    final generator = await _activeGenerator();
-    _ref.read(cloudFailureProvider.notifier).record(job.id, null);
-    await queue.markRunning(job.id);
+    _requireIdle();
+    // Taken before anything is awaited, so two quick taps cannot both pass.
     _runningJobId = job.id;
-    _runningGenerator = generator is CancellableStoryGenerator
-        ? generator
-        : null;
     try {
+      final generator = await _activeGenerator();
+      _ref.read(cloudFailureProvider.notifier).record(job.id, null);
+      await queue.markRunning(job.id);
+      _runningGenerator = generator is CancellableStoryGenerator
+          ? generator
+          : null;
       Future<StoryBook> run() => generator is ResumableStoryGenerator
           ? generator.resume(
               job.request,

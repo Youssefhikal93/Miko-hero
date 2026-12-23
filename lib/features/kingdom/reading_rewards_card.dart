@@ -210,10 +210,7 @@ class ReadingRewardsCard extends ConsumerWidget {
     try {
       await ref
           .read(profileControllerProvider)
-          .setKingdomTheme(
-            profile.id,
-            profile.kingdomTheme.withScenery(scenery),
-          );
+          .setKingdomTheme(profile.id, (theme) => theme.withScenery(scenery));
     } on Exception {
       messenger
         ..hideCurrentSnackBar()

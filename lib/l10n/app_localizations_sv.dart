@@ -648,6 +648,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inspelningen fungerade inte. Försök igen.';
 
   @override
+  String get narrationRecordInterrupted =>
+      'Inspelningen avbröts eftersom appen inte längre visades på skärmen. Spela in sidan igen.';
+
+  @override
   String get narrationRecordSaveFailed =>
       'Inspelningen kunde inte sparas på den här enheten.';
 

@@ -81,12 +81,17 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
       );
     }
     final progress = ref.watch(generationProgressProvider);
+    // One book at a time: a second one would stop the first.
+    final idle =
+        _activeJobId == null &&
+        !jobs.any((job) => job.status == GenerationJobStatus.running);
     return Column(
       children: jobs
           .map(
             (job) => _GenerationJobCard(
               job: job,
               isBusy: _activeJobId == job.id,
+              canRetry: idle,
               progressMessage: _activeJobId == job.id && progress != null
                   ? localAiProgressMessage(text, progress)
                   : null,
@@ -287,6 +292,7 @@ class _GenerationJobCard extends StatelessWidget {
   const _GenerationJobCard({
     required this.job,
     required this.isBusy,
+    required this.canRetry,
     required this.progressMessage,
     required this.picturesDrawn,
     required this.onRetry,
@@ -296,6 +302,9 @@ class _GenerationJobCard extends StatelessWidget {
 
   final GenerationJob job;
   final bool isBusy;
+
+  /// Whether nothing is being made now, so this request may start again.
+  final bool canRetry;
   final String? progressMessage;
 
   /// Pictures already kept on this device for an unfinished book, else null.
@@ -357,9 +366,7 @@ class _GenerationJobCard extends StatelessWidget {
               ),
             ),
             IconButton.filledTonal(
-              onPressed: isBusy || job.status == GenerationJobStatus.running
-                  ? null
-                  : onRetry,
+              onPressed: canRetry ? onRetry : null,
               tooltip: text.retryGeneration,
               icon: isBusy
                   ? const SizedBox.square(

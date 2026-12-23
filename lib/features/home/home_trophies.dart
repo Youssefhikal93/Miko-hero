@@ -38,16 +38,18 @@ class HomeTrophies extends StatelessWidget {
     );
     // Large text needs the whole width, so the line then wraps underneath.
     final largeText = MediaQuery.textScalerOf(context).scale(10) > 13;
+    void open() => context.go('/kingdom');
     return Semantics(
       button: true,
       label: '${text.readingBadgesTitle}: $earned. $message',
       excludeSemantics: true,
+      onTap: open,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           key: const ValueKey<String>('home-reading-badges'),
           borderRadius: BorderRadius.circular(24),
-          onTap: () => context.go('/kingdom'),
+          onTap: open,
           child: Padding(
             padding: const EdgeInsets.all(6),
             child: Wrap(

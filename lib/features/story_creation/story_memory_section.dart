@@ -309,6 +309,7 @@ class _SavedPersonTile extends StatelessWidget {
       selected: selected,
       label: companion.name,
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),

@@ -33,10 +33,14 @@ class ProfileController {
     if (!draft.gender.isSpecified) {
       throw ArgumentError.value(draft.gender, 'gender');
     }
-    final savedProfile = _profileFromDraft(_currentState, profileId, draft);
+    final current = _currentState;
+    final id = profileId ?? _newProfileId(current.profiles);
     await _library.mutateProfiles(
-      (profiles) => _upsertProfile(profiles, savedProfile),
-      activeProfileId: savedProfile.id,
+      (profiles) => _upsertProfile(
+        profiles,
+        _profileFromDraft(profiles, id, draft, current.locale.languageCode),
+      ),
+      activeProfileId: id,
     );
   }
 
@@ -57,9 +61,9 @@ class ProfileController {
     FaceFrame? frame,
     required String appearance,
   }) async {
-    final profile = _requireProfile(_currentState, profileId);
-    await _saveProfile(
-      profile.withHeroLook(frame: frame, appearance: appearance),
+    await _changeProfile(
+      profileId,
+      (profile) => profile.withHeroLook(frame: frame, appearance: appearance),
     );
   }
 
@@ -68,8 +72,10 @@ class ProfileController {
     if (!isValidProfileThemeColorValue(themeColorValue)) {
       throw ArgumentError.value(themeColorValue, 'themeColorValue');
     }
-    final profile = _requireProfile(_currentState, profileId);
-    await _saveProfile(profile.withThemeColor(themeColorValue));
+    await _changeProfile(
+      profileId,
+      (profile) => profile.withThemeColor(themeColorValue),
+    );
   }
 
   /// Saves story defaults and safety boundaries only for one child profile.
@@ -77,11 +83,13 @@ class ProfileController {
     String profileId,
     ChildStoryPreferences preferences,
   ) async {
-    final profile = _requireProfile(_currentState, profileId);
     final validatedPreferences = ChildStoryPreferences.fromJson(
       preferences.toJson(),
     );
-    await _saveProfile(profile.withStoryPreferences(validatedPreferences));
+    await _changeProfile(
+      profileId,
+      (profile) => profile.withStoryPreferences(validatedPreferences),
+    );
   }
 
   /// Saves the prose size and easy-reading font of one child's reader.
@@ -89,16 +97,21 @@ class ProfileController {
     String profileId,
     ChildReadingSettings settings,
   ) async {
-    final profile = _requireProfile(_currentState, profileId);
     final validatedSettings = ChildReadingSettings.fromJson(settings.toJson());
-    await _saveProfile(profile.withReadingSettings(validatedSettings));
+    await _changeProfile(
+      profileId,
+      (profile) => profile.withReadingSettings(validatedSettings),
+    );
   }
 
   /// Stores the last open page with the same child as the reading rewards.
   Future<void> saveBookmark(String profileId, String storyId, int page) async {
     final profile = _requireProfile(_currentState, profileId);
-    final next = profile.withBookmark(storyId, page);
-    if (!identical(next, profile)) await _saveProfile(next);
+    if (identical(profile.withBookmark(storyId, page), profile)) return;
+    await _changeProfile(
+      profileId,
+      (profile) => profile.withBookmark(storyId, page),
+    );
   }
 
   /// Counts one story as finished and reports a badge earned by doing so.
@@ -122,12 +135,19 @@ class ProfileController {
     String storyId,
   ) async {
     final profile = _requireProfile(_currentState, profileId);
-    final savedProfile = profile.withFinishedStory(storyId);
-    if (savedProfile.finishedStoryCount == profile.finishedStoryCount) {
+    if (profile.withFinishedStory(storyId).finishedStoryCount ==
+        profile.finishedStoryCount) {
       return null;
     }
-    await _saveProfile(savedProfile);
-    final count = savedProfile.finishedStoryCount;
+    int? won;
+    await _changeProfile(profileId, (profile) {
+      final next = profile.withFinishedStory(storyId);
+      if (next.finishedStoryCount == profile.finishedStoryCount) return profile;
+      won = next.finishedStoryCount;
+      return next;
+    });
+    final count = won;
+    if (count == null) return null;
     return StoryFinishOutcome(
       badge: ReadingBadge.reachedAt(count),
       scenery: KingdomScenery.wonAt(count),
@@ -152,12 +172,17 @@ class ProfileController {
     );
   }
 
-  /// Saves the castle, frame, backdrop, and symbol of one child's kingdom.
-  Future<void> setKingdomTheme(String profileId, KingdomTheme theme) async {
-    final profile = _requireProfile(_currentState, profileId);
-    final validatedTheme = KingdomTheme.fromJson(theme.toJson());
-    await _saveProfile(profile.withKingdomTheme(validatedTheme));
-  }
+  /// Changes one part of a child's kingdom, such as its symbol or scenery.
+  ///
+  /// [change] gets the kingdom as storage holds it now, so two quick taps on
+  /// different parts are both kept.
+  Future<void> setKingdomTheme(
+    String profileId,
+    KingdomTheme Function(KingdomTheme theme) change,
+  ) => _changeProfile(
+    profileId,
+    (profile) => profile.withKingdomTheme(change(profile.kingdomTheme)),
+  );
 
   /// Saves an app-wide theme together with the accent colour that suits it.
   ///
@@ -165,30 +190,30 @@ class ProfileController {
   /// colour: the surfaces and the accent change on the same published snapshot.
   Future<void> setKingdomLook(
     String profileId, {
-    required KingdomTheme theme,
+    required KingdomTheme Function(KingdomTheme theme) change,
     required int themeColorValue,
   }) async {
     if (!isValidProfileThemeColorValue(themeColorValue)) {
       throw ArgumentError.value(themeColorValue, 'themeColorValue');
     }
-    final profile = _requireProfile(_currentState, profileId);
-    final validatedTheme = KingdomTheme.fromJson(theme.toJson());
-    await _saveProfile(
-      profile.withKingdomTheme(validatedTheme).withThemeColor(themeColorValue),
+    await _changeProfile(
+      profileId,
+      (profile) => profile
+          .withKingdomTheme(change(profile.kingdomTheme))
+          .withThemeColor(themeColorValue),
     );
   }
 
   /// Persists a Girl/Boy choice and activates the selected story hero.
   Future<void> selectProfile(String profileId, ChildGender gender) async {
     if (!gender.isSpecified) throw ArgumentError.value(gender, 'gender');
-    final profile = _requireProfile(_currentState, profileId);
-    await _library.mutateProfiles(
-      // An unchanged Girl/Boy choice leaves the list identical, which is how
-      // the transaction is told to persist the activation alone.
-      (profiles) => profile.gender == gender
-          ? profiles
-          : _upsertProfile(profiles, profile.withGender(gender)),
-      activeProfileId: profileId,
+    // An unchanged Girl/Boy choice leaves the list identical, which is how
+    // the transaction is told to persist the activation alone.
+    await _changeProfile(
+      profileId,
+      (profile) =>
+          profile.gender == gender ? profile : profile.withGender(gender),
+      activate: true,
     );
   }
 
@@ -202,17 +227,18 @@ class ProfileController {
 
   /// Rebuilds a profile from validated form input and its existing palette.
   ChildProfile _profileFromDraft(
-    AppState current,
-    String? profileId,
+    List<ChildProfile> profiles,
+    String profileId,
     ChildProfileDraft draft,
+    String interfaceLanguage,
   ) {
-    final existingProfile = profileId == null
-        ? null
-        : current.profileById(profileId);
+    final existingProfile = profiles
+        .where((profile) => profile.id == profileId)
+        .firstOrNull;
     final customTheme = existingProfile?.hasCustomThemeColor ?? false;
     final age = _validatedAge(draft, existingProfile);
     return ChildProfile(
-      id: profileId ?? _newProfileId(current.profiles),
+      id: profileId,
       name: draft.name,
       legacyAge: age.years,
       birthDate: age.birthDate,
@@ -228,7 +254,7 @@ class ProfileController {
       storyPreferences:
           existingProfile?.storyPreferences ??
           ChildStoryPreferences(
-            defaultLanguage: AppLanguage.fromCode(current.locale.languageCode),
+            defaultLanguage: AppLanguage.fromCode(interfaceLanguage),
           ),
       bookmarks: existingProfile?.bookmarks ?? const <String, int>{},
       finishedStoryIds: existingProfile?.finishedStoryIds ?? const <String>[],
@@ -264,11 +290,25 @@ class ProfileController {
     return (birthDate: birthDate, years: years);
   }
 
-  /// Persists one changed profile while keeping the active child unchanged.
-  Future<void> _saveProfile(ChildProfile savedProfile) {
-    return _library.mutateProfiles(
-      (profiles) => _upsertProfile(profiles, savedProfile),
-    );
+  /// Applies [change] to one stored child, and makes them active on request.
+  ///
+  /// The change is made to the profile as it is when its turn to be written
+  /// comes, never to a copy a screen read earlier: two quick taps would
+  /// otherwise undo each other. Returning the same profile writes nothing.
+  Future<void> _changeProfile(
+    String profileId,
+    ChildProfile Function(ChildProfile profile) change, {
+    bool activate = false,
+  }) async {
+    _requireProfile(_currentState, profileId);
+    await _library.mutateProfiles((profiles) {
+      final stored = profiles.where((p) => p.id == profileId).firstOrNull;
+      if (stored == null) throw const UnknownEntityException('child profile');
+      final changed = change(stored);
+      return identical(changed, stored)
+          ? profiles
+          : _upsertProfile(profiles, changed);
+    }, activeProfileId: activate ? profileId : null);
   }
 
   /// Rejects commands that reference a profile outside the loaded family.

@@ -652,6 +652,10 @@ class AppLocalizationsSo extends AppLocalizations {
       'Duubistu ma shaqayn. Fadlan mar kale isku day.';
 
   @override
+  String get narrationRecordInterrupted =>
+      'Duubistu way joogsatay sababtoo ah app-ku shaashadda kama muuqan. Fadlan mar kale duub boggan.';
+
+  @override
   String get narrationRecordSaveFailed =>
       'Duubista lagama keydin karo qalabkan.';
 

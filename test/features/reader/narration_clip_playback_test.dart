@@ -54,6 +54,81 @@ void main() {
     expect(unavailable, 0);
   });
 
+  test('without a voice the recorded pages play up to the first gap', () async {
+    const book = <String>['One.', 'Two.', 'Three.', 'Four.'];
+    final store = InMemoryNarrationClipStore();
+    for (final page in <int>[0, 1, 3]) {
+      await store.write('story-a', page, clipFor(book[page]));
+    }
+    final player = FakeClipPlayer();
+    var unavailable = 0;
+    final controller =
+        NarrationController(
+            _Voice()..available = false,
+            player: player,
+            clips: store,
+          )
+          ..setScope(NarrationScope.remainingStory)
+          ..onUnavailable = () => unavailable++;
+    await controller.loadClips('story-a', book);
+
+    unawaited(_start(controller, book));
+    await _settle();
+    player.finish();
+    await _settle();
+    expect(player.played, hasLength(2));
+    player.finish();
+    await _settle();
+    expect(player.played, hasLength(2));
+    expect(controller.playback, NarrationPlayback.idle);
+    expect(unavailable, 0);
+  });
+
+  test('taking turns without a voice plays recordings, then waits', () async {
+    const book = <String>['One.', 'Two.', 'Three.', 'Four.'];
+    final store = InMemoryNarrationClipStore();
+    await store.write('story-a', 0, clipFor(book[0]));
+    final player = FakeClipPlayer();
+    final controller = NarrationController(
+      _Voice()..available = false,
+      player: player,
+      clips: store,
+    )..setTakeTurns(value: true);
+    await controller.loadClips('story-a', book);
+
+    unawaited(_start(controller, book));
+    await _settle();
+    expect(player.played, hasLength(1));
+    player.finish();
+    await _settle();
+    expect(controller.turnPage, 1);
+
+    // Nothing can read page three aloud, so the reader has that one too.
+    await controller.continueTurn();
+    expect(controller.turnPage, 2);
+    await controller.handlePageChange(3);
+    expect(controller.turnPage, 3);
+    await controller.continueTurn();
+    expect(controller.playback, NarrationPlayback.idle);
+  });
+
+  test('a book with recordings unlocks the browser voice in the tap', () async {
+    final store = InMemoryNarrationClipStore();
+    await store.write('story-a', 0, clipFor(pages[0]));
+    var unlocked = 0;
+    final controller = NarrationController(
+      _Voice(),
+      player: FakeClipPlayer(),
+      clips: store,
+      unlockSpeech: () => unlocked++,
+    )..primeAudio();
+    expect(unlocked, 0);
+
+    await controller.loadClips('story-a', pages);
+    controller.primeAudio();
+    expect(unlocked, 1);
+  });
+
   test('an edited page does not play its old recording', () async {
     final store = InMemoryNarrationClipStore();
     await store.write('story-a', 0, clipFor('Old words.'));

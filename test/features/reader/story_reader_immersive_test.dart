@@ -59,4 +59,22 @@ void main() {
 
     expect(find.text('Page 4 of 4'), findsOneWidget);
   });
+
+  testWidgets('a screen reader can choose a page in the picker', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, route: '/story/story-1');
+    await tester.tap(find.byTooltip('Choose a page'));
+    await tester.pumpAndSettle();
+
+    tester.semantics.tap(find.semantics.byLabel('Page 3 of 4'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('page-thumbnail-2')),
+      findsNothing,
+    );
+    expect(find.text('Page 3 of 4'), findsOneWidget);
+    semantics.dispose();
+  });
 }

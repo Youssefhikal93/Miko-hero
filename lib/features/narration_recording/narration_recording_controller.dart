@@ -15,6 +15,9 @@ enum NarrationRecordingProblem {
   /// This browser cannot record.
   unsupported,
 
+  /// The app left the screen, so an unfinished take was dropped.
+  interrupted,
+
   /// Recording or playback failed for another reason.
   failed,
 
@@ -178,7 +181,9 @@ class NarrationRecordingController extends ChangeNotifier {
       if (operation != _operation || _disposed) return;
       _take = NarrationTake(pageIndex: page, audio: audio);
     } on ClipRecordingCancelled {
-      return;
+      // Let go while the browser was still finishing the take.
+      if (_recordingPage != null) return;
+      _problem = NarrationRecordingProblem.interrupted;
     } on ClipRecordingException {
       _problem = NarrationRecordingProblem.failed;
     }
@@ -187,13 +192,14 @@ class NarrationRecordingController extends ChangeNotifier {
 
   /// Lets go of the microphone and discards a take still being recorded.
   ///
-  /// Used whenever the parent leaves the page or the tab is hidden.
+  /// Used when the app leaves the screen, and says so if a take was lost.
   void releaseMicrophone() {
     _operation++;
     _cancelTimers();
     _recorder.cancel();
     if (_recordingPage != null) {
       _recordingPage = null;
+      _problem = NarrationRecordingProblem.interrupted;
       _notify();
     }
   }

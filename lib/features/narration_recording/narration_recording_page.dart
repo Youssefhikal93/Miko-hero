@@ -74,8 +74,18 @@ class _RecorderState extends ConsumerState<_Recorder>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // A hidden tab or a locked phone must never keep the microphone open.
-    if (state != AppLifecycleState.resumed) _controller.releaseMicrophone();
+    switch (state) {
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        // A hidden tab or a locked phone must never keep the microphone open.
+        _controller.releaseMicrophone();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.resumed:
+        // A browser is inactive as soon as its window loses focus, which
+        // answering its own microphone prompt can do.
+        break;
+    }
   }
 
   @override
@@ -146,6 +156,7 @@ class _RecorderState extends ConsumerState<_Recorder>
       NarrationRecordingProblem.denied => text.narrationRecordDenied,
       NarrationRecordingProblem.noMicrophone => text.narrationRecordNoMic,
       NarrationRecordingProblem.unsupported => text.narrationRecordUnsupported,
+      NarrationRecordingProblem.interrupted => text.narrationRecordInterrupted,
       NarrationRecordingProblem.failed => text.narrationRecordFailed,
       NarrationRecordingProblem.saveFailed => text.narrationRecordSaveFailed,
     };

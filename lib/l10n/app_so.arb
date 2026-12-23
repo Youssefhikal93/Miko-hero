@@ -196,6 +196,7 @@
   "narrationRecordNoMic": "Makarafoon laguma helin qalabkan.",
   "narrationRecordUnsupported": "Daalacashadan ma duubi karto halkan. Ku fur appka Safari, Chrome ama Firefox isku xirka ammaanka ah.",
   "narrationRecordFailed": "Duubistu ma shaqayn. Fadlan mar kale isku day.",
+  "narrationRecordInterrupted": "Duubistu way joogsatay sababtoo ah app-ku shaashadda kama muuqan. Fadlan mar kale duub boggan.",
   "narrationRecordSaveFailed": "Duubista lagama keydin karo qalabkan.",
   "narrationRecordEntry": "Duub codkaaga",
   "settingsTitle": "Dejinta iyo gaar ahaanshaha",

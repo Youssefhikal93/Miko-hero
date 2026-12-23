@@ -21,8 +21,10 @@ class IndexedDbNarrationClipStore implements NarrationClipStore {
   /// Reads one page's recording, or null when this browser has none.
   Future<NarrationClip?> read(String storyId, int pageIndex) async {
     requireNarrationKey(storyId, pageIndex);
-    final store = await _objectStore(readOnly: true);
-    final stored = await _completed(store.get(_key(storyId, pageIndex).toJS));
+    final stored = await _run(
+      'readonly',
+      (store) => store.get(_key(storyId, pageIndex).toJS),
+    );
     if (stored == null || !stored.isA<JSObject>()) return null;
     final record = stored as _StoredClip;
     final bytes = record.bytes;
@@ -45,9 +47,9 @@ class IndexedDbNarrationClipStore implements NarrationClipStore {
   /// Replaces one page's recording.
   Future<void> write(String storyId, int pageIndex, NarrationClip clip) async {
     requireNarrationKey(storyId, pageIndex);
-    final store = await _objectStore(readOnly: false);
-    await _completed(
-      store.put(
+    await _run(
+      'readwrite',
+      (store) => store.put(
         _StoredClip(
           bytes: clip.bytes.toJS,
           mimeType: clip.mimeType.toJS,
@@ -62,38 +64,77 @@ class IndexedDbNarrationClipStore implements NarrationClipStore {
   /// Drops one page's recording.
   Future<void> remove(String storyId, int pageIndex) async {
     requireNarrationKey(storyId, pageIndex);
-    final store = await _objectStore(readOnly: false);
-    await _completed(store.delete(_key(storyId, pageIndex).toJS));
+    await _run(
+      'readwrite',
+      (store) => store.delete(_key(storyId, pageIndex).toJS),
+    );
   }
 
   @override
   /// Drops every recording of one story.
   Future<void> removeForStory(String storyId) async {
     if (!isUsableNarrationStoryId(storyId)) return;
-    final store = await _objectStore(readOnly: false);
     final range = web.IDBKeyRange.bound(
       '${storyId}_'.toJS,
       '${storyId}_\uffff'.toJS,
     );
-    await _completed(store.delete(range));
+    await _run('readwrite', (store) => store.delete(range));
   }
 
   @override
   /// Drops every recording in this browser.
   Future<void> clear() async {
-    final store = await _objectStore(readOnly: false);
-    await _completed(store.clear());
+    await _run('readwrite', (store) => store.clear());
   }
 
   String _key(String storyId, int pageIndex) => '${storyId}_$pageIndex';
 
-  Future<web.IDBObjectStore> _objectStore({required bool readOnly}) async {
-    final database = await (_database ??= _open());
-    final transaction = database.transaction(
-      narrationClipObjectStoreName.toJS,
-      readOnly ? 'readonly' : 'readwrite',
-    );
-    return transaction.objectStore(narrationClipObjectStoreName);
+  /// Runs one request in its own transaction and waits until it is on disk.
+  ///
+  /// A request succeeds before its transaction commits, so a full device is
+  /// only known at the commit. A browser may also drop the connection, for
+  /// example while an iPhone app is away, so a failure opens a new one and tries
+  /// once more. What the browser throws is not an [Exception], hence `Object`.
+  Future<JSAny?> _run(
+    String mode,
+    web.IDBRequest Function(web.IDBObjectStore store) ask,
+  ) async {
+    for (var retried = false; ; retried = true) {
+      try {
+        final database = await (_database ??= _open());
+        final transaction = database.transaction(
+          narrationClipObjectStoreName.toJS,
+          mode,
+        );
+        return await _committed(
+          transaction,
+          ask(transaction.objectStore(narrationClipObjectStoreName)),
+        );
+      } on Object {
+        _database = null;
+        if (retried) throw const NarrationClipStoreException();
+      }
+    }
+  }
+
+  /// Awaits the commit of [transaction] and returns what [request] answered.
+  Future<JSAny?> _committed(
+    web.IDBTransaction transaction,
+    web.IDBRequest request,
+  ) {
+    final completer = Completer<JSAny?>();
+    final failed = ((web.Event event) {
+      if (!completer.isCompleted) {
+        completer.completeError(const NarrationClipStoreException());
+      }
+    }).toJS;
+    transaction
+      ..oncomplete = ((web.Event event) {
+        if (!completer.isCompleted) completer.complete(request.result);
+      }).toJS
+      ..onerror = failed
+      ..onabort = failed;
+    return completer.future;
   }
 
   Future<web.IDBDatabase> _open() {

@@ -193,8 +193,7 @@ class KingdomStyleCard extends ConsumerWidget {
                     key: ValueKey<String>('symbol-${symbol.name}'),
                     selected: theme.symbol == symbol,
                     label: _symbolLabel(text, symbol),
-                    onTap: () =>
-                        _saveTheme(context, ref, theme.withSymbol(symbol)),
+                    onTap: () => _saveSymbol(context, ref, symbol),
                     child: Center(
                       child: Icon3D(
                         kingdomSymbolIcon(symbol),
@@ -221,7 +220,7 @@ class KingdomStyleCard extends ConsumerWidget {
           .read(profileControllerProvider)
           .setKingdomLook(
             profile.id,
-            theme: profile.kingdomTheme.withBackdrop(world),
+            change: (theme) => theme.withBackdrop(world),
             themeColorValue: AppSurfaces.forBackdrop(world).accent.toARGB32(),
           );
       return text.kingdomStyleSaved(profile.name);
@@ -248,16 +247,16 @@ class KingdomStyleCard extends ConsumerWidget {
     await _saveColor(context, ref, selected);
   }
 
-  /// Saves a changed decoration, such as another favourite symbol.
-  Future<void> _saveTheme(
+  /// Saves another favourite symbol.
+  Future<void> _saveSymbol(
     BuildContext context,
     WidgetRef ref,
-    KingdomTheme theme,
+    KingdomSymbol symbol,
   ) {
     return _confirm(context, (text) async {
       await ref
           .read(profileControllerProvider)
-          .setKingdomTheme(profile.id, theme);
+          .setKingdomTheme(profile.id, (theme) => theme.withSymbol(symbol));
       return text.kingdomStyleSaved(profile.name);
     });
   }

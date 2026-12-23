@@ -16,6 +16,7 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
@@ -300,6 +301,46 @@ void main() {
         );
       },
     );
+
+    test('a saved request waits while another book is being made', () async {
+      final server = _Server()..failScene = 's3';
+      final container = await _container(server, InMemoryIllustrationStore());
+      final controller = container.read(storyControllerProvider);
+      await expectLater(
+        controller.createStory(_request()),
+        throwsA(CloudFailure.unavailable),
+      );
+      final waiting = container
+          .read(generationQueueControllerProvider)
+          .requireValue
+          .single;
+
+      server.failScene = null;
+      final gate = Completer<void>();
+      // A page the stopped book never reached.
+      server.hold = ('s4', gate);
+      final making = controller.createStory(_request());
+      await server.holding.future;
+      await expectLater(
+        controller.retryGeneration(waiting.id),
+        throwsA(isA<UnknownEntityException>()),
+      );
+      await expectLater(
+        controller.createStory(_request()),
+        throwsA(isA<UnknownEntityException>()),
+      );
+      gate.complete();
+
+      expect((await making).content.pages, hasLength(6));
+      expect(
+        container
+            .read(generationQueueControllerProvider)
+            .requireValue
+            .single
+            .id,
+        waiting.id,
+      );
+    });
 
     test('cancelling removes the partial pages and the request', () async {
       final server = _Server()..failScene = 's3';

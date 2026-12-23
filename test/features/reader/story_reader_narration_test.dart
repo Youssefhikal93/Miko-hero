@@ -8,6 +8,7 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/core/narration/narration_service.dart';
+import 'package:miko_hero/features/reader/reader_turn_prompt.dart';
 
 import '../../support/seeded_device.dart';
 
@@ -96,8 +97,61 @@ void main() {
 
     expect(voice.askedFor, <AppLanguage>[AppLanguage.english]);
     expect(find.byTooltip('Play narration'), findsNothing);
-    expect(find.byTooltip('Sleep timer'), findsNothing);
+    expect(find.byTooltip('Reading speed'), findsNothing);
     await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 of 2'), findsOneWidget);
+  });
+
+  testWidgets('taking turns can be chosen and started without a voice', (
+    tester,
+  ) async {
+    final voice = _FakeVoice()..answer = (Completer<bool>()..complete(false));
+    await _pumpReader(tester, voice);
+    expect(find.byTooltip('Play narration'), findsNothing);
+
+    await _chooseTakeTurns(tester);
+    await tester.tap(find.byTooltip('Play narration'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReaderTurnPrompt), findsOneWidget);
+    expect(voice.spoken, isEmpty);
+  });
+
+  testWidgets('the turn card stays clear of the page on a small phone', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(375, 667)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final voice = _FakeVoice()..answer = (Completer<bool>()..complete(false));
+    await _pumpReader(tester, voice);
+    await _chooseTakeTurns(tester);
+    await tester.tap(find.byTooltip('Play narration'));
+    await tester.pumpAndSettle();
+
+    final card = find.byType(ReaderTurnPrompt);
+    final page = find.byType(PageView);
+    final goOn = find.byKey(const ValueKey<String>('reader-turn-go-on'));
+    expect(
+      tester.getRect(card).top,
+      greaterThanOrEqualTo(tester.getRect(page).bottom),
+    );
+    // The control bar already has the button, so the page keeps the room.
+    expect(goOn, findsNothing);
+    expect(find.text('Go on'), findsOneWidget);
+    expect(tester.getSize(card).height, lessThan(64));
+
+    await tester.tap(find.byTooltip('Hide the buttons'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(card).top,
+      greaterThanOrEqualTo(tester.getRect(page).bottom),
+    );
+    await tester.tap(goOn);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Show the buttons'));
     await tester.pumpAndSettle();
     expect(find.text('Page 2 of 2'), findsOneWidget);
   });
@@ -122,16 +176,7 @@ void main() {
     await tester.tap(find.byTooltip('Play narration'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Sleep timer'));
-    await tester.pumpAndSettle();
-    final turns = find.byKey(
-      const ValueKey<String>('read-together-take-turns'),
-    );
-    await tester.ensureVisible(turns);
-    await tester.tap(turns);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply'));
-    await tester.pumpAndSettle();
+    await _chooseTakeTurns(tester);
 
     // The old queue would have read the reader's own page aloud.
     expect(find.byTooltip('Play narration'), findsOneWidget);
@@ -146,6 +191,18 @@ Future<void> _pumpReader(WidgetTester tester, _FakeVoice voice) {
     route: '/story/story-1',
     overrides: [narrationServiceProvider.overrideWithValue(voice)],
   );
+}
+
+/// Switches taking turns on in the reader's narration dialog.
+Future<void> _chooseTakeTurns(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Sleep timer'));
+  await tester.pumpAndSettle();
+  final turns = find.byKey(const ValueKey<String>('read-together-take-turns'));
+  await tester.ensureVisible(turns);
+  await tester.tap(turns);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Apply'));
+  await tester.pumpAndSettle();
 }
 
 /// Reads the sentence the reader is currently tinting, if any.

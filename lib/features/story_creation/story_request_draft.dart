@@ -150,8 +150,8 @@ class StoryRequestDraft {
   /// reads in Swedish does not re-pick it every time. A legacy profile with no
   /// Girl/Boy choice leaves [gender] absent, which is what makes the form ask.
   StoryRequestDraft withHero(ChildProfile chosen) {
-    // Tapping the child of a sequel again keeps what was carried over.
-    if (series != null && chosen.id == hero?.id) return this;
+    // Tapping the same child again keeps every choice already made.
+    if (chosen.id == hero?.id) return this;
     final specified = chosen.gender.isSpecified;
     return _copy(
       hero: chosen,
@@ -160,12 +160,11 @@ class StoryRequestDraft {
       language: chosen.storyPreferences.defaultLanguage,
       // The amount of text that suits this child's age, still changeable.
       textAmount: StoryPacing.recommendedTextAmount(chosen.age),
-      // Details written about one child are never carried to another.
-      memory: chosen.id == hero?.id ? memory : StoryMemory.none,
-      birthday: chosen.id == hero?.id ? birthday : null,
-      clearBirthday: chosen.id != hero?.id,
-      // A sequel stays with the child of the earlier book.
-      clearSeries: chosen.id != hero?.id,
+      // Details written about one child are never carried to another, and a
+      // sequel stays with the child of the earlier book.
+      memory: StoryMemory.none,
+      clearBirthday: true,
+      clearSeries: true,
     );
   }
 

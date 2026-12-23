@@ -204,6 +204,26 @@ void main() {
     await tester.pump();
     expect(finished, isTrue);
   });
+
+  testWidgets('stopping cancels at once, even before a sentence began', (
+    tester,
+  ) async {
+    final engine = _FakeEngine(tester)..voices = <Map<String, String>>[_david];
+    var cancelled = 0;
+    final service = DeviceNarrationService(
+      FlutterTts(),
+      cancelSpeech: () => cancelled++,
+    );
+    unawaited(service.speak(_request(AppLanguage.english)));
+    await tester.pump();
+    final before = (cancelled, engine.called('stop').length);
+
+    // Leaving the reader cannot wait for the plugin's answer.
+    unawaited(service.stop());
+    expect(cancelled, before.$1 + 1);
+    await tester.pump();
+    expect(engine.called('stop'), hasLength(before.$2 + 1));
+  });
 }
 
 const _david = <String, String>{'name': 'David', 'locale': 'en-US'};

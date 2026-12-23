@@ -124,22 +124,25 @@ void main() {
     final container = await _familyContainer();
     final controller = container.read(profileControllerProvider);
     await controller.completeStory('miko', 'story-moon');
-    final theme = container
-        .read(appControllerProvider)
-        .requireValue
-        .profileById('miko')!
-        .kingdomTheme;
 
-    await controller.setKingdomTheme(
-      'miko',
-      theme.withScenery(KingdomScenery.hills),
-    );
+    // Two taps in one moment: neither undoes the other.
+    await Future.wait(<Future<void>>[
+      controller.setKingdomTheme(
+        'miko',
+        (theme) => theme.withScenery(KingdomScenery.hills),
+      ),
+      controller.setKingdomTheme(
+        'miko',
+        (theme) => theme.withSymbol(KingdomSymbol.values.last),
+      ),
+      controller.setThemeColor('miko', 0xFF336699),
+    ]);
 
     final reopened = await (await LocalRepository.open()).readState();
-    expect(
-      reopened.profileById('miko')!.kingdomTheme.scenery,
-      KingdomScenery.hills,
-    );
+    final miko = reopened.profileById('miko')!;
+    expect(miko.kingdomTheme.scenery, KingdomScenery.hills);
+    expect(miko.kingdomTheme.symbol, KingdomSymbol.values.last);
+    expect(miko.themeColorValue, 0xFF336699);
   });
 
   test('deleting a story removes it from the reward history', () async {

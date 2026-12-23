@@ -59,17 +59,19 @@ class NewStoryButton extends StatelessWidget {
             size: 34,
             color: colors.onPrimary,
           );
+    void open() => context.go(allowance.route);
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: open,
       child: Material(
         color: colors.primary,
         shape: const StadiumBorder(),
         child: InkWell(
           key: const ValueKey<String>('home-new-story'),
           customBorder: const StadiumBorder(),
-          onTap: () => context.go(allowance.route),
+          onTap: open,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: height),
             child: Padding(

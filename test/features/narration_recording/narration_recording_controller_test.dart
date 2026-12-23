@@ -78,6 +78,12 @@ void main() {
     expect(recorder.open, isFalse);
     expect(controller.recordingPage, isNull);
     expect(controller.take, isNull);
+    expect(controller.problem, NarrationRecordingProblem.interrupted);
+  });
+
+  test('hiding the page with nothing recording reports no problem', () {
+    controller.releaseMicrophone();
+    expect(controller.problem, isNull);
   });
 
   test('a take stops by itself at the longest length', () async {

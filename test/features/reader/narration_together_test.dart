@@ -270,6 +270,25 @@ void main() {
       expect(controller.ambienceRunning, isTrue);
     });
 
+    test('is suspended for a recording and returns with a reading', () async {
+      final voice = _Voice();
+      final sound = _Ambience();
+      final controller = NarrationController(voice, ambience: sound)
+        ..setSleepTimer(NarrationSleepTimer.tenMinutes)
+        ..setAmbience(AmbienceSound.rain);
+      expect(controller.remainingSleep, isNotNull);
+
+      controller.suspendAmbience();
+      expect(sound.playing, isNull);
+      expect(controller.ambienceRunning, isFalse);
+      expect(controller.remainingSleep, isNull);
+
+      unawaited(_start(controller, book));
+      await _settle();
+      expect(sound.playing, AmbienceSound.rain);
+      controller.dispose();
+    });
+
     test('leaving the reader releases it', () async {
       final sound = _Ambience();
       NarrationController(_Voice(), ambience: sound)
@@ -348,9 +367,6 @@ class _Ambience implements AmbiencePlayer {
 
   @override
   set onInterrupted(VoidCallback? callback) => _interrupted = callback;
-
-  @override
-  void prime() {}
 
   @override
   void play(AmbienceSound sound) => playing = sound;

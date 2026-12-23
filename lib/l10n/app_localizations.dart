@@ -1212,6 +1212,12 @@ abstract class AppLocalizations {
   /// **'The recording did not work. Please try again.'**
   String get narrationRecordFailed;
 
+  /// No description provided for @narrationRecordInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording stopped because the app was no longer on screen. Please record this page again.'**
+  String get narrationRecordInterrupted;
+
   /// No description provided for @narrationRecordSaveFailed.
   ///
   /// In en, this message translates to:

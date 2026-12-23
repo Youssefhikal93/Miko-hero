@@ -99,7 +99,8 @@ void main() {
 
       expect(find.text('Read to me'), findsNothing);
       expect(find.byTooltip('Reading speed'), findsNothing);
-      expect(find.byTooltip('Sleep timer'), findsNothing);
+      // Taking turns and the background sound live behind it.
+      expect(find.byTooltip('Sleep timer'), findsOneWidget);
       expect(find.byTooltip('Text size'), findsOneWidget);
       expect(find.byTooltip('Save PDF'), findsOneWidget);
 

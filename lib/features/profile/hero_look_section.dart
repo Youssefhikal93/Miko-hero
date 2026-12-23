@@ -28,10 +28,18 @@ import 'package:miko_hero/shared/parent_access_gate.dart';
 /// family pages can offer the same section for another person.
 class HeroLookSection extends ConsumerStatefulWidget {
   /// Creates the section for the stored child [profileId].
-  const HeroLookSection({required this.profileId, super.key});
+  const HeroLookSection({
+    required this.profileId,
+    this.onWordsChanged,
+    super.key,
+  });
 
   /// Identity of the child, resolved fresh from the family each build.
   final String profileId;
+
+  /// Told about every change of the words, so a form around this section can
+  /// save what was typed here with its own button too.
+  final ValueChanged<String>? onWordsChanged;
 
   @override
   ConsumerState<HeroLookSection> createState() => _HeroLookSectionState();
@@ -52,6 +60,7 @@ class _HeroLookSectionState extends ConsumerState<HeroLookSection> {
   void initState() {
     super.initState();
     _words.text = _profile?.appearance ?? '';
+    _words.addListener(() => widget.onWordsChanged?.call(_words.text));
   }
 
   @override

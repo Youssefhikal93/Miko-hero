@@ -8,6 +8,7 @@ import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_series.dart';
 import 'package:miko_hero/core/models/story_series_index.dart';
+import 'package:miko_hero/features/story_creation/series_continuity_section.dart';
 import 'package:miko_hero/features/story_creation/story_request_draft.dart';
 
 import '../../support/seeded_device.dart';
@@ -309,6 +310,27 @@ void main() {
       expect(other.series, isNull);
       // The same child keeps it.
       expect(draft.withHero(child()).series, isNotNull);
+      // So does an ordinary book keep the choices made for its child.
+      final plain = const StoryRequestDraft(
+        language: AppLanguage.english,
+      ).withHero(child()).withLanguage(AppLanguage.arabic);
+      expect(plain.withHero(child()).language, AppLanguage.arabic);
+    });
+
+    test('a part switched off can be switched on again', () {
+      final choices = SeriesRecapChoices(
+        const StorySeriesRecap(
+          previousTitle: 'The lantern',
+          people: <String>['Mira', 'Omar'],
+          events: <String>['They met.'],
+        ),
+      );
+      choices.people[0] = false;
+      choices.events[0] = 'They became friends.';
+      expect(choices.recap.people, <String>['Omar']);
+      choices.people[0] = true;
+      expect(choices.recap.people, <String>['Mira', 'Omar']);
+      expect(choices.recap.events, <String>['They became friends.']);
     });
   });
 }

@@ -13,9 +13,6 @@ class _UnsupportedAmbience implements AmbiencePlayer {
   set onInterrupted(VoidCallback? callback) {}
 
   @override
-  void prime() {}
-
-  @override
   void play(AmbienceSound sound) {}
 
   @override

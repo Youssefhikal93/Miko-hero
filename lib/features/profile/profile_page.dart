@@ -197,6 +197,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late final TextEditingController _nameController;
   String? _photoBase64;
 
+  /// The words in the hero check as last typed; null while it was not touched.
+  String? _heroWords;
+
   /// The square the parent framed on the face; null keeps the automatic one.
   FaceFrame? _faceFrame;
   DateTime? _birthDate;
@@ -515,7 +518,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         _faceFrame != stored.faceFrame) {
       return Text(text.heroLookSaveFirst);
     }
-    return HeroLookSection(profileId: stored.id);
+    return HeroLookSection(
+      profileId: stored.id,
+      onWordsChanged: (words) => _heroWords = words,
+    );
   }
 
   /// Lets the parent frame the face in the photo being edited.
@@ -598,9 +604,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               gender: gender,
               nameSpellings: _nameSpellings,
               faceFrame: _faceFrame,
-              // The words are saved by the hero check, not by this form: keep
-              // whatever is stored now rather than the value the page opened with.
-              appearance: _storedProfile?.appearance ?? '',
+              appearance: _appearanceToSave,
             ),
           );
       // The PC's half of the save, and only its own failure is reported: the
@@ -617,6 +621,17 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       setState(() => _saving = false);
       _showMessage(text.somethingWentWrong);
     }
+  }
+
+  /// The words that describe the hero, as this save should keep them.
+  ///
+  /// Words written about the old photo would contradict a new one in every
+  /// picture, so they go with it. Otherwise what is typed in the hero check
+  /// counts, saved there or not.
+  String get _appearanceToSave {
+    final stored = _storedProfile;
+    if (stored == null || stored.photoBase64 != _photoBase64) return '';
+    return _heroWords?.trim() ?? stored.appearance;
   }
 
   ChildProfile? get _storedProfile {
