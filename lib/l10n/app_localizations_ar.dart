@@ -574,7 +574,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'سيتم حذف جميع الملفات والصور والقصص نهائيًا من هذا الجهاز.';
+      'سيتم حذف جميع الملفات وأفراد العائلة والصور والقصص نهائيًا من هذا الجهاز.';
 
   @override
   String get allDataDeleted => 'تم حذف جميع البيانات المحلية';
@@ -2384,6 +2384,98 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsFamilyBody => 'الأبطال على هذا الجهاز، ولغة التطبيق.';
+
+  @override
+  String get familyPeopleTitle => 'أشخاص في القصص';
+
+  @override
+  String familyPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أشخاص',
+      one: 'شخص واحد',
+      zero: 'لا أحد محفوظ بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyPeopleBody =>
+      'الأم والأب والأخوات والإخوة والأجداد والأصدقاء الذين يمكنهم الظهور في قصة. تبقى الصور على هذا الجهاز.';
+
+  @override
+  String get familyPeopleEmptyTitle => 'لا أحد محفوظ بعد';
+
+  @override
+  String get familyPeopleEmptyBody => 'أضف الأشخاص الذين يمكن أن تضمّهم القصة.';
+
+  @override
+  String get addFamilyMember => 'أضف شخصًا';
+
+  @override
+  String get editFamilyMember => 'تعديل الشخص';
+
+  @override
+  String get familyMemberName => 'الاسم';
+
+  @override
+  String get familyMemberNameRequired => 'اكتب اسمًا.';
+
+  @override
+  String get familyMemberRole => 'من هذا؟';
+
+  @override
+  String get familyRoleMother => 'الأم';
+
+  @override
+  String get familyRoleFather => 'الأب';
+
+  @override
+  String get familyRoleSister => 'الأخت';
+
+  @override
+  String get familyRoleBrother => 'الأخ';
+
+  @override
+  String get familyRoleGrandmother => 'الجدة';
+
+  @override
+  String get familyRoleGrandfather => 'الجد';
+
+  @override
+  String get familyRoleFriend => 'صديق';
+
+  @override
+  String get familyRoleOther => 'شخص آخر';
+
+  @override
+  String get familyMemberLooks => 'كيف يبدو؟ (اختياري)';
+
+  @override
+  String get familyMemberLooksHint => 'الشعر، النظارات، وشاح';
+
+  @override
+  String get familyMemberPhotoNote => 'تبقى الصورة على هذا الجهاز.';
+
+  @override
+  String get familyMemberSave => 'حفظ';
+
+  @override
+  String familyMemberDeleteTitle(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get familyMemberDeleteBody => 'ستُزال صورته من هذا الجهاز.';
+
+  @override
+  String familyMemberLimit(int count) {
+    return 'يمكنك حفظ $count أشخاص على الأكثر.';
+  }
+
+  @override
+  String get familyMemberSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
 
   @override
   String get settingsReadingTitle => 'القراءة';

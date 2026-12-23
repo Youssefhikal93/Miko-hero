@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/library_store.dart';
@@ -79,6 +80,7 @@ class LibraryTransaction {
       stories: update(current.stories),
       activeProfileId: current.activeProfileId,
       unreadStoryLimit: current.unreadStoryLimit,
+      familyMembers: current.familyMembers,
     );
     final store = await _store();
     await store.saveStories(nextState.stories);
@@ -107,6 +109,7 @@ class LibraryTransaction {
       stories: current.stories,
       activeProfileId: activeProfileId ?? current.activeProfileId,
       unreadStoryLimit: current.unreadStoryLimit,
+      familyMembers: current.familyMembers,
     );
     final store = await _store();
     if (!identical(savedProfiles, current.profiles)) {
@@ -116,6 +119,29 @@ class LibraryTransaction {
       await store.saveActiveProfileId(activeProfileId);
     }
     return _publish(nextState);
+  }
+
+  /// Replaces the household's saved people with the list the mutation returns.
+  ///
+  /// Every member is validated and the count is bounded before anything is
+  /// written, so a refused list leaves both storage and the screen untouched.
+  Future<AppState> mutateFamilyMembers(
+    List<FamilyMember> Function(List<FamilyMember> members) update,
+  ) async {
+    final savedMembers = update(_currentState.familyMembers);
+    if (savedMembers.length > maximumFamilyMembers) {
+      throw const FormatException('Too many family members.');
+    }
+    for (final member in savedMembers) {
+      member.validate();
+    }
+    if (savedMembers.map((member) => member.id).toSet().length !=
+        savedMembers.length) {
+      throw const FormatException('Family member identities must be unique.');
+    }
+    final store = await _store();
+    await store.saveFamilyMembers(savedMembers);
+    return _publish(_currentState.withFamilyMembers(savedMembers));
   }
 
   /// Persists an interface locale before any localized widget rebuilds.

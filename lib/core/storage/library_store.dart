@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
 /// The writes one library transaction performs, and nothing else.
@@ -16,6 +17,9 @@ abstract interface class LibraryStore {
 
   /// Saves the complete ordered profile list.
   Future<void> saveProfiles(List<ChildProfile> profiles);
+
+  /// Saves the household's saved family members.
+  Future<void> saveFamilyMembers(List<FamilyMember> members);
 
   /// Saves the complete newest-first library.
   Future<void> saveStories(List<StoryBook> stories);

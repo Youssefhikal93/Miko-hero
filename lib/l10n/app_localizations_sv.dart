@@ -576,7 +576,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'Alla profiler, foton och berättelser tas bort permanent från enheten.';
+      'Alla profiler, familjemedlemmar, foton och berättelser tas bort permanent från enheten.';
 
   @override
   String get allDataDeleted => 'All lokal data togs bort';
@@ -2409,6 +2409,99 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get settingsFamilyBody =>
       'Hjältarna på den här enheten och språket appen talar.';
+
+  @override
+  String get familyPeopleTitle => 'Personer i sagor';
+
+  @override
+  String familyPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer',
+      one: '1 person',
+      zero: 'Ingen sparad än',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyPeopleBody =>
+      'Mamma, pappa, systrar, bröder, mor- och farföräldrar och vänner som kan vara med i en saga. Fotona stannar på den här enheten.';
+
+  @override
+  String get familyPeopleEmptyTitle => 'Ingen sparad än';
+
+  @override
+  String get familyPeopleEmptyBody =>
+      'Lägg till personer som en saga kan ha med.';
+
+  @override
+  String get addFamilyMember => 'Lägg till en person';
+
+  @override
+  String get editFamilyMember => 'Ändra person';
+
+  @override
+  String get familyMemberName => 'Namn';
+
+  @override
+  String get familyMemberNameRequired => 'Skriv ett namn.';
+
+  @override
+  String get familyMemberRole => 'Vem är det?';
+
+  @override
+  String get familyRoleMother => 'Mamma';
+
+  @override
+  String get familyRoleFather => 'Pappa';
+
+  @override
+  String get familyRoleSister => 'Syster';
+
+  @override
+  String get familyRoleBrother => 'Bror';
+
+  @override
+  String get familyRoleGrandmother => 'Mormor eller farmor';
+
+  @override
+  String get familyRoleGrandfather => 'Morfar eller farfar';
+
+  @override
+  String get familyRoleFriend => 'Vän';
+
+  @override
+  String get familyRoleOther => 'Någon annan';
+
+  @override
+  String get familyMemberLooks => 'Hur ser personen ut? (valfritt)';
+
+  @override
+  String get familyMemberLooksHint => 'Hår, glasögon, en halsduk';
+
+  @override
+  String get familyMemberPhotoNote => 'Fotot stannar på den här enheten.';
+
+  @override
+  String get familyMemberSave => 'Spara';
+
+  @override
+  String familyMemberDeleteTitle(String name) {
+    return 'Ta bort $name?';
+  }
+
+  @override
+  String get familyMemberDeleteBody => 'Fotot tas bort från den här enheten.';
+
+  @override
+  String familyMemberLimit(int count) {
+    return 'Du kan spara högst $count personer.';
+  }
+
+  @override
+  String get familyMemberSaveFailed => 'Det gick inte att spara. Försök igen.';
 
   @override
   String get settingsReadingTitle => 'Läsning';

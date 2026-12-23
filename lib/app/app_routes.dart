@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:miko_hero/features/family_members/family_members_page.dart';
 import 'package:miko_hero/features/home/home_page.dart';
 import 'package:miko_hero/features/kingdom/my_kingdom_page.dart';
 import 'package:miko_hero/features/library/story_library_page.dart';
@@ -133,6 +134,13 @@ final List<AppRoute> appRoutes = <AppRoute>[
     paintsOwnHeader: true,
     builder: (context, state) {
       return const ParentAccessGate(child: FamilySettingsPage());
+    },
+  ),
+  AppRoute(
+    path: '/settings/family/people',
+    paintsOwnHeader: true,
+    builder: (context, state) {
+      return const ParentAccessGate(child: FamilyMembersPage());
     },
   ),
   AppRoute(

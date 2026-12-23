@@ -7,6 +7,7 @@ import 'package:miko_hero/core/ai_connection/library_sync_state.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -42,6 +43,7 @@ class LocalRepository implements LibraryStore {
   static const _generationJobsKey = 'generation_jobs';
   static const _schemaVersionKey = 'schema_version';
   static const _unreadLimitKey = 'unread_story_limit';
+  static const _familyMembersKey = 'family_members';
   static const _aiConnectionKey = 'ai_connection';
   static const _bridgeDeviceKey = 'bridge_device';
   static const _librarySyncKey = 'library_sync';
@@ -56,6 +58,7 @@ class LocalRepository implements LibraryStore {
     _generationJobsKey,
     _schemaVersionKey,
     _unreadLimitKey,
+    _familyMembersKey,
   ];
 
   final SharedPreferences _preferences;
@@ -92,6 +95,7 @@ class LocalRepository implements LibraryStore {
         unreadStoryLimit: readUnreadStoryLimit(
           _preferences.get(_unreadLimitKey),
         ),
+        familyMembers: _readFamilyMembers(),
       );
       if (fallbackProfileId != null) {
         await _finishLegacyProfileMigration(
@@ -134,6 +138,16 @@ class LocalRepository implements LibraryStore {
         .map((profile) => profile.toJson())
         .toList();
     await _preferences.setString(_profilesKey, jsonEncode(encodedProfiles));
+    await _markSchemaVersion();
+  }
+
+  /// Persists the household's saved people, photos included, as one value.
+  @override
+  Future<void> saveFamilyMembers(List<FamilyMember> members) async {
+    await _preferences.setString(
+      _familyMembersKey,
+      jsonEncode(members.map((member) => member.toJson()).toList()),
+    );
     await _markSchemaVersion();
   }
 
@@ -192,6 +206,7 @@ class LocalRepository implements LibraryStore {
       await saveLocale(restoredState.locale);
       await saveProfiles(restoredState.profiles);
       await saveStories(restoredState.stories);
+      await saveFamilyMembers(restoredState.familyMembers);
       final activeProfileId = restoredState.activeProfileId;
       if (activeProfileId == null) {
         await _preferences.remove(_activeProfileKey);
@@ -351,6 +366,7 @@ class LocalRepository implements LibraryStore {
       _preferences.remove(_legacyProfileKey),
       _preferences.remove(_profilesKey),
       _preferences.remove(_storiesKey),
+      _preferences.remove(_familyMembersKey),
       _preferences.remove(_activeProfileKey),
       _preferences.remove(_generationJobsKey),
       _preferences.remove(_librarySyncKey),
@@ -413,6 +429,13 @@ class LocalRepository implements LibraryStore {
     return <ChildProfile>[
       ChildProfile.fromLegacyJson(_jsonObject(encodedLegacyProfile)),
     ];
+  }
+
+  /// Decodes the saved family members; a device that never saved one has none.
+  List<FamilyMember> _readFamilyMembers() {
+    final encodedMembers = _preferences.getString(_familyMembersKey);
+    if (encodedMembers == null) return const <FamilyMember>[];
+    return readFamilyMembers(jsonDecode(encodedMembers));
   }
 
   /// Decodes books and returns them newest first for deterministic rendering.

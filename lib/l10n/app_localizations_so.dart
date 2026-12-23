@@ -578,7 +578,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'Dhammaan bogagga, sawirrada, iyo sheekooyinka si joogto ah ayaa looga tirtiri doonaa qalabkan.';
+      'Dhammaan bogagga, xubnaha qoyska, sawirrada, iyo sheekooyinka si joogto ah ayaa looga tirtiri doonaa qalabkan.';
 
   @override
   String get allDataDeleted => 'Dhammaan xogta maxalliga ah waa la tirtiray';
@@ -2411,6 +2411,99 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get settingsFamilyBody =>
       'Halyeeyada qalabkan iyo luqadda uu appku ku hadlo.';
+
+  @override
+  String get familyPeopleTitle => 'Dadka sheekooyinka ku jira';
+
+  @override
+  String familyPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count qof',
+      one: '1 qof',
+      zero: 'Qofna lama kaydin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyPeopleBody =>
+      'Hooyo, aabo, walaalo, awoowayaal iyo saaxiibbo ku jiri kara sheeko. Sawirrada waxay ku sii jiraan qalabkan.';
+
+  @override
+  String get familyPeopleEmptyTitle => 'Qofna lama kaydin';
+
+  @override
+  String get familyPeopleEmptyBody =>
+      'Ku dar dadka sheekadu ka mid noqon karto.';
+
+  @override
+  String get addFamilyMember => 'Ku dar qof';
+
+  @override
+  String get editFamilyMember => 'Wax ka beddel qofka';
+
+  @override
+  String get familyMemberName => 'Magac';
+
+  @override
+  String get familyMemberNameRequired => 'Geli magac.';
+
+  @override
+  String get familyMemberRole => 'Waa kuma?';
+
+  @override
+  String get familyRoleMother => 'Hooyo';
+
+  @override
+  String get familyRoleFather => 'Aabo';
+
+  @override
+  String get familyRoleSister => 'Walaasha';
+
+  @override
+  String get familyRoleBrother => 'Walaalka';
+
+  @override
+  String get familyRoleGrandmother => 'Ayeeyo';
+
+  @override
+  String get familyRoleGrandfather => 'Awoowe';
+
+  @override
+  String get familyRoleFriend => 'Saaxiib';
+
+  @override
+  String get familyRoleOther => 'Qof kale';
+
+  @override
+  String get familyMemberLooks => 'Sidee u eg yahay? (ikhtiyaar)';
+
+  @override
+  String get familyMemberLooksHint => 'Timo, muraayad, shaal';
+
+  @override
+  String get familyMemberPhotoNote => 'Sawirku wuxuu ku sii jiraa qalabkan.';
+
+  @override
+  String get familyMemberSave => 'Kaydi';
+
+  @override
+  String familyMemberDeleteTitle(String name) {
+    return 'Tirtir $name?';
+  }
+
+  @override
+  String get familyMemberDeleteBody => 'Sawirkiisa waa laga saaraa qalabkan.';
+
+  @override
+  String familyMemberLimit(int count) {
+    return 'Waxaad kaydin kartaa ugu badnaan $count qof.';
+  }
+
+  @override
+  String get familyMemberSaveFailed => 'Lama kaydin karo. Isku day mar kale.';
 
   @override
   String get settingsReadingTitle => 'Akhriska';
