@@ -103,6 +103,12 @@ class GenerationQueueController extends AsyncNotifier<List<GenerationJob>> {
     await _persist(savedJobs);
   }
 
+  /// Volume numbers of the sequels still queued for series [seriesId].
+  Iterable<int> queuedVolumesOf(String seriesId) => <int>[
+    for (final job in state.requireValue)
+      if (job.request.series?.id == seriesId) job.request.series!.volume,
+  ];
+
   /// Resolves one current job for an explicit retry command.
   ///
   /// A request already removed elsewhere raises [UnknownEntityException].

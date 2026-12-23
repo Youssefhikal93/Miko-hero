@@ -1307,6 +1307,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String get manageCollections => 'إدارة المجموعات';
 
   @override
+  String seriesBookLabel(int number) {
+    return 'الكتاب $number';
+  }
+
+  @override
+  String get continueStory => 'أكمل هذه القصة';
+
+  @override
+  String get moreOfThisStory => 'المزيد من هذه القصة';
+
+  @override
+  String moreOfThisStoryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كتاب في هذه القصة',
+      many: '$count كتابًا في هذه القصة',
+      few: '$count كتب في هذه القصة',
+      two: 'كتابان في هذه القصة',
+      one: 'كتاب واحد في هذه القصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesContinuityTitle(int number, String title) {
+    return 'الكتاب $number بعد «$title»';
+  }
+
+  @override
+  String get seriesContinuityIntro =>
+      'تُرسل هذه الأجزاء من الكتاب السابق إلى كاتب القصة. أوقف أو عدّل ما لا تريده.';
+
+  @override
+  String get seriesPeopleHeading => 'من يعود';
+
+  @override
+  String get seriesPlacesHeading => 'أين تجري الأحداث';
+
+  @override
+  String get seriesEventsHeading => 'ما حدث من قبل';
+
+  @override
+  String get seriesEventField => 'شيء حدث';
+
+  @override
   String collectionsHint(int max) {
     return 'أدخل حتى $max أسماء مجموعات، وافصل بينها بفواصل أو أسطر جديدة.';
   }

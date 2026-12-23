@@ -8,10 +8,12 @@ import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_series_index.dart';
 import 'package:miko_hero/features/library/shelf_view.dart';
 import 'package:miko_hero/features/library/story_collections_dialog.dart';
 import 'package:miko_hero/features/library/story_delete_actions.dart';
 import 'package:miko_hero/features/library/story_illustrate_actions.dart';
+import 'package:miko_hero/features/library/story_series_actions.dart';
 import 'package:miko_hero/features/library/story_share_actions.dart';
 import 'package:miko_hero/features/review/story_pictures_sheet.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
@@ -422,6 +424,8 @@ class _ShelfMosaic extends ConsumerWidget {
   /// Picks the roomy mosaic or the lazy grid of small covers.
   Widget build(BuildContext context, WidgetRef ref) {
     final connection = ref.watch(aiConnectionControllerProvider).value;
+    final library = ref.watch(appControllerProvider).value;
+    final series = StorySeriesIndex(library?.stories ?? stories);
     if (!compact) {
       return SliverToBoxAdapter(
         child: MosaicGrid.builder(
@@ -434,11 +438,13 @@ class _ShelfMosaic extends ConsumerWidget {
                   variant: index == 0
                       ? StoryCardVariant.large
                       : StoryCardVariant.small,
+                  seriesVolume: _volumeLabel(series, stories[index]),
                   actions: _actionsFor(
                     context,
                     ref,
                     stories[index],
                     connection,
+                    series,
                   ),
                 ),
               ),
@@ -468,12 +474,23 @@ class _ShelfMosaic extends ConsumerWidget {
             key: ValueKey<String>('shelf-book-${stories[index].id}'),
             story: stories[index],
             variant: StoryCardVariant.compact,
-            actions: _actionsFor(context, ref, stories[index], connection),
+            seriesVolume: _volumeLabel(series, stories[index]),
+            actions: _actionsFor(
+              context,
+              ref,
+              stories[index],
+              connection,
+              series,
+            ),
           ),
         );
       },
     );
   }
+
+  /// The "Book N" label of a book that belongs to a series, else null.
+  int? _volumeLabel(StorySeriesIndex series, StoryBook story) =>
+      series.isInSeries(story) ? StorySeriesIndex.volumeOf(story) : null;
 
   /// Hands the tile the same commands and the same parent gates as before.
   ///
@@ -484,8 +501,14 @@ class _ShelfMosaic extends ConsumerWidget {
     WidgetRef ref,
     StoryBook story,
     AiConnectionState? connection,
+    StorySeriesIndex series,
   ) {
+    final siblings = approvedSeriesBooks(series, story);
     return StoryCardActions(
+      continueStory: () => continueStoryWithParentGate(context, ref, story),
+      series: siblings.length > 1
+          ? () => showStorySeriesSheet(context, siblings, story)
+          : null,
       open: () => context.go('/story/${story.id}'),
       delete: () => deleteStoryWithParentGate(context, ref, story),
       favorite: () => _toggleFavorite(context, ref, story),

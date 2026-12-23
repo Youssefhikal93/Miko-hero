@@ -1317,6 +1317,49 @@ class AppLocalizationsSo extends AppLocalizations {
   String get manageCollections => 'Maamul ururinta';
 
   @override
+  String seriesBookLabel(int number) {
+    return 'Buugga $number';
+  }
+
+  @override
+  String get continueStory => 'Sii wad sheekadan';
+
+  @override
+  String get moreOfThisStory => 'Sheekadan wax dheeraad ah';
+
+  @override
+  String moreOfThisStoryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buug oo sheekadan ku jira',
+      one: '1 buug oo sheekadan ku jira',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesContinuityTitle(int number, String title) {
+    return 'Buugga $number kadib “$title”';
+  }
+
+  @override
+  String get seriesContinuityIntro =>
+      'Qaybahan buuggii hore waxaa loo sheegayaa qoraaga. Hakadi ama beddel wixii aadan rabin.';
+
+  @override
+  String get seriesPeopleHeading => 'Yaa soo noqda';
+
+  @override
+  String get seriesPlacesHeading => 'Halka ay ka dhacayso';
+
+  @override
+  String get seriesEventsHeading => 'Wixii hore u dhacay';
+
+  @override
+  String get seriesEventField => 'Wax dhacay';
+
+  @override
   String collectionsHint(int max) {
     return 'Geli ilaa $max magac ururin, kuna kala saar hakad ama sadar cusub.';
   }

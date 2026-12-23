@@ -8,6 +8,7 @@ import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_series_index.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
@@ -51,8 +52,31 @@ class StoryController {
     }
     _validateRequest(request);
     final queue = await _queueController();
-    final job = await queue.enqueue(request);
+    final job = await queue.enqueue(_numbered(request, queue));
     return _generateJob(job, queue);
+  }
+
+  /// Gives a sequel the next free volume number at the moment it is queued.
+  ///
+  /// Counts the books on the device and the requests still being written, so
+  /// two sequels of one volume get different numbers. Nothing is renumbered.
+  StoryRequest _numbered(
+    StoryRequest request,
+    GenerationQueueController queue,
+  ) {
+    final series = request.series;
+    if (series == null) return request;
+    final volume = StorySeriesIndex(
+      _currentState.stories,
+    ).nextVolumeIn(series.id, queuedVolumes: queue.queuedVolumesOf(series.id));
+    return StoryRequest(
+      hero: request.hero,
+      prompt: request.prompt,
+      presentation: request.presentation,
+      series: series.withVolume(
+        volume > series.volume ? volume : series.volume,
+      ),
+    );
   }
 
   /// Retries one saved request without creating duplicate completed books.

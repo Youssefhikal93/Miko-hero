@@ -6,6 +6,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_series.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
@@ -83,6 +84,33 @@ void main() {
     );
   });
 
+  test(
+    'two sequels of one volume are numbered apart and stay drafts',
+    () async {
+      final first = _story();
+      final container = await _familyContainer(stories: <StoryBook>[first]);
+      final controller = container.read(storyControllerProvider);
+      final series = StorySeries(
+        id: StorySeries.idFor(first.id),
+        volume: 2,
+        previousBookId: first.id,
+      );
+
+      final one = await controller.createStory(
+        _request(profileId: 'miko', series: series),
+      );
+      final two = await controller.createStory(
+        _request(profileId: 'miko', series: series),
+      );
+
+      expect(one.series!.volume, 2);
+      expect(two.series!.volume, 3);
+      expect(one.series!.previousBookId, first.id);
+      expect(one.reviewStatus, StoryReviewStatus.draft);
+      expect(two.reviewStatus, StoryReviewStatus.draft);
+    },
+  );
+
   test('creating a story for a deleted child is recoverable', () async {
     final container = await _familyContainer();
     final controller = container.read(storyControllerProvider);
@@ -139,7 +167,7 @@ StoryBook _story() {
 }
 
 /// Builds a complete request for one child identity.
-StoryRequest _request({required String profileId}) {
+StoryRequest _request({required String profileId, StorySeries? series}) {
   return StoryRequest(
     hero: StoryHero(
       profileId: profileId,
@@ -156,5 +184,6 @@ StoryRequest _request({required String profileId}) {
       length: StoryLength.short,
       style: IllustrationStyle.watercolor,
     ),
+    series: series,
   );
 }

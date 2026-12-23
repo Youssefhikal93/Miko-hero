@@ -1306,6 +1306,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageCollections => 'Manage collections';
 
   @override
+  String seriesBookLabel(int number) {
+    return 'Book $number';
+  }
+
+  @override
+  String get continueStory => 'Continue this story';
+
+  @override
+  String get moreOfThisStory => 'More of this story';
+
+  @override
+  String moreOfThisStoryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count books in this story',
+      one: '1 book in this story',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesContinuityTitle(int number, String title) {
+    return 'Book $number after “$title”';
+  }
+
+  @override
+  String get seriesContinuityIntro =>
+      'These parts of the earlier book are told to the writer. Switch off or change anything you do not want.';
+
+  @override
+  String get seriesPeopleHeading => 'Who comes back';
+
+  @override
+  String get seriesPlacesHeading => 'Where it happens';
+
+  @override
+  String get seriesEventsHeading => 'What happened before';
+
+  @override
+  String get seriesEventField => 'Something that happened';
+
+  @override
   String collectionsHint(int max) {
     return 'Enter up to $max collection names, separated by commas or new lines.';
   }

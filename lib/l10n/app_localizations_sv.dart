@@ -1313,6 +1313,49 @@ class AppLocalizationsSv extends AppLocalizations {
   String get manageCollections => 'Hantera samlingar';
 
   @override
+  String seriesBookLabel(int number) {
+    return 'Bok $number';
+  }
+
+  @override
+  String get continueStory => 'Fortsätt sagan';
+
+  @override
+  String get moreOfThisStory => 'Mer av den här sagan';
+
+  @override
+  String moreOfThisStoryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count böcker i den här sagan',
+      one: '1 bok i den här sagan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesContinuityTitle(int number, String title) {
+    return 'Bok $number efter ”$title”';
+  }
+
+  @override
+  String get seriesContinuityIntro =>
+      'De här delarna av den tidigare boken berättas för skribenten. Stäng av eller ändra det du inte vill ha med.';
+
+  @override
+  String get seriesPeopleHeading => 'Vem som kommer tillbaka';
+
+  @override
+  String get seriesPlacesHeading => 'Var det händer';
+
+  @override
+  String get seriesEventsHeading => 'Vad som hände förut';
+
+  @override
+  String get seriesEventField => 'Något som hände';
+
+  @override
   String collectionsHint(int max) {
     return 'Ange upp till $max samlingsnamn, åtskilda med kommatecken eller nya rader.';
   }

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:http/http.dart' as http;
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
+import 'package:miko_hero/core/generation/series_request.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/illustrations/illustration_store.dart';
@@ -559,19 +560,22 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     return books.isEmpty ? const {} : {'history': books};
   }
 
-  /// [value] with every spelling of the child's name replaced.
-  String _nameless(String value, StoryRequest request) {
+  /// Every spelling of the child's name, longest first so that a short one
+  /// never leaves half a name behind.
+  List<String> _childNames(StoryRequest request) {
     final profile = profileFor(request.profileId);
-    final names =
-        <String>{
-            request.heroName,
-            profile.name,
-            for (final language in AppLanguage.values) profile.nameIn(language),
-          }.where((name) => name.trim().isNotEmpty).toList()
-          // Longest first, so a short spelling never leaves half a name.
-          ..sort((a, b) => b.length.compareTo(a.length));
-    return names.fold(value, (text, name) => text.replaceAll(name, 'HERO'));
+    return <String>{
+        request.heroName,
+        profile.name,
+        for (final language in AppLanguage.values) profile.nameIn(language),
+      }.where((name) => name.trim().isNotEmpty).toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
   }
+
+  /// [value] with every spelling of the child's name replaced.
+  String _nameless(String value, StoryRequest request) => _childNames(
+    request,
+  ).fold(value, (text, name) => text.replaceAll(name, 'HERO'));
 
   static String _cut(String value, int most) {
     final one = value.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -614,6 +618,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
             .toWorkerJson(),
       'seed': plotSeed ?? Random().nextInt(1 << 30),
       ..._history(request.profileId),
+      ...seriesRequestJson(request.series, _childNames(request)),
     }, run);
     final raw = (result['pages'] as List).cast<Map<String, Object?>>();
     if (raw.length != count) throw CloudFailure.unavailable;

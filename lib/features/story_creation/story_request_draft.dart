@@ -4,6 +4,8 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_pacing.dart';
+import 'package:miko_hero/core/models/story_series.dart';
+import 'package:miko_hero/core/models/story_series_index.dart';
 
 /// The one thing a story request is still waiting for.
 ///
@@ -61,7 +63,34 @@ class StoryRequestDraft {
     this.style = IllustrationStyle.pictureBook,
     this.isGenerating = false,
     this.isSavingHero = false,
+    this.series,
   });
+
+  /// Starts the next volume of [book]'s series for its own child.
+  ///
+  /// Language, length, text amount, mood, style and the supporting people come
+  /// from the earlier book; the adventure and lesson are left for the parent,
+  /// because a new volume tells a new problem. [index] numbers the volume and
+  /// builds the recap the parent can still switch off or edit.
+  factory StoryRequestDraft.continuing(
+    StoryBook book,
+    ChildProfile hero,
+    StorySeriesIndex index, {
+    Iterable<int> queuedVolumes = const <int>[],
+  }) {
+    final earlier = book.content.request;
+    return StoryRequestDraft(
+      hero: hero,
+      gender: hero.gender.isSpecified ? hero.gender : earlier.gender,
+      language: earlier.presentation.language,
+      length: earlier.presentation.length,
+      textAmount: earlier.presentation.textAmount,
+      mood: earlier.presentation.mood,
+      style: earlier.presentation.style,
+      memory: StoryMemory.cleaned(people: earlier.prompt.memory.people),
+      series: index.continuing(book, queuedVolumes: queuedVolumes),
+    );
+  }
 
   /// Child this story is about, absent until one has been tapped.
   ///
@@ -106,12 +135,23 @@ class StoryRequestDraft {
   /// Whether the hero's Girl/Boy choice is being written to storage.
   final bool isSavingHero;
 
+  /// Where the book stands in a series when this is a sequel; else null.
+  final StorySeries? series;
+
+  /// The same draft with the parent's edited recap of the earlier volume.
+  StoryRequestDraft withRecap(StorySeriesRecap recap) {
+    final current = series;
+    return current == null ? this : _copy(series: current.withRecap(recap));
+  }
+
   /// Adopts a tapped hero, seeding what that child already decided.
   ///
   /// The saved default story language follows the child, so a family that
   /// reads in Swedish does not re-pick it every time. A legacy profile with no
   /// Girl/Boy choice leaves [gender] absent, which is what makes the form ask.
   StoryRequestDraft withHero(ChildProfile chosen) {
+    // Tapping the child of a sequel again keeps what was carried over.
+    if (series != null && chosen.id == hero?.id) return this;
     final specified = chosen.gender.isSpecified;
     return _copy(
       hero: chosen,
@@ -124,6 +164,8 @@ class StoryRequestDraft {
       memory: chosen.id == hero?.id ? memory : StoryMemory.none,
       birthday: chosen.id == hero?.id ? birthday : null,
       clearBirthday: chosen.id != hero?.id,
+      // A sequel stays with the child of the earlier book.
+      clearSeries: chosen.id != hero?.id,
     );
   }
 
@@ -263,6 +305,7 @@ class StoryRequestDraft {
         mood: mood,
         style: style,
       ),
+      series: series,
     );
   }
 
@@ -287,6 +330,8 @@ class StoryRequestDraft {
     IllustrationStyle? style,
     bool? isGenerating,
     bool? isSavingHero,
+    StorySeries? series,
+    bool clearSeries = false,
   }) {
     return StoryRequestDraft(
       hero: hero ?? this.hero,
@@ -302,6 +347,7 @@ class StoryRequestDraft {
       style: style ?? this.style,
       isGenerating: isGenerating ?? this.isGenerating,
       isSavingHero: isSavingHero ?? this.isSavingHero,
+      series: clearSeries ? null : (series ?? this.series),
     );
   }
 }
