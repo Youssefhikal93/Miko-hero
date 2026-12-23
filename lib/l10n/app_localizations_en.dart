@@ -1953,6 +1953,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not finish this book. Check your connection and retry the saved request.';
 
   @override
+  String get cloudStorageFull =>
+      'This device has no room left for the pictures. Finished pages are kept. Free some space, then continue.';
+
+  @override
+  String generationPicturesDrawn(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total pictures',
+      one: '1 picture',
+    );
+    return '$done of $_temp0 drawn';
+  }
+
+  @override
+  String get keepWithoutPictures => 'Keep without the missing pictures';
+
+  @override
   String get storyFlavors => 'Story flavors';
 
   @override

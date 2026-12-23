@@ -722,6 +722,8 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
           content: Text(
             error == CloudFailure.quota
                 ? text.cloudQuota
+                : error == CloudFailure.storage
+                ? text.cloudStorageFull
                 : error is CloudFailure
                 ? text.cloudFailed
                 : localAiFailureMessage(text, error),

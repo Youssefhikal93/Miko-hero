@@ -1,0 +1,136 @@
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/models/story_models.dart';
+
+/// Placeholder the model writes where the hero's name belongs.
+const _heroPlaceholder = 'HERO';
+
+/// One written page of an unfinished cloud book.
+class CloudDraftPage {
+  /// Creates a page from the model's text and English scene direction.
+  const CloudDraftPage({required this.text, required this.scene});
+
+  /// Reads one stored page, refusing anything that is not two strings.
+  factory CloudDraftPage.fromJson(Map<String, Object?> json) {
+    final text = json['text'];
+    final scene = json['scene'];
+    if (text is! String || scene is! String) {
+      throw const FormatException('Malformed unfinished book page.');
+    }
+    return CloudDraftPage(text: text, scene: scene);
+  }
+
+  /// Page text as written, with the hero's name still a placeholder.
+  final String text;
+
+  /// English direction the picture is drawn from.
+  final String scene;
+
+  /// Converts the page to local JSON.
+  Map<String, Object> toJson() => <String, Object>{
+    'text': text,
+    'scene': scene,
+  };
+}
+
+/// The written half of a cloud book, saved the moment the story arrives.
+///
+/// It holds only text. Each picture lives in the illustration store under
+/// [pictureKey], so "which pages still need drawing" is answered by asking the
+/// store, and a crash between a picture and any bookkeeping can never lose or
+/// duplicate one. No photo, name or request is kept here.
+class CloudBookDraft {
+  /// Creates a draft whose picture keys all start with [id].
+  const CloudBookDraft({
+    required this.id,
+    required this.createdAt,
+    required this.title,
+    required this.pages,
+  });
+
+  /// Reads one stored draft, refusing anything malformed.
+  factory CloudBookDraft.fromJson(Map<String, Object?> json) {
+    final id = json['id'];
+    final createdAt = json['createdAt'];
+    final title = json['title'];
+    final pages = json['pages'];
+    if (id is! String ||
+        !id.startsWith('cloud-') ||
+        createdAt is! String ||
+        title is! String ||
+        pages is! List<Object?> ||
+        pages.isEmpty) {
+      throw const FormatException('Malformed unfinished book.');
+    }
+    return CloudBookDraft(
+      id: id,
+      createdAt: DateTime.parse(createdAt).toUtc(),
+      title: title,
+      pages: List<CloudDraftPage>.unmodifiable(
+        pages.map((page) {
+          if (page is! Map<String, Object?>) {
+            throw const FormatException('Malformed unfinished book page.');
+          }
+          return CloudDraftPage.fromJson(page);
+        }),
+      ),
+    );
+  }
+
+  /// Identity every picture key of this book starts with; begins `cloud-`.
+  final String id;
+
+  /// UTC moment the story text arrived.
+  final DateTime createdAt;
+
+  /// Title as written, with the hero's name still a placeholder.
+  final String title;
+
+  /// Every written page, in reading order.
+  final List<CloudDraftPage> pages;
+
+  /// Store key of the picture for the zero-based page [index].
+  String pictureKey(int index) => '$id-$index';
+
+  /// Store keys of every page's picture, finished or not.
+  List<String> get pictureKeys => List<String>.unmodifiable(<String>[
+    for (var index = 0; index < pages.length; index++) pictureKey(index),
+  ]);
+
+  /// Converts the draft to local JSON.
+  Map<String, Object> toJson() => <String, Object>{
+    'id': id,
+    'createdAt': createdAt.toIso8601String(),
+    'title': title,
+    'pages': pages.map((page) => page.toJson()).toList(growable: false),
+  };
+
+  /// Builds the book with the hero's [heroName] in place of the placeholder.
+  ///
+  /// Pages whose picture was never drawn still carry their picture key, so a
+  /// picture added later lands on the right page without touching the text.
+  StoryBook toBook(StoryRequest request, String heroName) {
+    String personalized(String value) =>
+        value.replaceAll(_heroPlaceholder, heroName);
+    return StoryBook(
+      id: id,
+      createdAt: createdAt,
+      reviewStatus: StoryReviewStatus.draft,
+      content: StoryContent(
+        title: personalized(title),
+        request: request,
+        pages: <StoryPage>[
+          for (final (index, page) in pages.indexed)
+            StoryPage(
+              number: index + 1,
+              text: personalized(page.text),
+              sceneDescription: BridgeStoryProvenance(
+                scene: page.scene.replaceAll(bridgeProvenanceSeparator, ' - '),
+                storyId: id,
+                illustrationId: pictureKey(index),
+              ).toSceneDescription(),
+            ),
+        ],
+      ),
+    );
+  }
+}

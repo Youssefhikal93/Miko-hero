@@ -1936,6 +1936,27 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر إكمال الكتاب. تحقق من اتصالك وأعد محاولة الطلب المحفوظ.';
 
   @override
+  String get cloudStorageFull =>
+      'لا توجد مساحة كافية على هذا الجهاز للصور. الصفحات المكتملة محفوظة. أفرغ بعض المساحة ثم تابع.';
+
+  @override
+  String generationPicturesDrawn(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total صورة',
+      many: '$total صورة',
+      few: '$total صور',
+      two: 'صورتين',
+      one: 'صورة واحدة',
+    );
+    return 'تم رسم $done من $_temp0';
+  }
+
+  @override
+  String get keepWithoutPictures => 'احتفظ بالكتاب بدون الصور الناقصة';
+
+  @override
   String get storyFlavors => 'طابع القصة';
 
   @override

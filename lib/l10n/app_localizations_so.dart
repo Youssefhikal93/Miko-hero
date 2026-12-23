@@ -1974,6 +1974,24 @@ class AppLocalizationsSo extends AppLocalizations {
       'Buuggu ma dhammaan. Hubi internetka oo mar kale isku day.';
 
   @override
+  String get cloudStorageFull =>
+      'Qalabkan ma haysto meel ku filan sawirrada. Bogagga dhammaaday waa la ilaaliyay. Meel xalli, kaddibna sii wad.';
+
+  @override
+  String generationPicturesDrawn(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total sawir',
+      one: '1 sawir',
+    );
+    return '$done ka mid ah $_temp0 ayaa la sawiray';
+  }
+
+  @override
+  String get keepWithoutPictures => 'Ku hay sawirrada maqan la\'aantood';
+
+  @override
   String get storyFlavors => 'Nooca sheekada';
 
   @override

@@ -3492,6 +3492,24 @@ abstract class AppLocalizations {
   /// **'Could not finish this book. Check your connection and retry the saved request.'**
   String get cloudFailed;
 
+  /// No description provided for @cloudStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no room left for the pictures. Finished pages are kept. Free some space, then continue.'**
+  String get cloudStorageFull;
+
+  /// No description provided for @generationPicturesDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total, plural, =1{1 picture} other{{total} pictures}} drawn'**
+  String generationPicturesDrawn(int done, int total);
+
+  /// No description provided for @keepWithoutPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep without the missing pictures'**
+  String get keepWithoutPictures;
+
   /// No description provided for @storyFlavors.
   ///
   /// In en, this message translates to:

@@ -1974,6 +1974,24 @@ class AppLocalizationsSv extends AppLocalizations {
       'Boken kunde inte slutföras. Kontrollera anslutningen och försök igen.';
 
   @override
+  String get cloudStorageFull =>
+      'Det finns inte plats för bilderna på den här enheten. Färdiga sidor sparas. Frigör utrymme och fortsätt sedan.';
+
+  @override
+  String generationPicturesDrawn(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total bilder',
+      one: '1 bild',
+    );
+    return '$done av $_temp0 ritade';
+  }
+
+  @override
+  String get keepWithoutPictures => 'Behåll utan de saknade bilderna';
+
+  @override
   String get storyFlavors => 'Berättelsens stil';
 
   @override
