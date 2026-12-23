@@ -460,6 +460,7 @@ class ReaderControls extends StatelessWidget {
     return switch (status.playback) {
       NarrationPlayback.playing => text.pauseNarration,
       NarrationPlayback.paused => text.resumeNarration,
+      NarrationPlayback.yourTurn => text.yourTurnGoOn,
       NarrationPlayback.idle => text.playNarration,
     };
   }
@@ -469,6 +470,7 @@ class ReaderControls extends StatelessWidget {
     return switch (status.playback) {
       NarrationPlayback.playing => text.pauseNarration,
       NarrationPlayback.paused => text.resumeNarration,
+      NarrationPlayback.yourTurn => text.yourTurnGoOn,
       NarrationPlayback.idle => text.readToMe,
     };
   }
@@ -478,6 +480,7 @@ class ReaderControls extends StatelessWidget {
     return switch (status.playback) {
       NarrationPlayback.playing => AppIcons.narrationPause,
       NarrationPlayback.paused => AppIcons.narrationPlay,
+      NarrationPlayback.yourTurn => AppIcons.nextPage,
       NarrationPlayback.idle => AppIcons.narrationPlay,
     };
   }

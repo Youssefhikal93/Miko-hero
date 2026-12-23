@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:miko_hero/core/models/app_language.dart';
+import 'package:miko_hero/core/narration/ambience/ambience.dart';
 import 'package:miko_hero/core/narration/clips/clip_audio.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
@@ -22,6 +23,10 @@ enum NarrationPlayback {
 
   /// Playback stopped but the paused sentence is still remembered.
   paused,
+
+  /// Taking turns: the voice has finished its page and the reader's turn is
+  /// shown, waiting for the reader to go on. It never times out on its own.
+  yourTurn,
 }
 
 /// One queued sentence together with the story page that contains it.
@@ -70,13 +75,17 @@ class NarrationController extends ChangeNotifier {
     DateTime Function()? clock,
     this._player,
     NarrationClipStore? clips,
+    this._ambience,
   }) : _clipStore = clips,
        _scheduleSleepTimer = scheduleSleepTimer ?? Timer.new,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now {
+    _ambience?.onInterrupted = _ambienceInterrupted;
+  }
 
   final NarrationService _service;
   final ClipPlayer? _player;
   final NarrationClipStore? _clipStore;
+  final AmbiencePlayer? _ambience;
   Map<int, NarrationClip> _pageClips = const <int, NarrationClip>{};
   String? _clipSignature;
   final NarrationTimerFactory _scheduleSleepTimer;
@@ -96,6 +105,13 @@ class NarrationController extends ChangeNotifier {
   int _announcedPage = 0;
   int _generation = 0;
   bool _disposed = false;
+  bool _takeTurns = false;
+  bool _autoTurn = false;
+  AmbienceSound _ambienceSound = AmbienceSound.off;
+  bool _ambienceRunning = false;
+  List<String> _pageTexts = const <String>[];
+  int? _turnPage;
+  bool _silentTurns = false;
 
   /// Called with the page the queue moved to so the reader can turn the page.
   ValueChanged<int>? onPageChanged;
@@ -150,12 +166,33 @@ class NarrationController extends ChangeNotifier {
   /// Unlocks audio output; call synchronously from the tap that starts playback.
   void primeAudio() => _player?.prime();
 
-  /// Whether narration is either speaking or paused on a remembered sentence.
+  /// Whether narration is speaking, paused, or waiting for the reader's turn.
   bool get isActive => _playback != NarrationPlayback.idle;
+
+  /// Whether the voice and the reader alternate pages.
+  bool get takeTurns => _takeTurns;
+
+  /// Whether the book turns by itself once a spoken page has ended.
+  bool get autoTurn => _autoTurn;
+
+  /// The chosen background sound, which is off until someone picks one.
+  AmbienceSound get ambience => _ambienceSound;
+
+  /// Whether this device can make background sound at all.
+  bool get ambienceSupported => _ambience?.isSupported ?? false;
+
+  /// Whether a background sound is playing right now.
+  bool get ambienceRunning => _ambienceRunning;
+
+  /// Page the reader is asked to read, or null when it is not their turn.
+  int? get turnPage =>
+      _playback == NarrationPlayback.yourTurn ? _turnPage : null;
 
   /// Sentence currently spoken or paused on, or null while nothing is queued.
   NarrationCue? get currentCue {
-    if (_playback == NarrationPlayback.idle || _position >= _cues.length) {
+    if (_playback == NarrationPlayback.idle ||
+        _playback == NarrationPlayback.yourTurn ||
+        _position >= _cues.length) {
       return null;
     }
     return _cues[_position];
@@ -209,17 +246,71 @@ class NarrationController extends ChangeNotifier {
     if (cues.isEmpty) return;
     final token = _generation;
     final needsVoice = cues.any((cue) => cue.clip == null);
-    if (needsVoice && !await _hasVoice(language)) {
-      if (token == _generation) onUnavailable?.call();
+    final hasVoice = !needsVoice || await _hasVoice(language);
+    if (token != _generation) return;
+    // Taking turns with no voice at all is a reading aid without sound: every
+    // page waits for the reader instead of the device failing.
+    final silent = !hasVoice && _takeTurns;
+    if (!hasVoice && !silent) {
+      onUnavailable?.call();
       return;
     }
-    if (token != _generation) return;
     _language = language;
-    _cues = cues;
+    _pageTexts = pageTexts;
+    _cues = silent ? const <NarrationCue>[] : cues;
+    _silentTurns = silent;
     _position = 0;
     _announcedPage = pageIndex;
     _playback = NarrationPlayback.playing;
     _startSleepCountdown();
+    _resumeAmbience();
+    if (silent) {
+      _enterTurn(pageIndex, turn: false);
+      return;
+    }
+    _notify();
+    await _speakQueue();
+  }
+
+  /// Hands the page to the reader and waits, however long that takes.
+  ///
+  /// The wait never speaks, never skips ahead and never times out. Only the
+  /// reader going on, leaving the page, stopping, or a bedtime limit ends it.
+  void _enterTurn(int page, {bool turn = true}) {
+    _generation++;
+    _turnPage = page;
+    _playback = NarrationPlayback.yourTurn;
+    _duck(ducked: false);
+    if (turn && page != _announcedPage) {
+      _announcedPage = page;
+      onPageChanged?.call(page);
+    }
+    _notify();
+  }
+
+  /// Ends the reader's turn and lets the voice read its next page.
+  ///
+  /// With no voice, or no page left for it, the next page is offered to the
+  /// reader again, or reading simply ends on the last page.
+  Future<void> continueTurn() async {
+    final page = _turnPage;
+    if (_playback != NarrationPlayback.yourTurn || page == null) return;
+    _generation++;
+    _turnPage = null;
+    if (_silentTurns) {
+      if (page + 1 >= _pageTexts.length) {
+        await stop();
+        return;
+      }
+      _playback = NarrationPlayback.playing;
+      _enterTurn(page + 1);
+      return;
+    }
+    if (_position >= _cues.length) {
+      await stop();
+      return;
+    }
+    _playback = NarrationPlayback.playing;
     _notify();
     await _speakQueue();
   }
@@ -251,8 +342,11 @@ class NarrationController extends ChangeNotifier {
     final wasActive = isActive;
     _cues = const <NarrationCue>[];
     _position = 0;
+    _turnPage = null;
+    _silentTurns = false;
     _playback = NarrationPlayback.idle;
-    _cancelSleepCountdown();
+    // A bedtime limit keeps counting for a background sound that still plays.
+    if (!_ambienceRunning) _cancelSleepCountdown();
     if (wasActive) _notify();
     await _silence();
   }
@@ -261,9 +355,64 @@ class NarrationController extends ChangeNotifier {
   ///
   /// A page turn the queue itself requested is kept, so rest-of-story narration
   /// continues across pages instead of silencing itself.
+  ///
+  /// While it is the reader's turn, turning to the page the voice would read
+  /// next means "go on", and any other page ends the reading.
   Future<void> handlePageChange(int pageIndex) async {
+    if (_playback == NarrationPlayback.yourTurn) {
+      final turn = _turnPage;
+      if (turn == pageIndex) return;
+      if (_silentTurns) {
+        if (turn != null && pageIndex == turn + 1) {
+          _turnPage = pageIndex;
+          _announcedPage = pageIndex;
+          _notify();
+          return;
+        }
+      } else if (_position < _cues.length &&
+          _cues[_position].pageIndex == pageIndex) {
+        unawaited(continueTurn());
+        return;
+      }
+      await stop();
+      return;
+    }
     if (currentCue?.pageIndex == pageIndex) return;
     await stop();
+  }
+
+  /// Applies whether the voice and the reader alternate pages.
+  void setTakeTurns({required bool value}) {
+    if (_takeTurns == value) return;
+    _takeTurns = value;
+    _notify();
+  }
+
+  /// Applies whether the book turns by itself after a spoken page.
+  void setAutoTurn({required bool value}) {
+    if (_autoTurn == value) return;
+    _autoTurn = value;
+    _notify();
+  }
+
+  /// Chooses the background sound; call it from the tap that chose it.
+  ///
+  /// Off stops it. Any other choice starts it at once, very quietly, on a
+  /// device that supports it, and it then follows the bedtime limit.
+  void setAmbience(AmbienceSound sound) {
+    _ambienceSound = sound;
+    final player = _ambience;
+    if (player == null || !player.isSupported || !sound.isSound) {
+      _haltAmbience();
+      _notify();
+      return;
+    }
+    player.play(sound);
+    _ambienceRunning = true;
+    if (_sleepTimer.isActive && _sleepCountdown == null) {
+      _startSleepCountdown();
+    }
+    _notify();
   }
 
   /// Applies a new device pace, which the next spoken sentence already uses.
@@ -284,7 +433,7 @@ class NarrationController extends ChangeNotifier {
   void setSleepTimer(NarrationSleepTimer selectedTimer) {
     if (_sleepTimer == selectedTimer) return;
     _sleepTimer = selectedTimer;
-    if (isActive) {
+    if (isActive || _ambienceRunning) {
       _startSleepCountdown();
     } else {
       _cancelSleepCountdown();
@@ -300,6 +449,7 @@ class NarrationController extends ChangeNotifier {
     _cancelSleepCountdown();
     unawaited(_silence());
     _player?.dispose();
+    _ambience?.dispose();
     super.dispose();
   }
 
@@ -309,6 +459,7 @@ class NarrationController extends ChangeNotifier {
     while (_position < _cues.length) {
       final cue = _cues[_position];
       _announce(cue);
+      _duck(ducked: true);
       try {
         await _speakCue(cue, token);
       } on Exception {
@@ -319,6 +470,23 @@ class NarrationController extends ChangeNotifier {
       }
       if (token != _generation) return;
       _position++;
+      final nextPage = _position < _cues.length
+          ? _cues[_position].pageIndex
+          : null;
+      if (nextPage == cue.pageIndex) continue;
+      if (_takeTurns) {
+        // The voice has read its page: the next one is the reader's.
+        if (cue.pageIndex + 1 < _pageTexts.length) {
+          _enterTurn(cue.pageIndex + 1);
+          return;
+        }
+      } else if (_autoTurn && nextPage == null) {
+        // One spoken page was asked for: the book turns, then stays quiet.
+        final turn = cue.pageIndex + 1;
+        await stop();
+        if (turn < _pageTexts.length) onPageChanged?.call(turn);
+        return;
+      }
     }
     await stop();
   }
@@ -347,6 +515,7 @@ class NarrationController extends ChangeNotifier {
 
   /// Silences both the device voice and any playing recording.
   Future<void> _silence() async {
+    _duck(ducked: false);
     await _player?.stop();
     await _service.stop();
   }
@@ -365,11 +534,13 @@ class NarrationController extends ChangeNotifier {
     if (pageIndex < 0 || pageIndex >= pageTexts.length) {
       return const <NarrationCue>[];
     }
-    final lastPage = _scope == NarrationScope.currentPage
+    // Taking turns always carries on through the book, a page for the voice
+    // and then a page for the reader, until the reader stops it.
+    final lastPage = _scope == NarrationScope.currentPage && !_takeTurns
         ? pageIndex
         : pageTexts.length - 1;
     final cues = <NarrationCue>[];
-    for (var page = pageIndex; page <= lastPage; page++) {
+    for (var page = pageIndex; page <= lastPage; page += _takeTurns ? 2 : 1) {
       final clip = _pageClips[page];
       if (clip != null && clip.matches(pageTexts[page])) {
         cues.add(
@@ -431,9 +602,42 @@ class NarrationController extends ChangeNotifier {
     _sleepDeadline = null;
   }
 
-  /// Ends narration at the bedtime limit without any fade-out.
+  /// Ends narration and any background sound at the bedtime limit.
   void _expireSleepCountdown() {
+    _haltAmbience();
     unawaited(stop());
+    _cancelSleepCountdown();
+  }
+
+  /// Lowers the background sound under a voice, or restores it.
+  void _duck({required bool ducked}) {
+    if (_ambienceRunning) _ambience?.setDucked(ducked: ducked);
+  }
+
+  /// Stops the background sound but remembers which one was chosen.
+  void _haltAmbience() {
+    _ambience?.stop();
+    _ambienceRunning = false;
+  }
+
+  /// Starts the chosen sound again when a reading begins from a tap.
+  void _resumeAmbience() {
+    final player = _ambience;
+    if (_ambienceRunning ||
+        !_ambienceSound.isSound ||
+        player == null ||
+        !player.isSupported) {
+      return;
+    }
+    player.play(_ambienceSound);
+    _ambienceRunning = true;
+  }
+
+  /// Notes that the platform stopped the sound, such as a hidden tab.
+  void _ambienceInterrupted() {
+    _ambienceRunning = false;
+    if (!isActive) _cancelSleepCountdown();
+    _notify();
   }
 
   /// Notifies listeners only while the reader session is still mounted.

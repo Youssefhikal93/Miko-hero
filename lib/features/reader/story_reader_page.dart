@@ -13,6 +13,7 @@ import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/narration/ambience/ambience_providers.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
@@ -21,6 +22,7 @@ import 'package:miko_hero/features/reader/reader_controls.dart';
 import 'package:miko_hero/features/reader/reader_dialogs.dart';
 import 'package:miko_hero/features/reader/reader_page_picker.dart';
 import 'package:miko_hero/features/reader/reader_spread.dart';
+import 'package:miko_hero/features/reader/reader_turn_prompt.dart';
 import 'package:miko_hero/features/reader/story_export_controller.dart';
 import 'package:miko_hero/features/reader/story_finished_celebration.dart';
 import 'package:miko_hero/features/review/story_pictures_sheet.dart';
@@ -71,6 +73,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
             ref.read(narrationServiceProvider),
             player: ref.read(clipPlayerFactoryProvider)(),
             clips: ref.read(narrationClipStoreProvider),
+            ambience: ref.read(ambiencePlayerFactoryProvider)(),
           )
           ..onPageChanged = _followNarratedPage
           ..onUnavailable = _showNarrationUnavailable
@@ -174,6 +177,13 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
                   );
                 },
               ),
+              if (_narration.playback == NarrationPlayback.yourTurn)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: ReaderTurnPrompt(
+                    onContinue: () => unawaited(_narration.continueTurn()),
+                  ),
+                ),
               if (finishOutcome != null)
                 Align(
                   alignment: Alignment.topCenter,
@@ -350,7 +360,9 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
   /// Dims and warms the reader for one bedtime session without persisting it.
   void _toggleBedtime() {
     setState(() => _bedtime = !_bedtime);
-    if (_bedtime && _narration.isActive) _applyBedtimeSleepTimer();
+    if (_bedtime && (_narration.isActive || _narration.ambienceRunning)) {
+      _applyBedtimeSleepTimer();
+    }
   }
 
   /// Selects the ten-minute limit unless a timer was already chosen this session.
@@ -394,6 +406,8 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
         await _narration.pause();
       case NarrationPlayback.paused:
         await _narration.resume();
+      case NarrationPlayback.yourTurn:
+        await _narration.continueTurn();
       case NarrationPlayback.idle:
         if (_bedtime) _applyBedtimeSleepTimer();
         await _narration.start(
@@ -423,6 +437,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     final selected = await showNarrationSettingsDialog(
       context,
       current: _selection,
+      onApplyTap: _narration.primeAudio,
     );
     if (selected == null || !mounted) return;
     final requeue = selected.scope != _narration.scope;
@@ -430,7 +445,11 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
     _narration
       ..setSpeed(selected.speed)
       ..setScope(selected.scope)
-      ..setSleepTimer(selected.sleepTimer);
+      ..setSleepTimer(selected.sleepTimer)
+      ..setTakeTurns(value: selected.takeTurns)
+      ..setAutoTurn(value: selected.autoTurn)
+      ..setAmbience(selected.ambience);
+    if (_bedtime && _narration.ambienceRunning) _applyBedtimeSleepTimer();
     if (requeue) await _narration.stop();
   }
 
@@ -441,6 +460,10 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
       scope: _narration.scope,
       sleepTimer: _narration.sleepTimer,
       remainingSleep: _narration.remainingSleep,
+      takeTurns: _narration.takeTurns,
+      autoTurn: _narration.autoTurn,
+      ambience: _narration.ambience,
+      ambienceSupported: _narration.ambienceSupported,
     );
   }
 

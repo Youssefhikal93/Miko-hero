@@ -1293,6 +1293,48 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get readTogetherTitle => 'Aan wada akhrino';
+
+  @override
+  String get takeTurnsLabel => 'Isu beddel akhriska';
+
+  @override
+  String get takeTurnsHint =>
+      'Codku wuxuu akhriyaa hal bog, kaddib adigu bogga xiga.';
+
+  @override
+  String get autoTurnLabel => 'Bogagu iskood u rogmo';
+
+  @override
+  String get autoTurnHint =>
+      'Marka bog hadhow loo akhriyo, buuggu wuxuu u rogmaa bogga xiga.';
+
+  @override
+  String get ambienceTitle => 'Cod hoose oo gadaal ka socda';
+
+  @override
+  String get ambienceOff => 'Damin';
+
+  @override
+  String get ambienceRain => 'Roob';
+
+  @override
+  String get ambienceWaves => 'Mawjado';
+
+  @override
+  String get ambienceSoft => 'Muusig jilicsan';
+
+  @override
+  String get yourTurnTitle => 'Waa jeedkaaga';
+
+  @override
+  String get yourTurnGoOn => 'Sii wad';
+
+  @override
+  String get yourTurnAnnouncement =>
+      'Waa jeedkaaga inaad akhrido bogga. Taabo Sii wad marka aad dhammayso.';
+
+  @override
   String get kingdomStyleTitle => 'Muuqaalkayga';
 
   @override

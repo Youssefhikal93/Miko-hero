@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/narration/ambience/ambience.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/reader/reader_dialogs.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -160,6 +161,66 @@ void main() {
       expect(answer.scope, NarrationScope.remainingStory);
       expect(answer.sleepTimer, NarrationSleepTimer.twentyMinutes);
       expect(answer.sleepTimerChosen, isFalse);
+    });
+
+    testWidgets('read-together options start off and apply separately', (
+      tester,
+    ) async {
+      var tapped = 0;
+      final answer = await _answerOf<NarrationSelection>(
+        tester,
+        (context) => showNarrationSettingsDialog(
+          context,
+          onApplyTap: () => tapped++,
+          current: const NarrationSelection(
+            speed: NarrationSpeed.normal,
+            scope: NarrationScope.currentPage,
+            sleepTimer: NarrationSleepTimer.off,
+            ambienceSupported: true,
+          ),
+        ),
+        (tester) async {
+          final autoTurn = find.byKey(
+            const ValueKey('read-together-auto-turn'),
+          );
+          await tester.ensureVisible(autoTurn);
+          await tester.tap(autoTurn);
+          final rain = find.byKey(const ValueKey('ambience-rain'));
+          await tester.ensureVisible(rain);
+          await tester.tap(rain);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Apply'));
+        },
+      );
+
+      expect(answer!.takeTurns, isFalse);
+      expect(answer.autoTurn, isTrue);
+      expect(answer.ambience, AmbienceSound.rain);
+      expect(tapped, 1);
+    });
+
+    testWidgets('background sound is hidden where it is unsupported', (
+      tester,
+    ) async {
+      await _answerOf<NarrationSelection>(
+        tester,
+        (context) => showNarrationSettingsDialog(
+          context,
+          current: const NarrationSelection(
+            speed: NarrationSpeed.normal,
+            scope: NarrationScope.currentPage,
+            sleepTimer: NarrationSleepTimer.off,
+          ),
+        ),
+        (tester) async {
+          expect(find.byKey(const ValueKey('ambience-rain')), findsNothing);
+          expect(
+            find.byKey(const ValueKey('read-together-take-turns')),
+            findsOne,
+          );
+          await tester.tap(find.text('Cancel'));
+        },
+      );
     });
 
     testWidgets('pace, scope, and bedtime limit come back as one value', (
