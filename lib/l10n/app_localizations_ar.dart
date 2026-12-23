@@ -259,6 +259,83 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get storyMemoryTitle => 'لحظة حقيقية (اختياري)';
+
+  @override
+  String get storyMemoryIntro =>
+      'تُرسل هذه الكلمات فقط مع القصة. يُوصف الأشخاص بالكلمات ولا تُرسل صورهم.';
+
+  @override
+  String get storyMemoryEvent => 'حدث حقيقي';
+
+  @override
+  String get storyMemoryEventHint => 'أول يوم في المدرسة';
+
+  @override
+  String get storyMemoryObject => 'شيء مفضّل';
+
+  @override
+  String get storyMemoryObjectHint => 'حقيبة حمراء';
+
+  @override
+  String get personRoleMother => 'الأم';
+
+  @override
+  String get personRoleFather => 'الأب';
+
+  @override
+  String get personRoleSister => 'الأخت';
+
+  @override
+  String get personRoleBrother => 'الأخ';
+
+  @override
+  String get personRoleGrandmother => 'الجدة';
+
+  @override
+  String get personRoleGrandfather => 'الجد';
+
+  @override
+  String get storyMemoryPeople => 'من يشارك في المغامرة؟';
+
+  @override
+  String get storyMemoryName => 'الاسم (اختياري)';
+
+  @override
+  String get personRoleFriend => 'صديق';
+
+  @override
+  String storyMemoryPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryPreviewTitle => 'تفاصيل تُرسل مع القصة';
+
+  @override
+  String storyMemoryPreviewEvent(String event) {
+    return 'الحدث: $event';
+  }
+
+  @override
+  String storyMemoryPreviewObject(String object) {
+    return 'الشيء المفضّل: $object';
+  }
+
+  @override
+  String storyMemoryPreviewPerson(String name, String role) {
+    return '$name، $role';
+  }
+
+  @override
   String get lookAndLanguage => 'الشكل واللغة';
 
   @override

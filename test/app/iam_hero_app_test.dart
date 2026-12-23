@@ -7,6 +7,7 @@ import 'package:miko_hero/core/generation/demo_story_generator.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 
@@ -400,6 +401,111 @@ void main() {
     expect(request.presentation.mood, StoryMood.adventurous);
     expect(request.presentation.language, AppLanguage.swedish);
     expect(request.presentation.style, IllustrationStyle.pictureBook);
+  });
+
+  testWidgets('a first school day with a sibling is previewed and sent', (
+    tester,
+  ) async {
+    await seedDevice(
+      profiles: <ChildProfile>[
+        child(),
+        child(id: 'abbas', name: 'Abbas'),
+      ],
+    );
+    final generator = _RecordingStoryGenerator();
+    await pumpApp(
+      tester,
+      overrides: [storyGeneratorProvider.overrideWithValue(generator)],
+    );
+    appRouter.go('/create');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('story-hero-miko')));
+    await tester.pumpAndSettle();
+    await _nextStep(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('story-theme')),
+      'a moon garden',
+    );
+    // Nobody is chosen at first; the event stays collapsed and optional.
+    expect(
+      find.byKey(const ValueKey<String>('story-person-name-sister')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('story-memory-event')),
+      findsNothing,
+    );
+    final sister = find.byKey(const ValueKey<String>('story-person-sister'));
+    await tester.ensureVisible(sister);
+    await tester.tap(sister);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('story-person-name-sister')),
+      'Lina',
+    );
+    final section = find.byKey(const ValueKey<String>('story-memory'));
+    await tester.ensureVisible(section);
+    await tester.tap(section);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('story-memory-event')),
+      'The first day of school',
+    );
+
+    // Leaving the step and coming back keeps what was typed.
+    await _nextStep(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('story-moral')),
+      'kindness',
+    );
+    await _nextStep(tester);
+    expect(find.textContaining('Event: The first day of school'), findsOne);
+    expect(find.textContaining('Lina, Sister'), findsOne);
+    final submit = find.byKey(const ValueKey<String>('story-submit'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    final memory = generator.requests.single.prompt.memory;
+    expect(memory.event, 'The first day of school');
+    expect(memory.people.single.name, 'Lina');
+    expect(memory.people.single.role, StoryPersonRole.sister);
+    expect(memory.object, isEmpty);
+  });
+
+  testWidgets('the memory section fits a phone at double text size', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(375, 812)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await seedDevice(profiles: <ChildProfile>[child()]);
+    await pumpApp(tester, route: '/create');
+    final hero = find.byKey(const ValueKey<String>('story-hero-miko'));
+    await tester.ensureVisible(hero);
+    await tester.tap(hero);
+    await tester.pumpAndSettle();
+    await _nextStep(tester);
+    for (final role in ['mother', 'father', 'sister', 'brother']) {
+      final chip = find.byKey(ValueKey<String>('story-person-$role'));
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+    // A fourth person is not accepted.
+    expect(
+      find.byKey(const ValueKey<String>('story-person-name-brother')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('story-person-name-father')),
+      findsOne,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('each step waits for its answer, and going back keeps it', (

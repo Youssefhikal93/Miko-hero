@@ -260,6 +260,81 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get storyMemoryTitle => 'Daqiiqad run ah (ikhtiyaar)';
+
+  @override
+  String get storyMemoryIntro =>
+      'Kaliya erayadan ayaa sheekada lala diraa. Dadka waxaa lagu qeexaa erayo, weligood sawir.';
+
+  @override
+  String get storyMemoryEvent => 'Dhacdo run ah';
+
+  @override
+  String get storyMemoryEventHint => 'Maalinta ugu horreysa ee dugsiga';
+
+  @override
+  String get storyMemoryObject => 'Shay jecel';
+
+  @override
+  String get storyMemoryObjectHint => 'Boorso casaan ah';
+
+  @override
+  String get personRoleMother => 'Hooyo';
+
+  @override
+  String get personRoleFather => 'Aabo';
+
+  @override
+  String get personRoleSister => 'Walaasha';
+
+  @override
+  String get personRoleBrother => 'Walaalka';
+
+  @override
+  String get personRoleGrandmother => 'Ayeeyo';
+
+  @override
+  String get personRoleGrandfather => 'Awoowe';
+
+  @override
+  String get storyMemoryPeople => 'Yaa ula socda?';
+
+  @override
+  String get storyMemoryName => 'Magac (ikhtiyaar)';
+
+  @override
+  String get personRoleFriend => 'Saaxiib';
+
+  @override
+  String storyMemoryPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count qof',
+      one: '1 qof',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryPreviewTitle => 'Faahfaahinta sheekada lala diro';
+
+  @override
+  String storyMemoryPreviewEvent(String event) {
+    return 'Dhacdo: $event';
+  }
+
+  @override
+  String storyMemoryPreviewObject(String object) {
+    return 'Shay jecel: $object';
+  }
+
+  @override
+  String storyMemoryPreviewPerson(String name, String role) {
+    return '$name, $role';
+  }
+
+  @override
   String get lookAndLanguage => 'Muuqaalka iyo luqadda';
 
   @override

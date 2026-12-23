@@ -260,6 +260,81 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get storyMemoryTitle => 'Ett verkligt ögonblick (valfritt)';
+
+  @override
+  String get storyMemoryIntro =>
+      'Bara dessa ord skickas med sagan. Personer beskrivs med ord, aldrig med foto.';
+
+  @override
+  String get storyMemoryEvent => 'En verklig händelse';
+
+  @override
+  String get storyMemoryEventHint => 'Första skoldagen';
+
+  @override
+  String get storyMemoryObject => 'En favoritsak';
+
+  @override
+  String get storyMemoryObjectHint => 'En röd ryggsäck';
+
+  @override
+  String get personRoleMother => 'Mamma';
+
+  @override
+  String get personRoleFather => 'Pappa';
+
+  @override
+  String get personRoleSister => 'Syster';
+
+  @override
+  String get personRoleBrother => 'Bror';
+
+  @override
+  String get personRoleGrandmother => 'Mormor eller farmor';
+
+  @override
+  String get personRoleGrandfather => 'Morfar eller farfar';
+
+  @override
+  String get storyMemoryPeople => 'Vem följer med?';
+
+  @override
+  String get storyMemoryName => 'Namn (valfritt)';
+
+  @override
+  String get personRoleFriend => 'Vän';
+
+  @override
+  String storyMemoryPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryPreviewTitle => 'Uppgifter som skickas med sagan';
+
+  @override
+  String storyMemoryPreviewEvent(String event) {
+    return 'Händelse: $event';
+  }
+
+  @override
+  String storyMemoryPreviewObject(String object) {
+    return 'Favoritsak: $object';
+  }
+
+  @override
+  String storyMemoryPreviewPerson(String name, String role) {
+    return '$name, $role';
+  }
+
+  @override
   String get lookAndLanguage => 'Utseende och språk';
 
   @override
