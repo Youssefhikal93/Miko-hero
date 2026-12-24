@@ -24,7 +24,7 @@ extension StoryFilterLabel on StoryFilter {
   };
 }
 
-/// Compares the same scene in three media, or one of six adventure worlds.
+/// Compares the same scene in nine media, or one of six adventure worlds.
 /// The atlas always uses physical coordinates even in an RTL interface.
 class StorySample extends StatelessWidget {
   /// Creates an illustrated, selectable tile with an accessible text label.
@@ -49,7 +49,7 @@ class StorySample extends StatelessWidget {
   /// Disabled while writing.
   final VoidCallback? onTap;
 
-  /// Use the fox comparisons instead of the adventure atlas.
+  /// Use the illustrated style previews instead of the adventure atlas.
   final bool isStyle;
 
   @override
@@ -83,38 +83,44 @@ class StorySample extends StatelessWidget {
               Column(
                 children: [
                   AspectRatio(
-                    aspectRatio: isStyle ? 1.32 : 1.16,
-                    child: ClipRect(
-                      child: FittedBox(
-                        fit: BoxFit.cover,
-                        child: ClipRect(
-                          child: Align(
-                            widthFactor: 0.33,
-                            heightFactor: isStyle ? 0.99 : 0.495,
-                            alignment: Alignment(
-                              (index % 3) - 1.0,
-                              isStyle
-                                  ? 0
-                                  : index < 3
-                                  ? -1
-                                  : 1,
-                            ),
-                            child: Image.asset(
-                              'assets/brand/${isStyle ? 'styles' : 'adventures'}.png',
-                              width: 600,
-                              height: isStyle ? 200 : 400,
-                              fit: BoxFit.fill,
-                              excludeFromSemantics: true,
+                    aspectRatio: isStyle ? 1 : 1.16,
+                    child: isStyle
+                        ? Image.asset(
+                            IllustrationStyle.values[index].previewAsset,
+                            fit: BoxFit.contain,
+                            excludeFromSemantics: true,
+                          )
+                        : ClipRect(
+                            child: FittedBox(
+                              fit: BoxFit.cover,
+                              child: ClipRect(
+                                child: Align(
+                                  widthFactor: .33,
+                                  heightFactor: .495,
+                                  alignment: Alignment(
+                                    (index % 3) - 1.0,
+                                    index < 3 ? -1 : 1,
+                                  ),
+                                  child: Image.asset(
+                                    'assets/brand/adventures.png',
+                                    width: 600,
+                                    height: 400,
+                                    fit: BoxFit.fill,
+                                    excludeFromSemantics: true,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                   Container(
                     alignment: Alignment.center,
                     color: selected ? accent : AppSurfaces.of(context).tile,
-                    constraints: const BoxConstraints(minHeight: 38),
+                    constraints: BoxConstraints(
+                      minHeight: isStyle
+                          ? 12 + MediaQuery.textScalerOf(context).scale(14) * 3
+                          : 38,
+                    ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 3,
                       vertical: 5,

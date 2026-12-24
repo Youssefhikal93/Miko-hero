@@ -248,30 +248,16 @@ release keystore before any store distribution.
 
 ## Deployment
 
-Every push to `main` runs the GitHub Actions workflow in
-[`.github/workflows/web-deploy.yml`](.github/workflows/web-deploy.yml):
+The [family site](https://iam-hero-books.youssefhikal.workers.dev) runs on Cloudflare. The Worker serves the app and handles Workers AI requests behind the family login. New stories work with the family PC off.
 
-1. **Build and test** — `flutter analyze`, the full app test suite, the bridge
-   package's analyzer and tests, and a `flutter build web --release`. The
-   built site is kept as a workflow artifact for 7 days.
-2. **Deploy** — the same build is published to Vercel production. This step
-   runs only when the repository has the three Vercel secrets configured
-   under *Settings → Secrets and variables → Actions*: `VERCEL_TOKEN`,
-   `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. Without them the deploy is
-   skipped and the workflow still verifies the push.
+[Cloudflare release checks](.github/workflows/cloudflare.yml) test pushes and pull requests to `dev` and keep the web build for seven days. The default release is manual. After the checks, run these commands from a clean checkout of the verified commit with Wrangler signed in.
 
-`dev` is the trunk: every change lands there through a pull request, and
-`main` is only ever moved by a release pull request from `dev` that the owner
-merges. That merge is the deploy.
-
-```
-gh pr create --base main --head dev --title "Release: ..."
+```sh
+flutter build web --release --dart-define=CLOUD_BOOKS=true
+cd cloud
+npx --yes wrangler@4.177.0 deploy
 ```
 
-Privacy note: the deployed site is static files only. Profiles, photos,
-stories, and pictures live in each browser's local storage and IndexedDB;
-nothing is uploaded to the hosting service. The PC bridge binds to loopback
-only; the hosted page reaches it either on the PC itself or through the
-owner's Tailscale Funnel, which terminates HTTPS and forwards to that loopback
-port. The bridge accepts browser calls only from the exact origins listed in
-its configuration, and every request beyond pairing needs a device token.
+For optional automatic releases from verified pushes to `dev`, configure production secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository variable `CLOUDFLARE_AUTO_DEPLOY` to `true`. Keep `FAMILY_PASSWORD` in the Worker secret store. See [the deployment notes](docs/CODEBASE.md#cloudflare-web-edition) for initial setup.
+
+Browser storage belongs to each site and device. Export an encrypted backup and illustrated PDFs from the old origin before clearing it. Use a full backup to include stored artwork. With parental consent the browser sends resized reference pictures and story details to Workers AI. Keep the parent PIN separate from the family login.

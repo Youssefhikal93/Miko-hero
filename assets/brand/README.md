@@ -21,3 +21,10 @@ Android icon uses the same mascot silhouette. The 256px transparent logo is
 bundled for the app's drawer and desktop rail, standing free
 beside the name; full-resolution source art is
 not bundled in the Flutter asset manifest.
+
+## Illustration previews
+
+The nine images in `previews/` are 360px WebP copies of the live Workers AI
+comparison from `tool/compare_styles.mjs` using the fictional fixture, one
+reader, a tree and a cat. Filenames follow the IllustrationStyle enum. No
+family photo was used. The original fox atlas still supplies placeholder art.

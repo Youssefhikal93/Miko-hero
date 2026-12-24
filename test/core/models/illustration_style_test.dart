@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
 import 'package:miko_hero/core/models/app_language.dart';
@@ -10,8 +11,7 @@ import 'package:miko_hero/shared/story_artwork.dart';
 
 import '../../support/seeded_device.dart';
 
-/// The six looks under evaluation exist everywhere but are not offered, and an
-/// unknown style from older or newer data never loses a book.
+/// Cloud previews, local compatibility and unknown style recovery.
 void main() {
   const evaluated = <IllustrationStyle>[
     IllustrationStyle.classicWatercolor,
@@ -28,22 +28,34 @@ void main() {
     'style': style,
   };
 
-  test('only the three existing styles are offered, in their old order', () {
-    expect(IllustrationStyle.offered, <IllustrationStyle>[
-      IllustrationStyle.pictureBook,
-      IllustrationStyle.watercolor,
-      IllustrationStyle.colorful3d,
-    ]);
-    for (final style in evaluated) {
-      expect(style.isOffered, isFalse);
-      expect(style.offeredOrDefault, IllustrationStyle.pictureBook);
-    }
-    // The sample atlas holds one tile per offered style, at the enum index.
-    for (final style in IllustrationStyle.offered) {
-      expect(style.index, lessThan(CoverAtlas.styles.columns));
-      expect(style.offeredOrDefault, style);
-    }
-  });
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'all nine styles have a bundled preview and a safe bridge mapping',
+    () async {
+      expect(IllustrationStyle.values, hasLength(9));
+      for (final style in IllustrationStyle.values) {
+        final data = await rootBundle.load(style.previewAsset);
+        expect(
+          ascii.decode(data.buffer.asUint8List(data.offsetInBytes + 8, 4)),
+          'WEBP',
+        );
+      }
+      expect(IllustrationStyle.bridgeStyles, <IllustrationStyle>[
+        IllustrationStyle.pictureBook,
+        IllustrationStyle.watercolor,
+        IllustrationStyle.colorful3d,
+      ]);
+      for (final style in evaluated) {
+        expect(IllustrationStyle.bridgeStyles, isNot(contains(style)));
+        expect(style.forBridge, IllustrationStyle.pictureBook);
+      }
+      // The sample atlas holds one tile per offered style, at the enum index.
+      for (final style in IllustrationStyle.bridgeStyles) {
+        expect(style.index, lessThan(CoverAtlas.styles.columns));
+        expect(style.forBridge, style);
+      }
+    },
+  );
 
   test('every style survives storage, offered or not', () {
     for (final style in IllustrationStyle.values) {
@@ -138,12 +150,15 @@ void main() {
     }
   });
 
-  test('a book in an unoffered style never reaches for a missing sample', () {
-    for (final style in evaluated) {
-      final art = StoryArtwork.placeholderArtOf(
-        book(profileId: 'miko', id: 'b', style: style),
-      );
-      expect(art.atlas, CoverAtlas.adventures, reason: style.name);
-    }
-  });
+  test(
+    'a book in a Cloudflare-only style never reaches for a missing sample',
+    () {
+      for (final style in evaluated) {
+        final art = StoryArtwork.placeholderArtOf(
+          book(profileId: 'miko', id: 'b', style: style),
+        );
+        expect(art.atlas, CoverAtlas.adventures, reason: style.name);
+      }
+    },
+  );
 }

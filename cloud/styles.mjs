@@ -9,7 +9,7 @@
 /** The style used for a name this build does not know, or for none at all. */
 export const defaultStyle = "pictureBook";
 
-// The three looks the app offers today, then the six under evaluation (ticket 86).
+// Original three looks followed by the six selected in the live comparison.
 export const styleDirections = {
   pictureBook: "gouache picture book, expressive ink outlines and rich colors",
   watercolor: "delicate watercolor on cold press paper, soft luminous colors",
@@ -22,7 +22,7 @@ export const styleDirections = {
   arabicStorybook: "Arabic storybook illustration inspired by Middle Eastern manuscript and children's book traditions: flat jewel tones of teal, ruby, indigo and gold leaf, fine-line detail, patterned textiles, arched windows and geometric arabesque borders, no calligraphy or lettering, the child's face drawn naturally and never replaced by ornament"
 };
 
-/** Looks added for evaluation, in the order the comparison page shows them. */
+/** Six additional Cloudflare styles, in the order the comparison page shows them. */
 export const evaluatedStyles = ["classicWatercolor", "paperCutout", "coloredPencil", "cozy3d", "scandinavian", "arabicStorybook"];
 
 /** The style name to draw with: [name] when known, else the default. */

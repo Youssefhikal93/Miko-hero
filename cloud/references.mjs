@@ -116,6 +116,7 @@ export function pictureReferenceBrief({gender, appearance, references, cast = []
   return [
     referenceLines(references, cast),
     `Draw the same ${gender} child${crowded ? " (the hero)" : ""}, recognisable as that person: ${heroFace ? `copy the face from ${crowded ? "the hero's" : "the"} photo reference and the clothes from the drawn hero` : "keep the face, hair, skin tone and outfit of the reference"}.`,
+    "The hero reference overrides any conflicting scene description. Keep the same skin tone, hair texture and face proportions under every light. Change only pose and expression.",
     appearanceLine(appearance, crowded ? "the hero child" : "the child")
   ].filter(Boolean).join(" ");
 }

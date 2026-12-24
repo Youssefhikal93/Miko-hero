@@ -63,7 +63,7 @@ enum StoryMood {
   adventurous,
 }
 
-/// Illustration directions understood by the future ComfyUI adapter.
+/// Illustration directions available on Cloudflare.
 enum IllustrationStyle {
   /// Gentle, rounded children's picture-book art.
   pictureBook,
@@ -75,42 +75,25 @@ enum IllustrationStyle {
   colorful3d,
 
   /// Vintage storybook watercolor with pencil underdrawing and paper left bare.
-  ///
-  /// Under evaluation: not in [offered] until its sample picture exists.
   classicWatercolor,
 
   /// Layered colored-paper collage with crisp edges and soft shadows.
-  ///
-  /// Under evaluation: not in [offered] until its sample picture exists.
   paperCutout,
 
   /// Hand-drawn colored pencil with visible hatching on cream paper.
-  ///
-  /// Under evaluation: not in [offered] until its sample picture exists.
   coloredPencil,
 
   /// Soft needle-felted wool and plush toys under warm lamplight.
-  ///
-  /// Under evaluation: not in [offered] until its sample picture exists.
   cozy3d,
 
   /// Flat mid-century Nordic shapes in a muted palette with print grain.
-  ///
-  /// Under evaluation: not in [offered] until its sample picture exists.
   scandinavian,
 
   /// Jewel-toned storybook art with arabesque pattern and fine line detail.
-  ///
-  /// Under evaluation: not in [offered] until its sample picture exists.
   arabicStorybook;
 
-  /// The styles a parent may choose, in the order they are shown.
-  ///
-  /// The one list that decides it. Turning a style on is adding it here, after
-  /// its sample picture has been cut into `assets/brand/styles.png` at the
-  /// tile numbered [index] and the atlas size in `CoverAtlas.styles` is
-  /// updated. Palettes, names and the Worker description already exist.
-  static const List<IllustrationStyle> offered = <IllustrationStyle>[
+  /// The original three choices supported by the PC bridge and its atlas.
+  static const List<IllustrationStyle> bridgeStyles = <IllustrationStyle>[
     pictureBook,
     watercolor,
     colorful3d,
@@ -127,14 +110,12 @@ enum IllustrationStyle {
   static IllustrationStyle fromName(Object? name) =>
       tryName(name) ?? pictureBook;
 
-  /// Whether parents can choose this style today.
-  bool get isOffered => offered.contains(this);
+  /// Each sample shows the same fictional child, cat and tree.
+  String get previewAsset => 'assets/brand/previews/$name.webp';
 
-  /// This style when it is offered, else the picture-book default.
-  ///
-  /// What the sample artwork and the bridge, which only know the offered
-  /// looks, are asked for.
-  IllustrationStyle get offeredOrDefault => isOffered ? this : pictureBook;
+  /// Older bridge versions recognise only the original three styles.
+  IllustrationStyle get forBridge =>
+      bridgeStyles.contains(this) ? this : pictureBook;
 }
 
 /// Parent review state controlling child-library visibility.

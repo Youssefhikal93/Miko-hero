@@ -5,6 +5,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "ai": { "binding": "AI", "remote": true },
+  "build": { "command": "node check-release.mjs" },
   "assets": {
     "directory": "../build/web",
     "binding": "ASSETS",

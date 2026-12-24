@@ -562,6 +562,8 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       enabled: !_draft.isGenerating,
       onChanged: (_) => setState(() {}),
       textCapitalization: TextCapitalization.sentences,
+      minLines: 1,
+      maxLines: 5,
       maxLength: StoryRequest.maximumIdeaLength,
       buildCounter: _counterNearLimit,
       decoration: InputDecoration(hintText: text.themeHint),
@@ -578,6 +580,8 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
       enabled: !_draft.isGenerating,
       onChanged: (_) => setState(() {}),
       textCapitalization: TextCapitalization.sentences,
+      minLines: 1,
+      maxLines: 5,
       maxLength: StoryRequest.maximumIdeaLength,
       buildCounter: _counterNearLimit,
       decoration: InputDecoration(hintText: text.lessonHint),
@@ -818,17 +822,25 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
     );
   }
 
-  /// Compares each style with the same fox.
+  /// Keep the three original bridge styles. The hosted app offers nine.
   Widget _styleField(AppLocalizations text) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: IllustrationStyle.offered
-          .map((style) {
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: style == IllustrationStyle.offered.last ? 0 : 10,
-                ),
+    final styles = cloudBooks
+        ? IllustrationStyle.values
+        : IllustrationStyle.bridgeStyles;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns =
+            box.maxWidth < 310 ||
+                MediaQuery.textScalerOf(context).scale(14) > 20
+            ? 2
+            : 3;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 14,
+          children: [
+            for (final style in styles)
+              SizedBox(
+                width: (box.maxWidth - 10 * (columns - 1)) / columns,
                 child: StorySample(
                   isStyle: true,
                   key: ValueKey<String>('story-style-${style.name}'),
@@ -840,9 +852,9 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
                       : () => setState(() => _draft = _draft.withStyle(style)),
                 ),
               ),
-            );
-          })
-          .toList(growable: false),
+          ],
+        );
+      },
     );
   }
 

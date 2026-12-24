@@ -21,7 +21,7 @@ class CastleBackdrop extends StatefulWidget {
   final bool centered;
 
   /// Room a page leaves under its opening words so the castle is seen.
-  static double clearing(double width) => isWideReaderWidth(width) ? 200 : 172;
+  static double clearing(double width) => isWideReaderWidth(width) ? 200 : 228;
 
   @override
   State<CastleBackdrop> createState() => _CastleBackdropState();
@@ -122,14 +122,16 @@ class _CastlePainter extends CustomPainter {
     _sky(canvas, size);
 
     final wide = isWideReaderWidth(size.width);
-    final scale = wide ? 1.12 : size.width / 520;
+    final scale = wide
+        ? 1.12
+        : math.min(size.width / 520, centered ? 1.0 : .66);
     // Where the tower tops stand: under the greeting and the trophies, or near
     // the top of a page that opens without them.
     final towers = switch ((wide, centered)) {
       (true, true) => 24.0,
       (true, false) => 104.0,
       (false, true) => 120.0,
-      (false, false) => 168.0,
+      (false, false) => 232.0,
     };
     final aside = wide && !centered;
     // Mirrored whole, so the moon keeps clear of the greeting as well.

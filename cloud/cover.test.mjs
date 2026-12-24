@@ -38,6 +38,7 @@ test('the prompt asks for a large clear face, one place, one prop, room for a ti
   assert.equal(seen.height, '768');
   assert.ok(seen.second);
   assert.match(seen.prompt, /face about a quarter of the way down from the top, clear/);
+  assert.match(seen.prompt, /firmly on the ground/);
   assert.match(seen.prompt, /a mossy garden/);
   assert.match(seen.prompt, /red kite/);
   assert.doesNotMatch(seen.prompt, /blue watering can/);

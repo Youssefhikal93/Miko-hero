@@ -42,7 +42,7 @@ export function coverPrompt({gender, appearance, references, style, theme = "", 
   return [
     pictureReferenceBrief({gender, appearance, references}),
     "Draw a children's book cover, not a page: a portrait picture composed as one calm, balanced poster.",
-    "The hero is large, in the upper two thirds of the frame, shown at least to the waist, with the face about a quarter of the way down from the top, clear, bright and looking toward the viewer. Show the hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories.",
+    "The hero is large, in the upper two thirds of the frame, framed as a waist-up portrait, with the face about a quarter of the way down from the top, clear, bright and looking toward the viewer. Place the child firmly on the ground, with a natural contact shadow. Never float the child above the scene. Show the hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories.",
     place && `Behind the hero, the story's main place: ${place}.`,
     prop && `One recurring object from the story sits near the hero: ${prop}.`,
     light && `Light: ${light}.`,

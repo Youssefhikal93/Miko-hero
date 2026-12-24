@@ -111,8 +111,9 @@ abstract final class StoryArtwork {
     if (world != null) {
       atlas = CoverAtlas.adventures;
       tile = world;
-    } else if (style.isOffered && style != IllustrationStyle.pictureBook) {
-      // Only an offered style has a sample picture to be cut from the atlas.
+    } else if (IllustrationStyle.bridgeStyles.contains(style) &&
+        style != IllustrationStyle.pictureBook) {
+      // Only the original styles have fallback tiles in this atlas.
       atlas = CoverAtlas.styles;
       tile = style.index;
     } else {

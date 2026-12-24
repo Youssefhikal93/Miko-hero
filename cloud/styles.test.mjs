@@ -19,7 +19,7 @@ async function drawnPrompt(style){
   return {status:response.status,prompt};
 }
 
-test('the three offered looks and the six evaluated ones all have a description',()=>{
+test('the three original looks and the six new ones all have a description',()=>{
   const names=Object.keys(styleDirections);
   assert.deepEqual(names.slice(0,3),['pictureBook','watercolor','colorful3d']);
   assert.deepEqual(names.slice(3),evaluatedStyles);

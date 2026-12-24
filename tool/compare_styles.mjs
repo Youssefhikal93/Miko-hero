@@ -19,7 +19,7 @@ import {evaluatedStyles, styleDirections} from "../cloud/styles.mjs";
 export const prices = {model: "@cf/black-forest-labs/flux-2-klein-4b", inputTile: 5.37, outputTile: 26.05, freeDaily: 10000};
 /** The picture is 768 by 768 and the hero reference one 512 by 512 tile. */
 const outputTilesByArea = 2.25, outputTilesRoundedUp = 4, inputTiles = 1;
-/** The three styles the app offers, then the six under evaluation. */
+/** All nine released styles in picker order. */
 export const allStyles = ["pictureBook", "watercolor", "colorful3d", ...evaluatedStyles];
 /** The one scene every style draws. */
 export const scene = "HERO sits under a big fig tree on a sunny afternoon, reading a picture book, with a small orange cat curled up beside, a garden path and a low stone wall behind";
@@ -40,7 +40,7 @@ const extensionOf = base64 => base64.startsWith("/9j/") ? "jpg" : base64.startsW
 
 /** One simple page showing the hero, the scene and each style's picture side by side. */
 export function renderPage({results, heroFile, sceneText}) {
-  const cards = results.map(r => `<figure><figcaption><strong>${escapeHtml(r.style)}</strong>${evaluatedStyles.includes(r.style) ? "" : " (offered today)"}</figcaption>${
+  const cards = results.map(r => `<figure><figcaption><strong>${escapeHtml(r.style)}</strong>${evaluatedStyles.includes(r.style) ? "" : " (original)"}</figcaption>${
     r.file ? `<img src="${escapeHtml(r.file)}" alt="${escapeHtml(r.style)}" width="384" height="384">` : `<p class="failed">No picture: ${escapeHtml(r.error)}</p>`
   }<details><summary>Style words</summary><p>${escapeHtml(styleDirections[r.style])}</p></details></figure>`).join("\n");
   return `<!doctype html><html lang="en"><meta charset="utf-8"><title>Picture styles, side by side</title>

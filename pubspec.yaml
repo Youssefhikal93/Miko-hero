@@ -99,6 +99,7 @@ flutter:
     - assets/brand/generated/app_icon_foreground.png
     - assets/brand/adventures.png
     - assets/brand/styles.png
+    - assets/brand/previews/
     # Fluent Emoji 3D icons (MIT); see assets/icons3d/LICENSE-FluentEmoji.txt.
     - assets/icons3d/
     - assets/fonts/NotoSans-Regular.ttf

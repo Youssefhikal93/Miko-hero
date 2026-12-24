@@ -63,6 +63,7 @@ test('Ramadan settings and filters guide writing and each independently drawn pa
       if(args.messages.length===1)return {response:'yellow hat'};
       const instructions=args.messages[0].content;
       assert.match(instructions,/fanous/);
+      assert.match(instructions,/Check that the title is in/);
       assert.match(instructions,/Islamic values/);
       assert.match(instructions,/restful/);
       assert.match(instructions,/violence/);
@@ -74,6 +75,7 @@ test('Ramadan settings and filters guide writing and each independently drawn pa
       assert.match(form.get('prompt'),/Egyptian neighborhood/);
       assert.match(form.get('prompt'),/khayamiya/);
       assert.match(form.get('prompt'),/reference hero exactly once/);
+      assert.match(form.get('prompt'),/overrides any conflicting scene description/);
       assert.match(form.get('prompt'),/contrasting clothes/);
       return {image:photo};
     },headers,'picture');
