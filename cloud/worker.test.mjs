@@ -495,3 +495,27 @@ test('what a parent wrote about a person reaches the writer, and a local id neve
   assert.deepEqual(JSON.parse(user).memory.supportingPeople,[{name:'Nana',role:"the hero's grandmother",looks:'white hair'},{role:'somebody close to the hero'}]);
   assert.doesNotMatch(user,/person-1/);
 });
+
+test('short drafts can gain richer prose without changing scenes or sending another photo', async()=>{
+  const {polishDraft} = await import('./worker.mjs');
+  const book={title:'Light',pages:[{text:'HERO waved.',scene:'A garden'},{text:'Goodnight.',scene:'A lamp'}]};
+  const options={age:6,language:'en',theme:'Stars',moral:'Care',filters:['bedtime'],textAmount:'some',exclude:['violence']};
+  let calls=0;
+  const lines=['HERO waved. A light flashed. Who was there?', 'A firefly! It blinked back. Goodnight, little star.'];
+  const ai={run:async(_,input)=>{
+    calls++;
+    assert.match(input.messages[0].content,/violence/);
+    assert.doesNotMatch(input.messages[1].content,/image_url|photo/);
+    return {response:{lines}};
+  }};
+  const result=await polishDraft(ai,book,options);
+  assert.deepEqual(result.pages.map(p=>p.text),lines);
+  assert.deepEqual(result.pages.map(p=>p.scene),book.pages.map(p=>p.scene));
+  assert.equal(await polishDraft(ai,result,options),result);
+  assert.equal(await polishDraft(ai,book,{...options,textAmount:'little'}),book);
+  assert.equal(calls,1);
+  for(const bad of [[],['HERO'],['no name','again'],[lines[0],lines[0]]]){
+    assert.equal(await polishDraft({run:()=>({response:{lines:bad}})},book,options),book);
+  }
+  assert.equal(await polishDraft({run:()=>{throw Error('offline')}},book,options),book);
+});

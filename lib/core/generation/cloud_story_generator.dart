@@ -870,6 +870,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     final preferences = request.prompt.preferences;
     final count = request.presentation.length.pageCount;
     final result = await _post('story', {
+      'polish': true,
       'filters': request.prompt.filters.map((f) => f.name).toList(),
       'photo': await resizedPortrait(profile.photoBase64),
       'gender': request.gender.name,

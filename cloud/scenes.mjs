@@ -31,7 +31,7 @@ export function cleanLook(look) {
 }
 
 /** The writer's instructions for the look book, as prompt lines. */
-export const lookInstructions = `Also return "look": {"places":[1 or 2 main places, each a short English phrase],"light":"time of day and light","props":[2 or 3 recurring objects, each with its color],"people":[{"who":"how the scenes name them (for example the hero's grandmother, or a name)","looks":"hair, skin tone and clothes in a few English words"}]}. List every companion and supporting person once in people, with clothes different from the hero's. Keep it short.`;
+export const lookInstructions = `Also return "look": {"places":[1 or 2 main places, each a short English phrase],"light":"time of day and light","props":[2 or 3 recurring objects, each with its color],"people":[{"who":"how the scenes name them (for example the hero's grandmother, or a name)","looks":"hair, skin tone and clothes in a few English words"}]}. Omit HERO from people. List every companion and supporting person once in people, with clothes different from the hero's. Keep it short.`;
 
 // Wide, medium, action, expression close-up and detail shots, in an order that
 // never repeats a shot twice in a row, starts wide and ends warm.
@@ -41,7 +41,7 @@ const shots = {
   action: "dynamic action shot, the movement in the middle of the frame",
   close: "expression close-up, the hero's face large and clear, the place softly blurred behind",
   detail: "detail shot of the important object or hands, the place hinted behind",
-  warm: "warm wide closing shot in soft golden light, calm and happy"
+  warm: "warm wide closing shot in soft golden light, caught mid-gesture, eyes on one another or the shared discovery"
 };
 const sequences = {
   6: ["wide", "medium", "action", "close", "detail", "warm"],
@@ -63,13 +63,25 @@ export function framing(page, count) {
   return name ? shots[name] : "";
 }
 
-// "hero" is in every label like "the hero's mother" and in most scenes, so it names no one.
-const skipped = new Set(["hero", "with", "near", "from", "that", "this", "over", "under", "into", "beside", "their", "small", "large", "little"]);
-const words = text => (text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []).filter(word => !skipped.has(word));
-// A thing belongs to a page when the scene names the whole label or a main word of it.
+// A blue cushion should never summon a blue cup.
+const modifiers = new Set("neighborhood child companion hero the and with near from that this over under into beside their small large little big tiny bright dark pale light warm soft red orange yellow green blue purple pink white black brown golden gold silver gray grey".split(" "));
+const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 function appears(label, scene) {
-  const low = scene.toLowerCase();
-  return words(label).length === 0 ? low.includes(label.toLowerCase()) : words(label).some(word => low.includes(word));
+  const tokens = new Set(words(scene));
+  return words(label).some(word => word.length > 1 && !modifiers.has(word) && tokens.has(word));
+}
+
+export function staging(scene) {
+  const lines = [
+    "Only the named cast. Candid action, eyes on the task instead of the viewer, one focal point, never a posed lineup.",
+    "Keep hands distinct and natural. Show each named prop once unless the action explicitly needs several. Place unused objects on a surface."
+  ];
+  if (/\b(mama|mother|mom|mum|mummy|mommy)\b/i.test(scene)) lines.push("The mother is one adult woman.");
+  if (/\b(baba|father|dad|daddy|papa)\b/i.test(scene)) lines.push("The father is one adult man.");
+  if (/\b(cup|mug|teacup|bowl)\b/i.test(scene)) {
+    lines.push("One vessel per person at most. Keep its rim, handle and base connected. A free hand is empty.");
+  }
+  return lines.join(" ");
 }
 
 /**

@@ -46,7 +46,7 @@ const _symbolSize = 30.0;
 ///
 /// Roughly the top two thirds: enough that the picture leads the page the way
 /// a picture book's does, while leaving the prose panel below it whole.
-const _illustrationHeightShare = 0.62;
+const _illustrationHeightShare = 0.70;
 
 /// Tallest a cover picture prints, with and without the optional portrait.
 const _coverPictureHeight = 400.0;
@@ -560,12 +560,17 @@ class StoryPdfService {
   }) {
     final pictureHeight =
         (coverPhoto == null
-            ? _coverPictureHeight
+            ? (portrait &&
+                      book.story.content.title.length <= 52 &&
+                      book.bilingual == null
+                  ? 486.0
+                  : _coverPictureHeight)
             : _coverPictureHeightWithPhoto) -
         (book.bilingual == null ? 0 : _bilingualCoverRoom);
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.center,
       children: <pw.Widget>[
+        pw.SizedBox(width: double.infinity, height: 0),
         _brandMark(book),
         pw.SizedBox(height: 10),
         if (cover != null)
@@ -732,7 +737,10 @@ class StoryPdfService {
     StoryPage page,
     pw.MemoryImage? illustration,
   ) {
-    final spread = illustration != null && book.layout.useSpread(page);
+    final spread =
+        illustration != null &&
+        book.layout.useSpread(page) &&
+        _textHeight(book, page, 300) < 420;
     document.addPage(
       pw.MultiPage(
         pageTheme: _pageTheme(
@@ -742,42 +750,45 @@ class StoryPdfService {
               ? const pw.EdgeInsets.symmetric(horizontal: 32, vertical: 28)
               : const pw.EdgeInsets.fromLTRB(40, 44, 40, 44),
         ),
-        header: (_) => _pageBadge(book, page),
-        footer: (context) => _footer(book, context),
+        footer: (_) => _footer(book, page),
         build: (_) => <pw.Widget>[
           if (spread)
             // Row follows the page text direction, including the picture position.
-            pw.Row(
-              children: [
-                pw.SizedBox(
-                  width: 416,
-                  child: _framedPicture(book, illustration, height: 416),
-                ),
-                pw.SizedBox(width: 24),
-                pw.Expanded(
-                  child: _prosePanel(book, page, page.text, illustrated: true),
-                ),
-              ],
+            pw.SizedBox(
+              height: 484,
+              child: pw.Row(
+                children: [
+                  if (page.number % 4 == 0)
+                    pw.Expanded(child: _readingText(book, page, page.text)),
+                  if (page.number % 4 == 0) pw.SizedBox(width: 30),
+                  pw.SizedBox(
+                    width: 440,
+                    child: _framedPicture(book, illustration, height: 440),
+                  ),
+                  if (page.number % 4 != 0) pw.SizedBox(width: 30),
+                  if (page.number % 4 != 0)
+                    pw.Expanded(child: _readingText(book, page, page.text)),
+                ],
+              ),
             )
           else ...[
             if (illustration != null) ...<pw.Widget>[
-              _framedPicture(
-                book,
-                illustration,
-                height: _storyPictureHeight(book, page, illustration),
-              ),
+              _storyArt(book, page, illustration),
               pw.SizedBox(height: 22),
             ],
             for (final (index, passage)
                 in book.layout.passagesOf(page).indexed) ...<pw.Widget>[
               if (index > 0) pw.SizedBox(height: 14),
-              _prosePanel(
-                book,
-                page,
-                passage,
-                // Only the first panel opens the page with the title.
-                illustrated: illustration != null || index > 0,
-              ),
+              if (illustration != null)
+                _readingText(book, page, passage, centered: true)
+              else
+                _prosePanel(
+                  book,
+                  page,
+                  passage,
+                  // Only the first panel opens the page with the title.
+                  illustrated: index > 0,
+                ),
             ],
           ],
         ],
@@ -785,72 +796,65 @@ class StoryPdfService {
     );
   }
 
-  /// Height one page picture prints at, capped to leave the prose its panel.
-  ///
-  /// The words are measured first: when a full-size picture would push them off
-  /// the sheet it gives way, down to half the room it may take. Without this a
-  /// square picture left an empty panel here and the words on the next sheet.
-  double _storyPictureHeight(
-    _Book book,
-    StoryPage page,
-    pw.MemoryImage illustration,
-  ) {
+  /// Keep the entire picture in view even when a longer passage needs room.
+  pw.Widget _storyArt(_Book book, StoryPage page, pw.MemoryImage image) {
     final width = PdfPageFormat.a4.width - 80;
-    final pixelWidth = (illustration.width ?? 1).toDouble();
-    final pixelHeight = (illustration.height ?? 1).toDouble();
-    final natural = width * pixelHeight / pixelWidth;
+    final ratio = (image.width ?? 1) / (image.height ?? 1);
     final body = PdfPageFormat.a4.height - 88;
     final cap = body * _illustrationHeightShare;
-    final long = book.layout.isLong(page);
-    final insets = book.layout.prosePanelInsets;
-    final font = book.fonts.bodyFont;
-    final size = _proseSize(long: long);
-    final step =
-        size * math.max(1.2, font.ascent - font.descent) +
-        _proseSpacing(long: long);
-    final lines =
-        ProseFitter(
-          measure: (value, size) => book.fonts.widthOf(value) * size,
-        ).linesOf(
-          book.layout.passagesOf(page).first,
-          size,
-          width - insets.left - insets.right,
-        );
-    // Badge, footer, the gap under the picture and the accent bar.
-    const chrome = 48.0 + 36 + 22 + 19 + 4;
-    final room = body - chrome - insets.top - insets.bottom - lines * step;
-    return math.min(natural, room.clamp(cap / 2, cap));
-  }
-
-  /// Type size of the story words in the classic book.
-  static double _proseSize({required bool long}) => long ? 13.5 : 15.5;
-
-  /// Extra room between two lines of the story words in the classic book.
-  static double _proseSpacing({required bool long}) => long ? 5 : 8;
-
-  /// The page-number badge, in the corner reading starts from.
-  pw.Widget _pageBadge(_Book book, StoryPage page) {
-    return pw.Container(
-      alignment: book.layout.badgeAlignment,
-      margin: const pw.EdgeInsets.only(bottom: 16),
-      child: pw.Container(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: pw.BoxDecoration(
-          color: book.palette.accent,
-          borderRadius: pw.BorderRadius.circular(14),
-        ),
-        child: PdfBookText(
-          book.text.pdfPageBadge(page.number, book.story.content.pages.length),
-          style: pw.TextStyle(
-            font: book.fonts.display,
-            fontFallback: book.fonts.fallbacks,
-            fontSize: 11,
-            color: book.palette.onAccent,
-          ),
-        ),
+    final room = body - 92 - _textHeight(book, page, width - 24);
+    final height = math.min(width / ratio, room.clamp(cap / 2, cap).toDouble());
+    return pw.Align(
+      alignment: pw.Alignment.center,
+      child: _framedPicture(
+        book,
+        image,
+        height: height,
+        width: math.min(width, height * ratio),
       ),
     );
   }
+
+  static double _readingSize(StoryPage page) => page.text.length <= 170
+      ? 19
+      : page.text.length <= 280
+      ? 17
+      : page.text.length <= 420
+      ? 15.5
+      : 13.5;
+
+  double _textHeight(_Book book, StoryPage page, double width) {
+    final font = book.fonts.bodyFont;
+    final size = _readingSize(page);
+    final lines = ProseFitter(
+      measure: (value, size) => book.fonts.widthOf(value) * size,
+    ).linesOf(book.layout.passagesOf(page).first, size, width);
+    return lines * (size * math.max(1.2, font.ascent - font.descent) + 6);
+  }
+
+  pw.Widget _readingText(
+    _Book book,
+    StoryPage page,
+    String passage, {
+    bool centered = false,
+  }) => pw.Container(
+    width: double.infinity,
+    padding: pw.EdgeInsets.symmetric(horizontal: centered ? 12 : 0),
+    child: PdfBookText(
+      passage,
+      textAlign: centered && passage.length <= 175
+          ? pw.TextAlign.center
+          : pw.TextAlign.start,
+      style: pw.TextStyle(
+        fontSize: _readingSize(page),
+        lineSpacing: 6,
+        color: book.palette.ink,
+      ),
+    ),
+  );
+
+  static double _proseSize({required bool long}) => long ? 13.5 : 15.5;
+  static double _proseSpacing({required bool long}) => long ? 5 : 8;
 
   /// The prose panel: generous line spacing on a soft rounded surface.
   ///
@@ -1184,11 +1188,25 @@ class StoryPdfService {
       pw.Page(
         pageTheme: _pageTheme(
           book,
-          margin: const pw.EdgeInsets.fromLTRB(58, 96, 58, 60),
+          margin: const pw.EdgeInsets.fromLTRB(58, 56, 58, 56),
         ),
         build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.center,
+          mainAxisAlignment: pw.MainAxisAlignment.center,
           children: <pw.Widget>[
+            if (book.story.content.request.moral.length < 275) ...[
+              pw.CustomPaint(
+                size: const PdfPoint(92, 92),
+                painter: (canvas, size) => paintKingdomSymbol(
+                  canvas,
+                  size,
+                  KingdomSymbol.sparkles,
+                  color: book.palette.accent,
+                  background: book.palette.wash,
+                ),
+              ),
+              pw.SizedBox(height: 24),
+            ],
             PdfBookText(
               book.text.pdfTheEnd,
               style: pw.TextStyle(
@@ -1321,19 +1339,43 @@ class StoryPdfService {
     );
   }
 
-  /// Keep the mark small enough to leave the page illustration in focus.
-  pw.Widget _footer(_Book book, pw.Context context) {
+  /// A star marks the current story page, independent of front matter.
+  pw.Widget _footer(_Book book, StoryPage page) {
+    final count = book.story.content.pages.length;
     return pw.Container(
       alignment: pw.Alignment.center,
-      margin: const pw.EdgeInsets.only(top: 12),
+      margin: const pw.EdgeInsets.only(top: 10, bottom: 10),
       child: pw.Row(
         mainAxisSize: pw.MainAxisSize.min,
         children: [
-          _brandMark(book, size: 13),
-          pw.SizedBox(width: 8),
+          if (count <= 12)
+            for (var number = 1; number <= count; number++)
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 4),
+                child: number == page.number
+                    ? pw.CustomPaint(
+                        size: const PdfPoint(16, 16),
+                        painter: (canvas, size) => paintKingdomSymbol(
+                          canvas,
+                          size,
+                          KingdomSymbol.star,
+                          color: book.palette.accent,
+                          background: book.palette.wash,
+                        ),
+                      )
+                    : pw.Container(
+                        width: 4,
+                        height: 4,
+                        decoration: pw.BoxDecoration(
+                          shape: pw.BoxShape.circle,
+                          color: book.palette.soft,
+                        ),
+                      ),
+              ),
+          pw.SizedBox(width: 10),
           PdfBookText(
-            '${context.pageNumber}',
-            style: pw.TextStyle(fontSize: 10, color: book.palette.ink),
+            book.text.pdfPageBadge(page.number, count),
+            style: pw.TextStyle(fontSize: 11, color: book.palette.accent),
           ),
         ],
       ),

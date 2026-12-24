@@ -185,7 +185,6 @@ extension _BilingualPages on StoryPdfService {
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                       children: <pw.Widget>[
-                        _pageBadge(book, page),
                         if (picture != null) ...<pw.Widget>[
                           _framedPicture(book, picture, height: pictureHeight),
                           pw.SizedBox(height: 22),
@@ -213,7 +212,7 @@ extension _BilingualPages on StoryPdfService {
                   ),
                 ),
               ),
-              _footer(book, context),
+              _footer(book, page),
             ],
           ),
         ),

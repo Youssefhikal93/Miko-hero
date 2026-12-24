@@ -52,3 +52,14 @@ test('every plot at every age and mood reads as one prompt and keeps the answer 
     assert.ok(outputBudget({age,language,count,textAmount})<=OUTPUT_LIMIT);
   }
 });
+
+test('every page has a purpose and the opening clue pays off', async () => {
+  const {pageTurns} = await import('./plots.mjs');
+  for (const n of [6,8,10]) {
+    const beats = pageTurns(n).split('\n').slice(1);
+    assert.equal(beats.length,n);
+    assert.match(beats[n/2-1], /listener question/);
+    assert.match(beats.at(-2), /opening clue/);
+    assert.match(beats.at(-1), /Echo/);
+  }
+});

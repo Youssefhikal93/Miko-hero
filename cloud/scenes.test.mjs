@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cleanLook, framing, limits, lookLines, sceneAddition, shotPlan} from './scenes.mjs';
+import {cleanLook, framing, limits, lookLines, sceneAddition, shotPlan, staging} from './scenes.mjs';
 
 const look = {places: ['a mossy garden', 'a quiet harbour'], light: 'soft dawn', props: ['red kite', 'blue watering can'],
   people: [{who: "the hero's grandmother", looks: 'grey bun, green shawl'}, {who: 'Lina', looks: 'curly hair, yellow dress'}]};
@@ -59,4 +59,12 @@ test('the added text stays small', () => {
     people: Array(5).fill({who: 'w'.repeat(40), looks: 'v'.repeat(160)})});
   const everything = ['x', 'y', 'z', 'w'].join(' ').repeat(1) + ' ' + 'x'.repeat(120) + ' ' + 'z'.repeat(60) + ' ' + 'w'.repeat(40);
   assert.ok(sceneAddition({look: full, scene: everything, page: 2, pages: 8}).length < 2000);
+});
+
+test('colors and substrings do not introduce extra objects or people', () => {
+  const lines = lookLines(cleanLook({props:['blue cup','red pen'],people:[{who:'HERO', looks:'extra child'},{who:'Ali',looks:'blue coat'}]}),'HERO opens a blue box with Alina');
+  assert.equal(lines, '');
+  assert.match(staging('Mama and Baba wave'), /one adult woman.*one adult man/);
+  assert.match(staging('HERO lifts a mug'), /free hand is empty/);
+  assert.doesNotMatch(staging('HERO catches the ball'), /vessel/);
 });
