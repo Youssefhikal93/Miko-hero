@@ -67,17 +67,6 @@ class ProfileController {
     );
   }
 
-  /// Saves an opaque application color only for the identified child.
-  Future<void> setThemeColor(String profileId, int themeColorValue) async {
-    if (!isValidProfileThemeColorValue(themeColorValue)) {
-      throw ArgumentError.value(themeColorValue, 'themeColorValue');
-    }
-    await _changeProfile(
-      profileId,
-      (profile) => profile.withThemeColor(themeColorValue),
-    );
-  }
-
   /// Saves story defaults and safety boundaries only for one child profile.
   Future<void> setStoryPreferences(
     String profileId,
@@ -151,6 +140,7 @@ class ProfileController {
     return StoryFinishOutcome(
       badge: ReadingBadge.reachedAt(count),
       scenery: KingdomScenery.wonAt(count),
+      theme: KingdomBackdrop.wonAt(count),
     );
   }
 
@@ -350,11 +340,14 @@ class ProfileController {
 /// What one newly finished story won for a child.
 class StoryFinishOutcome {
   /// Creates the outcome of a first completion.
-  const StoryFinishOutcome({this.badge, this.scenery});
+  const StoryFinishOutcome({this.badge, this.scenery, this.theme});
 
   /// Badge reached by this story, if any.
   final ReadingBadge? badge;
 
   /// Kingdom scenery unlocked by this story, if any.
   final KingdomScenery? scenery;
+
+  /// App-wide theme unlocked by this story, if any.
+  final KingdomBackdrop? theme;
 }

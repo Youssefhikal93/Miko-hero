@@ -743,55 +743,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAnotherHero => 'Add another hero';
 
   @override
-  String get themeColor => 'Kingdom color';
-
-  @override
-  String themeColorHint(String name) {
-    return 'This color is saved only for $name\'s profile.';
-  }
-
-  @override
-  String get goldenTheme => 'Golden';
-
-  @override
-  String get roseTheme => 'Rose';
-
-  @override
-  String get purpleTheme => 'Purple';
-
-  @override
-  String get cyanTheme => 'Cyan';
-
-  @override
-  String get greenTheme => 'Green';
-
-  @override
-  String get sunsetTheme => 'Orange';
-
-  @override
-  String get customColor => 'Custom color';
-
-  @override
-  String get customColorTitle => 'Choose a custom color';
-
-  @override
-  String get hue => 'Color';
-
-  @override
-  String get intensity => 'Intensity';
-
-  @override
-  String get brightness => 'Brightness';
-
-  @override
-  String get applyColor => 'Use this color';
-
-  @override
-  String profileThemeSaved(String name) {
-    return 'Color saved for $name';
-  }
-
-  @override
   String get parentSecurityTitle => 'Parent protection';
 
   @override
@@ -2054,7 +2005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kingdomStyleBody(String name) {
-    return 'Pick the theme, color, and favourite symbol for $name. The theme changes the whole app.';
+    return 'Pick the theme and favourite symbol for $name. The theme changes the whole app, and finishing stories wins new ones.';
   }
 
   @override
@@ -2106,6 +2057,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backdropSunset => 'Sunset';
+
+  @override
+  String get backdropCandy => 'Candy';
+
+  @override
+  String get backdropDesert => 'Desert';
+
+  @override
+  String get backdropSnow => 'Snow';
+
+  @override
+  String get backdropJungle => 'Dino jungle';
+
+  @override
+  String get backdropVolcano => 'Volcano';
+
+  @override
+  String get backdropSpace => 'Outer space';
+
+  @override
+  String get backdropCastle => 'Royal castle';
+
+  @override
+  String get backdropRainbow => 'Rainbow';
+
+  @override
+  String themeStoriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more stories',
+      one: '1 more story',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeLocked(String stories, String theme) {
+    return 'Read $stories to win $theme';
+  }
+
+  @override
+  String themeWon(String theme) {
+    return 'New theme won: $theme';
+  }
 
   @override
   String get kingdomSymbol => 'Favourite symbol';

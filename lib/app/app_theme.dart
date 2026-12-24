@@ -237,10 +237,10 @@ abstract final class AppTheme {
   /// Cyan accent applied after selecting a boy profile.
   static const boyCyan = Color(cyanProfileThemeColorValue);
 
-  /// Purple palette offered as a one-tap My Kingdom choice.
+  /// Accent of the night-sky theme.
   static const purple = Color(0xFF9C6BFF);
 
-  /// Green palette offered as a one-tap My Kingdom choice.
+  /// Accent of the meadow theme.
   static const green = Color(0xFF43D19E);
 
   /// Blue used for boy-profile gradients and secondary controls.
@@ -404,15 +404,15 @@ abstract final class AppTheme {
     );
   }
 
-  /// Creates a dark Material theme from the active child's saved opaque color.
+  /// Creates the dark Material theme of the active child's chosen world.
   ///
   /// [locale] selects the interface typeface only; every color still comes from
-  /// the shared tokens and the active child's accent. A child who saved their
-  /// own color keeps the ink Material derives for it; the candle carries the
-  /// warm ink the design reference prints on it.
+  /// the shared tokens and [accentOf] the active child. The candle carries the
+  /// warm ink the design reference prints on it, any other accent a dark ink of
+  /// its own hue.
   static ThemeData dark(ChildProfile? profile, {Locale? locale}) {
     final language = AppLanguage.fromCode(locale?.languageCode);
-    final accent = profile == null ? candle : Color(profile.themeColorValue);
+    final accent = profile == null ? candle : accentOf(profile);
     final secondary = _secondaryForPrimary(accent);
     final s = AppSurfaces.forBackdrop(
       profile?.kingdomTheme.backdrop ?? KingdomBackdrop.nightSky,
@@ -424,7 +424,7 @@ abstract final class AppTheme {
           surface: s.tile,
         ).copyWith(
           primary: accent,
-          onPrimary: accent == candle ? onCandle : null,
+          onPrimary: accent == candle ? onCandle : _inkOn(accent),
           secondary: secondary,
           surface: s.tile,
           onSurface: light,
@@ -465,6 +465,17 @@ abstract final class AppTheme {
     );
   }
 
+  /// The accent one child's screens and face ring are drawn in.
+  ///
+  /// It always belongs to the chosen theme, so the two can never clash. Until a
+  /// child has chosen one, it is the colour that comes with their profile. A
+  /// free colour saved by an earlier version is no longer used.
+  static Color accentOf(ChildProfile profile) {
+    return profile.hasCustomThemeColor
+        ? AppSurfaces.forBackdrop(profile.kingdomTheme.backdrop).accent
+        : Color(profile.themeColorValue);
+  }
+
   /// Resolves the primary accent for neutral, girl, and boy profile states.
   static Color primaryFor(ChildGender gender) {
     return switch (gender) {
@@ -483,7 +494,12 @@ abstract final class AppTheme {
     };
   }
 
-  /// Produces a softer companion shade for arbitrary parent-selected colors.
+  /// Dark ink in the hue of [accent], for the words on a button of that colour.
+  ///
+  /// Material's own dark ink is a mid tone that falls under 4.5:1 on purple.
+  static Color _inkOn(Color accent) => Color.lerp(accent, night, 0.88)!;
+
+  /// Produces a softer companion shade for any accent.
   static Color _secondaryForPrimary(Color primary) {
     final hsl = HSLColor.fromColor(primary);
     return hsl
@@ -789,7 +805,7 @@ abstract final class AppTheme {
 
 /// The surfaces one app-wide theme paints every screen on.
 ///
-/// A child's chosen world — night sky, meadow, ocean or sunset — is stored as
+/// A child's chosen world — night sky, meadow, ocean and so on — is stored as
 /// their [KingdomBackdrop] and resolved here into the page colour, the tile and
 /// recessed surfaces, the hairline between them, and the wash behind a page.
 /// [AppTheme.dark] installs the active child's set as a theme extension, so a
@@ -805,7 +821,9 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     required this.hairline,
     required this.backdrop,
     required this.accent,
-  });
+    Color? sky,
+    this.arc = const <Color>[],
+  }) : sky = sky ?? accent;
 
   /// Page background.
   final Color night;
@@ -824,6 +842,13 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
 
   /// Accent colour that belongs with this world, applied when it is chosen.
   final Color accent;
+
+  /// Light in the sky over Home's castle; the accent unless a world has a sky
+  /// of its own.
+  final Color sky;
+
+  /// Bands of a rainbow over Home's castle, outermost first; usually none.
+  final List<Color> arc;
 
   /// The original night palette; every value is the redesign token itself.
   static const nightSky = AppSurfaces(
@@ -881,6 +906,136 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     accent: AppTheme.orange,
   );
 
+  /// Pink sweet-shop light.
+  static const candy = AppSurfaces(
+    night: Color(0xFF1A0A16),
+    tile: Color(0xFF2F1529),
+    sunken: Color(0xFF230F1E),
+    hairline: Color(0xFF552648),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[Color(0xFF6B1F55), Color(0xFF1A0A16)],
+    ),
+    accent: AppTheme.girlPink,
+  );
+
+  /// Golden desert light.
+  static const desert = AppSurfaces(
+    night: Color(0xFF160F06),
+    tile: Color(0xFF2B2010),
+    sunken: Color(0xFF20170A),
+    hairline: Color(0xFF4D3B1C),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[Color(0xFF553C0E), Color(0xFF160F06)],
+    ),
+    accent: AppTheme.candle,
+  );
+
+  /// Pale, cold winter light.
+  static const snow = AppSurfaces(
+    night: Color(0xFF0A131D),
+    tile: Color(0xFF1C2B3B),
+    sunken: Color(0xFF132030),
+    hairline: Color(0xFF38526B),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[Color(0xFF284157), Color(0xFF0A131D)],
+    ),
+    accent: Color(0xFFA9DCFF),
+  );
+
+  /// Bright green light under giant leaves.
+  static const jungle = AppSurfaces(
+    night: Color(0xFF0B1307),
+    tile: Color(0xFF1B2A12),
+    sunken: Color(0xFF131F0C),
+    hairline: Color(0xFF365020),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[Color(0xFF2A430E), Color(0xFF0B1307)],
+    ),
+    accent: Color(0xFFB4E04A),
+  );
+
+  /// Red glow of a sleeping volcano.
+  static const volcano = AppSurfaces(
+    night: Color(0xFF160707),
+    tile: Color(0xFF2C1212),
+    sunken: Color(0xFF200C0C),
+    hairline: Color(0xFF542020),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[Color(0xFF701A14), Color(0xFF160707)],
+    ),
+    accent: Color(0xFFFF6B57),
+  );
+
+  /// Deep indigo between the planets.
+  static const space = AppSurfaces(
+    night: Color(0xFF080618),
+    tile: Color(0xFF1A1538),
+    sunken: Color(0xFF110D29),
+    hairline: Color(0xFF37307A),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[Color(0xFF2F1F80), Color(0xFF080618)],
+    ),
+    accent: Color(0xFF4CF0D0),
+    sky: Color(0xFF5140E6),
+  );
+
+  /// Purple and gold of a royal castle.
+  static const castle = AppSurfaces(
+    night: Color(0xFF120719),
+    tile: Color(0xFF26122F),
+    sunken: Color(0xFF1B0C22),
+    hairline: Color(0xFF4B2760),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[Color(0xFF4F1A6B), Color(0xFF120719)],
+    ),
+    accent: Color(0xFFFFD84D),
+    sky: Color(0xFFB03AC9),
+  );
+
+  /// Every colour of the rainbow.
+  static const rainbow = AppSurfaces(
+    night: Color(0xFF0B0B1C),
+    tile: Color(0xFF1C1A36),
+    sunken: Color(0xFF141329),
+    hairline: Color(0xFF3B3568),
+    backdrop: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[
+        Color(0xFF6E1F3A),
+        Color(0xFF5A3A12),
+        Color(0xFF1A452B),
+        Color(0xFF173E63),
+        Color(0xFF3A1F66),
+        Color(0xFF0B0B1C),
+      ],
+    ),
+    accent: Color(0xFFD59BFF),
+    sky: Color(0xFF4F9DFF),
+    arc: <Color>[
+      Color(0xFFFF6B6B),
+      Color(0xFFFFA94D),
+      Color(0xFFFFE066),
+      Color(0xFF69DB7C),
+      Color(0xFF4DABF7),
+      Color(0xFFB197FC),
+    ],
+  );
+
   /// Resolves the surfaces of one stored world.
   static AppSurfaces forBackdrop(KingdomBackdrop backdrop) {
     return switch (backdrop) {
@@ -888,6 +1043,14 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       KingdomBackdrop.meadow => meadow,
       KingdomBackdrop.ocean => ocean,
       KingdomBackdrop.sunset => sunset,
+      KingdomBackdrop.candy => candy,
+      KingdomBackdrop.desert => desert,
+      KingdomBackdrop.snow => snow,
+      KingdomBackdrop.jungle => jungle,
+      KingdomBackdrop.volcano => volcano,
+      KingdomBackdrop.space => space,
+      KingdomBackdrop.castle => castle,
+      KingdomBackdrop.rainbow => rainbow,
     };
   }
 
@@ -905,6 +1068,8 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     Color? hairline,
     Gradient? backdrop,
     Color? accent,
+    Color? sky,
+    List<Color>? arc,
   }) {
     return AppSurfaces(
       night: night ?? this.night,
@@ -913,6 +1078,8 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       hairline: hairline ?? this.hairline,
       backdrop: backdrop ?? this.backdrop,
       accent: accent ?? this.accent,
+      sky: sky ?? this.sky,
+      arc: arc ?? this.arc,
     );
   }
 
@@ -927,6 +1094,8 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       hairline: Color.lerp(hairline, other.hairline, t)!,
       backdrop: Gradient.lerp(backdrop, other.backdrop, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
+      sky: Color.lerp(sky, other.sky, t)!,
+      arc: t < 0.5 ? arc : other.arc,
     );
   }
 }

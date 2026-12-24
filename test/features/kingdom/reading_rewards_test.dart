@@ -135,13 +135,18 @@ void main() {
         'miko',
         (theme) => theme.withSymbol(KingdomSymbol.values.last),
       ),
-      controller.setThemeColor('miko', 0xFF336699),
+      controller.setKingdomLook(
+        'miko',
+        change: (theme) => theme.withBackdrop(KingdomBackdrop.ocean),
+        themeColorValue: 0xFF336699,
+      ),
     ]);
 
     final reopened = await (await LocalRepository.open()).readState();
     final miko = reopened.profileById('miko')!;
     expect(miko.kingdomTheme.scenery, KingdomScenery.hills);
     expect(miko.kingdomTheme.symbol, KingdomSymbol.values.last);
+    expect(miko.kingdomTheme.backdrop, KingdomBackdrop.ocean);
     expect(miko.themeColorValue, 0xFF336699);
   });
 
@@ -209,6 +214,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Stories finished: 1'), findsOneWidget);
+  });
+
+  testWidgets('the third finished book wins a theme and says so', (
+    tester,
+  ) async {
+    await seedDevice(
+      profiles: <ChildProfile>[
+        child().withFinishedStory('a').withFinishedStory('b'),
+      ],
+      stories: <StoryBook>[book(profileId: 'miko', id: 'story-moon')],
+      activeProfileId: 'miko',
+    );
+    await pumpApp(tester, route: '/story/story-moon');
+
+    await tester.tap(find.byIcon(AppIcons.nextPage));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New theme won: Snow'), findsOneWidget);
+    expect(find.textContaining('New badge earned'), findsNothing);
   });
 
   testWidgets(

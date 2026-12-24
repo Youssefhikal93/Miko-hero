@@ -125,9 +125,7 @@ void main() {
     },
   );
 
-  testWidgets('each hero restores the custom color saved in My Kingdom', (
-    tester,
-  ) async {
+  testWidgets('each hero keeps the theme chosen in My Kingdom', (tester) async {
     await seedDevice(
       profiles: <ChildProfile>[
         _miko(),
@@ -136,14 +134,13 @@ void main() {
           name: 'Abbas',
           legacyAge: 9,
           gender: ChildGender.boy,
-          themeColorValue: AppTheme.boyCyan.toARGB32(),
         ),
       ],
       activeProfileId: 'miko',
     );
     await pumpApp(tester, route: '/kingdom');
 
-    final themeTitle = find.text('Kingdom color');
+    final themeTitle = find.text('My look');
     expect(
       Theme.of(tester.element(themeTitle)).colorScheme.primary,
       AppTheme.girlPink,
@@ -157,19 +154,13 @@ void main() {
       AppTheme.boyCyan,
     );
 
-    final customColorButton = find.text('Custom color');
-    await tester.ensureVisible(customColorButton);
-    await tester.tap(customColorButton);
+    final meadow = find.byKey(const ValueKey<String>('backdrop-meadow'));
+    await tester.ensureVisible(meadow);
     await tester.pumpAndSettle();
-    expect(find.byType(Slider), findsNWidgets(3));
-    await tester.drag(find.byType(Slider).first, const Offset(90, 0));
-    await tester.pump();
-    await tester.tap(find.text('Use this color'));
+    await tester.tap(meadow);
     await tester.pumpAndSettle();
-    final customColor = Theme.of(
-      tester.element(themeTitle),
-    ).colorScheme.primary;
-    expect(customColor, isNot(AppTheme.boyCyan));
+    final themeColor = Theme.of(tester.element(themeTitle)).colorScheme.primary;
+    expect(themeColor, AppTheme.green);
 
     final mikoProfile = find.byKey(
       const ValueKey<String>('kingdom-profile-miko'),
@@ -189,7 +180,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       Theme.of(tester.element(themeTitle)).colorScheme.primary,
-      customColor,
+      themeColor,
     );
 
     await tester.tap(find.text('Edit name and profile'));
@@ -201,8 +192,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Abbas New hero'), findsWidgets);
     expect(
-      Theme.of(tester.element(find.text('Kingdom color'))).colorScheme.primary,
-      customColor,
+      Theme.of(tester.element(find.text('My look'))).colorScheme.primary,
+      themeColor,
     );
   });
 
@@ -612,9 +603,9 @@ class _RecordingStoryGenerator implements StoryGenerator {
 
 DateTime _fixedGenerationTime() => DateTime.utc(2026, 8, 17, 12);
 
-/// The girl profile whose saved kingdom color the application theme follows.
+/// A girl who has chosen no theme yet, so the app wears her profile's pink.
 ChildProfile _miko() {
-  return child(themeColorValue: AppTheme.girlPink.toARGB32());
+  return child();
 }
 
 /// English name every bottom destination keeps for accessibility tooling.

@@ -748,55 +748,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String get addAnotherHero => 'Ku dar halyey kale';
 
   @override
-  String get themeColor => 'Midabka boqortooyada';
-
-  @override
-  String themeColorHint(String name) {
-    return 'Midabkan waxaa lagu kaydiyaa bogga $name oo keliya.';
-  }
-
-  @override
-  String get goldenTheme => 'Dahabi';
-
-  @override
-  String get roseTheme => 'Casaan khafiif ah';
-
-  @override
-  String get purpleTheme => 'Guduud';
-
-  @override
-  String get cyanTheme => 'Buluug-cagaar';
-
-  @override
-  String get greenTheme => 'Cagaar';
-
-  @override
-  String get sunsetTheme => 'Oranji';
-
-  @override
-  String get customColor => 'Midab gaar ah';
-
-  @override
-  String get customColorTitle => 'Dooro midab gaar ah';
-
-  @override
-  String get hue => 'Midabka';
-
-  @override
-  String get intensity => 'Xoogga midabka';
-
-  @override
-  String get brightness => 'Iftiinka';
-
-  @override
-  String get applyColor => 'Isticmaal midabkan';
-
-  @override
-  String profileThemeSaved(String name) {
-    return 'Midabka $name waa la kaydiyay';
-  }
-
-  @override
   String get parentSecurityTitle => 'Ilaalinta waalidka';
 
   @override
@@ -2072,7 +2023,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String kingdomStyleBody(String name) {
-    return 'Dooro muuqaalka, midabka iyo calaamadda uu jecel yahay $name. Muuqaalku wuxuu beddelaa app-ka oo dhan.';
+    return 'Dooro muuqaalka iyo calaamadda uu jecel yahay $name. Muuqaalku wuxuu beddelaa app-ka oo dhan, sheekooyinka la dhammeeyana waxay furaan kuwo cusub.';
   }
 
   @override
@@ -2124,6 +2075,51 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get backdropSunset => 'Qorrax dhac';
+
+  @override
+  String get backdropCandy => 'Nacnac';
+
+  @override
+  String get backdropDesert => 'Lamadegaan';
+
+  @override
+  String get backdropSnow => 'Baraf';
+
+  @override
+  String get backdropJungle => 'Kaynta dinosaur';
+
+  @override
+  String get backdropVolcano => 'Foolkaano';
+
+  @override
+  String get backdropSpace => 'Hawada sare';
+
+  @override
+  String get backdropCastle => 'Qalcadda boqorka';
+
+  @override
+  String get backdropRainbow => 'Qaanso roobaad';
+
+  @override
+  String themeStoriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sheeko oo kale',
+      one: '1 sheeko oo kale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeLocked(String stories, String theme) {
+    return 'Akhri $stories si aad ugu guulaysato $theme';
+  }
+
+  @override
+  String themeWon(String theme) {
+    return 'Muuqaal cusub oo app-ka ah: $theme';
+  }
 
   @override
   String get kingdomSymbol => 'Calaamadda la jecel yahay';

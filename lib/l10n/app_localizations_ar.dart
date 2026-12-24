@@ -742,55 +742,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addAnotherHero => 'إضافة بطل آخر';
 
   @override
-  String get themeColor => 'لون المملكة';
-
-  @override
-  String themeColorHint(String name) {
-    return 'يُحفظ هذا اللون في ملف $name فقط.';
-  }
-
-  @override
-  String get goldenTheme => 'ذهبي';
-
-  @override
-  String get roseTheme => 'وردي';
-
-  @override
-  String get purpleTheme => 'بنفسجي';
-
-  @override
-  String get cyanTheme => 'سماوي';
-
-  @override
-  String get greenTheme => 'أخضر';
-
-  @override
-  String get sunsetTheme => 'برتقالي';
-
-  @override
-  String get customColor => 'لون مخصص';
-
-  @override
-  String get customColorTitle => 'اختر لوناً مخصصاً';
-
-  @override
-  String get hue => 'اللون';
-
-  @override
-  String get intensity => 'قوة اللون';
-
-  @override
-  String get brightness => 'السطوع';
-
-  @override
-  String get applyColor => 'استخدام هذا اللون';
-
-  @override
-  String profileThemeSaved(String name) {
-    return 'تم حفظ لون $name';
-  }
-
-  @override
   String get parentSecurityTitle => 'حماية الوالدين';
 
   @override
@@ -2061,7 +2012,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String kingdomStyleBody(String name) {
-    return 'اختر المظهر واللون والرمز المفضل لـ $name. المظهر يغيّر التطبيق كله.';
+    return 'اختر المظهر والرمز المفضل لـ $name. المظهر يغيّر التطبيق كله، وإكمال القصص يفتح مظاهر جديدة.';
   }
 
   @override
@@ -2113,6 +2064,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backdropSunset => 'غروب الشمس';
+
+  @override
+  String get backdropCandy => 'الحلوى';
+
+  @override
+  String get backdropDesert => 'الصحراء';
+
+  @override
+  String get backdropSnow => 'الثلج';
+
+  @override
+  String get backdropJungle => 'غابة الديناصورات';
+
+  @override
+  String get backdropVolcano => 'البركان';
+
+  @override
+  String get backdropSpace => 'الفضاء';
+
+  @override
+  String get backdropCastle => 'القلعة الملكية';
+
+  @override
+  String get backdropRainbow => 'قوس قزح';
+
+  @override
+  String themeStoriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قصة أخرى',
+      many: '$count قصة أخرى',
+      few: '$count قصص أخرى',
+      two: 'قصتين أخريين',
+      one: 'قصة واحدة أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeLocked(String stories, String theme) {
+    return 'اقرأ $stories لتفوز بمظهر $theme';
+  }
+
+  @override
+  String themeWon(String theme) {
+    return 'مظهر جديد فزت به: $theme';
+  }
 
   @override
   String get kingdomSymbol => 'الرمز المفضّل';

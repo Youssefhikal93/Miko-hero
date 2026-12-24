@@ -231,10 +231,7 @@ class _HeroSwitcherSheet extends StatelessWidget {
               title: Text(context.heroDisplayLabel(profile)),
               subtitle: Text(text.yearsOld(profile.age)),
               trailing: active
-                  ? Icon(
-                      AppIcons.activeHero,
-                      color: Color(profile.themeColorValue),
-                    )
+                  ? Icon(AppIcons.activeHero, color: AppTheme.accentOf(profile))
                   : null,
             );
           }),

@@ -145,7 +145,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
                     onSelected: (profileId) =>
                         setState(() => _tappedProfileId = profileId),
                   ),
-                  accent: Color(profile.themeColorValue),
+                  accent: AppTheme.accentOf(profile),
                   collections: view.collections,
                   selectedFilter: view.filter,
                   storyCount: view.matchingCount,

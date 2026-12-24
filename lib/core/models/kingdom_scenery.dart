@@ -3,8 +3,7 @@ import 'package:miko_hero/core/models/reading_badge.dart';
 /// Optional picture behind a child's Kingdom banner.
 ///
 /// Scenery is won, never bought: each piece belongs to one reading badge and
-/// opens when that badge is earned. [none] is always available, and every
-/// other choice a child can make (world, colour, symbol) stays free.
+/// opens when that badge is earned. [none] is always available.
 enum KingdomScenery {
   /// No scenery; the banner stays as plain as it always was.
   none(null),

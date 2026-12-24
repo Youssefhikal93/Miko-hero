@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/kingdom_theme.dart';
 
 /// Verifies the shared skin: palette tokens, interface type, and the accent.
 void main() {
@@ -180,6 +181,49 @@ void main() {
       theme.navigationRailTheme.selectedIconTheme?.color,
       AppTheme.boyCyan,
     );
+  });
+
+  test('a chosen theme decides the accent, whatever colour was saved', () {
+    // Saved by an earlier version, which let a parent pick any colour.
+    final child = _profile(0xFF336699)
+        .withThemeColor(0xFF336699)
+        .withKingdomTheme(const KingdomTheme(backdrop: KingdomBackdrop.jungle));
+
+    expect(AppTheme.accentOf(child), AppSurfaces.jungle.accent);
+    expect(AppTheme.dark(child).colorScheme.primary, AppSurfaces.jungle.accent);
+  });
+
+  test('every theme keeps its quiet words and its accent readable', () {
+    for (final world in KingdomBackdrop.values) {
+      final surfaces = AppSurfaces.forBackdrop(world);
+      for (final behind in <Color>[
+        surfaces.tile,
+        surfaces.sunken,
+        surfaces.night,
+        ...surfaces.backdrop.colors,
+      ]) {
+        expect(
+          _contrast(AppTheme.mutedDeep, behind),
+          greaterThanOrEqualTo(4.5),
+          reason: 'quiet words on ${world.name}',
+        );
+      }
+      expect(
+        _contrast(surfaces.accent, surfaces.tile),
+        greaterThanOrEqualTo(4.5),
+        reason: 'the accent of ${world.name}',
+      );
+      final scheme = AppTheme.dark(
+        _profile(surfaces.accent.toARGB32())
+            .withThemeColor(surfaces.accent.toARGB32())
+            .withKingdomTheme(KingdomTheme(backdrop: world)),
+      ).colorScheme;
+      expect(
+        _contrast(scheme.onPrimary, scheme.primary),
+        greaterThanOrEqualTo(4.5),
+        reason: 'button words on ${world.name}',
+      );
+    }
   });
 
   test('the interface speaks in Outfit', () {
@@ -377,6 +421,15 @@ ChildProfile _profile(int themeColorValue) {
     themeColorValue: themeColorValue,
     hasCustomThemeColor: false,
   );
+}
+
+/// WCAG contrast of [a] on [b], with a see-through [b] taken as solid.
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.withValues(alpha: 1).computeLuminance();
+  final light = first > second ? first : second;
+  final dark = first > second ? second : first;
+  return (light + 0.05) / (dark + 0.05);
 }
 
 /// Every text slot the interface can speak through.

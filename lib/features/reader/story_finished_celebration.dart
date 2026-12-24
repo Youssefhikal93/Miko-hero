@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/kingdom_scenery.dart';
+import 'package:miko_hero/core/models/kingdom_theme.dart';
 import 'package:miko_hero/core/models/reading_badge.dart';
+import 'package:miko_hero/features/kingdom/kingdom_decorations.dart';
 import 'package:miko_hero/features/kingdom/kingdom_scenery_view.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -18,11 +20,12 @@ import 'package:miko_hero/shared/reading_badge_view.dart';
 /// device asks for reduced motion. When the story also won a badge or a piece
 /// of Kingdom scenery, the card names it.
 class StoryFinishedCelebration extends StatefulWidget {
-  /// Creates the cheer, optionally naming a [badge] and [scenery] just won.
+  /// Creates the cheer, optionally naming what was just won.
   const StoryFinishedCelebration({
     required this.onDismiss,
     this.badge,
     this.scenery,
+    this.theme,
     this.visibleFor = const Duration(seconds: 6),
     super.key,
   });
@@ -32,6 +35,9 @@ class StoryFinishedCelebration extends StatefulWidget {
 
   /// Scenery unlocked by this story, if any.
   final KingdomScenery? scenery;
+
+  /// App-wide theme this story unlocked, if any.
+  final KingdomBackdrop? theme;
 
   /// How long the card stays before it closes itself.
   final Duration visibleFor;
@@ -69,6 +75,7 @@ class _StoryFinishedCelebrationState extends State<StoryFinishedCelebration> {
     final surfaces = AppSurfaces.of(context);
     final badge = widget.badge;
     final scenery = widget.scenery;
+    final theme = widget.theme;
     final card = Semantics(
       liveRegion: true,
       child: Material(
@@ -114,6 +121,19 @@ class _StoryFinishedCelebrationState extends State<StoryFinishedCelebration> {
                               text.sceneryWon(
                                 kingdomSceneryName(text, scenery),
                               ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (theme != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon3D(kingdomThemeIcon(theme)),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              text.themeWon(kingdomThemeName(text, theme)),
                             ),
                           ),
                         ],

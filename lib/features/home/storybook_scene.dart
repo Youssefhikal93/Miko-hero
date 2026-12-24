@@ -143,6 +143,7 @@ class _CastlePainter extends CustomPainter {
     canvas.scale(mirrored ? -scale : scale, scale);
     canvas.save();
     canvas.scale(0.92 + opening * 0.08);
+    _rainbow(canvas);
     _mountains(canvas);
     // Low enough to stay clear of the words that open the page.
     if (!centered) canvas.translate(0, 48);
@@ -189,7 +190,7 @@ class _CastlePainter extends CustomPainter {
 
   /// Stone as this world's light falls on it, so the castle belongs to the
   /// theme instead of standing grey in front of it.
-  Color _lit(Color stone) => Color.lerp(stone, surfaces.accent, 0.24)!;
+  Color _lit(Color stone) => Color.lerp(stone, surfaces.sky, 0.24)!;
 
   void _sky(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
@@ -200,8 +201,8 @@ class _CastlePainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(surfaces.night, surfaces.accent, 0.42)!,
-            Color.lerp(surfaces.night, surfaces.accent, 0.78)!,
+            Color.lerp(surfaces.night, surfaces.sky, 0.42)!,
+            Color.lerp(surfaces.night, surfaces.sky, 0.78)!,
             surfaces.sunken,
           ],
         ).createShader(bounds),
@@ -216,6 +217,22 @@ class _CastlePainter extends CustomPainter {
           ..color = AppTheme.castleStar.withValues(
             alpha: star % 3 == 0 ? 0.6 : 0.25,
           ),
+      );
+    }
+  }
+
+  /// Bends the world's rainbow, if it has one, over the castle and behind the
+  /// hills.
+  void _rainbow(Canvas canvas) {
+    const band = 13.0;
+    for (final (index, color) in surfaces.arc.indexed) {
+      canvas.drawCircle(
+        const Offset(0, 30),
+        318 - index * band,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = band + 1
+          ..color = color.withValues(alpha: 0.72),
       );
     }
   }
@@ -246,8 +263,7 @@ class _CastlePainter extends CustomPainter {
       ..close();
     canvas.drawPath(
       ridge,
-      Paint()
-        ..color = Color.lerp(AppTheme.castleMountain, surfaces.accent, 0.3)!,
+      Paint()..color = Color.lerp(AppTheme.castleMountain, surfaces.sky, 0.3)!,
     );
   }
 

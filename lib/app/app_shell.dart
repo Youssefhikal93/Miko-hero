@@ -134,7 +134,9 @@ class _MobileShell extends StatelessWidget {
   /// beside the hero, so a second one here would be the same command twice.
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _paintsOwnHeader ? null : AppBar(title: const Text('Iam - hero')),
+      appBar: _paintsOwnHeader
+          ? null
+          : AppBar(title: const _Brand(compact: true, mascotSize: 46)),
       drawer: _AppDrawer(
         destinations: destinations,
         selectedIndex: selectedIndex,
@@ -391,7 +393,7 @@ class _TopNavigation extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
           child: Row(
             children: <Widget>[
               const _Brand(compact: true),
@@ -424,65 +426,61 @@ class _TopNavigation extends StatelessWidget {
   }
 }
 
-/// Compact mascot lockup shared by the drawer and the desktop top bar.
+/// Mascot and wordmark shared by the drawer, the desktop bar and phone titles.
 class _Brand extends StatelessWidget {
-  /// Creates the shared header; [compact] drops the drawer's padding.
-  const _Brand({this.compact = false});
+  /// Creates the lockup; [compact] drops the drawer's padding and size.
+  const _Brand({this.compact = false, this.mascotSize = 60});
 
   /// Whether the lockup sits inside a bar that already pads it.
   final bool compact;
 
+  /// Width of the mascot; the wordmark is sized to match.
+  final double mascotSize;
+
   @override
-  /// Keeps the launch mascot and app name recognizable in navigation.
+  /// Lets the mascot stand free, large enough to recognize, beside the name.
   Widget build(BuildContext context) {
     return Padding(
       padding: compact
           ? EdgeInsets.zero
           : const EdgeInsets.fromLTRB(24, 24, 16, 12),
       child: Row(
-        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: 0.12),
-              border: Border.all(
-                color: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.3),
+          Image.asset(
+            'assets/brand/generated/brand_logo.png',
+            width: mascotSize,
+            height: mascotSize,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text.rich(
+              const TextSpan(
+                text: 'Iam ',
+                children: <InlineSpan>[
+                  TextSpan(
+                    text: 'hero',
+                    style: TextStyle(color: AppTheme.greetingGold),
+                  ),
+                ],
               ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: 0.1),
-                  blurRadius: 14,
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(3),
-            child: Image.asset(
-              'assets/brand/generated/brand_logo.png',
-              excludeFromSemantics: true,
+              semanticsLabel: 'Iam - hero',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textDirection: TextDirection.ltr,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: AppTheme.light,
+                fontSize: mascotSize * 0.4,
+                fontWeight: FontWeight.w800,
+                fontVariations: const <FontVariation>[
+                  FontVariation('wght', 800),
+                ],
+                letterSpacing: -0.3,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
-          if (compact)
-            const Text(
-              'Iam - hero',
-              style: TextStyle(fontWeight: FontWeight.w900),
-            )
-          else
-            const Expanded(
-              child: Text(
-                'Iam - hero',
-                style: TextStyle(fontWeight: FontWeight.w900),
-              ),
-            ),
         ],
       ),
     );

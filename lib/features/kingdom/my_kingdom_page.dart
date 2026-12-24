@@ -209,7 +209,7 @@ class _HeroBanner extends StatelessWidget {
   /// duplicating forms.
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final accent = Color(profile.themeColorValue);
+    final accent = AppTheme.accentOf(profile);
     final face = SizedBox.square(
       dimension: 108,
       child: Stack(

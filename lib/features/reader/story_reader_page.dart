@@ -189,6 +189,7 @@ class _StoryReaderPageState extends ConsumerState<StoryReaderPage> {
                     child: StoryFinishedCelebration(
                       badge: finishOutcome.badge,
                       scenery: finishOutcome.scenery,
+                      theme: finishOutcome.theme,
                       onDismiss: () => setState(() => _finishOutcome = null),
                     ),
                   ),

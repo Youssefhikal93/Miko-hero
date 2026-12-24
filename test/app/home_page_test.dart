@@ -288,10 +288,7 @@ Future<void> _storeFamily({
 
 /// Stores the girl profile Home reads as, with her reward history.
 ChildProfile _miko({List<String> finishedStoryIds = const <String>[]}) {
-  return child(
-    themeColorValue: AppTheme.girlPink.toARGB32(),
-    finishedStoryIds: finishedStoryIds,
-  );
+  return child(finishedStoryIds: finishedStoryIds);
 }
 
 /// Stores the second child the switcher can hand the app to.
@@ -301,7 +298,6 @@ ChildProfile _abbas() {
     name: 'Abbas',
     legacyAge: 9,
     gender: ChildGender.boy,
-    themeColorValue: AppTheme.boyCyan.toARGB32(),
   );
 }
 

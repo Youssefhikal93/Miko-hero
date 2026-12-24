@@ -58,6 +58,54 @@ void main() {
     expect(_drawn(tester, kingdomSymbolIcon(KingdomSymbol.rocket)), 2);
   });
 
+  testWidgets('a theme still to win says what it takes and is not applied', (
+    tester,
+  ) async {
+    await pumpApp(tester, route: '/kingdom');
+
+    expect(find.text('3 more stories'), findsOneWidget);
+    await _choose(tester, 'backdrop-snow');
+
+    expect(find.text('Read 3 more stories to win Snow'), findsOneWidget);
+    expect(_selected(tester, 'backdrop-snow'), isFalse);
+    final stored = await (await LocalRepository.open()).readState();
+    expect(
+      stored.profileById('miko')!.kingdomTheme.backdrop,
+      KingdomBackdrop.nightSky,
+    );
+  });
+
+  testWidgets('a won theme can be chosen and is never taken away', (
+    tester,
+  ) async {
+    await seedDevice(
+      profiles: <ChildProfile>[
+        child()
+            .withFinishedStory('one')
+            .withFinishedStory('two')
+            .withFinishedStory('three'),
+        // Already uses a prize, though fewer stories are left on the device.
+        child(
+          id: 'abbas',
+          name: 'Abbas',
+          gender: ChildGender.boy,
+        ).withKingdomTheme(
+          const KingdomTheme(backdrop: KingdomBackdrop.jungle),
+        ),
+      ],
+      activeProfileId: 'miko',
+    );
+    await pumpApp(tester, route: '/kingdom');
+
+    await _choose(tester, 'backdrop-snow');
+    expect(_selected(tester, 'backdrop-snow'), isTrue);
+    expect(_surfaces(tester).night, AppSurfaces.snow.night);
+
+    await _switchHero(tester, 'abbas');
+    expect(_selected(tester, 'backdrop-jungle'), isTrue);
+    expect(_surfaces(tester).night, AppSurfaces.jungle.night);
+  });
+
   testWidgets('the castle and photo frame are no longer offered', (
     tester,
   ) async {

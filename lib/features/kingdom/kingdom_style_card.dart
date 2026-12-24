@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
-import 'package:miko_hero/features/kingdom/kingdom_color_picker.dart';
 import 'package:miko_hero/features/kingdom/kingdom_decorations.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/icon_3d.dart';
 
-/// One child's look: the app-wide theme, the accent colour, and their symbol.
+/// One child's look: the app-wide theme and their favourite symbol.
 ///
-/// Three pickers and nothing else. The theme repaints every screen, not only
-/// My Kingdom, and choosing one also applies the accent that belongs with it so
-/// the two can never clash; the colour row is there for a child who wants a
-/// different accent on the same world.
+/// Two pickers and nothing else. The theme repaints every screen, not only My
+/// Kingdom, and brings its own accent, so the colours always belong together.
+/// Some themes are prizes: they stand in the same row, dimmed under a lock, and
+/// say how many more stories open them.
 class KingdomStyleCard extends ConsumerWidget {
   /// Creates the look controls for the active My Kingdom profile.
   const KingdomStyleCard({required this.profile, super.key});
@@ -43,9 +43,6 @@ class KingdomStyleCard extends ConsumerWidget {
             _label(context, text.kingdomBackdrop),
             _worlds(context, ref, text, theme),
             const SizedBox(height: 22),
-            _label(context, text.themeColor),
-            _colors(context, ref, text),
-            const SizedBox(height: 22),
             _label(context, text.kingdomSymbol),
             _symbols(context, ref, text, theme),
           ],
@@ -62,7 +59,7 @@ class KingdomStyleCard extends ConsumerWidget {
     );
   }
 
-  /// The four worlds, each previewed in its own colours.
+  /// Every theme, each previewed in its own colours; the free ones first.
   Widget _worlds(
     BuildContext context,
     WidgetRef ref,
@@ -72,98 +69,104 @@ class KingdomStyleCard extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         const gap = 10.0;
-        final columns = constraints.maxWidth >= 520 ? 4 : 2;
-        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: KingdomBackdrop.values
-              .map((world) {
-                final surfaces = AppSurfaces.forBackdrop(world);
-                return SizedBox(
-                  width: width,
-                  child: KingdomChoice(
-                    key: ValueKey<String>('backdrop-${world.name}'),
-                    selected: theme.backdrop == world,
-                    label: _backdropLabel(text, world),
-                    accent: surfaces.accent,
-                    gradient: surfaces.backdrop,
-                    onTap: () => _saveWorld(context, ref, world),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon3D(kingdomThemeIcon(world), size: 52),
-                          const SizedBox(height: 8),
-                          Text(
-                            _backdropLabel(text, world),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(color: AppTheme.light),
-                          ),
-                        ],
-                      ),
-                    ),
+        // Twelve themes fill six rows on a phone, three or two when wider.
+        final columns = switch (constraints.maxWidth) {
+          >= 840 => 6,
+          >= 520 => 4,
+          _ => 2,
+        };
+        const worlds = KingdomBackdrop.values;
+        return Column(
+          children: <Widget>[
+            for (var first = 0; first < worlds.length; first += columns)
+              Padding(
+                padding: EdgeInsets.only(top: first == 0 ? 0 : gap),
+                // A row is as tall as its tallest tile, which is a prize's.
+                child: IntrinsicHeight(
+                  child: Row(
+                    spacing: gap,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      for (final world in worlds.skip(first).take(columns))
+                        Expanded(
+                          child: _world(context, ref, text, theme, world),
+                        ),
+                    ],
                   ),
-                );
-              })
-              .toList(growable: false),
+                ),
+              ),
+          ],
         );
       },
     );
   }
 
-  /// Round colour swatches, then the door to any other colour.
-  Widget _colors(BuildContext context, WidgetRef ref, AppLocalizations text) {
-    final choices = <(String, Color)>[
-      (text.goldenTheme, AppTheme.candle),
-      (text.roseTheme, AppTheme.girlPink),
-      (text.purpleTheme, AppTheme.purple),
-      (text.cyanTheme, AppTheme.boyCyan),
-      (text.greenTheme, AppTheme.green),
-      (text.sunsetTheme, AppTheme.orange),
-    ];
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: <Widget>[
-        for (final (label, color) in choices)
-          SizedBox.square(
-            dimension: 52,
-            child: KingdomChoice(
-              key: ValueKey<String>('theme-${color.toARGB32()}'),
-              selected: color.toARGB32() == profile.themeColorValue,
-              label: label,
-              accent: color,
-              round: true,
-              onTap: () => _saveColor(context, ref, color),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      center: const Alignment(-0.4, -0.5),
-                      colors: <Color>[
-                        Color.lerp(color, AppTheme.light, 0.55)!,
-                        color,
-                      ],
+  /// One theme: a choice once it is free or won, a prize to read for until then.
+  ///
+  /// A theme already in use stays open even if a deleted story takes the child
+  /// back below its number, so nothing won is ever taken away.
+  Widget _world(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations text,
+    KingdomTheme theme,
+    KingdomBackdrop world,
+  ) {
+    final surfaces = AppSurfaces.forBackdrop(world);
+    final selected = theme.backdrop == world;
+    final left = selected ? 0 : world.storiesLeft(profile.finishedStoryCount);
+    final locked = left > 0;
+    final name = kingdomThemeName(text, world);
+    final goal = text.themeLocked(text.themeStoriesLeft(left), name);
+    return KingdomChoice(
+      key: ValueKey<String>('backdrop-${world.name}'),
+      selected: selected,
+      label: locked ? goal : name,
+      accent: selected ? null : surfaces.accent,
+      gradient: surfaces.backdrop,
+      showsLabel: true,
+      onTap: () => locked
+          ? _notify(ScaffoldMessenger.of(context), goal)
+          : _saveWorld(context, ref, world),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Opacity(
+              opacity: locked ? 0.45 : 1,
+              child: Icon3D(kingdomThemeIcon(world), size: 52),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(color: AppTheme.light),
+            ),
+            if (locked) ...<Widget>[
+              const SizedBox(height: 2),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  const Icon(AppIcons.lock, size: 14, color: AppTheme.frost),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      text.themeStoriesLeft(left),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.coverCaption,
                     ),
                   ),
-                  child: const SizedBox.expand(),
-                ),
+                ],
               ),
-            ),
-          ),
-        OutlinedButton.icon(
-          onPressed: () => _chooseCustomColor(context, ref),
-          icon: const Icon3D(AppIcon3D.palette, size: 26),
-          label: Text(text.customColor),
+            ],
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -227,26 +230,6 @@ class KingdomStyleCard extends ConsumerWidget {
     });
   }
 
-  /// Saves one accent colour for this child alone.
-  Future<void> _saveColor(BuildContext context, WidgetRef ref, Color color) {
-    return _confirm(context, (text) async {
-      await ref
-          .read(profileControllerProvider)
-          .setThemeColor(profile.id, color.toARGB32());
-      return text.profileThemeSaved(profile.name);
-    });
-  }
-
-  /// Opens the local picker and saves only a colour the parent confirmed.
-  Future<void> _chooseCustomColor(BuildContext context, WidgetRef ref) async {
-    final selected = await showKingdomColorPicker(
-      context,
-      initialColor: Color(profile.themeColorValue),
-    );
-    if (selected == null || !context.mounted) return;
-    await _saveColor(context, ref, selected);
-  }
-
   /// Saves another favourite symbol.
   Future<void> _saveSymbol(
     BuildContext context,
@@ -274,6 +257,11 @@ class KingdomStyleCard extends ConsumerWidget {
     } on Exception {
       message = text.somethingWentWrong;
     }
+    _notify(messenger, message);
+  }
+
+  /// Shows one line, replacing the one on screen.
+  void _notify(ScaffoldMessengerState messenger, String message) {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -282,7 +270,7 @@ class KingdomStyleCard extends ConsumerWidget {
 
 /// One tappable picture in a picker, ringed when it is the saved choice.
 ///
-/// Shared by the theme, colour and symbol rows so all three say "chosen" the
+/// Shared by the theme, symbol and scenery rows so all three say "chosen" the
 /// same way: a ring in the accent and a soft tint behind the picture.
 class KingdomChoice extends StatelessWidget {
   /// Creates one choice around [child].
@@ -361,16 +349,6 @@ class KingdomChoice extends StatelessWidget {
     );
     return showsLabel ? choice : Tooltip(message: label, child: choice);
   }
-}
-
-/// Localizes one backdrop flavor while keeping its stable storage name.
-String _backdropLabel(AppLocalizations text, KingdomBackdrop backdrop) {
-  return switch (backdrop) {
-    KingdomBackdrop.nightSky => text.backdropNightSky,
-    KingdomBackdrop.meadow => text.backdropMeadow,
-    KingdomBackdrop.ocean => text.backdropOcean,
-    KingdomBackdrop.sunset => text.backdropSunset,
-  };
 }
 
 /// Localizes one favourite symbol while keeping its stable storage name.

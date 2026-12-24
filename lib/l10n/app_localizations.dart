@@ -1386,96 +1386,6 @@ abstract class AppLocalizations {
   /// **'Add another hero'**
   String get addAnotherHero;
 
-  /// No description provided for @themeColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Kingdom color'**
-  String get themeColor;
-
-  /// No description provided for @themeColorHint.
-  ///
-  /// In en, this message translates to:
-  /// **'This color is saved only for {name}\'s profile.'**
-  String themeColorHint(String name);
-
-  /// No description provided for @goldenTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Golden'**
-  String get goldenTheme;
-
-  /// No description provided for @roseTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Rose'**
-  String get roseTheme;
-
-  /// No description provided for @purpleTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Purple'**
-  String get purpleTheme;
-
-  /// No description provided for @cyanTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Cyan'**
-  String get cyanTheme;
-
-  /// No description provided for @greenTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Green'**
-  String get greenTheme;
-
-  /// No description provided for @sunsetTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Orange'**
-  String get sunsetTheme;
-
-  /// No description provided for @customColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom color'**
-  String get customColor;
-
-  /// No description provided for @customColorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a custom color'**
-  String get customColorTitle;
-
-  /// No description provided for @hue.
-  ///
-  /// In en, this message translates to:
-  /// **'Color'**
-  String get hue;
-
-  /// No description provided for @intensity.
-  ///
-  /// In en, this message translates to:
-  /// **'Intensity'**
-  String get intensity;
-
-  /// No description provided for @brightness.
-  ///
-  /// In en, this message translates to:
-  /// **'Brightness'**
-  String get brightness;
-
-  /// No description provided for @applyColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Use this color'**
-  String get applyColor;
-
-  /// No description provided for @profileThemeSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Color saved for {name}'**
-  String profileThemeSaved(String name);
-
   /// No description provided for @parentSecurityTitle.
   ///
   /// In en, this message translates to:
@@ -3549,7 +3459,7 @@ abstract class AppLocalizations {
   /// No description provided for @kingdomStyleBody.
   ///
   /// In en, this message translates to:
-  /// **'Pick the theme, color, and favourite symbol for {name}. The theme changes the whole app.'**
+  /// **'Pick the theme and favourite symbol for {name}. The theme changes the whole app, and finishing stories wins new ones.'**
   String kingdomStyleBody(String name);
 
   /// No description provided for @kingdomStyleSaved.
@@ -3647,6 +3557,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sunset'**
   String get backdropSunset;
+
+  /// No description provided for @backdropCandy.
+  ///
+  /// In en, this message translates to:
+  /// **'Candy'**
+  String get backdropCandy;
+
+  /// No description provided for @backdropDesert.
+  ///
+  /// In en, this message translates to:
+  /// **'Desert'**
+  String get backdropDesert;
+
+  /// No description provided for @backdropSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get backdropSnow;
+
+  /// No description provided for @backdropJungle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dino jungle'**
+  String get backdropJungle;
+
+  /// No description provided for @backdropVolcano.
+  ///
+  /// In en, this message translates to:
+  /// **'Volcano'**
+  String get backdropVolcano;
+
+  /// No description provided for @backdropSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Outer space'**
+  String get backdropSpace;
+
+  /// No description provided for @backdropCastle.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal castle'**
+  String get backdropCastle;
+
+  /// No description provided for @backdropRainbow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainbow'**
+  String get backdropRainbow;
+
+  /// No description provided for @themeStoriesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more story} other{{count} more stories}}'**
+  String themeStoriesLeft(int count);
+
+  /// No description provided for @themeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {stories} to win {theme}'**
+  String themeLocked(String stories, String theme);
+
+  /// No description provided for @themeWon.
+  ///
+  /// In en, this message translates to:
+  /// **'New theme won: {theme}'**
+  String themeWon(String theme);
 
   /// No description provided for @kingdomSymbol.
   ///

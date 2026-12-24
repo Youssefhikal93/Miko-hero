@@ -744,55 +744,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addAnotherHero => 'Lägg till en hjälte';
 
   @override
-  String get themeColor => 'Kungarikets färg';
-
-  @override
-  String themeColorHint(String name) {
-    return 'Färgen sparas endast i profilen för $name.';
-  }
-
-  @override
-  String get goldenTheme => 'Guld';
-
-  @override
-  String get roseTheme => 'Rosa';
-
-  @override
-  String get purpleTheme => 'Lila';
-
-  @override
-  String get cyanTheme => 'Cyan';
-
-  @override
-  String get greenTheme => 'Grön';
-
-  @override
-  String get sunsetTheme => 'Orange';
-
-  @override
-  String get customColor => 'Egen färg';
-
-  @override
-  String get customColorTitle => 'Välj en egen färg';
-
-  @override
-  String get hue => 'Färg';
-
-  @override
-  String get intensity => 'Intensitet';
-
-  @override
-  String get brightness => 'Ljusstyrka';
-
-  @override
-  String get applyColor => 'Använd färgen';
-
-  @override
-  String profileThemeSaved(String name) {
-    return 'Färgen sparades för $name';
-  }
-
-  @override
   String get parentSecurityTitle => 'Föräldraskydd';
 
   @override
@@ -2061,7 +2012,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String kingdomStyleBody(String name) {
-    return 'Välj tema, färg och favoritsymbol för $name. Temat ändrar hela appen.';
+    return 'Välj tema och favoritsymbol för $name. Temat ändrar hela appen, och utlästa berättelser vinner nya teman.';
   }
 
   @override
@@ -2113,6 +2064,51 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get backdropSunset => 'Solnedgång';
+
+  @override
+  String get backdropCandy => 'Godis';
+
+  @override
+  String get backdropDesert => 'Öken';
+
+  @override
+  String get backdropSnow => 'Snö';
+
+  @override
+  String get backdropJungle => 'Dinodjungel';
+
+  @override
+  String get backdropVolcano => 'Vulkan';
+
+  @override
+  String get backdropSpace => 'Rymden';
+
+  @override
+  String get backdropCastle => 'Kungaslott';
+
+  @override
+  String get backdropRainbow => 'Regnbåge';
+
+  @override
+  String themeStoriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count berättelser till',
+      one: '1 berättelse till',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeLocked(String stories, String theme) {
+    return 'Läs $stories för att vinna $theme';
+  }
+
+  @override
+  String themeWon(String theme) {
+    return 'Nytt tema vunnet: $theme';
+  }
 
   @override
   String get kingdomSymbol => 'Favoritsymbol';

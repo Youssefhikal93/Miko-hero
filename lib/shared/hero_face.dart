@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 
 /// One child's face in a circle: their photo, or the initial standing in.
@@ -108,7 +109,7 @@ class HeroFace extends StatelessWidget {
     final child = profile;
     if (accent != null) return accent!;
     if (child == null) return Theme.of(context).colorScheme.primary;
-    return Color(child.themeColorValue);
+    return AppTheme.accentOf(child);
   }
 
   /// The first whole character of the hero's name, emoji and all.

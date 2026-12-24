@@ -29,7 +29,7 @@ const _masters = [
   // The launcher generator adds its own 16% adaptive foreground inset.
   _Master('app_icon_foreground.png', 1024, 0.78, _Finish.transparent),
   _Master('app_icon_monochrome.png', 1024, 0.78, _Finish.silhouette),
-  _Master('brand_logo.png', 128, 1, _Finish.transparent),
+  _Master('brand_logo.png', 256, 1, _Finish.transparent),
   _Master('splash.png', 1024, 0.92, _Finish.transparent),
   // Keep the whole mascot within the platform's central safe circle.
   _Master('splash_android_12.png', 1152, 0.56, _Finish.transparent),

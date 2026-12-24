@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -34,7 +35,7 @@ class ChildPicker extends StatelessWidget {
   @override
   /// Lights the pill in the shown child's colour, whoever is reading.
   Widget build(BuildContext context) {
-    final accent = Color(selected.themeColorValue);
+    final accent = AppTheme.accentOf(selected);
     final hasSiblings = profiles.length > 1;
     final pill = Container(
       padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 16, 5),
@@ -83,7 +84,7 @@ class ChildPicker extends StatelessWidget {
   }
 
   Widget _face(ChildProfile profile, double size) {
-    final accent = Color(profile.themeColorValue);
+    final accent = AppTheme.accentOf(profile);
     return HeroFace(
       profile: profile,
       size: size,

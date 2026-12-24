@@ -70,6 +70,27 @@ enum AppIcon3D {
   /// The sunset theme.
   themeSunset('theme_sunset'),
 
+  /// The candy theme: a lollipop.
+  themeCandy('theme_candy'),
+
+  /// The desert theme: a cactus in the sun.
+  themeDesert('theme_desert'),
+
+  /// The snow theme: a snowman.
+  themeSnow('theme_snow'),
+
+  /// The jungle theme: a long-necked dinosaur.
+  themeJungle('theme_jungle'),
+
+  /// The volcano theme.
+  themeVolcano('theme_volcano'),
+
+  /// The outer-space theme: a ringed planet.
+  themeSpace('theme_space'),
+
+  /// The royal castle theme.
+  themeCastle('theme_castle'),
+
   /// Choosing a colour.
   palette('palette'),
 

@@ -17,7 +17,7 @@ Prompt used:
 Regenerate platform assets using the commands in `docs/CODEBASE.md`.
 The opaque icon uses the app's night background. Android adaptive and PWA
 maskable versions reserve extra space for launcher cropping. The monochrome
-Android icon uses the same mascot silhouette. The 128px transparent logo is
-bundled for the app's drawer and desktop rail, where its frame and glow follow
-the active profile accent; full-resolution source art is
+Android icon uses the same mascot silhouette. The 256px transparent logo is
+bundled for the app's drawer and desktop rail, standing free
+beside the name; full-resolution source art is
 not bundled in the Flutter asset manifest.
