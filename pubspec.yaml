@@ -63,6 +63,9 @@ dependencies:
   # the web, served from this app's assets), so nothing loads from a CDN.
   pdfrx: ^2.4.8
   shared_preferences: ^2.5.3
+  # Opens the app downloads outside the app. First-party Flutter plugin,
+  # already resolved through pdfrx.
+  url_launcher: ^6.3.2
   # IndexedDB bindings for the web illustration cache; page images are far too
   # large for localStorage, which is the only other browser store available.
   web: ^1.1.1

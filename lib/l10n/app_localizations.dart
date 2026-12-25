@@ -5106,6 +5106,252 @@ abstract class AppLocalizations {
   /// **'What this app is and what writes its stories'**
   String get settingsAboutSummary;
 
+  /// No description provided for @appsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get appsTitle;
+
+  /// No description provided for @appsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Iam - hero for Android and iPhone'**
+  String get appsSummary;
+
+  /// No description provided for @appsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Put Iam - hero on a phone or tablet.'**
+  String get appsBody;
+
+  /// No description provided for @appsAndroidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get appsAndroidTitle;
+
+  /// No description provided for @appsAndroidDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for Android (APK)'**
+  String get appsAndroidDownload;
+
+  /// No description provided for @appsAndroidOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the button on your phone, then open the downloaded file.'**
+  String get appsAndroidOpen;
+
+  /// No description provided for @appsAndroidAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'If Android asks, allow your browser to install apps, then press Install.'**
+  String get appsAndroidAllow;
+
+  /// No description provided for @appsAndroidUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'To update, download again and install the new version over the old one. Your books stay.'**
+  String get appsAndroidUpdate;
+
+  /// No description provided for @appsIphoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone and iPad'**
+  String get appsIphoneTitle;
+
+  /// No description provided for @appsIphoneHome.
+  ///
+  /// In en, this message translates to:
+  /// **'The easy way: open the website in Safari, press Share, then Add to Home Screen. No file is needed.'**
+  String get appsIphoneHome;
+
+  /// No description provided for @appsIphoneDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for iPhone (IPA)'**
+  String get appsIphoneDownload;
+
+  /// No description provided for @appsIphoneSideload.
+  ///
+  /// In en, this message translates to:
+  /// **'To use the app file instead, download it on a computer and install it with Sideloadly (sideloadly.io) and your family’s own Apple ID. The file is unsigned, so it cannot be opened directly on the iPhone.'**
+  String get appsIphoneSideload;
+
+  /// No description provided for @appsIphoneRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'With a free Apple ID, the app must be renewed from the computer every 7 days.'**
+  String get appsIphoneRenew;
+
+  /// No description provided for @appsThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'For this device'**
+  String get appsThisDevice;
+
+  /// No description provided for @appsGoodToKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get appsGoodToKnow;
+
+  /// No description provided for @appsBooksStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Books stay where they were made. An app and a browser each have their own shelf, even on the same phone. To move books, save a backup file in Settings > {page} and restore it in the other place.'**
+  String appsBooksStay(String page);
+
+  /// No description provided for @appsPasswordOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app, a parent enters the family password once.'**
+  String get appsPasswordOnce;
+
+  /// No description provided for @appsUpdateHere.
+  ///
+  /// In en, this message translates to:
+  /// **'To check for an update, open this page on the website and compare the version numbers.'**
+  String get appsUpdateHere;
+
+  /// No description provided for @appsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appsVersion(String version);
+
+  /// No description provided for @appsVersionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This version was built by hand and has no number.'**
+  String get appsVersionNone;
+
+  /// No description provided for @appsLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link: {link}'**
+  String appsLinkFailed(String link);
+
+  /// No description provided for @cloudPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family password'**
+  String get cloudPasswordTitle;
+
+  /// No description provided for @cloudPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password you use on the website. It is kept only in this device’s protected storage, sent only to your family’s own site, and is never part of a backup.'**
+  String get cloudPasswordBody;
+
+  /// No description provided for @cloudPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the password'**
+  String get cloudPasswordShow;
+
+  /// No description provided for @cloudPasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the password'**
+  String get cloudPasswordHide;
+
+  /// No description provided for @cloudPasswordCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and save'**
+  String get cloudPasswordCheck;
+
+  /// No description provided for @cloudPasswordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is right. You can make stories now.'**
+  String get cloudPasswordSaved;
+
+  /// No description provided for @cloudPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That password was not accepted. Check for capital letters and try again.'**
+  String get cloudPasswordWrong;
+
+  /// No description provided for @cloudPasswordUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The website did not answer. Check the internet connection, then try again.'**
+  String get cloudPasswordUnreachable;
+
+  /// No description provided for @cloudPasswordNotKept.
+  ///
+  /// In en, this message translates to:
+  /// **'This device could not keep the password. Try again.'**
+  String get cloudPasswordNotKept;
+
+  /// No description provided for @cloudPasswordForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the password from this device'**
+  String get cloudPasswordForget;
+
+  /// No description provided for @cloudPasswordEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the family password'**
+  String get cloudPasswordEnter;
+
+  /// No description provided for @cloudPasswordNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Before this device can make stories, a parent enters the family password once.'**
+  String get cloudPasswordNeeded;
+
+  /// No description provided for @cloudPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The family password was changed. Enter the new one to go on.'**
+  String get cloudPasswordChanged;
+
+  /// No description provided for @cloudPasswordWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the Android and iPhone apps need this. On the website, your browser asks for the password.'**
+  String get cloudPasswordWebsite;
+
+  /// No description provided for @cloudAccessReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered on this device'**
+  String get cloudAccessReady;
+
+  /// No description provided for @cloudAccessMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not entered yet'**
+  String get cloudAccessMissing;
+
+  /// No description provided for @cloudAccessRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer accepted'**
+  String get cloudAccessRefused;
+
+  /// No description provided for @cloudNoAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This app cannot make stories'**
+  String get cloudNoAddressTitle;
+
+  /// No description provided for @cloudNoAddressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of the app was built without the address of your family’s website, so it cannot make new stories. Everything else works.'**
+  String get cloudNoAddressBody;
+
+  /// No description provided for @cloudSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The family password is missing or was changed. Enter it, then continue. Finished pages are kept.'**
+  String get cloudSignedOut;
+
   /// No description provided for @settingsNoHeroes.
   ///
   /// In en, this message translates to:
@@ -5277,7 +5523,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudNotice.
   ///
   /// In en, this message translates to:
-  /// **'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. The hero’s name stays on this device; the names and descriptions of family members you choose for a story are sent. Keep private details out of prompts. Books stay in this browser.'**
+  /// **'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. The hero’s name stays on this device; the names and descriptions of family members you choose for a story are sent. Keep private details out of prompts. Books stay on this device.'**
   String get cloudNotice;
 
   /// No description provided for @cloudWordsTitle.
@@ -5355,7 +5601,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveKeepOpen.
   ///
   /// In en, this message translates to:
-  /// **'Keep this app open while the book is made. Closing the tab stops it. Open the app again and tap the arrow on this book to pick up where it stopped.'**
+  /// **'Keep this app open while the book is made. Closing it stops the work. Open the app again and tap the arrow on this book to pick up where it stopped.'**
   String get liveKeepOpen;
 
   /// No description provided for @liveDraftNotice.
@@ -5685,7 +5931,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroReuse.
   ///
   /// In en, this message translates to:
-  /// **'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A close-up of the face and a short description of how the hero looks go with every picture. A new photo creates a new hero on the next story.'**
+  /// **'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays on this device and guides every picture. A close-up of the face and a short description of how the hero looks go with every picture. A new photo creates a new hero on the next story.'**
   String get heroReuse;
 
   /// No description provided for @nameSpellingsBodyUnnamed.

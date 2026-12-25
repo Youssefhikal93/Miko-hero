@@ -3006,6 +3006,153 @@ class AppLocalizationsSv extends AppLocalizations {
       'Vad appen är och vad som skriver berättelserna';
 
   @override
+  String get appsTitle => 'Appar';
+
+  @override
+  String get appsSummary => 'Iam - hero för Android och iPhone';
+
+  @override
+  String get appsBody => 'Lägg Iam - hero på en telefon eller surfplatta.';
+
+  @override
+  String get appsAndroidTitle => 'Android';
+
+  @override
+  String get appsAndroidDownload => 'Ladda ner för Android (APK)';
+
+  @override
+  String get appsAndroidOpen =>
+      'Tryck på knappen i telefonen och öppna sedan den nedladdade filen.';
+
+  @override
+  String get appsAndroidAllow =>
+      'Om Android frågar, tillåt webbläsaren att installera appar och tryck sedan på Installera.';
+
+  @override
+  String get appsAndroidUpdate =>
+      'För att uppdatera, ladda ner igen och installera den nya versionen över den gamla. Böckerna finns kvar.';
+
+  @override
+  String get appsIphoneTitle => 'iPhone och iPad';
+
+  @override
+  String get appsIphoneHome =>
+      'Det enkla sättet: öppna webbplatsen i Safari, tryck på Dela och sedan Lägg till på hemskärmen. Ingen fil behövs.';
+
+  @override
+  String get appsIphoneDownload => 'Ladda ner för iPhone (IPA)';
+
+  @override
+  String get appsIphoneSideload =>
+      'Om du hellre vill ha appfilen, ladda ner den på en dator och installera den med Sideloadly (sideloadly.io) och familjens eget Apple-ID. Filen är osignerad och kan därför inte öppnas direkt i telefonen.';
+
+  @override
+  String get appsIphoneRenew =>
+      'Med ett gratis Apple-ID måste appen förnyas från datorn var sjunde dag.';
+
+  @override
+  String get appsThisDevice => 'För den här enheten';
+
+  @override
+  String get appsGoodToKnow => 'Bra att veta';
+
+  @override
+  String appsBooksStay(String page) {
+    return 'Böckerna stannar där de gjordes. En app och en webbläsare har var sin hylla, även på samma telefon. Spara en säkerhetskopia under Inställningar > $page och återställ den på det andra stället för att flytta böcker.';
+  }
+
+  @override
+  String get appsPasswordOnce =>
+      'I appen skriver en förälder in familjens lösenord en gång.';
+
+  @override
+  String get appsUpdateHere =>
+      'Öppna den här sidan på webbplatsen och jämför versionsnumren för att se om det finns en uppdatering.';
+
+  @override
+  String appsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get appsVersionNone =>
+      'Den här versionen är byggd för hand och saknar nummer.';
+
+  @override
+  String appsLinkFailed(String link) {
+    return 'Länken kunde inte öppnas: $link';
+  }
+
+  @override
+  String get cloudPasswordTitle => 'Familjens lösenord';
+
+  @override
+  String get cloudPasswordBody =>
+      'Skriv in lösenordet som du använder på webbplatsen. Det sparas bara i enhetens skyddade lagring, skickas bara till familjens egen webbplats och ingår aldrig i en säkerhetskopia.';
+
+  @override
+  String get cloudPasswordShow => 'Visa lösenordet';
+
+  @override
+  String get cloudPasswordHide => 'Dölj lösenordet';
+
+  @override
+  String get cloudPasswordCheck => 'Kontrollera och spara';
+
+  @override
+  String get cloudPasswordSaved => 'Lösenordet stämmer. Nu kan du skapa sagor.';
+
+  @override
+  String get cloudPasswordWrong =>
+      'Lösenordet godkändes inte. Kontrollera stora och små bokstäver och försök igen.';
+
+  @override
+  String get cloudPasswordUnreachable =>
+      'Webbplatsen svarade inte. Kontrollera internetanslutningen och försök igen.';
+
+  @override
+  String get cloudPasswordNotKept =>
+      'Enheten kunde inte spara lösenordet. Försök igen.';
+
+  @override
+  String get cloudPasswordForget => 'Ta bort lösenordet från enheten';
+
+  @override
+  String get cloudPasswordEnter => 'Skriv in familjens lösenord';
+
+  @override
+  String get cloudPasswordNeeded =>
+      'Innan enheten kan skapa sagor skriver en förälder in familjens lösenord en gång.';
+
+  @override
+  String get cloudPasswordChanged =>
+      'Familjens lösenord har ändrats. Skriv in det nya för att fortsätta.';
+
+  @override
+  String get cloudPasswordWebsite =>
+      'Bara apparna för Android och iPhone behöver detta. På webbplatsen frågar webbläsaren efter lösenordet.';
+
+  @override
+  String get cloudAccessReady => 'Inskrivet på enheten';
+
+  @override
+  String get cloudAccessMissing => 'Inte inskrivet än';
+
+  @override
+  String get cloudAccessRefused => 'Godkänns inte längre';
+
+  @override
+  String get cloudNoAddressTitle => 'Den här appen kan inte skapa sagor';
+
+  @override
+  String get cloudNoAddressBody =>
+      'Den här kopian av appen byggdes utan adressen till familjens webbplats och kan därför inte skapa nya sagor. Allt annat fungerar.';
+
+  @override
+  String get cloudSignedOut =>
+      'Familjens lösenord saknas eller har ändrats. Skriv in det och fortsätt sedan. Färdiga sidor finns kvar.';
+
+  @override
   String get settingsNoHeroes => 'Inga hjälteprofiler på den här enheten än';
 
   @override
@@ -3105,7 +3252,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI får ett förminskat foto, ett närbildsfoto av ansiktet, en kort beskrivning av hur hjälten ser ut, ålder, kön, idéer, önskemål och ämnen att undvika. Hjältens namn stannar på enheten; namn och beskrivningar på familjemedlemmar som du väljer till en saga skickas. Undvik privata detaljer. Böckerna sparas i webbläsaren.';
+      'Cloudflare AI får ett förminskat foto, ett närbildsfoto av ansiktet, en kort beskrivning av hur hjälten ser ut, ålder, kön, idéer, önskemål och ämnen att undvika. Hjältens namn stannar på enheten; namn och beskrivningar på familjemedlemmar som du väljer till en saga skickas. Undvik privata detaljer. Böckerna sparas på enheten.';
 
   @override
   String get cloudWordsTitle => 'Skicka sagans ord?';
@@ -3157,7 +3304,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get liveKeepOpen =>
-      'Låt appen vara öppen medan boken görs. Stänger du fliken stannar den. Öppna appen igen och tryck på pilen vid boken för att fortsätta där den slutade.';
+      'Låt appen vara öppen medan boken görs. Stänger du den avbryts arbetet. Öppna appen igen och tryck på pilen vid boken för att fortsätta där den slutade.';
 
   @override
   String get liveDraftNotice =>
@@ -3337,7 +3484,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'Fotot används för att skriva sagan och skapa en tecknad hjälte. Figuren sparas i webbläsaren och används för varje bild, tillsammans med en närbild av ansiktet och en kort beskrivning av utseendet. Ett nytt foto skapar en ny figur i nästa saga.';
+      'Fotot används för att skriva sagan och skapa en tecknad hjälte. Figuren sparas på enheten och används för varje bild, tillsammans med en närbild av ansiktet och en kort beskrivning av utseendet. Ett nytt foto skapar en ny figur i nästa saga.';
 
   @override
   String get nameSpellingsBodyUnnamed =>

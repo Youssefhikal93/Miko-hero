@@ -140,7 +140,9 @@ class _StoryTranslationSheetState extends ConsumerState<StoryTranslationSheet> {
   String _failure(AppLocalizations text, Object error) {
     return switch (error) {
       CloudFailure.quota => text.translateQuota,
-      CloudFailure.dailyQuota =>
+      CloudFailure.dailyQuota ||
+      CloudFailure.signedOut ||
+      CloudFailure.noAddress =>
         cloudFailureMessage(context, text, error) ?? text.translateQuota,
       CloudFailure.cancelled => text.translateStopped,
       _ => text.translateFailed,

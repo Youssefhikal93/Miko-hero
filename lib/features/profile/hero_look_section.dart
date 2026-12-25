@@ -88,7 +88,9 @@ class _HeroLookSectionState extends ConsumerState<HeroLookSection> {
   String _failure(AppLocalizations text, Object error) {
     return switch (error) {
       CloudFailure.quota => text.picturesQuota,
-      CloudFailure.dailyQuota =>
+      CloudFailure.dailyQuota ||
+      CloudFailure.signedOut ||
+      CloudFailure.noAddress =>
         cloudFailureMessage(context, text, error) ?? text.picturesQuota,
       CloudFailure.storage => text.picturesNoRoom,
       CloudFailure.cancelled => text.picturesStopped,

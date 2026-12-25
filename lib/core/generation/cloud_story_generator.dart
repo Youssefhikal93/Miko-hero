@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:http/http.dart' as http;
+import 'package:miko_hero/core/generation/cloud_access.dart';
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
 import 'package:miko_hero/core/generation/cloud_people.dart';
 import 'package:miko_hero/core/generation/hero_placeholder.dart';
@@ -23,7 +24,7 @@ import 'package:miko_hero/core/models/story_plot.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 import 'package:miko_hero/core/models/story_translation.dart';
 
-/// Only the authenticated same-origin web build enables cloud generation.
+/// Whether this build asks the family's Worker for its books.
 const cloudBooks = bool.fromEnvironment('CLOUD_BOOKS');
 
 /// Safe failures shown without disclosing prompts or provider internals.
@@ -42,6 +43,12 @@ enum CloudFailure implements Exception {
 
   /// This device has no room to keep the work.
   storage,
+
+  /// The app has no family password, or the Worker refused the one it has.
+  signedOut,
+
+  /// The app was built without a Worker address.
+  noAddress,
 }
 
 /// The ways a parent can ask for one page to be written again.
@@ -133,9 +140,10 @@ const cloudRewriteAttempts = 2;
 const cloudTranslateAttempts = 2;
 
 /// The controller requires a fresh parent confirmation for each attempt.
-/// The browser supplies the site's HTTP authentication on same-origin requests.
+/// The browser supplies the site's HTTP authentication on same-origin requests;
+/// an app outside the browser is given a [CloudLogin] instead.
 class CloudStoryGenerator implements ResumableStoryGenerator {
-  /// Creates a generator for this browser session.
+  /// Creates a generator for this session.
   CloudStoryGenerator({
     required this.client,
     required this.store,
@@ -147,7 +155,11 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     this.retryDelay = const Duration(seconds: 2),
     this.referenceMode = PageReferenceMode.faceAndDrawn,
     this.companionOf = _noCompanion,
+    this.login,
   });
+
+  /// How an app outside the browser signs in; null leaves it to the browser.
+  final CloudLogin? login;
 
   /// Finds the saved person a story person stands for, on this device only.
   ///
@@ -175,7 +187,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
   /// Which reference pictures accompany every page.
   final PageReferenceMode referenceMode;
 
-  /// Authenticated same-origin transport.
+  /// Transport of every request.
   final http.Client client;
 
   /// Device-local reader and PDF image cache.
@@ -184,7 +196,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
   /// Resolves the confirmed hero on demand.
   final ChildProfile Function(String) profileFor;
 
-  /// Origin serving the Flutter bundle.
+  /// Origin of the Worker; in a browser, the one serving the Flutter bundle.
   final Uri origin;
 
   /// Reports the one-based page number and total.
@@ -213,18 +225,18 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     int run,
   ) async {
     if (run != _run) throw CloudFailure.cancelled;
-    if (origin.scheme != 'https') throw CloudFailure.unavailable;
-    final response = await client
-        .post(
-          origin.resolve('/api/$route'),
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Hero-Consent': 'portrait-v1',
-          },
-          body: jsonEncode(input),
-        )
-        .timeout(const Duration(minutes: 3));
+    if (origin.scheme != 'https') {
+      throw login == null ? CloudFailure.unavailable : CloudFailure.noAddress;
+    }
+    final response = await _send(
+      origin.resolve('/api/$route'),
+      jsonEncode(input),
+    ).timeout(const Duration(minutes: 3));
     if (run != _run) throw CloudFailure.cancelled;
+    if (login != null && response.statusCode == 401) {
+      login!.onRefused();
+      throw CloudFailure.signedOut;
+    }
     if (response.statusCode == 429) {
       throw _isDaily(response.bodyBytes)
           ? CloudFailure.dailyQuota
@@ -232,6 +244,29 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
     }
     if (response.statusCode != 200) throw CloudFailure.unavailable;
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  /// Posts [body], signing in only where no browser does it.
+  Future<http.Response> _send(Uri address, String body) async {
+    const headers = <String, String>{
+      'Content-Type': 'application/json',
+      'X-Hero-Consent': 'portrait-v1',
+    };
+    final login = this.login;
+    if (login == null) {
+      return client.post(address, headers: headers, body: body);
+    }
+    final password = await login.password();
+    if (password == null) throw CloudFailure.signedOut;
+    final authorization = cloudAuthorization(password);
+    if (authorization == null) {
+      login.onRefused();
+      throw CloudFailure.signedOut;
+    }
+    final request = http.Request('POST', address)
+      ..headers.addAll(headers)
+      ..body = body;
+    return sendWithCloudLogin(client, request, authorization);
   }
 
   /// Whether a 429 body says the day's allowance, not a short rate limit.

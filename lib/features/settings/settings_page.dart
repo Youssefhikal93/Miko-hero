@@ -7,6 +7,7 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/settings/cloud_access_controller.dart';
 import 'package:miko_hero/features/settings/library_sync_controller.dart';
 import 'package:miko_hero/features/settings/parent_access_controller.dart';
 import 'package:miko_hero/features/settings/settings_summaries.dart';
@@ -18,9 +19,10 @@ import 'package:miko_hero/shared/screen_layout.dart';
 
 /// The Settings root: six groups, each saying what is currently true.
 ///
-/// The Cloudflare edition has no PC to set up, so it lists four groups: its
-/// retry page joins them only while a story is unfinished, and About is a quiet
-/// link underneath.
+/// The Cloudflare edition has no PC to set up, so it leaves that group
+/// out and lists the phone apps: its retry page joins only while a story is
+/// unfinished, the family password only in an Android or iPhone app, and About is
+/// a quiet link underneath.
 ///
 /// Nothing is edited here. Every control a parent can change lives on the page
 /// of the group that owns it, so the root stays a short list a phone shows in
@@ -113,6 +115,27 @@ class _SettingsGroups extends ConsumerWidget {
             summary: dataSummary(text, state.stories.length),
             route: '/settings/data',
           ),
+          if (ref.watch(nativeCloudProvider))
+            _SettingsGroupRow(
+              group: 'cloud-password',
+              icon: AppIcons.familyPassword,
+              title: text.cloudPasswordTitle,
+              summary: cloudAccessSummary(
+                text,
+                ref.watch(cloudAccessControllerProvider).value,
+              ),
+              route: '/settings/cloud',
+            ),
+          // The published apps are this edition; over a PC edition app they
+          // would replace it.
+          if (isCloud)
+            _SettingsGroupRow(
+              group: 'apps',
+              icon: AppIcons.apps,
+              title: text.appsTitle,
+              summary: text.appsSummary,
+              route: '/settings/apps',
+            ),
           if (isCloud)
             TextButton(
               key: const ValueKey<String>('settings-about-link'),

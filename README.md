@@ -1,8 +1,9 @@
 # Iam - hero
 
 Iam - hero is a private Flutter storybook for one parent and multiple children.
-It runs without accounts, payments, analytics, advertising, or a required cloud
-service.
+It runs without accounts, payments, analytics or advertising. It comes in two
+editions: the PC edition described first below, and the
+[Cloudflare edition](#deployment) for the web, Android and iPhone.
 
 Stories are written by a local Ollama model and page illustrations are drawn
 by a local ComfyUI, both running on the family's own PC and reached over the
@@ -76,7 +77,7 @@ the source tree lives in [Codebase map](docs/CODEBASE.md).
 Girl/Boy choice, theme color, kingdom decoration, reading comfort and finished-story
 badges, the active profile, base64-encoded reference photos, and story JSON through
 `shared_preferences`; downloaded page illustrations live in files (or IndexedDB
-on the web). The app's only network client talks to the family's own PC bridge,
+on the web). In the PC edition the only network client talks to the family's PC bridge,
 on the home network or, when the owner publishes it with Tailscale Funnel over
 HTTPS, from anywhere: the child's reference photo travels only there, and no
 profile or story content is ever sent to an external service. Remote setup and
@@ -196,9 +197,10 @@ An iOS build requires macOS with Xcode. The iOS project and bundle identifier
 are generated in this repository, but Windows cannot compile or sign that
 target.
 
-The checked-in Android release configuration currently uses Flutter's debug
-signing key for private family installation. Create and protect a private
-release keystore before any store distribution.
+A local Android release build uses this computer's debug signing key. Set
+`ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD` and optionally
+`ANDROID_KEY_ALIAS` (default `iam-hero`) to sign with the private release key.
+Android installs a new version only over one signed with the same key.
 
 ## Quality requirements
 
@@ -208,8 +210,7 @@ release keystore before any store distribution.
   behavior, constraints, side effects, or recovery semantics.
 - Tests assert user-visible behavior and real local persistence rather than
   private helper calls.
-- New services must remain free and local; no paid API or required cloud service
-  may be introduced.
+- New services must remain free; no paid API may be introduced.
 - Generated localization files are produced from the four ARB source files.
 
 ## Known limitations
@@ -259,5 +260,15 @@ npx --yes wrangler@4.177.0 deploy
 ```
 
 For optional automatic releases from verified pushes to `dev`, configure production secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository variable `CLOUDFLARE_AUTO_DEPLOY` to `true`. Keep `FAMILY_PASSWORD` in the Worker secret store. See [the deployment notes](docs/CODEBASE.md#cloudflare-web-edition) for initial setup.
+
+### Android and iPhone apps
+
+Settings → Apps on the family site links to the newest [release](https://github.com/Youssefhikal93/Miko-hero/releases/latest) and explains how to install it. To build the Android app by hand:
+
+```sh
+flutter build apk --release --dart-define=CLOUD_BOOKS=true --dart-define=CLOUD_URL=https://<worker address>
+```
+
+A parent enters the family password in the app once. It stays in the device's protected storage and goes only to that address. Add `--dart-define="APP_VERSION=<version> (<build>)"` to show the version on the Apps page.
 
 Browser storage belongs to each site and device. Export an encrypted backup and illustrated PDFs from the old origin before clearing it. Use a full backup to include stored artwork. With parental consent the browser sends resized reference pictures and story details to Workers AI. Keep the parent PIN separate from the family login.

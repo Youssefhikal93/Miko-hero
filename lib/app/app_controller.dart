@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:miko_hero/app/app_edition.dart';
 import 'package:miko_hero/core/ai_connection/bridge_client.dart';
 import 'package:miko_hero/core/files/encrypted_file_picker.dart';
+import 'package:miko_hero/core/generation/cloud_access.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/generation/demo_story_generator.dart';
 import 'package:miko_hero/core/generation/local_ai_story_generator.dart';
@@ -17,6 +19,7 @@ import 'package:miko_hero/core/narration/narration_service.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/settings/cloud_access_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 
 /// Supplies protected storage for the bridge's bearer credential.
@@ -60,11 +63,23 @@ final localAiPollIntervalProvider = Provider<Duration>((ref) {
 /// while the settings are still loading and whenever Demo is the saved mode,
 /// never as a silent fallback for a local AI call that failed.
 final storyGeneratorProvider = Provider<StoryGenerator>((ref) {
-  if (cloudBooks) {
+  if (ref.watch(cloudEditionProvider)) {
+    final isNative = ref.watch(nativeCloudProvider);
     return CloudStoryGenerator(
       client: ref.watch(bridgeHttpClientProvider),
       store: ref.watch(illustrationStoreProvider),
-      origin: Uri.base,
+      origin: isNative ? ref.watch(cloudAddressProvider) ?? Uri() : Uri.base,
+      // Read per request: watching the login would replace the generator, and
+      // with it a book in the making, whenever the password changes.
+      login: isNative
+          ? CloudLogin(
+              password: () =>
+                  ref.read(cloudAccessControllerProvider.notifier).password(),
+              onRefused: () => ref
+                  .read(cloudAccessControllerProvider.notifier)
+                  .markRefused(),
+            )
+          : null,
       profileFor: (id) =>
           ref.read(appControllerProvider).requireValue.profileById(id)!,
       companionOf: (childId, companionId) {

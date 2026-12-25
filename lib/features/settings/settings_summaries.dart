@@ -17,6 +17,7 @@ import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/security/parent_security.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/settings/cloud_access_controller.dart';
 import 'package:miko_hero/features/settings/library_sync_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_language_dropdown.dart';
@@ -27,6 +28,17 @@ const pendingSummary = '…';
 
 /// Separator between the parts of one summary line.
 const _separator = ' · ';
+
+/// What the family password row says, without asking the Worker.
+String cloudAccessSummary(AppLocalizations text, CloudAccess? access) {
+  return switch (access) {
+    null => pendingSummary,
+    CloudAccess.ready => text.cloudAccessReady,
+    CloudAccess.missing => text.cloudAccessMissing,
+    CloudAccess.refused => text.cloudAccessRefused,
+    CloudAccess.noAddress => text.cloudNoAddressTitle,
+  };
+}
 
 /// What the Family row says: how many heroes, and which interface language.
 String familySummary(

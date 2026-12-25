@@ -16,11 +16,19 @@ import '../../support/seeded_device.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Settings is four rows and a quiet way to About', (tester) async {
+  testWidgets('Settings leaves the PC out and keeps a quiet way to About', (
+    tester,
+  ) async {
     await _storeFamily();
     await _pump(tester, '/settings');
 
-    for (final group in <String>['family', 'reading', 'safety', 'data']) {
+    for (final group in <String>[
+      'family',
+      'reading',
+      'safety',
+      'data',
+      'apps',
+    ]) {
       expect(_row(group), findsOneWidget, reason: '$group stays');
     }
     for (final group in <String>['pc', 'cloud', 'about']) {

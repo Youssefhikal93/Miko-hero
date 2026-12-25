@@ -260,6 +260,24 @@ abstract final class AppIcons {
   /// Hosted story and picture generation.
   static const IconData cloudBooks = Icons.cloud_rounded;
 
+  /// The Android and iPhone apps.
+  static const IconData apps = Icons.install_mobile_rounded;
+
+  /// The Android app.
+  static const IconData androidApp = Icons.android_rounded;
+
+  /// The iPhone app.
+  static const IconData iphoneApp = Icons.phone_iphone_rounded;
+
+  /// The family password an app signs in with.
+  static const IconData familyPassword = Icons.key_rounded;
+
+  /// Showing a typed password.
+  static const IconData showPassword = Icons.visibility_rounded;
+
+  /// Hiding a typed password.
+  static const IconData hidePassword = Icons.visibility_off_rounded;
+
   /// The bridge on the family PC.
   static const IconData bridge = Icons.hub_rounded;
 

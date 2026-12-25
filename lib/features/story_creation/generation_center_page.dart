@@ -6,6 +6,7 @@ import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/settings/cloud_access_prompt.dart';
 import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
@@ -48,6 +49,7 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
             subtitle: cloudBooks ? text.cloudNotice : text.generationCenterBody,
           ),
           const SizedBox(height: 20),
+          const CloudAccessNotice(),
           if (!cloudBooks) const _ActiveGeneratorCard(),
           const SizedBox(height: 20),
           Text(
