@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The release workflow signs with one private key, so a new version installs
+// over the old one. Unset or empty means a local build.
+val releaseKeystore: String? =
+    System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.youssefhikal.mikohero"
     compileSdk = flutter.compileSdkVersion
@@ -24,10 +29,28 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                val password = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                if (password.isNullOrBlank()) {
+                    error("ANDROID_KEYSTORE_PASSWORD is needed with ANDROID_KEYSTORE_PATH.")
+                }
+                storeFile = file(releaseKeystore)
+                storePassword = password
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                    ?.takeIf { it.isNotBlank() } ?: "iam-hero"
+                keyPassword = password
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Local family builds use the debug key until a private release keystore exists.
-            signingConfig = signingConfigs.getByName("debug")
+            // Local builds keep the debug key of the computer that made them.
+            signingConfig = signingConfigs.getByName(
+                if (releaseKeystore != null) "release" else "debug"
+            )
         }
     }
 }

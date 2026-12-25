@@ -17,6 +17,7 @@ import 'package:miko_hero/core/models/story_series_index.dart';
 import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/settings/cloud_access_prompt.dart';
 import 'package:miko_hero/features/story_creation/birthday_book_section.dart';
 import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
@@ -192,6 +193,7 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
           children: <Widget>[
             _StoryHeader(text: text, usesLocalAi: usesLocalAi, onBack: _goBack),
             const SizedBox(height: 20),
+            const CloudAccessNotice(),
             if (!paused) ...<Widget>[
               _StepProgress(step: _step),
               const SizedBox(height: 24),

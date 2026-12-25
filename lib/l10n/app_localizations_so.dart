@@ -3051,6 +3051,154 @@ class AppLocalizationsSo extends AppLocalizations {
       'Waxa uu appkani yahay iyo waxa sheekooyinka qora';
 
   @override
+  String get appsTitle => 'Appyada';
+
+  @override
+  String get appsSummary => 'Iam - hero ee Android iyo iPhone';
+
+  @override
+  String get appsBody => 'Iam - hero ku rakib taleefan ama tablet.';
+
+  @override
+  String get appsAndroidTitle => 'Android';
+
+  @override
+  String get appsAndroidDownload => 'Kala soo deg Android (APK)';
+
+  @override
+  String get appsAndroidOpen =>
+      'Badhanka ka taabo taleefankaaga, kaddib fur faylka la soo dejiyey.';
+
+  @override
+  String get appsAndroidAllow =>
+      'Haddii Android ku weydiiyo, u oggolow biraawsarka inuu appyo rakibo, kaddib taabo Install.';
+
+  @override
+  String get appsAndroidUpdate =>
+      'Si aad u cusboonaysiiso, mar kale soo deji oo nooca cusub ku dul rakib kii hore. Buugaagtaadu way sii jirayaan.';
+
+  @override
+  String get appsIphoneTitle => 'iPhone iyo iPad';
+
+  @override
+  String get appsIphoneHome =>
+      'Habka fudud: website-ka ka fur Safari, taabo Share, kaddib Add to Home Screen. Fayl looma baahna.';
+
+  @override
+  String get appsIphoneDownload => 'Kala soo deg iPhone (IPA)';
+
+  @override
+  String get appsIphoneSideload =>
+      'Haddii aad rabto faylka appka, kala soo deg kombiyuutar oo ku rakib Sideloadly (sideloadly.io) iyo Apple ID-ga qoyskaaga. Faylku ma saxiixna, sidaas darteed si toos ah loogama furi karo iPhone-ka.';
+
+  @override
+  String get appsIphoneRenew =>
+      'Apple ID bilaash ah, appka waa in kombiyuutarka laga cusboonaysiiyaa 7-dii maalmoodba mar.';
+
+  @override
+  String get appsThisDevice => 'Qalabkan';
+
+  @override
+  String get appsGoodToKnow => 'Waa wanaagsan tahay in la ogaado';
+
+  @override
+  String appsBooksStay(String page) {
+    return 'Buugaagtu waxay ku jiraan halkii lagu sameeyey. App kasta iyo biraawsar kasta wuxuu leeyahay shelf u gaar ah, xitaa isla taleefanka. Si aad buugaagta u rariso, fayl kayd ah ka samee Dejinta > $page oo ku soo celi meesha kale.';
+  }
+
+  @override
+  String get appsPasswordOnce =>
+      'Appka gudihiisa, waalidku erayga sirta ee qoyska hal mar ayuu geliyaa.';
+
+  @override
+  String get appsUpdateHere =>
+      'Si aad u ogaato inuu jiro nooc cusub, boggan ka fur website-ka oo isbarbar dhig lambarrada nooca.';
+
+  @override
+  String appsVersion(String version) {
+    return 'Nooca $version';
+  }
+
+  @override
+  String get appsVersionNone =>
+      'Noocan gacanta ayaa lagu dhisay, lambarna ma leh.';
+
+  @override
+  String appsLinkFailed(String link) {
+    return 'Linkiga lama furi karin: $link';
+  }
+
+  @override
+  String get cloudPasswordTitle => 'Erayga sirta ee qoyska';
+
+  @override
+  String get cloudPasswordBody =>
+      'Geli erayga sirta ee aad website-ka ku isticmaasho. Waxaa lagu hayaa oo keliya kaydka la ilaaliyo ee qalabkan, waxaa loo diraa oo keliya website-ka qoyskaaga, weligiisna kuma jiro kayd la dhoofiyo.';
+
+  @override
+  String get cloudPasswordShow => 'Muuji erayga sirta';
+
+  @override
+  String get cloudPasswordHide => 'Qari erayga sirta';
+
+  @override
+  String get cloudPasswordCheck => 'Hubi oo kaydi';
+
+  @override
+  String get cloudPasswordSaved =>
+      'Erayga sirtu waa sax. Hadda sheekooyin ayaad samayn kartaa.';
+
+  @override
+  String get cloudPasswordWrong =>
+      'Erayga sirta lama aqbalin. Hubi xarfaha waaweyn oo mar kale isku day.';
+
+  @override
+  String get cloudPasswordUnreachable =>
+      'Website-ku ma jawaabin. Hubi internetka, kaddib mar kale isku day.';
+
+  @override
+  String get cloudPasswordNotKept =>
+      'Qalabkani ma kaydin karin erayga sirta. Mar kale isku day.';
+
+  @override
+  String get cloudPasswordForget => 'Ka saar erayga sirta qalabkan';
+
+  @override
+  String get cloudPasswordEnter => 'Geli erayga sirta ee qoyska';
+
+  @override
+  String get cloudPasswordNeeded =>
+      'Ka hor inta qalabkani sheekooyin samayn, waalid ayaa hal mar gelinaya erayga sirta ee qoyska.';
+
+  @override
+  String get cloudPasswordChanged =>
+      'Erayga sirta ee qoyska waa la beddelay. Geli kan cusub si aad u sii waddo.';
+
+  @override
+  String get cloudPasswordWebsite =>
+      'Kaliya appyada Android iyo iPhone ayaa tan u baahan. Website-ka, biraawsarka ayaa erayga sirta ku weydiinaya.';
+
+  @override
+  String get cloudAccessReady => 'Qalabkan waa la geliyey';
+
+  @override
+  String get cloudAccessMissing => 'Weli lama gelin';
+
+  @override
+  String get cloudAccessRefused => 'Lama aqbalo hadda';
+
+  @override
+  String get cloudNoAddressTitle => 'Appkani sheekooyin ma samayn karo';
+
+  @override
+  String get cloudNoAddressBody =>
+      'Nuqulkan appka waxaa la dhisay iyadoo aan la siin cinwaanka website-ka qoyskaaga, sidaas darteed sheekooyin cusub ma samayn karo. Wax kasta oo kale way shaqeeyaan.';
+
+  @override
+  String get cloudSignedOut =>
+      'Erayga sirta ee qoyska ma jiro ama waa la beddelay. Geli, kaddib sii wad. Boggagii dhammaaday way kaydsan yihiin.';
+
+  @override
   String get settingsNoHeroes =>
       'Weli ma jiraan bogag halyeey oo qalabkan ku jira';
 
@@ -3152,7 +3300,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI waxay helaysaa sawir la yareeyay, sawir dhow oo wejiga ah, sharaxaad gaaban oo ku saabsan muuqaalka halyeeyga, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca halyeeygu wuxuu ku harayaa qalabkan; magacyada iyo sharaxaadda xubnaha qoyska ee aad sheekada u doorato waa la diraa. Ka fogow xog gaar ah. Buugaagtu waxay ku kaydsan yihiin biraawsarkan.';
+      'Cloudflare AI waxay helaysaa sawir la yareeyay, sawir dhow oo wejiga ah, sharaxaad gaaban oo ku saabsan muuqaalka halyeeyga, da’da, jinsiga, fikradaha, dookhyada iyo waxyaabaha laga reebayo. Magaca halyeeygu wuxuu ku harayaa qalabkan; magacyada iyo sharaxaadda xubnaha qoyska ee aad sheekada u doorato waa la diraa. Ka fogow xog gaar ah. Buugaagtu waxay ku kaydsan yihiin qalabkan.';
 
   @override
   String get cloudWordsTitle => 'Ma dirnaa erayada sheekadan?';
@@ -3205,7 +3353,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get liveKeepOpen =>
-      'Ha xirin app-ka inta buugga la sameynayo. Xirista tab-ka way joojisaa. Mar kale fur app-ka oo taabo fallaadhaha buuggan si uu u sii wado meeshii uu istaagay.';
+      'Ha xirin app-ka inta buugga la sameynayo. Xiriddiisu shaqada way joojisaa. Mar kale fur app-ka oo taabo fallaadhaha buuggan si uu u sii wado meeshii uu istaagay.';
 
   @override
   String get liveDraftNotice =>
@@ -3389,7 +3537,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'Sawirka waxaa loo isticmaalaa qorista sheekada iyo abuurista halyeey la sawiray. Halyeeyga waxaa lagu kaydiyaa biraawsarkan oo loo adeegsadaa sawir kasta, iyadoo la socota sawir dhow oo wejiga ah iyo sharaxaad gaaban oo muuqaalka ah. Sawir cusub ayaa beddelaya halyeeyga sheekada xigta.';
+      'Sawirka waxaa loo isticmaalaa qorista sheekada iyo abuurista halyeey la sawiray. Halyeeyga waxaa lagu kaydiyaa qalabkan oo loo adeegsadaa sawir kasta, iyadoo la socota sawir dhow oo wejiga ah iyo sharaxaad gaaban oo muuqaalka ah. Sawir cusub ayaa beddelaya halyeeyga sheekada xigta.';
 
   @override
   String get nameSpellingsBodyUnnamed =>

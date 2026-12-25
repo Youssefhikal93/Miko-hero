@@ -10,6 +10,8 @@ import 'package:miko_hero/features/reader/story_reader_page.dart';
 import 'package:miko_hero/features/review/story_preview_page.dart';
 import 'package:miko_hero/features/review/story_review_page.dart';
 import 'package:miko_hero/features/settings/about_settings_page.dart';
+import 'package:miko_hero/features/settings/apps_settings_page.dart';
+import 'package:miko_hero/features/settings/cloud_settings_page.dart';
 import 'package:miko_hero/features/settings/data_settings_page.dart';
 import 'package:miko_hero/features/settings/family_settings_page.dart';
 import 'package:miko_hero/features/settings/pc_settings_page.dart';
@@ -171,6 +173,20 @@ final List<AppRoute> appRoutes = <AppRoute>[
     paintsOwnHeader: true,
     builder: (context, state) {
       return const ParentAccessGate(child: DataSettingsPage());
+    },
+  ),
+  AppRoute(
+    path: '/settings/cloud',
+    paintsOwnHeader: true,
+    builder: (context, state) {
+      return const ParentAccessGate(child: CloudSettingsPage());
+    },
+  ),
+  AppRoute(
+    path: '/settings/apps',
+    paintsOwnHeader: true,
+    builder: (context, state) {
+      return const ParentAccessGate(child: AppsSettingsPage());
     },
   ),
   AppRoute(

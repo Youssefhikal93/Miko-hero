@@ -47,6 +47,8 @@ void main() {
       '/settings/pc',
       '/settings/safety',
       '/settings/data',
+      '/settings/cloud',
+      '/settings/apps',
       '/settings/about',
       '/story/:storyId',
     ]);

@@ -3026,6 +3026,152 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAboutSummary => 'ما هذا التطبيق ومن يكتب قصصه';
 
   @override
+  String get appsTitle => 'التطبيقات';
+
+  @override
+  String get appsSummary => 'Iam - hero لأجهزة أندرويد وآيفون';
+
+  @override
+  String get appsBody => 'ضع Iam - hero على هاتف أو جهاز لوحي.';
+
+  @override
+  String get appsAndroidTitle => 'أندرويد';
+
+  @override
+  String get appsAndroidDownload => 'تنزيل لأندرويد (APK)';
+
+  @override
+  String get appsAndroidOpen =>
+      'اضغط الزر على هاتفك، ثم افتح الملف الذي تم تنزيله.';
+
+  @override
+  String get appsAndroidAllow =>
+      'إذا سألك أندرويد، فاسمح للمتصفح بتثبيت التطبيقات، ثم اضغط تثبيت.';
+
+  @override
+  String get appsAndroidUpdate =>
+      'للتحديث، نزّل الملف مجددًا وثبّت الإصدار الجديد فوق القديم. تبقى كتبك محفوظة.';
+
+  @override
+  String get appsIphoneTitle => 'آيفون وآيباد';
+
+  @override
+  String get appsIphoneHome =>
+      'الطريقة السهلة: افتح الموقع في Safari، واضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية. لا حاجة إلى أي ملف.';
+
+  @override
+  String get appsIphoneDownload => 'تنزيل لآيفون (IPA)';
+
+  @override
+  String get appsIphoneSideload =>
+      'لاستخدام ملف التطبيق بدلًا من ذلك، نزّله على كمبيوتر وثبّته ببرنامج Sideloadly (sideloadly.io) وحساب Apple الخاص بعائلتك. الملف غير موقّع، لذلك لا يمكن فتحه مباشرة على الآيفون.';
+
+  @override
+  String get appsIphoneRenew =>
+      'مع حساب Apple المجاني، يجب تجديد التطبيق من الكمبيوتر كل 7 أيام.';
+
+  @override
+  String get appsThisDevice => 'لهذا الجهاز';
+
+  @override
+  String get appsGoodToKnow => 'معلومات مفيدة';
+
+  @override
+  String appsBooksStay(String page) {
+    return 'تبقى الكتب حيث صُنعت. لكل تطبيق ولكل متصفح رفّ خاص به، حتى على الهاتف نفسه. لنقل الكتب، احفظ ملف نسخة احتياطية من الإعدادات > $page واستعده في المكان الآخر.';
+  }
+
+  @override
+  String get appsPasswordOnce =>
+      'في التطبيق، يُدخل أحد الوالدين كلمة مرور العائلة مرة واحدة.';
+
+  @override
+  String get appsUpdateHere =>
+      'لمعرفة إن كان هناك تحديث، افتح هذه الصفحة على الموقع وقارن رقم الإصدار.';
+
+  @override
+  String appsVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get appsVersionNone => 'بُني هذا الإصدار يدويًا وليس له رقم.';
+
+  @override
+  String appsLinkFailed(String link) {
+    return 'تعذر فتح الرابط: $link';
+  }
+
+  @override
+  String get cloudPasswordTitle => 'كلمة مرور العائلة';
+
+  @override
+  String get cloudPasswordBody =>
+      'أدخل كلمة المرور التي تستخدمها على الموقع. تُحفظ فقط في التخزين المحمي على هذا الجهاز، وتُرسل فقط إلى موقع عائلتك، ولا تدخل أبدًا في أي نسخة احتياطية.';
+
+  @override
+  String get cloudPasswordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get cloudPasswordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String get cloudPasswordCheck => 'تحقق واحفظ';
+
+  @override
+  String get cloudPasswordSaved => 'كلمة المرور صحيحة. يمكنك صنع القصص الآن.';
+
+  @override
+  String get cloudPasswordWrong =>
+      'لم تُقبل كلمة المرور. انتبه إلى الأحرف الكبيرة وحاول مجددًا.';
+
+  @override
+  String get cloudPasswordUnreachable =>
+      'لم يستجب الموقع. تحقق من الاتصال بالإنترنت ثم حاول مجددًا.';
+
+  @override
+  String get cloudPasswordNotKept =>
+      'تعذر على هذا الجهاز حفظ كلمة المرور. حاول مجددًا.';
+
+  @override
+  String get cloudPasswordForget => 'إزالة كلمة المرور من هذا الجهاز';
+
+  @override
+  String get cloudPasswordEnter => 'أدخل كلمة مرور العائلة';
+
+  @override
+  String get cloudPasswordNeeded =>
+      'قبل أن يصنع هذا الجهاز القصص، يُدخل أحد الوالدين كلمة مرور العائلة مرة واحدة.';
+
+  @override
+  String get cloudPasswordChanged =>
+      'تغيّرت كلمة مرور العائلة. أدخل الجديدة للمتابعة.';
+
+  @override
+  String get cloudPasswordWebsite =>
+      'يحتاج إلى هذا تطبيقا أندرويد وآيفون فقط. على الموقع، يطلب المتصفح كلمة المرور.';
+
+  @override
+  String get cloudAccessReady => 'أُدخلت على هذا الجهاز';
+
+  @override
+  String get cloudAccessMissing => 'لم تُدخل بعد';
+
+  @override
+  String get cloudAccessRefused => 'لم تعد مقبولة';
+
+  @override
+  String get cloudNoAddressTitle => 'لا يستطيع هذا التطبيق صنع القصص';
+
+  @override
+  String get cloudNoAddressBody =>
+      'بُنيت هذه النسخة من التطبيق دون عنوان موقع عائلتك، لذلك لا تستطيع صنع قصص جديدة. كل ما عدا ذلك يعمل.';
+
+  @override
+  String get cloudSignedOut =>
+      'كلمة مرور العائلة غير موجودة أو تغيّرت. أدخلها ثم تابع. الصفحات المكتملة محفوظة.';
+
+  @override
   String get settingsNoHeroes => 'لا توجد ملفات أبطال على هذا الجهاز بعد';
 
   @override
@@ -3124,7 +3270,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'يتلقى Cloudflare AI صورة مصغرة ولقطة قريبة للوجه ووصفًا قصيرًا لشكل البطل والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يبقى اسم البطل على هذا الجهاز، أما أسماء أفراد العائلة الذين تختارهم للقصة وأوصافهم فتُرسل. تجنب التفاصيل الخاصة. تُحفظ الكتب في هذا المتصفح.';
+      'يتلقى Cloudflare AI صورة مصغرة ولقطة قريبة للوجه ووصفًا قصيرًا لشكل البطل والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يبقى اسم البطل على هذا الجهاز، أما أسماء أفراد العائلة الذين تختارهم للقصة وأوصافهم فتُرسل. تجنب التفاصيل الخاصة. تُحفظ الكتب على هذا الجهاز.';
 
   @override
   String get cloudWordsTitle => 'إرسال كلمات هذه القصة؟';
@@ -3180,7 +3326,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get liveKeepOpen =>
-      'أبقِ التطبيق مفتوحًا أثناء صنع الكتاب. إغلاق التبويب يوقفه. افتح التطبيق مجددًا واضغط السهم على هذا الكتاب لإكمال ما توقف.';
+      'أبقِ التطبيق مفتوحًا أثناء صنع الكتاب. إغلاقه يوقف العمل. افتح التطبيق مجددًا واضغط السهم على هذا الكتاب لإكمال ما توقف.';
 
   @override
   String get liveDraftNotice =>
@@ -3361,7 +3507,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'تُستخدم صورة البطل لكتابة القصة وإنشاء شخصية مرسومة تُحفظ في هذا المتصفح وتُستخدم في كل رسمة، ويُرسل معها في كل صورة وجه البطل مقرّبًا ووصف قصير لشكله. عند تغيير الصورة تتجدد الشخصية في القصة التالية.';
+      'تُستخدم صورة البطل لكتابة القصة وإنشاء شخصية مرسومة تُحفظ على هذا الجهاز وتُستخدم في كل رسمة، ويُرسل معها في كل صورة وجه البطل مقرّبًا ووصف قصير لشكله. عند تغيير الصورة تتجدد الشخصية في القصة التالية.';
 
   @override
   String get nameSpellingsBodyUnnamed =>

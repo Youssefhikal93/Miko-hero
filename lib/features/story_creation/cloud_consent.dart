@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:miko_hero/features/settings/cloud_access_prompt.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/parent_access_gate.dart';
 
@@ -85,6 +86,9 @@ class CloudConsent {
     if (!await requestParentAccess(context, ref) || !context.mounted) {
       return null;
     }
+    // Before the consent and before anything is queued, so an app without the
+    // family password never starts a request that cannot succeed.
+    if (!await ensureCloudAccess(context, ref) || !context.mounted) return null;
     final text = AppLocalizations.of(context);
     final allowed = <String>{for (final person in people) person.id};
     final accepted = await showDialog<bool>(

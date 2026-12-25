@@ -1,7 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Stories are made by the family's own server; release builds get no
+         network without this. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- No system backup or phone-to-phone copy: it would put the children's
+         photos in a cloud account, and secure storage cannot be read on
+         another phone anyway, because its key never leaves this one. Families
+         move books with the app's own encrypted backup file. -->
     <application
         android:label="Iam - hero"
         android:name="${applicationName}"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
@@ -39,6 +49,12 @@
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- The browser that downloads a newer version of the app. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <category android:name="android.intent.category.BROWSABLE"/>
+            <data android:scheme="https"/>
         </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

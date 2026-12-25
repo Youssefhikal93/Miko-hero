@@ -3021,6 +3021,154 @@ class AppLocalizationsEn extends AppLocalizations {
       'What this app is and what writes its stories';
 
   @override
+  String get appsTitle => 'Apps';
+
+  @override
+  String get appsSummary => 'Iam - hero for Android and iPhone';
+
+  @override
+  String get appsBody => 'Put Iam - hero on a phone or tablet.';
+
+  @override
+  String get appsAndroidTitle => 'Android';
+
+  @override
+  String get appsAndroidDownload => 'Download for Android (APK)';
+
+  @override
+  String get appsAndroidOpen =>
+      'Press the button on your phone, then open the downloaded file.';
+
+  @override
+  String get appsAndroidAllow =>
+      'If Android asks, allow your browser to install apps, then press Install.';
+
+  @override
+  String get appsAndroidUpdate =>
+      'To update, download again and install the new version over the old one. Your books stay.';
+
+  @override
+  String get appsIphoneTitle => 'iPhone and iPad';
+
+  @override
+  String get appsIphoneHome =>
+      'The easy way: open the website in Safari, press Share, then Add to Home Screen. No file is needed.';
+
+  @override
+  String get appsIphoneDownload => 'Download for iPhone (IPA)';
+
+  @override
+  String get appsIphoneSideload =>
+      'To use the app file instead, download it on a computer and install it with Sideloadly (sideloadly.io) and your family’s own Apple ID. The file is unsigned, so it cannot be opened directly on the iPhone.';
+
+  @override
+  String get appsIphoneRenew =>
+      'With a free Apple ID, the app must be renewed from the computer every 7 days.';
+
+  @override
+  String get appsThisDevice => 'For this device';
+
+  @override
+  String get appsGoodToKnow => 'Good to know';
+
+  @override
+  String appsBooksStay(String page) {
+    return 'Books stay where they were made. An app and a browser each have their own shelf, even on the same phone. To move books, save a backup file in Settings > $page and restore it in the other place.';
+  }
+
+  @override
+  String get appsPasswordOnce =>
+      'In the app, a parent enters the family password once.';
+
+  @override
+  String get appsUpdateHere =>
+      'To check for an update, open this page on the website and compare the version numbers.';
+
+  @override
+  String appsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get appsVersionNone =>
+      'This version was built by hand and has no number.';
+
+  @override
+  String appsLinkFailed(String link) {
+    return 'Could not open the link: $link';
+  }
+
+  @override
+  String get cloudPasswordTitle => 'Family password';
+
+  @override
+  String get cloudPasswordBody =>
+      'Enter the password you use on the website. It is kept only in this device’s protected storage, sent only to your family’s own site, and is never part of a backup.';
+
+  @override
+  String get cloudPasswordShow => 'Show the password';
+
+  @override
+  String get cloudPasswordHide => 'Hide the password';
+
+  @override
+  String get cloudPasswordCheck => 'Check and save';
+
+  @override
+  String get cloudPasswordSaved =>
+      'The password is right. You can make stories now.';
+
+  @override
+  String get cloudPasswordWrong =>
+      'That password was not accepted. Check for capital letters and try again.';
+
+  @override
+  String get cloudPasswordUnreachable =>
+      'The website did not answer. Check the internet connection, then try again.';
+
+  @override
+  String get cloudPasswordNotKept =>
+      'This device could not keep the password. Try again.';
+
+  @override
+  String get cloudPasswordForget => 'Remove the password from this device';
+
+  @override
+  String get cloudPasswordEnter => 'Enter the family password';
+
+  @override
+  String get cloudPasswordNeeded =>
+      'Before this device can make stories, a parent enters the family password once.';
+
+  @override
+  String get cloudPasswordChanged =>
+      'The family password was changed. Enter the new one to go on.';
+
+  @override
+  String get cloudPasswordWebsite =>
+      'Only the Android and iPhone apps need this. On the website, your browser asks for the password.';
+
+  @override
+  String get cloudAccessReady => 'Entered on this device';
+
+  @override
+  String get cloudAccessMissing => 'Not entered yet';
+
+  @override
+  String get cloudAccessRefused => 'No longer accepted';
+
+  @override
+  String get cloudNoAddressTitle => 'This app cannot make stories';
+
+  @override
+  String get cloudNoAddressBody =>
+      'This copy of the app was built without the address of your family’s website, so it cannot make new stories. Everything else works.';
+
+  @override
+  String get cloudSignedOut =>
+      'The family password is missing or was changed. Enter it, then continue. Finished pages are kept.';
+
+  @override
   String get settingsNoHeroes => 'No hero profiles on this device yet';
 
   @override
@@ -3120,7 +3268,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudNotice =>
-      'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. The hero’s name stays on this device; the names and descriptions of family members you choose for a story are sent. Keep private details out of prompts. Books stay in this browser.';
+      'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. The hero’s name stays on this device; the names and descriptions of family members you choose for a story are sent. Keep private details out of prompts. Books stay on this device.';
 
   @override
   String get cloudWordsTitle => 'Send the words of this story?';
@@ -3173,7 +3321,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveKeepOpen =>
-      'Keep this app open while the book is made. Closing the tab stops it. Open the app again and tap the arrow on this book to pick up where it stopped.';
+      'Keep this app open while the book is made. Closing it stops the work. Open the app again and tap the arrow on this book to pick up where it stopped.';
 
   @override
   String get liveDraftNotice =>
@@ -3352,7 +3500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heroReuse =>
-      'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays in this browser and guides every picture. A close-up of the face and a short description of how the hero looks go with every picture. A new photo creates a new hero on the next story.';
+      'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays on this device and guides every picture. A close-up of the face and a short description of how the hero looks go with every picture. A new photo creates a new hero on the next story.';
 
   @override
   String get nameSpellingsBodyUnnamed =>

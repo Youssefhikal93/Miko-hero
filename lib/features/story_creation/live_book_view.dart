@@ -36,6 +36,8 @@ String? cloudFailureMessage(
   }
   if (error == CloudFailure.quota) return text.cloudQuotaShort;
   if (error == CloudFailure.storage) return text.cloudStorageFull;
+  if (error == CloudFailure.signedOut) return text.cloudSignedOut;
+  if (error == CloudFailure.noAddress) return text.cloudNoAddressBody;
   if (error is CloudFailure) return text.cloudFailed;
   return null;
 }

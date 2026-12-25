@@ -55,7 +55,10 @@ jobs:
           flutter test --no-pub
           node --test cloud/*.test.mjs tool/*.test.mjs
       - name: Build Cloudflare edition
-        run: flutter build web --release --no-pub --dart-define=CLOUD_BOOKS=true --build-number=${{ github.run_number }}
+        run: |
+          flutter build web --release --no-pub --build-number=${{ github.run_number }} \
+            --dart-define=CLOUD_BOOKS=true \
+            --dart-define="APP_VERSION=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml) (${{ github.run_number }})"
       - run: node cloud/check-release.mjs
       - uses: actions/upload-artifact@v4
         with:
@@ -124,8 +127,9 @@ jobs:
           else
             echo "::warning::Release signing is not set up; this checks the build only."
           fi
-          flutter build apk --release --build-number=${{ github.run_number }} \
-            --dart-define=CLOUD_BOOKS=true --dart-define=CLOUD_URL="$CLOUD_URL"
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} \
+            --dart-define=CLOUD_BOOKS=true --dart-define=CLOUD_URL="$CLOUD_URL" \
+            --dart-define="APP_VERSION=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml) (${{ github.run_number }})"
           rm -f "$RUNNER_TEMP/iam-hero.p12"
           mv build/app/outputs/flutter-apk/app-release.apk iam-hero.apk
       - uses: actions/upload-artifact@v4
@@ -151,7 +155,8 @@ jobs:
       - name: Build unsigned IPA
         run: |
           flutter build ios --release --no-codesign --build-number=${{ github.run_number }} \
-            --dart-define=CLOUD_BOOKS=true --dart-define=CLOUD_URL="$CLOUD_URL"
+            --dart-define=CLOUD_BOOKS=true --dart-define=CLOUD_URL="$CLOUD_URL" \
+            --dart-define="APP_VERSION=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml) (${{ github.run_number }})"
           mkdir Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
           zip -qry iam-hero.ipa Payload

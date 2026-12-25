@@ -89,7 +89,9 @@ class _StoryRewriteSheetState extends ConsumerState<StoryRewriteSheet> {
   String _failure(AppLocalizations text, Object error) {
     return switch (error) {
       CloudFailure.quota => text.rewriteQuota,
-      CloudFailure.dailyQuota =>
+      CloudFailure.dailyQuota ||
+      CloudFailure.signedOut ||
+      CloudFailure.noAddress =>
         cloudFailureMessage(context, text, error) ?? text.rewriteQuota,
       CloudFailure.cancelled => text.rewriteStopped,
       _ => text.rewriteFailed,
