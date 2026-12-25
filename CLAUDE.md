@@ -20,7 +20,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 ## Branching
 
 `dev` is the trunk. **Never push, commit, or merge to `main`.** A push to
-`main` triggers the production Vercel deploy that the family reads on. Branch
+`main` publishes the Cloudflare site the family reads on, and the phone apps. Branch
 from `dev`, commit to `dev`, push `dev`. Merging `dev` into `main` is the
 owner's decision, tracked as its own ticket.
 

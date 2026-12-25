@@ -250,14 +250,25 @@ release keystore before any store distribution.
 
 The [family site](https://iam-hero-books.youssefhikal.workers.dev) runs on Cloudflare. The Worker serves the app and handles Workers AI requests behind the family login. New stories work with the family PC off.
 
-[Cloudflare release checks](.github/workflows/cloudflare.yml) test pushes and pull requests to `dev` and keep the web build for seven days. The default release is manual. After the checks, run these commands from a clean checkout of the verified commit with Wrangler signed in.
+[The release workflow](.github/workflows/cloudflare.yml) checks every push and pull request to `dev` and `main`. A push to `main` is a release: it publishes the website and its Worker, and puts the Android and iPhone apps on [GitHub Releases](https://github.com/Youssefhikal93/Miko-hero/releases/latest), where Settings > Apps links to them. A push to `dev` builds everything and releases nothing.
+
+A release needs four repository secrets:
+
+| Secret | What it is |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare token made from the "Edit Cloudflare Workers" template |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID on the Cloudflare Workers page |
+| `ANDROID_KEYSTORE_BASE64` | The Android signing key, a PKCS12 file in base64, with the alias `iam-hero` |
+| `ANDROID_KEYSTORE_PASSWORD` | Its password |
+
+Keep a copy of the Android key and its password. A new key cannot update an installed app, and uninstalling deletes the books on that phone. `FAMILY_PASSWORD` stays in the Worker secret store. See [the deployment notes](docs/CODEBASE.md#cloudflare-web-edition) for initial setup.
+
+To publish the website by hand, use a clean checkout of a checked commit with Wrangler signed in:
 
 ```sh
 flutter build web --release --dart-define=CLOUD_BOOKS=true
 cd cloud
 npx --yes wrangler@4.177.0 deploy
 ```
-
-For optional automatic releases from verified pushes to `dev`, configure production secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository variable `CLOUDFLARE_AUTO_DEPLOY` to `true`. Keep `FAMILY_PASSWORD` in the Worker secret store. See [the deployment notes](docs/CODEBASE.md#cloudflare-web-edition) for initial setup.
 
 Browser storage belongs to each site and device. Export an encrypted backup and illustrated PDFs from the old origin before clearing it. Use a full backup to include stored artwork. With parental consent the browser sends resized reference pictures and story details to Workers AI. Keep the parent PIN separate from the family login.
