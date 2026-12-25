@@ -98,6 +98,23 @@ void main() {
       expect(story.content.toJson().containsKey('lookBook'), isFalse);
     });
 
+    test('a long name never leaves a lesson the next edit would refuse', () {
+      StoryBook written(String text, String name) => CloudBookDraft(
+        id: 'cloud-1',
+        createdAt: DateTime.utc(2026),
+        title: 'HERO sings',
+        pages: const [CloudDraftPage(text: 'HERO sang.', scene: 'a garden')],
+        lesson: StoryLesson(text: text, question: 'Why?'),
+      ).toBook(book(profileId: 'miko').content.request, name);
+
+      final sentence = 'HERO ${'a' * 235}';
+      final kept = written(sentence, 'Abdurrahman Muhammad').content.lesson!;
+      expect(kept.text, startsWith('Abdurrahman Muhammad'));
+      expect(StoryLesson.tryParse(kept.toJson()), kept);
+      final dropped = written(sentence, 'x' * 100).content.lesson!;
+      expect(dropped, const StoryLesson(question: 'Why?'));
+    });
+
     test('the look book stays with the draft, the story and its edits', () {
       final draft = CloudBookDraft(
         id: 'cloud-1',

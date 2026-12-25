@@ -144,8 +144,8 @@ void main() {
     // Words changed elsewhere, or nothing changed, leave it alone.
     expect(identical(edit(start, null), start), isTrue);
     expect(identical(edit(start, lesson), start), isTrue);
-    expect(identical(edit(draft(), const StoryLesson()), draft()), isFalse);
-    expect(edit(draft(), const StoryLesson()).revisions, isEmpty);
+    final plain = draft();
+    expect(identical(edit(plain, const StoryLesson()), plain), isTrue);
 
     final changed = edit(start, better);
     expect(changed.content.lesson, better);
@@ -162,7 +162,7 @@ void main() {
     expect(restored.content.lesson, lesson);
     expect(restored.withRestoredRevision(0, now: second).content.lesson, null);
     expect(
-      () => StoryLesson.typed(text: 'x' * 241, question: ''),
+      () => StoryLesson.typed(text: 'x' * 321, question: ''),
       throwsFormatException,
     );
   });

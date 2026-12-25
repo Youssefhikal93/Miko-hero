@@ -54,6 +54,7 @@ test('a repair that fails, is malformed or does not help keeps the book', async 
     {scenes: ['HERO sits', 'HERO stands']}, {scenes: ['Nana Rose by the tree', good[1]]}];
   for (const response of bad) assert.equal(await repairScenes({run: async () => ({response})}, book, options), book, JSON.stringify(response));
   assert.equal(await repairScenes({run: () => { throw Error('4006 daily'); }}, book, options), book);
+  assert.equal(await repairScenes({run: () => new Promise(() => {})}, book, {...options, patience: 5}), book);
   // Showing one person by dropping another is no repair.
   const two = {title: 'T', pages: pages(["HERO and the hero's sister water the tree", 'HERO by the tree'])};
   const swap = {scenes: ['HERO and Nana Rose water the tree', 'HERO climbs the tree']};

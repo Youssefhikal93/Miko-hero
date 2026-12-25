@@ -6,6 +6,9 @@
 
 import {roles} from "./memory.mjs";
 
+/** Longest wait for the repair: the app gives the whole book three minutes. */
+const longestWait = 40000;
+
 /** Longest scene a picture request accepts. */
 const longestScene = 900;
 
@@ -77,10 +80,10 @@ const usable = value => typeof value === "string" && value.trim() !== "" && valu
 
 /**
  * The book with better scenes, or [book] itself when nothing is missing or the
- * one repair call fails, comes back malformed or does not help. [look] is the
+ * one repair call fails, takes too long, comes back malformed or does not help. [look] is the
  * new book's own look book, [people] the chosen people, both already clean.
  */
-export async function repairScenes(ai, book, {look, people = [], theme, exclude}) {
+export async function repairScenes(ai, book, {look, people = [], theme, exclude, patience = longestWait}) {
   const before = findGaps(book.pages, {look, people});
   if (!before.people.length && !before.offTheme) return book;
   const count = book.pages.length;
@@ -90,8 +93,9 @@ ${before.offTheme ? "Too few scenes show what the book is about. In every scene 
 ${before.people.length ? "Everybody in missingPeople comes along but is in no scene. Show each of them in at least one scene, best on a page whose words speak of them, taking part in the action. Write them exactly as listed, name included." : ""}
 Each scene is one short visual description in English of one moment from its own page: who does what, where, with which object. Keep what is already good, the page order, the places, the objects and everybody already named. Keep HERO as the exact word for the hero and never describe HERO's face, hair, skin or clothes. No lettering. No adult content, danger, violence or frightening imagery. Also exclude: ${exclude.join(", ")}.
 Return only JSON {"scenes":["scene of page 1","scene of page 2", ...]} with exactly ${count} strings.`;
+  let timer;
   try {
-    const result = await ai.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
+    const call = ai.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
       messages: [{role: "system", content: system}, {role: "user", content: JSON.stringify({
         theme, about: look?.subject || theme, recurringObjects: look?.props ?? [],
         ...(before.people.length && {missingPeople: [...new Set(before.people.map(i => label(people[i], people)))]}),
@@ -99,6 +103,7 @@ Return only JSON {"scenes":["scene of page 1","scene of page 2", ...]} with exac
       })}],
       response_format: {type: "json_object"}, max_tokens: count * 160 + 200
     });
+    const result = await Promise.race([call, new Promise((_, stop) => { timer = setTimeout(() => stop(Error("slow")), patience); })]);
     const {scenes} = typeof result.response === "string" ? JSON.parse(result.response) : result.response;
     if (!Array.isArray(scenes) || scenes.length !== count || !scenes.every(usable)
         || new Set(scenes).size !== count
@@ -111,5 +116,7 @@ Return only JSON {"scenes":["scene of page 1","scene of page 2", ...]} with exac
     return better && !worse ? {...book, pages} : book;
   } catch {
     return book;
+  } finally {
+    clearTimeout(timer);
   }
 }

@@ -2,8 +2,9 @@
 ///
 /// The prose never states the lesson, so the reader shows these few words
 /// after it. The Worker writes them, a parent can correct or clear them while
-/// the book is a draft, and a book without them simply shows nothing. Bounds
-/// match `cloud/lesson.mjs`.
+/// the book is a draft, and a book without them simply shows nothing. The
+/// bounds are wider than those in `cloud/lesson.mjs`, because the hero's name
+/// takes the place of the shorter `HERO` afterwards.
 class StoryLesson {
   /// Creates a lesson from values that already respect the bounds.
   const StoryLesson({this.text = '', this.question = ''});
@@ -35,10 +36,10 @@ class StoryLesson {
   }
 
   /// Most characters in the lesson.
-  static const int maximumTextLength = 240;
+  static const int maximumTextLength = 320;
 
   /// Most characters in the question.
-  static const int maximumQuestionLength = 200;
+  static const int maximumQuestionLength = 280;
 
   /// One warm sentence about what the hero found out; may be empty.
   final String text;

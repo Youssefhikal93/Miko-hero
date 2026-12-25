@@ -3,7 +3,7 @@
 // plots.mjs), so this is the only place it is said out loud. A missing or
 // malformed lesson is dropped: a story never fails because of it.
 
-/** Bounds, matched by StoryLesson in the app. */
+/** Bounds; StoryLesson in the app leaves room for the name in place of HERO. */
 export const limits = {text: 240, question: 200};
 
 /** Tokens the writer may add to its answer for the lesson. */

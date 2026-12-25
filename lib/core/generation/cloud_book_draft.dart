@@ -150,7 +150,9 @@ class CloudBookDraft {
         request: request,
         lookBook: lookBook,
         plot: plot,
-        lesson: lesson?.map(personalized),
+        // Read back, so a part the name made too long is left out, never kept
+        // in a book whose next edit would then be refused.
+        lesson: StoryLesson.tryParse(lesson?.map(personalized).toJson()),
         coverId: coverKey,
         pages: <StoryPage>[
           for (final (index, page) in pages.indexed)
