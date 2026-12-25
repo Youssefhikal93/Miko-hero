@@ -2,6 +2,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
+import 'package:miko_hero/core/export/line_art_edges.dart';
+import 'package:miko_hero/core/export/line_art_shadows.dart';
+import 'package:miko_hero/core/export/line_art_strokes.dart';
+import 'package:miko_hero/core/export/line_art_tracing.dart';
 
 /// Why a picture could not be turned into usable colouring lines.
 enum LineArtFailure {
@@ -88,11 +92,13 @@ class LineArtResult {
 
 /// Turns a picture into clean black lines on white paper, on this device.
 ///
-/// The picture is flattened to grey, softened a little so grain and brush
-/// texture do not become lines, and its steepest changes of tone are kept as
-/// outlines: strong edges are always kept, and weaker ones only where they
-/// join a strong one, so outlines stay in one piece. Tiny loose specks are then
-/// dropped. Nothing is sent anywhere and the input bytes are never altered.
+/// The picture is softened a little so grain and brush texture do not become
+/// lines, and its steepest changes of tone or colour are kept as outlines,
+/// judged against the light around them so shapes in shadow are outlined too.
+/// Strong edges are always kept, and weaker ones only where they join a strong
+/// one, so outlines stay in one piece. Each is drawn with one even pen, and
+/// loose specks are dropped. Nothing is sent anywhere and the input bytes are
+/// never altered.
 ///
 /// All the work happens in short slices that hand control back to the event
 /// loop, because on the web there is no second thread: a page that keeps
@@ -111,11 +117,33 @@ class LineArt {
   /// Share of the sheet below which the result is too empty to colour.
   static const double minInkShare = 0.004;
 
-  /// Share of the sheet above which lines are tightened so it stays colourable.
+  /// Share of the sheet lines may cover before faint ones are left out, so it
+  /// stays colourable.
   static const double maxInkShare = 0.16;
+
+  /// Share of the sheet always open to lines found beside the clear ones.
+  static const double _shadowShare = 0.04;
 
   /// Smallest loose line fragment, in pixels at full size, worth keeping.
   static const int minFragment = 70;
+
+  /// Length of line, in ink pixels per pixel of the longest side, under which a
+  /// loose line must also be [_certain] to be kept.
+  static const double _shortLine = 0.35;
+
+  /// How far over the threshold the strongest edge of a short line must be.
+  static const double _certain = 2.2;
+
+  /// Longest side, in pixels, from which the pen is five pixels wide and not
+  /// three, so lines print about equally bold (0.6 to 0.8 mm on A4).
+  static const int _largePicture = 800;
+
+  /// Longest side, in pixels, under which the pen is a little finer, because
+  /// eyes and paws are only a few pixels wide there.
+  static const int _smallPicture = 600;
+
+  /// Smallest drawn piece of a clear line, in ink pixels, worth keeping.
+  static const int _clearSpeck = 20;
 
   /// Traces [bytes] into line art.
   ///
@@ -154,35 +182,62 @@ class LineArt {
     }
     if (range < 3) return const LineArtResult.failed(LineArtFailure.blank);
 
-    // Edges are found in each colour channel and the strongest one wins, so a
-    // green dinosaur on a yellow-green hill is outlined even though both are
-    // equally bright.
-    final edges = Float32List(width * height);
-    for (var c = 0; c < planes.length; c++) {
-      final blurred = await _blur(planes[c], width, height, run);
-      final channel = await _edgeStrength(blurred, width, height, run);
-      for (var i = 0; i < edges.length; i++) {
-        if (channel[i] > edges[i]) edges[i] = channel[i];
-      }
-      run.report(0.15 + 0.4 * (c + 1) / planes.length);
-    }
+    final (edges: edges, across: across) = await measureEdges(
+      planes,
+      width,
+      height,
+      tick: run.tick,
+      onProgress: (fraction) => run.report(0.15 + 0.4 * fraction),
+    );
+    final clear = await _clearLines(edges, across, width, height, run);
+    run.report(0.65);
 
-    final high = _highThreshold(edges);
+    final lifted = await liftShadowEdges(
+      edges,
+      planes,
+      width,
+      height,
+      run.tick,
+    );
+    final high = _highThreshold(lifted);
     if (high == null) {
       return const LineArtResult.failed(LineArtFailure.lowContrast);
     }
-    var mask = await _hysteresis(edges, width, height, high, run);
-    run.report(0.75);
-    await _dropFragments(mask, width, height, run);
+    final crests = await edgeCrests(lifted, across, width, height, run.tick);
+    await softenTexture(
+      crests,
+      width,
+      height,
+      least: high * weakShare,
+      tick: run.tick,
+    );
+    var mask = await _draw(crests, clear, width, height, high, run);
     var share = _share(mask);
-    // A busy picture would turn into a black blot: tighten until it can be
-    // coloured, at most a few times.
-    var tighten = high;
-    for (var attempt = 0; share > maxInkShare && attempt < 4; attempt++) {
-      tighten *= 1.35;
-      mask = await _hysteresis(edges, width, height, tighten, run);
-      await _dropFragments(mask, width, height, run);
-      share = _share(mask);
+    // A busy picture would turn into a black blot: close in on the lowest
+    // threshold that still leaves enough paper to colour. The clear lines stay
+    // whatever it is, and must not starve the rest: a busy frame may use up the
+    // sheet while the eyes in a dark face still wait.
+    final clearInk = _share(await _ink(clear, width, height, run));
+    final most = math.max(maxInkShare, clearInk + _shadowShare);
+    if (share > most) {
+      var tooLow = high;
+      var enough = high * 3.4;
+      for (var attempt = 0; attempt < 5; attempt++) {
+        final middle = math.sqrt(tooLow * enough);
+        final tried = await _draw(crests, clear, width, height, middle, run);
+        final triedShare = _share(tried);
+        final fits = triedShare <= most;
+        if (fits) {
+          enough = middle;
+        } else {
+          tooLow = middle;
+        }
+        // Until one fits, the least crowded so far is the best there is.
+        if (fits || share > most) {
+          mask = tried;
+          share = triedShare;
+        }
+      }
     }
     run.report(0.9);
     if (share < minInkShare) {
@@ -191,7 +246,7 @@ class LineArt {
 
     final pixels = Uint8List(width * height);
     for (var i = 0; i < pixels.length; i++) {
-      pixels[i] = mask[i] == _ink ? 0 : 255;
+      pixels[i] = mask[i] == maskInk ? 0 : 255;
     }
     final png = _encode(pixels, width, height);
     run.report(1);
@@ -271,77 +326,6 @@ class LineArt {
     return (at(0.98) - at(0.02)).toDouble();
   }
 
-  /// A small Gaussian blur, so grain and canvas texture are not outlined.
-  static Future<Float32List> _blur(
-    Float32List source,
-    int width,
-    int height,
-    _Run run,
-  ) async {
-    const sigma = 1.3;
-    const radius = 4;
-    final kernel = List<double>.generate(
-      radius * 2 + 1,
-      (i) => math.exp(-math.pow(i - radius, 2) / (2 * sigma * sigma)),
-    );
-    final total = kernel.reduce((a, b) => a + b);
-    for (var i = 0; i < kernel.length; i++) {
-      kernel[i] /= total;
-    }
-    final across = Float32List(source.length);
-    for (var y = 0; y < height; y++) {
-      final row = y * width;
-      for (var x = 0; x < width; x++) {
-        var sum = 0.0;
-        for (var k = -radius; k <= radius; k++) {
-          final sx = (x + k).clamp(0, width - 1);
-          sum += source[row + sx] * kernel[k + radius];
-        }
-        across[row + x] = sum;
-      }
-      await run.tick();
-    }
-    final down = Float32List(source.length);
-    for (var y = 0; y < height; y++) {
-      for (var x = 0; x < width; x++) {
-        var sum = 0.0;
-        for (var k = -radius; k <= radius; k++) {
-          final sy = (y + k).clamp(0, height - 1);
-          sum += across[sy * width + x] * kernel[k + radius];
-        }
-        down[y * width + x] = sum;
-      }
-      await run.tick();
-    }
-    return down;
-  }
-
-  /// Sobel gradient length, scaled to grey levels per pixel.
-  static Future<Float32List> _edgeStrength(
-    Float32List grey,
-    int width,
-    int height,
-    _Run run,
-  ) async {
-    final edges = Float32List(grey.length);
-    for (var y = 1; y < height - 1; y++) {
-      final up = (y - 1) * width;
-      final mid = y * width;
-      final down = (y + 1) * width;
-      for (var x = 1; x < width - 1; x++) {
-        final gx =
-            (grey[up + x + 1] + 2 * grey[mid + x + 1] + grey[down + x + 1]) -
-            (grey[up + x - 1] + 2 * grey[mid + x - 1] + grey[down + x - 1]);
-        final gy =
-            (grey[down + x - 1] + 2 * grey[down + x] + grey[down + x + 1]) -
-            (grey[up + x - 1] + 2 * grey[up + x] + grey[up + x + 1]);
-        edges[mid + x] = math.sqrt(gx * gx + gy * gy) / 8;
-      }
-      await run.tick();
-    }
-    return edges;
-  }
-
   /// The tone change that counts as a certain outline, or null when even the
   /// strongest edges of the picture stay under [edgeFloor].
   static double? _highThreshold(Float32List edges) {
@@ -367,111 +351,113 @@ class LineArt {
     return math.max(percentile, edgeFloor * 1.6);
   }
 
-  static const int _ink = 1;
-  static const int _weak = 2;
-
-  /// Keeps strong edges, and weak ones only when they touch a kept edge.
-  static Future<Uint8List> _hysteresis(
+  /// The crests of every edge that is clear by the light of the whole picture.
+  ///
+  /// These are always drawn, so a face or a companion in plain light can never
+  /// give way to what is found in the shadows. The threshold rises until the
+  /// full width of the edges leaves enough paper.
+  static Future<Uint8List> _clearLines(
     Float32List edges,
+    Int32List across,
+    int width,
+    int height,
+    _Run run,
+  ) async {
+    final lines = Uint8List(edges.length);
+    final high = _highThreshold(edges);
+    if (high == null) return lines;
+    var mask = lines;
+    for (var attempt = 0; attempt < 5; attempt++) {
+      mask = await joinedEdges(
+        edges,
+        width,
+        height,
+        high: high * math.pow(1.35, attempt),
+        tick: run.tick,
+      );
+      await dropLines(
+        mask,
+        width,
+        height,
+        keeps: (_, count) => count >= minFragment,
+        tick: run.tick,
+      );
+      if (_share(mask) <= maxInkShare) break;
+    }
+    final crests = await edgeCrests(edges, across, width, height, run.tick);
+    for (var i = 0; i < lines.length; i++) {
+      if (mask[i] == maskInk && crests[i] > 0) lines[i] = maskInk;
+    }
+    return lines;
+  }
+
+  /// The [clear] lines and those of [crests] for one threshold, drawn with the
+  /// pen and without loose specks.
+  static Future<Uint8List> _draw(
+    Float32List crests,
+    Uint8List clear,
     int width,
     int height,
     double high,
     _Run run,
   ) async {
-    final low = high * 0.4;
-    final mask = Uint8List(edges.length);
-    final queue = Int32List(edges.length);
-    var tail = 0;
-    for (var i = 0; i < edges.length; i++) {
-      final value = edges[i];
-      if (value >= high) {
-        mask[i] = _ink;
-        queue[tail++] = i;
-      } else if (value >= low) {
-        mask[i] = _weak;
-      }
-    }
-    var head = 0;
-    var work = 0;
-    while (head < tail) {
-      final index = queue[head++];
-      final x = index % width;
-      final y = index ~/ width;
-      for (var dy = -1; dy <= 1; dy++) {
-        final ny = y + dy;
-        if (ny < 0 || ny >= height) continue;
-        for (var dx = -1; dx <= 1; dx++) {
-          final nx = x + dx;
-          if (nx < 0 || nx >= width) continue;
-          final n = ny * width + nx;
-          if (mask[n] == _weak) {
-            mask[n] = _ink;
-            queue[tail++] = n;
-          }
+    final traced = await traceCrests(
+      crests,
+      width,
+      height,
+      high: high,
+      base: clear,
+      tick: run.tick,
+    );
+    final mask = await _ink(traced, width, height, run);
+    // A star in a night sky is short but certain, and an eye is short but
+    // closed; a wrinkle of watercolour paper is neither.
+    final certain = high * _certain;
+    final long = math.max(width, height) * _shortLine;
+    await dropLines(
+      mask,
+      width,
+      height,
+      keeps: (line, count) {
+        if (count < _clearSpeck) return false;
+        var strongest = 0.0;
+        for (var i = 0; i < count; i++) {
+          if (clear[line[i]] == maskInk) return true;
+          strongest = math.max(strongest, crests[line[i]]);
         }
-      }
-      if ((++work & 0x3fff) == 0) await run.tick();
-    }
-    for (var i = 0; i < mask.length; i++) {
-      if (mask[i] == _weak) mask[i] = 0;
-    }
+        return count >= minFragment &&
+            (count >= long ||
+                strongest >= certain ||
+                enclosesPaper(line, count, width));
+      },
+      tick: run.tick,
+    );
     return mask;
   }
 
-  /// Erases connected line fragments smaller than [minFragment] pixels.
-  static Future<void> _dropFragments(
-    Uint8List mask,
+  /// Draws [lines] with the pen that suits the size of the picture.
+  static Future<Uint8List> _ink(
+    Uint8List lines,
     int width,
     int height,
     _Run run,
-  ) async {
-    const seen = 3;
-    final queue = Int32List(mask.length);
-    final size = width * height;
-    var work = 0;
-    for (var start = 0; start < size; start++) {
-      if (mask[start] != _ink) continue;
-      var head = 0;
-      var tail = 0;
-      queue[tail++] = start;
-      mask[start] = seen;
-      while (head < tail) {
-        final index = queue[head++];
-        final x = index % width;
-        final y = index ~/ width;
-        for (var dy = -1; dy <= 1; dy++) {
-          final ny = y + dy;
-          if (ny < 0 || ny >= height) continue;
-          for (var dx = -1; dx <= 1; dx++) {
-            final nx = x + dx;
-            if (nx < 0 || nx >= width) continue;
-            final n = ny * width + nx;
-            if (mask[n] == _ink) {
-              mask[n] = seen;
-              queue[tail++] = n;
-            }
-          }
-        }
-      }
-      final keep = tail >= minFragment;
-      for (var i = 0; i < tail; i++) {
-        mask[queue[i]] = keep ? seen : 0;
-      }
-      work += tail;
-      if (work > 0x3fff) {
-        work = 0;
-        await run.tick();
-      }
-    }
-    for (var i = 0; i < size; i++) {
-      if (mask[i] == seen) mask[i] = _ink;
-    }
+  ) {
+    final longest = math.max(width, height);
+    return inkLines(
+      lines,
+      width,
+      height,
+      ink: maskInk,
+      reach: longest >= _largePicture ? 2 : 1,
+      square: longest >= _smallPicture && longest < _largePicture,
+      tick: run.tick,
+    );
   }
 
   static double _share(Uint8List mask) {
     var ink = 0;
     for (final value in mask) {
-      if (value == _ink) ink++;
+      if (value == maskInk) ink++;
     }
     return ink / mask.length;
   }
