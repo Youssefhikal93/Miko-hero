@@ -66,6 +66,26 @@ test('carried look entries win and the writer may only add',()=>{
   assert.equal(mergeLook(carried,null),carried);
   assert.equal(mergeLook(null,null),null);
 });
+test('the subject and the cover are always the new book\'s own',async()=>{
+  const old={places:['a hilltop village'],light:'dusk',props:['red lantern'],people:[],subject:'a lantern hunt',cover:'HERO lifts a lantern'};
+  const clean=cleanSeries({volume:2,look:old});
+  assert.deepEqual(Object.keys(clean.look),['places','light','props','people']);
+  assert.equal(cleanSeries({volume:2,look:{subject:'a lantern hunt'}}).look,null);
+  const fresh={places:['a windy ridge'],light:'noon',props:[],people:[],subject:'flying a kite',cover:'HERO flies a kite'};
+  const merged=mergeLook(clean.look,fresh);
+  assert.equal(merged.subject,'flying a kite');
+  assert.equal(merged.cover,'HERO flies a kite');
+  // A writer that gives no look book leaves none of the earlier book's cover behind.
+  const seen=[];
+  const result=await post({...data,series:{volume:2,look:old}},async (_,input)=>{
+    if(input.messages.length===1) return {response:'star hat'};
+    seen.push(input.messages[1].content);
+    return {response:{title:'HERO',pages:Array(6).fill({scene:'flying',text:'HERO flies.'})}};
+  });
+  const {look}=await result.json();
+  assert.equal('subject' in look||'cover' in look,false);
+  assert.doesNotMatch(seen[0],/lantern hunt|lifts a lantern/);
+});
 test('the story route validates the series, sends it as data and returns the merged look',async()=>{
   let calls=0;
   const bad=await post({...data,series:{volume:1}},()=>calls++);

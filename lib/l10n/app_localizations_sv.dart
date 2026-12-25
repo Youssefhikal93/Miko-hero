@@ -1162,6 +1162,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get reviewTitleLabel => 'Titel';
 
   @override
+  String get reviewLessonLabel => 'Lärdom för barnet';
+
+  @override
+  String get reviewLessonHelper =>
+      'Visas för barnet efter sista sidan. Lämna tomt för att inte visa något.';
+
+  @override
+  String get reviewQuestionLabel => 'Fråga att prata om';
+
+  @override
+  String get readerLessonTitle => 'Det här lärde vi oss';
+
+  @override
+  String get readerLessonQuestion => 'Nu pratar vi';
+
+  @override
   String get reviewSaveChanges => 'Spara ändringar';
 
   @override

@@ -27,6 +27,13 @@ export function validSeries(series) {
     && (look === undefined || (!!look && typeof look === "object" && !Array.isArray(look)));
 }
 
+// What the earlier book was about and its cover belong to that book alone: the
+// writer must not see them as something to repeat, nor the new cover show them.
+function carriedLook(look) {
+  const {subject, cover, ...rest} = cleanLook(look) ?? {};
+  return cleanLook(rest);
+}
+
 /** The checked series with trimmed text and a cleaned look book, or null when there is none. */
 export function cleanSeries(series) {
   if (!series) return null;
@@ -36,7 +43,7 @@ export function cleanSeries(series) {
     people: tidy(series.people, limits.people),
     places: tidy(series.places, limits.places),
     events: tidy(series.events, limits.events),
-    look: cleanLook(series.look)
+    look: carriedLook(series.look)
   };
 }
 
@@ -70,13 +77,16 @@ const share = (carried, added, most, key) => {
 /**
  * The look book of the new volume: people, places and props carried from the
  * earlier book keep their looks, and the writer's own add to them within the
- * usual bounds. The light belongs to the new story. Either may be null.
+ * usual bounds. The light, the subject and the cover belong to the new story.
+ * Either may be null.
  */
 export function mergeLook(carried, written) {
   if (!carried) return written ?? null;
   if (!written) return carried;
   const same = text => text.toLowerCase();
   return {
+    ...(written.subject && {subject: written.subject}),
+    ...(written.cover && {cover: written.cover}),
     places: share(carried.places, written.places, lookLimits.places, same),
     light: written.light || carried.light,
     props: share(carried.props, written.props, lookLimits.props, same),

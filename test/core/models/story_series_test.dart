@@ -226,6 +226,8 @@ void main() {
           title: 'Miko and the Lantern',
           request: book(profileId: 'miko').content.request,
           lookBook: const StoryLookBook(
+            subject: 'a lantern hunt',
+            cover: 'HERO lifts a lantern',
             places: <String>['a hilltop village'],
             people: <LookPerson>[
               LookPerson(who: 'Mira the fox', looks: 'orange fur'),
@@ -250,7 +252,8 @@ void main() {
         'They hid in a cave.',
         'Home at last.',
       ]);
-      expect(recap.lookBook, isNotNull);
+      expect(recap.lookBook!.subject, isEmpty);
+      expect(recap.lookBook!.cover, isEmpty);
     });
   });
 

@@ -12,14 +12,17 @@ class LookPerson {
 
 /// The small look book the writer fixes once per story.
 ///
-/// It holds the main places, the time of day and light, a few recurring props
-/// and every companion's looks. It is kept with the draft and the stored story
+/// It holds what the book is about, the moment on its cover, the main places,
+/// the time of day and light, a few recurring props and every companion's
+/// looks. It is kept with the draft and the stored story
 /// and repeated in every picture request, so a resumed book, a redrawn picture
 /// and the pictures drawn later all use the same one. Bounds match
 /// `cloud/scenes.mjs`; the Worker checks them again.
 class StoryLookBook {
   /// Creates a look book from values that already respect the bounds.
   const StoryLookBook({
+    this.subject = '',
+    this.cover = '',
     this.places = const <String>[],
     this.light = '',
     this.props = const <String>[],
@@ -46,10 +49,12 @@ class StoryLookBook {
               looks: (item['looks'] as String).trim(),
             ),
     ].take(5).toList(growable: false);
-    final light = _ok(json['light'], 80)
-        ? (json['light'] as String).trim()
-        : '';
+    String phrase(Object? value, int length) =>
+        _ok(value, length) ? (value as String).trim() : '';
+    final light = phrase(json['light'], 80);
     final book = StoryLookBook(
+      subject: phrase(json['subject'], 120),
+      cover: phrase(json['cover'], 200),
       places: strings(json['places'], 2, 120),
       light: light,
       props: strings(json['props'], 3, 60),
@@ -60,6 +65,12 @@ class StoryLookBook {
 
   static bool _ok(Object? value, int length) =>
       value is String && value.trim().isNotEmpty && value.length <= length;
+
+  /// What the book is about, in a few English words; empty for older books.
+  final String subject;
+
+  /// The cover's moment: the hero doing what the theme is about, in English.
+  final String cover;
 
   /// One or two main places, as short English phrases.
   final List<String> places;
@@ -75,10 +86,39 @@ class StoryLookBook {
 
   /// Whether nothing is fixed.
   bool get isEmpty =>
-      places.isEmpty && light.isEmpty && props.isEmpty && people.isEmpty;
+      subject.isEmpty &&
+      cover.isEmpty &&
+      places.isEmpty &&
+      light.isEmpty &&
+      props.isEmpty &&
+      people.isEmpty;
+
+  /// The same look book holding only [people].
+  StoryLookBook withPeople(List<LookPerson> people) => StoryLookBook(
+    subject: subject,
+    cover: cover,
+    places: places,
+    light: light,
+    props: props,
+    people: people,
+  );
+
+  /// What the next volume of a series takes along: how things look, but never
+  /// what this book is about or its cover, which are its own.
+  StoryLookBook? get forNextVolume {
+    final book = StoryLookBook(
+      places: places,
+      light: light,
+      props: props,
+      people: people,
+    );
+    return book.isEmpty ? null : book;
+  }
 
   /// Converts the look book to JSON for storage and for the Worker.
   Map<String, Object> toJson() => <String, Object>{
+    if (subject.isNotEmpty) 'subject': subject,
+    if (cover.isNotEmpty) 'cover': cover,
     'places': places,
     'light': light,
     'props': props,

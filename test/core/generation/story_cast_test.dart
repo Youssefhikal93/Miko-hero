@@ -86,6 +86,8 @@ void main() {
   group('one page', () {
     const book = StoryLookBook(
       places: ['a kitchen'],
+      subject: 'baking bread',
+      cover: 'HERO lifts a loaf',
       light: 'warm',
       people: [
         LookPerson(
@@ -109,6 +111,8 @@ void main() {
         expect(page.lookBookLooks[0], 'white hair, blue apron');
         expect(page.look!.people.map((p) => p.who), ['the baker']);
         expect(page.look!.places, ['a kitchen']);
+        expect(page.look!.subject, 'baking bread');
+        expect(page.look!.cover, 'HERO lifts a loaf');
       },
     );
 

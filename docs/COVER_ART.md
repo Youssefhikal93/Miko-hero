@@ -6,10 +6,20 @@ Each new cloud book gets one dedicated cover, drawn last. Read on 2026-12-23.
 
 `POST /api/cover` (`cloud/cover.mjs`) draws one portrait picture from the same
 two references as the pages (the real face close-up, then the drawn hero; see
-`docs/HERO_LIKENESS.md`). The prompt puts the hero large with a clear face about
-a quarter of the way down, the story's main place and first recurring prop from
-the look book (the first scene when the book has none), keeps the bottom quarter
-calm, and forbids lettering. The app typesets the title itself: over a scrim on
+`docs/HERO_LIKENESS.md`). The prompt shows the theme's central moment: the
+writer returns it once with the story, in English, as `look.cover` (the hero
+alone, doing the one thing the theme is about, with its main object, where it
+happens), together with `look.subject` (what the book is about). A place or prop
+from the look book joins only when that moment names it. The hero is seen from
+the knees up, turned to the viewer, with a large clear face about a quarter of
+the way down; a waist-up portrait hid what the hero was doing. The bottom
+quarter stays calm and lettering is forbidden.
+
+When a book has no moment, the cover says what the story is about (the subject,
+else the theme when it is plain ASCII, because words in another script end up
+painted as letters) and uses the main place and first prop, or the first scene.
+A sequel never inherits the earlier
+book's subject or moment. The app typesets the title itself: over a scrim on
 the shelf, under the picture in the PDF.
 
 ## Size and why

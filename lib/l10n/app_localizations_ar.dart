@@ -1154,6 +1154,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewTitleLabel => 'العنوان';
 
   @override
+  String get reviewLessonLabel => 'الدرس للطفل';
+
+  @override
+  String get reviewLessonHelper =>
+      'يظهر للطفل بعد الصفحة الأخيرة. اتركه فارغًا حتى لا يظهر شيء.';
+
+  @override
+  String get reviewQuestionLabel => 'سؤال نتحدث عنه';
+
+  @override
+  String get readerLessonTitle => 'ماذا تعلّمنا';
+
+  @override
+  String get readerLessonQuestion => 'هيا نتحدث';
+
+  @override
   String get reviewSaveChanges => 'حفظ التغييرات';
 
   @override

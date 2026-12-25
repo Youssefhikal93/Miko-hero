@@ -139,7 +139,7 @@ StorySeriesRecap buildSeriesRecap(StoryBook book) {
     people: people.take(StorySeriesRecap.maximumPeople).toList(growable: false),
     places: look?.places ?? const <String>[],
     events: events,
-    lookBook: look,
+    lookBook: look?.forNextVolume,
   );
 }
 

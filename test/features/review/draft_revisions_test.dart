@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 
@@ -126,6 +127,44 @@ void main() {
 
     final legacy = Map<String, Object?>.from(draft().toJson());
     expect(StoryBook.fromJson(legacy).revisions, isEmpty);
+  });
+
+  test('a lesson can be corrected alone, cleared, and brought back', () {
+    const lesson = StoryLesson(text: 'Waiting helps.', question: 'When?');
+    const better = StoryLesson(text: 'Waiting together helps.');
+    StoryBook edit(StoryBook story, StoryLesson? lesson) =>
+        story.withEditedText(
+          title: story.content.title,
+          pageTexts: <String>[for (final p in story.content.pages) p.text],
+          lesson: lesson,
+          now: first,
+        );
+    final start = edit(draft(), lesson);
+    expect(start.content.lesson, lesson);
+    // Words changed elsewhere, or nothing changed, leave it alone.
+    expect(identical(edit(start, null), start), isTrue);
+    expect(identical(edit(start, lesson), start), isTrue);
+    expect(identical(edit(draft(), const StoryLesson()), draft()), isFalse);
+    expect(edit(draft(), const StoryLesson()).revisions, isEmpty);
+
+    final changed = edit(start, better);
+    expect(changed.content.lesson, better);
+    expect(changed.content.pages.any((p) => p.pictureMayNotFit), isFalse);
+    final cleared = edit(changed, const StoryLesson());
+    expect(cleared.content.lesson, isNull);
+    expect(cleared.toJson()['content'], isNot(contains('lesson')));
+
+    final stored = StoryBook.fromJson(
+      Map<String, Object?>.from(cleared.toJson()),
+    );
+    expect(stored.viewingRevision(0).content.lesson, better);
+    final restored = stored.withRestoredRevision(1, now: second);
+    expect(restored.content.lesson, lesson);
+    expect(restored.withRestoredRevision(0, now: second).content.lesson, null);
+    expect(
+      () => StoryLesson.typed(text: 'x' * 241, question: ''),
+      throwsFormatException,
+    );
   });
 
   test('a preview of an earlier version leaves the draft a draft', () {

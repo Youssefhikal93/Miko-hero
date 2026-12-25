@@ -362,6 +362,8 @@ class LibrarySync {
           ),
         ),
         pages: List<StoryPage>.unmodifiable(pages),
+        // The PC knows no lesson, so one a parent wrote here stays.
+        lesson: localStory?.content.lesson,
       ),
       reviewStatus: StoryReviewStatus.approved,
       isFavorite: localStory?.isFavorite ?? false,

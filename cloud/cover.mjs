@@ -4,7 +4,7 @@
 // Worker only routes to `coverRequest` and `renderCover`.
 
 import {pictureReferenceBrief, readReferences, validAppearance} from "./references.mjs";
-import {cleanLook} from "./scenes.mjs";
+import {aboutBook, appears, cleanLook} from "./scenes.mjs";
 import {styleDirection} from "./styles.mjs";
 
 /**
@@ -23,14 +23,20 @@ const plain = (value, most) => typeof value === "string" && value.length <= most
 const tidy = value => value.replace(/\s+/g, " ").trim();
 
 /**
- * The picture the cover is built around: the story's main place, one recurring
- * object and the light, taken from the look book when there is one.
+ * The picture the cover is built around, taken from the look book when there is
+ * one: the theme's central moment, what the book is about, a place, one object
+ * and the light. With a moment, only a place and an object it names are added,
+ * so the cover never mixes in another place or a second main object (in a
+ * sequel the first of each is the earlier book's). Without one it is the main
+ * place and first object, or the first scene.
  */
 export function coverSubject({look, scene = "", theme = ""}) {
   const book = cleanLook(look);
-  const place = book?.places[0] || (scene ? tidy(scene).replaceAll("HERO", "the child") : "");
-  const prop = book?.props[0] || "";
-  return {place, prop, light: book?.light || ""};
+  const moment = (book?.cover ?? "").replaceAll("HERO", "the child").replace(/[. ]+$/, "");
+  const place = moment ? book.places.find(p => appears(p, moment)) ?? ""
+    : book?.places[0] || (scene ? tidy(scene).replaceAll("HERO", "the child") : "");
+  const prop = (moment ? book.props.find(p => appears(p, moment)) : book?.props[0]) ?? "";
+  return {moment, about: aboutBook({look: book, theme}), place, prop, light: book?.light || ""};
 }
 
 /**
@@ -38,13 +44,15 @@ export function coverSubject({look, scene = "", theme = ""}) {
  * [setting] and [islamic] are the Worker's own place and guidance sentences.
  */
 export function coverPrompt({gender, appearance, references, style, theme = "", scene = "", look, filters = [], setting = () => "", islamic = ""}) {
-  const {place, prop, light} = coverSubject({look, scene, theme});
+  const {moment, about, place, prop, light} = coverSubject({look, scene, theme});
   return [
     pictureReferenceBrief({gender, appearance, references}),
     "Draw a children's book cover, not a page: a portrait picture composed as one calm, balanced poster.",
-    "The hero is large, in the upper two thirds of the frame, framed as a waist-up portrait, with the face about a quarter of the way down from the top, clear, bright and looking toward the viewer. Place the child firmly on the ground, with a natural contact shadow. Never float the child above the scene. Show the hero exactly once. Preserve the exact face, age, hairstyle, outfit colors and accessories.",
-    place && `Behind the hero, the story's main place: ${place}.`,
-    prop && `One recurring object from the story sits near the hero: ${prop}.`,
+    moment ? `The moment on the cover: ${moment}.` : "",
+    about && `The story is about ${about}. ${moment ? "Anyone can tell that from the picture alone." : "Show the hero in the middle of doing just that, so anyone can tell it from the picture alone."}`,
+    "The hero is large, in the upper two thirds of the frame, seen from the knees up and turned toward the viewer, with the face about a quarter of the way down from the top, clear, bright and never covered. Hands and action stay at chest height, big enough to read. Place the child firmly on the ground, or on whatever solid thing the moment gives to stand or sit on, with a natural contact shadow. Never float the child above the scene. Show the hero exactly once, the only person in the picture. Preserve the exact face, age, hairstyle, outfit colors and accessories.",
+    place ? `Around and behind the hero, clearly recognizable, the ${moment ? "" : "story's main "}place: ${place}.` : moment && "Around and behind the hero, clearly recognizable, the place where this happens.",
+    prop && `The one main object, close to the hero and easy to see: ${prop}.`,
     light && `Light: ${light}.`,
     "Keep the bottom quarter of the picture as calm, simple ground or soft backdrop with no objects or faces, because the book's title is printed there later. Nothing important touches the edges.",
     setting(theme),

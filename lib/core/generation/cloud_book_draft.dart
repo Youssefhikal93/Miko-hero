@@ -1,4 +1,5 @@
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_plot.dart';
@@ -49,6 +50,7 @@ class CloudBookDraft {
     required this.pages,
     this.lookBook,
     this.plot,
+    this.lesson,
   });
 
   /// Reads one stored draft, refusing anything malformed.
@@ -79,6 +81,7 @@ class CloudBookDraft {
       ),
       lookBook: StoryLookBook.tryParse(json['lookBook']),
       plot: StoryPlot.tryParse(json['plot']),
+      lesson: StoryLesson.tryParse(json['lesson']),
     );
   }
 
@@ -101,6 +104,9 @@ class CloudBookDraft {
 
   /// Plot kinds the writer was given; null for a draft saved before plots.
   final StoryPlot? plot;
+
+  /// What the hero found out, with the name still a placeholder; optional.
+  final StoryLesson? lesson;
 
   /// Store key of the picture for the zero-based page [index].
   String pictureKey(int index) => '$id-$index';
@@ -125,6 +131,7 @@ class CloudBookDraft {
     'pages': pages.map((page) => page.toJson()).toList(growable: false),
     if (lookBook != null) 'lookBook': lookBook!.toJson(),
     if (plot != null) 'plot': plot!.toJson(),
+    if (lesson != null) 'lesson': lesson!.toJson(),
   };
 
   /// Builds the book with the hero's [heroName] in place of the placeholder.
@@ -143,6 +150,7 @@ class CloudBookDraft {
         request: request,
         lookBook: lookBook,
         plot: plot,
+        lesson: lesson?.map(personalized),
         coverId: coverKey,
         pages: <StoryPage>[
           for (final (index, page) in pages.indexed)

@@ -9,8 +9,10 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
+import 'package:miko_hero/features/reader/reader_lesson_card.dart';
 import 'package:miko_hero/features/review/story_pictures_sheet.dart';
 import 'package:miko_hero/features/review/story_rewrite_sheet.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
@@ -143,6 +145,8 @@ class _ReviewContent extends ConsumerStatefulWidget {
 class _ReviewContentState extends ConsumerState<_ReviewContent> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController? _title;
+  TextEditingController? _lesson;
+  TextEditingController? _question;
   List<TextEditingController> _pages = const <TextEditingController>[];
   bool _saving = false;
 
@@ -158,17 +162,23 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
 
   void _disposeEditors() {
     _title?.dispose();
+    _lesson?.dispose();
+    _question?.dispose();
     for (final controller in _pages) {
       controller.dispose();
     }
     _title = null;
+    _lesson = null;
+    _question = null;
     _pages = const <TextEditingController>[];
   }
 
-  /// Opens a field for the title and one for every page, as they stand now.
+  /// Opens a field for the title, every page and the lesson, as they stand now.
   void _startEditing() {
     setState(() {
       _title = TextEditingController(text: story.content.title);
+      _lesson = TextEditingController(text: story.content.lesson?.text);
+      _question = TextEditingController(text: story.content.lesson?.question);
       _pages = story.content.pages
           .map((page) => TextEditingController(text: page.text))
           .toList(growable: false);
@@ -185,6 +195,7 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
     final language = story.content.request.presentation.language;
     final readingSettings =
         widget.profile?.readingSettings ?? const ChildReadingSettings();
+    final lesson = story.content.lesson;
     final flagged = story.content.pages
         .where((page) => page.pictureMayNotFit)
         .length;
@@ -248,6 +259,27 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
                       readingSettings: readingSettings,
                       language: language,
                     ),
+            if (_editing)
+              _EditLesson(
+                lesson: _lesson!,
+                question: _question!,
+                language: language,
+              )
+            else if (lesson != null)
+              Directionality(
+                textDirection: _directionOf(language),
+                child: ReaderLessonCard(
+                  key: const ValueKey<String>('review-lesson'),
+                  lesson: lesson,
+                  language: language,
+                  style: readingProseStyle(
+                    context,
+                    settings: readingSettings,
+                    language: language,
+                  ),
+                  bedtime: false,
+                ),
+              ),
             const SizedBox(height: 16),
             if (_editing)
               Wrap(
@@ -297,7 +329,7 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
     );
   }
 
-  /// Saves the typed title and pages; a failed write keeps the fields open.
+  /// Saves the typed title, pages and lesson; a failed write keeps the fields open.
   Future<void> _saveEdit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final text = AppLocalizations.of(context);
@@ -312,6 +344,10 @@ class _ReviewContentState extends ConsumerState<_ReviewContent> {
             pageTexts: _pages
                 .map((controller) => controller.text)
                 .toList(growable: false),
+            lesson: StoryLesson.typed(
+              text: _lesson!.text,
+              question: _question!.text,
+            ),
           );
       if (!mounted) return;
       setState(_disposeEditors);
@@ -612,6 +648,61 @@ class _EditPage extends StatelessWidget {
         decoration: InputDecoration(labelText: text.reviewPageNumber(number)),
         validator: _required(text),
       ),
+    );
+  }
+}
+
+/// The two optional fields for what the child sees after the last page.
+class _EditLesson extends StatelessWidget {
+  const _EditLesson({
+    required this.lesson,
+    required this.question,
+    required this.language,
+  });
+
+  final TextEditingController lesson;
+  final TextEditingController question;
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    Widget field(
+      String key,
+      TextEditingController controller,
+      int most,
+      InputDecoration decoration,
+    ) => TextFormField(
+      key: ValueKey<String>(key),
+      controller: controller,
+      textDirection: _directionOf(language),
+      minLines: 1,
+      maxLines: null,
+      inputFormatters: <TextInputFormatter>[
+        LengthLimitingTextInputFormatter(most),
+      ],
+      decoration: decoration,
+    );
+    return Column(
+      spacing: 12,
+      children: <Widget>[
+        field(
+          'review-edit-lesson',
+          lesson,
+          StoryLesson.maximumTextLength,
+          InputDecoration(
+            labelText: text.reviewLessonLabel,
+            helperText: text.reviewLessonHelper,
+            helperMaxLines: 3,
+          ),
+        ),
+        field(
+          'review-edit-question',
+          question,
+          StoryLesson.maximumQuestionLength,
+          InputDecoration(labelText: text.reviewQuestionLabel),
+        ),
+      ],
     );
   }
 }

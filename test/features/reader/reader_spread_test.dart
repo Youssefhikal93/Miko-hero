@@ -9,6 +9,7 @@ import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/illustrations/illustration_providers.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/reader/reader_spread.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -159,6 +160,74 @@ void main() {
     });
   });
 
+  group('the lesson', () {
+    const lesson = StoryLesson(text: 'Waiting helps.', question: 'When?');
+
+    testWidgets('follows the prose of the last page', (tester) async {
+      await _pumpSpread(tester, _context(lesson: lesson));
+
+      expect(find.text('What we learned'), findsOneWidget);
+      expect(find.text('Waiting helps.'), findsOneWidget);
+      expect(find.text('When?'), findsOneWidget);
+      expect(
+        tester.getRect(_lesson).top,
+        greaterThan(tester.getRect(_prose).bottom),
+      );
+    });
+
+    testWidgets('speaks the story language in its own direction', (
+      tester,
+    ) async {
+      await _pumpSpread(
+        tester,
+        _context(
+          language: AppLanguage.arabic,
+          lesson: const StoryLesson(text: 'الصبر جميل.'),
+        ),
+      );
+
+      expect(find.text('ماذا تعلّمنا'), findsOneWidget);
+      expect(find.text('هيا نتحدث'), findsNothing);
+      expect(Directionality.of(tester.element(_lesson)), TextDirection.rtl);
+    });
+
+    testWidgets('waits for the last page, and an older book has none', (
+      tester,
+    ) async {
+      await _pumpSpread(tester, _context(lesson: lesson, pagesAfter: 1));
+      expect(_lesson, findsNothing);
+
+      await _pumpSpread(tester, _context());
+      expect(_lesson, findsNothing);
+      expect(find.textContaining('kindness'), findsNothing);
+    });
+
+    testWidgets('fits a narrow page with the largest words at bedtime', (
+      tester,
+    ) async {
+      await _pumpSpread(
+        tester,
+        _context(
+          bedtime: true,
+          lesson: StoryLesson(
+            text: 'Wait a bit. ' * 20,
+            question: 'When? ' * 30,
+          ),
+          readingSettings: const ChildReadingSettings(
+            textSize: ReaderTextSize.extraLarge,
+          ),
+        ),
+        width: 320,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<Text>(find.textContaining('Wait a bit')).style!.color,
+        AppTheme.bedtimeProse,
+      );
+    });
+  });
+
   group('bedtime', () {
     testWidgets('the day page carries no wash and no warm prose', (
       tester,
@@ -197,6 +266,8 @@ ReaderPageContext _context({
   bool drawn = false,
   bool bedtime = false,
   int? highlightedSentence,
+  StoryLesson? lesson,
+  int pagesAfter = 0,
   AppLanguage language = AppLanguage.english,
   ChildReadingSettings readingSettings = const ChildReadingSettings(),
 }) {
@@ -215,7 +286,11 @@ ReaderPageContext _context({
   final story = book(
     profileId: 'miko',
     language: language,
-    pages: <StoryPage>[storyPage(1, prose, scene: scene)],
+    lesson: lesson,
+    pages: <StoryPage>[
+      storyPage(1, prose, scene: scene),
+      for (var i = 0; i < pagesAfter; i++) storyPage(i + 2, 'More.'),
+    ],
   );
   return ReaderPageContext(
     story: story,
@@ -274,6 +349,9 @@ final Finder _pageImage = find.byKey(
 
 /// The story text of the open page.
 final Finder _prose = find.byKey(const ValueKey<String>('story-prose'));
+
+/// The card with what the hero found out.
+final Finder _lesson = find.byKey(const ValueKey<String>('story-lesson'));
 
 /// The warm overlay bedtime mode lays over the picture.
 final Finder _bedtimeWash = find.byKey(

@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
 /// Most earlier versions a draft keeps; the oldest fall away first.
@@ -9,7 +10,7 @@ const maximumStoryTitleLength = 200;
 /// Longest prose a parent may save on one draft page.
 const maximumStoryPageTextLength = 3000;
 
-/// One earlier version of a draft: its title and every page as they were.
+/// One earlier version of a draft: its title, pages and lesson as they were.
 ///
 /// A revision is a whole snapshot rather than a diff, so restoring it never
 /// depends on a chain of earlier changes. Pictures are not copied: they are
@@ -20,6 +21,7 @@ class StoryRevision {
     required this.savedAt,
     required this.title,
     required this.pages,
+    this.lesson,
   });
 
   /// UTC moment this version stopped being the current one.
@@ -31,12 +33,16 @@ class StoryRevision {
   /// Every page of the story in this version, with its picture flag.
   final List<StoryPage> pages;
 
+  /// The lesson shown after the last page in this version, if it had one.
+  final StoryLesson? lesson;
+
   /// Converts the snapshot into a JSON-compatible local storage object.
   Map<String, Object> toJson() {
     return <String, Object>{
       'savedAt': savedAt.toIso8601String(),
       'title': title,
       'pages': pages.map((page) => page.toJson()).toList(),
+      if (lesson != null) 'lesson': lesson!.toJson(),
     };
   }
 
@@ -62,6 +68,7 @@ class StoryRevision {
       savedAt: DateTime.parse(savedAt).toUtc(),
       title: title,
       pages: List<StoryPage>.unmodifiable(decoded),
+      lesson: StoryLesson.tryParse(json['lesson']),
     );
   }
 }
