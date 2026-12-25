@@ -5,6 +5,7 @@
 // are never touched here, and a repair that does not help is dropped.
 
 import {roles} from "./memory.mjs";
+import {writeJson} from "./writer.mjs";
 
 /** Longest wait for the repair: the app gives the whole book three minutes. */
 const longestWait = 40000;
@@ -95,16 +96,16 @@ Each scene is one short visual description in English of one moment from its own
 Return only JSON {"scenes":["scene of page 1","scene of page 2", ...]} with exactly ${count} strings.`;
   let timer;
   try {
-    const call = ai.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
+    const call = writeJson(ai, {
       messages: [{role: "system", content: system}, {role: "user", content: JSON.stringify({
         theme, about: look?.subject || theme, recurringObjects: look?.props ?? [],
         ...(before.people.length && {missingPeople: [...new Set(before.people.map(i => label(people[i], people)))]}),
         pages: book.pages.map(({text, scene}) => ({text, scene}))
       })}],
-      response_format: {type: "json_object"}, max_tokens: count * 160 + 200
+      maxTokens: count * 160 + 200, backup: false
     });
     const result = await Promise.race([call, new Promise((_, stop) => { timer = setTimeout(() => stop(Error("slow")), patience); })]);
-    const {scenes} = typeof result.response === "string" ? JSON.parse(result.response) : result.response;
+    const scenes = result?.scenes;
     if (!Array.isArray(scenes) || scenes.length !== count || !scenes.every(usable)
         || new Set(scenes).size !== count
         || book.pages.some(({scene}, i) => scene.includes("HERO") && !scenes[i].includes("HERO"))) return book;

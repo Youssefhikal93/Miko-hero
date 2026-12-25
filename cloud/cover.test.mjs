@@ -43,7 +43,7 @@ test('the prompt asks for a large clear face, one place, one prop, room for a ti
   assert.match(seen.prompt, /a mossy garden/);
   assert.match(seen.prompt, /red kite/);
   assert.doesNotMatch(seen.prompt, /blue watering can/);
-  assert.match(seen.prompt, /bottom quarter.*title is printed there/);
+  assert.match(seen.prompt, /ground continues down to the bottom edge, never a blank band.*bottom quarter/);
   assert.match(seen.prompt, /no lettering/i);
   assert.match(seen.prompt, /first reference image is a real close-up/);
 });

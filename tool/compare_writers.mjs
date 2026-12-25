@@ -1,5 +1,5 @@
-// Owner-run comparison of the story writer: the current model and one cheaper
-// free one, on the same fictional requests, through the real Worker code.
+// Owner-run comparison of the story writer: the current model and its backup,
+// on the same fictional requests, through the real Worker code.
 //
 //   CF_ACCOUNT_ID=... CF_API_TOKEN=... node tool/compare_writers.mjs [--yes]
 //
@@ -14,8 +14,8 @@ import {outputBudget} from "../cloud/pacing.mjs";
 
 // Published Workers AI prices, Neurons per million tokens (checked in December 2026).
 const models = {
-  current: {id: "@cf/meta/llama-4-scout-17b-16e-instruct", input: 24545, output: 77273},
-  cheaper: {id: "@cf/google/gemma-4-26b-a4b-it", input: 9091, output: 27273}
+  backup: {id: "@cf/meta/llama-4-scout-17b-16e-instruct", input: 24545, output: 77273},
+  current: {id: "@cf/google/gemma-4-26b-a4b-it", input: 9091, output: 27273}
 };
 const freeDaily = 10000;
 const password = "fictional-comparison-password-0123456789";

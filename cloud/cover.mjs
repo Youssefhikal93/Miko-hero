@@ -54,7 +54,7 @@ export function coverPrompt({gender, appearance, references, style, theme = "", 
     place ? `Around and behind the hero, clearly recognizable, the ${moment ? "" : "story's main "}place: ${place}.` : moment && "Around and behind the hero, clearly recognizable, the place where this happens.",
     prop && `The one main object, close to the hero and easy to see: ${prop}.`,
     light && `Light: ${light}.`,
-    "Keep the bottom quarter of the picture as calm, simple ground or soft backdrop with no objects or faces, because the book's title is printed there later. Nothing important touches the edges.",
+    "One single picture fills the whole frame to all four edges: the scene's own ground continues down to the bottom edge, never a blank band, panel, frame or border. In the bottom quarter that ground is calm and simple, with no objects or faces. Nothing important touches the edges.",
     setting(theme),
     filters.includes("islamic") ? islamic : "",
     `Create a fresh children's book cover illustration, ${styleDirection(style)}. Gentle, fully clothed, family friendly. Absolutely no lettering, words, numbers, logos, signs or captions anywhere.`
