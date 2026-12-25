@@ -7,8 +7,10 @@ import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/sentence_splitter.dart';
+import 'package:miko_hero/features/reader/reader_lesson_card.dart';
 import 'package:miko_hero/features/reader/reader_page_picker.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
@@ -61,6 +63,12 @@ class ReaderPageContext {
   ///
   /// Absent where a page is drawn without a reader around it.
   final VoidCallback? onToggleControls;
+
+  /// The book's lesson when this is its last page; null everywhere else and
+  /// for a book that has none.
+  StoryLesson? get lesson => page.number == story.content.pages.last.number
+      ? story.content.lesson
+      : null;
 }
 
 /// Story page with explicit direction independent of the application locale.
@@ -83,7 +91,9 @@ class ReaderSpread extends StatelessWidget {
         final prose = _StoryProse(pageContext: pageContext);
         if (!isWideReaderWidth(constraints.maxWidth)) {
           // A picture leads a line or two; a longer page needs the room itself.
-          final wordy = pageContext.page.text.length > _wordyPage;
+          final wordy =
+              pageContext.lesson != null ||
+              pageContext.page.text.length > _wordyPage;
           return Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
@@ -275,6 +285,7 @@ class _StoryProse extends StatelessWidget {
     final direction = language == AppLanguage.arabic
         ? TextDirection.rtl
         : TextDirection.ltr;
+    final lesson = pageContext.lesson;
     return Directionality(
       textDirection: direction,
       child: Card(
@@ -300,6 +311,16 @@ class _StoryProse extends StatelessWidget {
                   key: const ValueKey<String>('story-prose'),
                   style: _proseStyle(context, language),
                 ),
+                if (lesson != null) ...<Widget>[
+                  const SizedBox(height: 28),
+                  ReaderLessonCard(
+                    key: const ValueKey<String>('story-lesson'),
+                    lesson: lesson,
+                    language: language,
+                    style: _proseStyle(context, language),
+                    bedtime: pageContext.bedtime,
+                  ),
+                ],
               ],
             ),
           ),

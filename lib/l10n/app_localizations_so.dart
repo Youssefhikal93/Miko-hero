@@ -1182,6 +1182,22 @@ class AppLocalizationsSo extends AppLocalizations {
   String get reviewTitleLabel => 'Cinwaan';
 
   @override
+  String get reviewLessonLabel => 'Casharka ilmaha';
+
+  @override
+  String get reviewLessonHelper =>
+      'Waxaa ilmaha la tusaa bogga ugu dambeeya kaddib. Madhan uga tag si aan waxba loo muujin.';
+
+  @override
+  String get reviewQuestionLabel => 'Su\'aal laga wada hadlo';
+
+  @override
+  String get readerLessonTitle => 'Waxaan baranay';
+
+  @override
+  String get readerLessonQuestion => 'Aan ka wada hadalno';
+
+  @override
   String get reviewSaveChanges => 'Kaydi isbeddellada';
 
   @override

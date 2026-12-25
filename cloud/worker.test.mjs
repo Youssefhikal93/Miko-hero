@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from './worker.mjs';
 import {lookTokens} from './scenes.mjs';
+import {lessonTokens} from './lesson.mjs';
 
 const password='synthetic-testing-secret-only';
 const headers={Authorization:'Basic '+btoa('family:'+password),Origin:'https://books.test','Content-Type':'application/json','X-Hero-Consent':'portrait-v1'};
@@ -98,7 +99,7 @@ test('the chosen amount of text sets the sentences and the answer budget',async(
     const result=await post({...data,textAmount},async(_,args)=>{
       if(args.messages.length===1)return {response:'yellow hat'};
       assert.match(args.messages[0].content,sentences);
-      assert.equal(args.max_tokens,tokens+lookTokens);
+      assert.equal(args.max_tokens,tokens+lookTokens+lessonTokens);
       return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
     });
     assert.equal(result.status,200);
@@ -139,7 +140,7 @@ test('a family memory reaches the writer as data and leaves the hero alone',asyn
   const run=async(_,args)=>{
     if(args.messages.length===1)return {response:'yellow hat'};
     [system,user]=args.messages.map(m=>m.content);
-    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing with Lina',text:'HERO sings.'})}};
   };
   const memory={event:'first school day',object:'red bag',people:[{name:'Lina',role:'sister'}]};
   assert.equal((await post({...data,memory},run)).status,200);
@@ -310,7 +311,7 @@ test('a bedtime story keeps its plot gentle and a family memory joins the plot',
     const result=await post({...data,seed,filters:['bedtime'],memory},async(_,args)=>{
       if(args.messages.length===1)return {response:'yellow hat'};
       system=args.messages[0].content;
-      return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+      return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing with Mama',text:'HERO sings.'})}};
     });
     const {plot}=await result.json();
     assert.doesNotMatch(plot.opening+plot.problem,/^weather|misunderstanding/);
@@ -488,7 +489,7 @@ test('what a parent wrote about a person reaches the writer, and a local id neve
   const run=async(_,args)=>{
     if(args.messages.length===1)return {response:'yellow hat'};
     user=args.messages[1].content;
-    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing with Nana',text:'HERO sings.'})}};
   };
   const memory={people:[{name:'Nana',role:'grandmother',looks:'white hair',memberId:'person-1'},{role:'other'}]};
   assert.equal((await post({...data,memory},run)).status,200);
@@ -518,4 +519,56 @@ test('short drafts can gain richer prose without changing scenes or sending anot
     assert.equal(await polishDraft({run:()=>({response:{lines:bad}})},book,options),book);
   }
   assert.equal(await polishDraft({run:()=>{throw Error('offline')}},book,options),book);
+});
+
+test('the writer ties scenes and the choice to the theme and the lesson, and the lesson comes back',async()=>{
+  let system='';
+  const lesson={text:'HERO found out that sharing makes a small picnic big.',question:'What did you share today?'};
+  const answer=extra=>async(_,args)=>{
+    if(args.messages.length===1)return {response:'yellow hat'};
+    system=args.messages[0].content;
+    return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'}),...extra}};
+  };
+  assert.deepEqual((await (await post(data,answer({lesson}))).json()).lesson,lesson);
+  assert.match(system,/visibly belong to the theme/);
+  assert.match(system,/an act of the lesson/);
+  assert.match(system,/Never state the lesson aloud on any page/);
+  assert.match(system,/"cover":/);
+  assert.match(system,/"lesson":/);
+  for (const bad of [undefined,'text',{question:'Why?'},{text:'x'.repeat(241)}]) {
+    const result=await post(data,answer({lesson:bad}));
+    assert.equal(result.status,200);
+    assert.equal('lesson' in await result.json(),false);
+  }
+});
+test('one failed scene repair never fails the book, and mended scenes come before better prose',async()=>{
+  const memory={people:[{name:'Lina',role:'sister'}]};
+  const book={title:'HERO sings',pages:Array.from({length:6},(_,i)=>({scene:`HERO sings ${i}`,text:`HERO sings ${i}.`}))};
+  const run=(repair,seen=[])=>async(_,args)=>{
+    if(args.messages.length===1)return {response:'yellow hat'};
+    seen.push(args.messages);
+    if(/direct the pictures/.test(args.messages[0].content))return repair();
+    if(/^Edit a picture book/.test(args.messages[0].content))return {response:{lines:[]}};
+    return {response:book};
+  };
+  for (const repair of [()=>{throw Error('4006 daily')},()=>({response:'not json'}),()=>({response:{scenes:['HERO']}})]) {
+    const seen=[];
+    const result=await post({...data,memory},run(repair,seen));
+    assert.equal(result.status,200);
+    assert.deepEqual((await result.json()).pages,book.pages);
+    assert.equal(seen.length,2);
+  }
+  const seen=[], scenes=book.pages.map(p=>p.scene+' beside Lina');
+  const result=await post({...data,memory,polish:true},run(()=>({response:{scenes}}),seen));
+  assert.deepEqual((await result.json()).pages.map(p=>p.scene),scenes);
+  assert.equal(seen.length,3);
+  assert.match(seen[2][1].content,/beside Lina/);
+  assert.doesNotMatch(seen[1][1].content,/photo|image_url/);
+});
+test('a page picture says what the book is about after its own scene',async()=>{
+  const about=await drawn({scene:'HERO opens a hatch',look:{...look,subject:'a trip to the moon',cover:'HERO plants a flag'},theme:'رحلة إلى القمر'});
+  assert.match(about,/New scene: the child opens a hatch\..*The story is about a trip to the moon/);
+  assert.doesNotMatch(about,/plants a flag|\p{Script=Arabic}/u);
+  assert.match(await drawn({scene:'x',look,theme:'a trip to the moon'}),/story is about a trip to the moon/);
+  assert.doesNotMatch(await drawn({scene:'x',look,theme:'رحلة إلى القمر'}),/story is about/);
 });

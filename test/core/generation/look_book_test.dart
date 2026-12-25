@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miko_hero/core/generation/cloud_book_draft.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
@@ -29,6 +30,30 @@ void main() {
       expect(book.places, ['a mossy garden']);
       expect(book.people.single.who, "the hero's grandmother");
       expect(StoryLookBook.tryParse(book.toJson())!.toJson(), book.toJson());
+    });
+
+    test('keeps the subject and the cover moment, bounded and optional', () {
+      final book = StoryLookBook.tryParse({
+        'subject': ' a trip to the moon ',
+        'cover': 'HERO plants a flag',
+      })!;
+      expect(book.subject, 'a trip to the moon');
+      expect(StoryLookBook.tryParse(book.toJson())!.cover, book.cover);
+      final bad = StoryLookBook.tryParse({
+        ..._look,
+        'subject': 'x' * 121,
+        'cover': 7,
+      })!;
+      expect(bad.toJson(), StoryLookBook.tryParse(_look)!.toJson());
+      expect(bad.toJson().keys, isNot(contains('subject')));
+      // A sequel takes the looks along, never what this book was about.
+      expect(book.forNextVolume, isNull);
+      final next = StoryLookBook.tryParse({
+        ..._look,
+        'subject': 'a kite',
+        'cover': 'HERO',
+      })!.forNextVolume!;
+      expect(next.toJson(), StoryLookBook.tryParse(_look)!.toJson());
     });
 
     test('drops anything malformed instead of failing', () {
@@ -73,6 +98,23 @@ void main() {
       expect(story.content.toJson().containsKey('lookBook'), isFalse);
     });
 
+    test('a long name never leaves a lesson the next edit would refuse', () {
+      StoryBook written(String text, String name) => CloudBookDraft(
+        id: 'cloud-1',
+        createdAt: DateTime.utc(2026),
+        title: 'HERO sings',
+        pages: const [CloudDraftPage(text: 'HERO sang.', scene: 'a garden')],
+        lesson: StoryLesson(text: text, question: 'Why?'),
+      ).toBook(book(profileId: 'miko').content.request, name);
+
+      final sentence = 'HERO ${'a' * 235}';
+      final kept = written(sentence, 'Abdurrahman Muhammad').content.lesson!;
+      expect(kept.text, startsWith('Abdurrahman Muhammad'));
+      expect(StoryLesson.tryParse(kept.toJson()), kept);
+      final dropped = written(sentence, 'x' * 100).content.lesson!;
+      expect(dropped, const StoryLesson(question: 'Why?'));
+    });
+
     test('the look book stays with the draft, the story and its edits', () {
       final draft = CloudBookDraft(
         id: 'cloud-1',
@@ -103,6 +145,7 @@ void main() {
     'every picture request carries its page, the count and the look',
     () async {
       final pictures = <Map<String, Object?>>[];
+      final covers = <Map<String, Object?>>[];
       final client = MockClient((request) async {
         final payload = jsonDecode(request.body) as Map<String, Object?>;
         if (request.url.path == '/api/story') {
@@ -113,12 +156,21 @@ void main() {
                 'scene': 'a garden',
                 'text': 'HERO sang.',
               }),
-              'look': _look,
+              'look': {
+                ..._look,
+                'subject': 'flying a kite',
+                'cover': 'HERO flies a red kite',
+              },
+              'lesson': {
+                'text': 'HERO found out that waiting helps.',
+                'question': 'When did you wait?',
+              },
             }),
             200,
           );
         }
         if (request.url.path == '/api/picture') pictures.add(payload);
+        if (request.url.path == '/api/cover') covers.add(payload);
         return http.Response(jsonEncode({'image': transparentPixelPhoto}), 200);
       });
       final saved = <CloudBookDraft>[];
@@ -137,7 +189,27 @@ void main() {
       expect(pictures.map((p) => p['page']), [0, 1, 2, 3, 4, 5]);
       expect(pictures.every((p) => p['pages'] == 6), isTrue);
       expect(pictures.every((p) => p['look'] != null), isTrue);
+      expect(
+        pictures.every(
+          (p) => (p['look']! as Map)['subject'] == 'flying a kite',
+        ),
+        isTrue,
+      );
+      expect((covers.single['look']! as Map)['cover'], 'HERO flies a red kite');
       expect(saved.single.lookBook, isNotNull);
+      // The draft keeps the placeholder; only the finished book has the name.
+      expect(saved.single.lesson!.text, startsWith('HERO'));
+      expect(
+        CloudBookDraft.fromJson(saved.single.toJson()).lesson,
+        saved.single.lesson,
+      );
+      expect(
+        story.content.lesson,
+        const StoryLesson(
+          text: 'Miko found out that waiting helps.',
+          question: 'When did you wait?',
+        ),
+      );
       expect(story.content.lookBook!.places, ['a mossy garden']);
 
       // A stopped book resumed from its draft keeps using the same look book.

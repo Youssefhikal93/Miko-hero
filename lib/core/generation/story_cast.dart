@@ -156,14 +156,7 @@ PageCast castForPage({
       }
     }
   }
-  final book = lookBook == null
-      ? null
-      : StoryLookBook(
-          places: lookBook.places,
-          light: lookBook.light,
-          props: lookBook.props,
-          people: kept,
-        );
+  final book = lookBook?.withPeople(kept);
   return PageCast(
     present: present.toList()..sort(),
     lookBookLooks: looks,

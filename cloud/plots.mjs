@@ -121,8 +121,8 @@ export function plotLines({plot, hasMemory = false, filters = []}) {
   const calm = filters.includes("bedtime");
   return `Plot for this book. Open with: ${openings[plot.opening].text}. The problem in the middle: ${problems[plot.problem].text}. Close with: ${endings[plot.ending].text}. Make it one coherent story from the first page to the last, with a clear problem and a satisfying end.
 Use short, natural dialogue that fits the child's age: let characters speak to each other on several pages, in quotation marks, never long speeches.
-Around the middle page the hero makes a real choice between two options, shown by what the hero does and says. The choice the hero makes shows the lesson, and its result is seen in the story. On that page, ask the child listening one simple question about what they would do, then carry on with what the hero chooses.
-${calm ? "The problem stays small and gentle, the choice is quiet, and the ending is calm and restful. " : ""}Make the ending personal to the hero's own home, family or favourite things. Never state the lesson aloud.${hasMemory ? "\nThe family details given below take real part in the plot: the event is where the story happens or what sets it off, and each supporting person helps with the problem or the choice." : ""}`;
+Around the middle page the hero makes a real choice between two options, shown by what the hero does and says. What the hero chooses is itself an act of the lesson in the moral field, and the pages after it show something good that comes of it, seen in what people do and feel. On that page, ask the child listening one simple question about what they would do, then carry on with what the hero chooses.
+${calm ? "The problem stays small and gentle, the choice is quiet, and the ending is calm and restful. " : ""}Make the ending personal to the hero's own home, family or favourite things. Never state the lesson aloud on any page.${hasMemory ? "\nThe family details given below take real part in the plot: the event is where the story happens or what sets it off, and each supporting person helps with the problem or the choice." : ""}`;
 }
 
 /** What the writer is told about [history] (already clean): earlier books to avoid repeating. */
@@ -144,7 +144,7 @@ export function pageTurns(count) {
     ...(count >= 8 ? ["HERO tries a clever fix that goes amusingly sideways."] : []),
     ...(count >= 10 ? ["An earlier detail suggests another possibility."] : []),
     "Make the two options tangible. Pause for the listener question, then let HERO choose.",
-    "Show the unexpected consequence of that choice through action and dialogue.",
+    "Show the unexpected, good consequence of that choice through action and dialogue.",
     ...(count >= 8 ? ["Someone reacts. HERO notices something they missed."] : []),
     ...(count >= 10 ? ["Use that discovery to change the plan."] : []),
     "HERO uses the opening clue to solve the problem. No rescue by coincidence.",

@@ -7,6 +7,7 @@ import 'package:miko_hero/app/app_router.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/storage/library_store.dart';
 import 'package:miko_hero/core/storage/library_transaction.dart';
@@ -38,6 +39,41 @@ void main() {
     expect(state.draftStories.single.revisions, hasLength(1));
   });
 
+  testWidgets(
+    'the lesson is shown, corrected, and reaches the last page only',
+    (tester) async {
+      await _seed(
+        lesson: const StoryLesson(text: 'Mika wait.', question: 'When?'),
+      );
+      await pumpApp(tester, route: '/review/story-1');
+      expect(find.text('Mika wait.'), findsOneWidget);
+
+      await _tap(tester, find.byKey(edit));
+      await tester.pumpAndSettle();
+      final field = find.byKey(const ValueKey('review-edit-lesson'));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'Waiting helps.');
+      await _tap(tester, find.byKey(save));
+      await tester.pumpAndSettle();
+
+      final draft = _state(tester).draftStories.single;
+      expect(
+        draft.content.lesson,
+        const StoryLesson(text: 'Waiting helps.', question: 'When?'),
+      );
+      expect(find.byKey(const ValueKey('pictures-may-not-fit')), findsNothing);
+
+      // Let the "saved" message leave the page buttons first.
+      await tester.pump(const Duration(seconds: 5));
+      appRouter.go('/review/story-1/preview');
+      await tester.pumpAndSettle();
+      expect(find.text('Waiting helps.'), findsNothing);
+      await _tap(tester, find.byKey(const ValueKey('preview-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Waiting helps.'), findsOneWidget);
+    },
+  );
+
   testWidgets('an empty field is refused and writes nothing', (tester) async {
     await _seed();
     await pumpApp(tester, route: '/review/story-1');
@@ -45,11 +81,13 @@ void main() {
     await _tap(tester, find.byKey(edit));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(titleField), '   ');
+    // No settling in between: a focused field scrolls itself back into view.
     await tester.ensureVisible(find.byKey(save));
-    await _tap(tester, find.byKey(save));
+    await tester.tap(find.byKey(save));
     await tester.pumpAndSettle();
 
     expect(find.byKey(titleField), findsOneWidget);
+    expect(find.text('This cannot be empty.'), findsOneWidget);
     expect(_state(tester).draftStories.single.revisions, isEmpty);
   });
 
@@ -223,7 +261,10 @@ void main() {
 }
 
 /// A device holding one draft of the child's and one approved book.
-Future<void> _seed({AppLanguage language = AppLanguage.english}) {
+Future<void> _seed({
+  AppLanguage language = AppLanguage.english,
+  StoryLesson? lesson,
+}) {
   final prose = language == AppLanguage.arabic
       ? 'استيقظت ميكو.'
       : 'Miko woke up.';
@@ -234,6 +275,7 @@ Future<void> _seed({AppLanguage language = AppLanguage.english}) {
         profileId: 'miko',
         language: language,
         reviewStatus: StoryReviewStatus.draft,
+        lesson: lesson,
         pages: <StoryPage>[
           storyPage(1, prose),
           storyPage(2, 'The garden glowed.', scene: 'singing stars'),

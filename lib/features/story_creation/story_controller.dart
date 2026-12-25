@@ -8,6 +8,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_revision.dart';
 import 'package:miko_hero/core/models/story_series_index.dart';
@@ -187,8 +188,9 @@ class StoryController {
     );
   }
 
-  /// Saves a parent's corrected title and prose on one draft.
+  /// Saves a parent's corrected title, prose and lesson on one draft.
   ///
+  /// A null [lesson] leaves the draft's own; an empty one removes it.
   /// The previous version is kept as the newest earlier one. A book that is no
   /// longer a draft is refused as an [UnknownEntityException], so an approved
   /// story a child reads is never rewritten from the review screen. Nothing is
@@ -198,6 +200,7 @@ class StoryController {
     String storyId, {
     required String title,
     required List<String> pageTexts,
+    StoryLesson? lesson,
     DateTime? now,
   }) {
     return _library.updateStory(
@@ -205,6 +208,7 @@ class StoryController {
       (story) => _requireDraft(story).withEditedText(
         title: title,
         pageTexts: pageTexts,
+        lesson: lesson,
         now: now ?? DateTime.now(),
       ),
     );

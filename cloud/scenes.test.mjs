@@ -38,6 +38,14 @@ test('a look book that is missing or malformed gives nothing, never an error', (
   for (const bad of [undefined, null, 'x', 7, [], {}, {places: 'x', props: {}, people: 'y'}, {places: [1], light: 5}]) assert.equal(cleanLook(bad), null);
   assert.equal(sceneAddition({look: 'x', scene: 'a garden', page: 0, pages: 6}).includes('Place'), false);
 });
+test('the subject and cover are kept only as short phrases in Latin letters', () => {
+  assert.deepEqual(cleanLook({subject: ' a trip to the  moon ', cover: 'HERO waves a "flag"'}),
+    {subject: 'a trip to the moon', cover: 'HERO waves a flag', places: [], light: '', props: [], people: []});
+  for (const bad of [7, '', '12', 'x'.repeat(201), 'رحلة إلى القمر', 'the moon القمر', 'a\nb']) {
+    assert.deepEqual(Object.keys(cleanLook({...look, subject: bad, cover: bad})), ['places', 'light', 'props', 'people']);
+  }
+  assert.doesNotMatch(lookLines(cleanLook({places: ['a bridge of stone', 'a hall to the sea']}), 'HERO runs to a boat'), /hall/);
+});
 test('a page gets the place and light always, the objects and people it mentions', () => {
   const lines = lookLines(cleanLook(look), 'HERO and the hero\'s grandmother fly the red kite');
   assert.match(lines, /mossy garden/);

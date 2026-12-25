@@ -1173,6 +1173,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewTitleLabel => 'Title';
 
   @override
+  String get reviewLessonLabel => 'Lesson for the child';
+
+  @override
+  String get reviewLessonHelper =>
+      'Shown to the child after the last page. Leave it empty to show nothing.';
+
+  @override
+  String get reviewQuestionLabel => 'Question to talk about';
+
+  @override
+  String get readerLessonTitle => 'What we learned';
+
+  @override
+  String get readerLessonQuestion => 'Let\'s talk';
+
+  @override
   String get reviewSaveChanges => 'Save changes';
 
   @override

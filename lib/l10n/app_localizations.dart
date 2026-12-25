@@ -2076,6 +2076,36 @@ abstract class AppLocalizations {
   /// **'Title'**
   String get reviewTitleLabel;
 
+  /// No description provided for @reviewLessonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson for the child'**
+  String get reviewLessonLabel;
+
+  /// No description provided for @reviewLessonHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to the child after the last page. Leave it empty to show nothing.'**
+  String get reviewLessonHelper;
+
+  /// No description provided for @reviewQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question to talk about'**
+  String get reviewQuestionLabel;
+
+  /// No description provided for @readerLessonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we learned'**
+  String get readerLessonTitle;
+
+  /// No description provided for @readerLessonQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s talk'**
+  String get readerLessonQuestion;
+
   /// No description provided for @reviewSaveChanges.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/birthday_book.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_plot.dart';
@@ -550,6 +551,7 @@ class StoryContent {
     required this.pages,
     this.lookBook,
     this.plot,
+    this.lesson,
     this.translations = const <StoryTranslation>[],
     this.coverId,
   });
@@ -573,6 +575,10 @@ class StoryContent {
   /// Plot kinds the story was written with; null for older or non-cloud books.
   final StoryPlot? plot;
 
+  /// What the reader shows the child after the last page; null for older books
+  /// and for one whose parent cleared it.
+  final StoryLesson? lesson;
+
   /// Localized title shown on the cover and in the library.
   final String title;
 
@@ -590,6 +596,7 @@ class StoryContent {
       'pages': pages.map((page) => page.toJson()).toList(),
       if (lookBook != null) 'lookBook': lookBook!.toJson(),
       if (plot != null) 'plot': plot!.toJson(),
+      if (lesson != null) 'lesson': lesson!.toJson(),
       if (translations.isNotEmpty)
         'translations': translations.map((entry) => entry.toJson()).toList(),
       'coverId': ?coverId,
@@ -624,6 +631,7 @@ class StoryContent {
       pages: decodedPages,
       lookBook: StoryLookBook.tryParse(json['lookBook']),
       plot: StoryPlot.tryParse(json['plot']),
+      lesson: StoryLesson.tryParse(json['lesson']),
       translations: StoryTranslation.tryParseAll(json['translations']),
       coverId: _usableCoverId(json['coverId']),
     );
@@ -684,13 +692,15 @@ class StoryContent {
   /// The same content with the given parts replaced.
   ///
   /// The one place a book's content is copied, so a part added later is never
-  /// forgotten by an edit, an older version, a new picture or a new cover.
+  /// forgotten by an edit, an older version, a new picture or a new cover. An
+  /// empty [lesson] removes the one the book has.
   StoryContent copyWith({
     String? title,
     StoryRequest? request,
     List<StoryPage>? pages,
     List<StoryTranslation>? translations,
     String? coverId,
+    StoryLesson? lesson,
   }) => StoryContent(
     title: title ?? this.title,
     request: request ?? this.request,
@@ -699,6 +709,7 @@ class StoryContent {
     plot: plot,
     translations: translations ?? this.translations,
     coverId: coverId ?? this.coverId,
+    lesson: lesson == null ? this.lesson : (lesson.isEmpty ? null : lesson),
   );
 }
 
@@ -810,14 +821,16 @@ class StoryBook {
   /// version as the newest earlier one.
   ///
   /// [pageTexts] holds exactly one entry per page, in page order. A page whose
-  /// words really changed is flagged so its picture can be reconsidered. The
-  /// same book comes back, with no new revision, when nothing changed. Throws
+  /// words really changed is flagged so its picture can be reconsidered. A
+  /// null [lesson] is left as it is and an empty one is removed. The same
+  /// book comes back, with no new revision, when nothing changed. Throws
   /// a [FormatException] for an empty or over-long title or page, or a wrong
   /// number of pages, before anything is saved.
   StoryBook withEditedText({
     required String title,
     required List<String> pageTexts,
     required DateTime now,
+    StoryLesson? lesson,
   }) {
     final pages = content.pages;
     final newTitle = title.trim();
@@ -841,9 +854,10 @@ class StoryBook {
     }
     final changed =
         newTitle != content.title ||
+        (lesson != null && lesson != (content.lesson ?? const StoryLesson())) ||
         pages.indexed.any((entry) => entry.$2.text != newPages[entry.$1].text);
     if (!changed) return this;
-    return _withContentAndHistory(newTitle, newPages, now);
+    return _withContentAndHistory(newTitle, newPages, lesson, now);
   }
 
   /// Returns this draft showing earlier version [index], keeping the version
@@ -853,7 +867,12 @@ class StoryBook {
       throw RangeError.index(index, revisions, 'index');
     }
     final revision = revisions[index];
-    return _withContentAndHistory(revision.title, revision.pages, now);
+    return _withContentAndHistory(
+      revision.title,
+      revision.pages,
+      revision.lesson ?? const StoryLesson(),
+      now,
+    );
   }
 
   /// Returns the book as one earlier version reads, for a preview only.
@@ -865,7 +884,11 @@ class StoryBook {
     return StoryBook(
       id: id,
       createdAt: createdAt,
-      content: content.copyWith(title: revision.title, pages: revision.pages),
+      content: content.copyWith(
+        title: revision.title,
+        pages: revision.pages,
+        lesson: revision.lesson ?? const StoryLesson(),
+      ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,
       collections: collections,
@@ -876,12 +899,14 @@ class StoryBook {
   StoryBook _withContentAndHistory(
     String newTitle,
     List<StoryPage> newPages,
+    StoryLesson? newLesson,
     DateTime now,
   ) {
     final snapshot = StoryRevision(
       savedAt: now.toUtc(),
       title: content.title,
       pages: List<StoryPage>.unmodifiable(content.pages),
+      lesson: content.lesson,
     );
     return StoryBook(
       id: id,
@@ -889,6 +914,7 @@ class StoryBook {
       content: content.copyWith(
         title: newTitle,
         pages: List<StoryPage>.unmodifiable(newPages),
+        lesson: newLesson,
       ),
       reviewStatus: reviewStatus,
       isFavorite: isFavorite,

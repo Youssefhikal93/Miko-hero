@@ -4,16 +4,40 @@
 // repeats only the parts that belong to that page. The framing of each page
 // is chosen in code from the page count, never by the model. A missing or
 // malformed look book is dropped: a story never fails because of it.
+// It also says in English what the book is about, whatever language the parent
+// typed the theme in, so every picture and the cover can stay on it.
+
+import {cleanAppearance} from "./references.mjs";
 
 /** Bounds, matched by StoryLookBook in the app. */
-export const limits = {places: 2, place: 120, light: 80, props: 3, prop: 60, people: 5, who: 40, looks: 160};
+export const limits = {subject: 120, cover: 200, places: 2, place: 120, light: 80, props: 3, prop: 60, people: 5, who: 40, looks: 160};
 
 /** Tokens the writer may add to its answer for the look book. */
-export const lookTokens = 400;
+export const lookTokens = 480;
 
 const plain = (value, most) => typeof value === "string" && value.length <= most && !/\p{Cc}/u.test(value) && value.trim() !== "";
 const tidy = value => value.replace(/\s+/g, " ").trim();
 const list = value => Array.isArray(value) ? value : [];
+
+// A picture prompt is written in English, and words in another script end up
+// painted as lettering, so such a phrase is dropped. Quotation marks go too.
+const english = (value, most) => {
+  if (!plain(value, most)) return "";
+  const clean = cleanAppearance(value.replace(/[\u2018\u2019]/g, "'"));
+  return /\p{L}/u.test(clean) && !/(?!\p{Script=Latin})\p{L}/u.test(clean) ? clean : "";
+};
+
+/**
+ * What the book is about, for a picture prompt: the look book's subject, else
+ * the parent's own theme when it is plain ASCII (an older book, or a writer
+ * that left the subject out), else "". Untrusted words: subject matter only.
+ */
+export function aboutBook({look, theme = ""}) {
+  if (look?.subject) return look.subject.replaceAll("HERO", "the child");
+  const words = cleanAppearance(theme.replace(/[\u2018\u2019]/g, "'")).replaceAll("HERO", "the child");
+  if (!/[A-Za-z]/.test(words) || /[^\x20-\x7e]/.test(words)) return "";
+  return words.length <= limits.subject ? words : words.slice(0, limits.subject).replace(/\s+\S*$/, "");
+}
 
 /**
  * The checked look book, or null when [look] holds nothing usable. Items that
@@ -21,17 +45,20 @@ const list = value => Array.isArray(value) ? value : [];
  */
 export function cleanLook(look) {
   if (!look || typeof look !== "object" || Array.isArray(look)) return null;
+  const subject = english(look.subject, limits.subject);
+  const cover = english(look.cover, limits.cover);
   const places = list(look.places).filter(p => plain(p, limits.place)).slice(0, limits.places).map(tidy);
   const light = plain(look.light, limits.light) ? tidy(look.light) : "";
   const props = list(look.props).filter(p => plain(p, limits.prop)).slice(0, limits.props).map(tidy);
   const people = list(look.people)
     .filter(p => p && typeof p === "object" && plain(p.who, limits.who) && plain(p.looks, limits.looks))
     .slice(0, limits.people).map(p => ({who: tidy(p.who), looks: tidy(p.looks)}));
-  return places.length || light || props.length || people.length ? {places, light, props, people} : null;
+  return subject || cover || places.length || light || props.length || people.length
+    ? {...(subject && {subject}), ...(cover && {cover}), places, light, props, people} : null;
 }
 
 /** The writer's instructions for the look book, as prompt lines. */
-export const lookInstructions = `Also return "look": {"places":[1 or 2 main places, each a short English phrase],"light":"time of day and light","props":[2 or 3 recurring objects, each with its color],"people":[{"who":"how the scenes name them (for example the hero's grandmother, or a name)","looks":"hair, skin tone and clothes in a few English words"}]}. Omit HERO from people. List every companion and supporting person once in people, with clothes different from the hero's. Keep it short.`;
+export const lookInstructions = `Also return "look": {"subject":"what this book is about in 4 to 12 English words: the theme field translated, no person named","cover":"the cover picture in one English sentence of at most 25 words: HERO alone, doing the one thing this theme is about, with its one most important object, in the place where it happens","places":[1 or 2 main places, each a short English phrase],"light":"time of day and light","props":[2 or 3 recurring objects, each with its color],"people":[{"who":"how the scenes name them (for example the hero's grandmother, or a name)","looks":"hair, skin tone and clothes in a few English words"}]}. Omit HERO from people. List every companion and supporting person once in people, with clothes different from the hero's. Keep it short.`;
 
 // Wide, medium, action, expression close-up and detail shots, in an order that
 // never repeats a shot twice in a row, starts wide and ends warm.
@@ -64,9 +91,9 @@ export function framing(page, count) {
 }
 
 // A blue cushion should never summon a blue cup.
-const modifiers = new Set("neighborhood child companion hero the and with near from that this over under into beside their small large little big tiny bright dark pale light warm soft red orange yellow green blue purple pink white black brown golden gold silver gray grey".split(" "));
+const modifiers = new Set("neighborhood child companion hero the and with near from that this over under into beside to of in on at for by an or its his her their small large little big tiny bright dark pale light warm soft red orange yellow green blue purple pink white black brown golden gold silver gray grey".split(" "));
 const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-function appears(label, scene) {
+export function appears(label, scene) {
   const tokens = new Set(words(scene));
   return words(label).some(word => word.length > 1 && !modifiers.has(word) && tokens.has(word));
 }

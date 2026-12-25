@@ -29,6 +29,7 @@ import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/story_series.dart';
 import 'package:miko_hero/core/narration/clips/narration_clip_providers.dart';
@@ -120,6 +121,7 @@ StoryBook book({
   bool isFavorite = false,
   List<String> collections = const <String>[],
   StorySeries? series,
+  StoryLesson? lesson,
 }) {
   return StoryBook(
     id: id,
@@ -129,6 +131,7 @@ StoryBook book({
     collections: collections,
     content: StoryContent(
       title: title,
+      lesson: lesson,
       request: StoryRequest(
         hero: StoryHero(profileId: profileId, name: heroName, gender: gender),
         prompt: StoryPrompt(

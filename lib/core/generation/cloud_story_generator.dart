@@ -16,6 +16,7 @@ import 'package:miko_hero/core/illustrations/person_reference.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/family_member.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -507,9 +508,9 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
   /// Draws one cover and hands the bytes back, keeping nothing.
   ///
   /// The cover is one portrait picture composed around the story: the hero
-  /// large, the book's main place and one prop from [lookBook], room for a
-  /// title and no lettering. [scene] is the first page's scene, used when the
-  /// story has no look book. It shares the page pictures' retry, allowance and
+  /// large in the theme's main moment, with its place and one object from
+  /// [lookBook], room for a title and no lettering. [scene] is the first
+  /// page's scene, used when the story has no look book. It shares the page pictures' retry, allowance and
   /// cancellation limits, and leaves the current cover untouched, so a parent
   /// can keep it until the new one is accepted.
   Future<Uint8List> drawCoverCandidate(
@@ -927,6 +928,7 @@ class CloudStoryGenerator implements ResumableStoryGenerator {
           ),
       ],
       lookBook: StoryLookBook.tryParse(result['look']),
+      lesson: StoryLesson.tryParse(result['lesson']),
     );
     if (run != _run) throw CloudFailure.cancelled;
     try {
