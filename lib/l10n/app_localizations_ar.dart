@@ -313,6 +313,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get storyPersonAddPhoto => 'إضافة صورة';
+
+  @override
+  String storyPersonAddPhotoOf(String name) {
+    return 'إضافة صورة لـ $name';
+  }
+
+  @override
+  String storyPersonEdit(String name) {
+    return 'تعديل $name';
+  }
+
+  @override
+  String storyPeopleFull(int count, String name) {
+    return 'يمكن أن يشارك $count أشخاص. تم حفظ $name لقصة أخرى.';
+  }
+
+  @override
   String get personRoleFriend => 'صديق';
 
   @override
@@ -2938,7 +2956,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get familyMemberLooksHint => 'الشعر، النظارات، وشاح';
 
   @override
-  String get familyMemberPhotoNote => 'تبقى الصورة على هذا الجهاز.';
+  String get familyMemberPhotoNote =>
+      'تبقى الصورة على هذا الجهاز، ولا تُرسل لرسم قصة إلا بعد موافقتك في كل مرة.';
 
   @override
   String get familyMemberSave => 'حفظ';

@@ -654,6 +654,30 @@ abstract class AppLocalizations {
   /// **'Remove {role}'**
   String storyMemoryRemovePerson(String role);
 
+  /// No description provided for @storyPersonAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get storyPersonAddPhoto;
+
+  /// No description provided for @storyPersonAddPhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo of {name}'**
+  String storyPersonAddPhotoOf(String name);
+
+  /// No description provided for @storyPersonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}'**
+  String storyPersonEdit(String name);
+
+  /// No description provided for @storyPeopleFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people can come along. {name} is saved for another story.'**
+  String storyPeopleFull(int count, String name);
+
   /// No description provided for @personRoleFriend.
   ///
   /// In en, this message translates to:
@@ -5025,7 +5049,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyMemberPhotoNote.
   ///
   /// In en, this message translates to:
-  /// **'The photo stays on this device.'**
+  /// **'The photo stays on this device. It is sent to draw a story only after you agree each time.'**
   String get familyMemberPhotoNote;
 
   /// No description provided for @familyMemberSave.

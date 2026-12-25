@@ -314,6 +314,24 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get storyPersonAddPhoto => 'Lägg till foto';
+
+  @override
+  String storyPersonAddPhotoOf(String name) {
+    return 'Lägg till foto på $name';
+  }
+
+  @override
+  String storyPersonEdit(String name) {
+    return 'Ändra $name';
+  }
+
+  @override
+  String storyPeopleFull(int count, String name) {
+    return '$count personer kan följa med. $name är sparad till en annan saga.';
+  }
+
+  @override
   String get personRoleFriend => 'Vän';
 
   @override
@@ -2955,7 +2973,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get familyMemberLooksHint => 'Hår, glasögon, en halsduk';
 
   @override
-  String get familyMemberPhotoNote => 'Fotot stannar på den här enheten.';
+  String get familyMemberPhotoNote =>
+      'Fotot stannar på den här enheten. Det skickas för att rita en berättelse bara när du godkänner det varje gång.';
 
   @override
   String get familyMemberSave => 'Spara';

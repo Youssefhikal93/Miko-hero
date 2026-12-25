@@ -284,8 +284,10 @@ class _StoryFormState extends ConsumerState<_StoryForm> {
         key: ValueKey<String>('story-people-${_draft.hero?.id}'),
         initial: _draft.memory.people,
         companions: _companions(),
-        // Adding a person is a parent's job: the settings page asks for the PIN.
-        onAddPerson: () => context.push('/settings/family/people'),
+        // Saving a person is a parent's job: the editor asks for the PIN.
+        onEditPerson: hero == null
+            ? null
+            : storyPersonEditor(context, ref, hero.id),
         enabled: _draft.acceptsInput,
         onChanged: (people) => setState(
           () => _draft = _draft.withMemory(_draft.memory.withPeople(people)),

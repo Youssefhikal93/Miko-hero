@@ -314,6 +314,24 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get storyPersonAddPhoto => 'Ku dar sawir';
+
+  @override
+  String storyPersonAddPhotoOf(String name) {
+    return 'Ku dar sawirka $name';
+  }
+
+  @override
+  String storyPersonEdit(String name) {
+    return 'Wax ka beddel $name';
+  }
+
+  @override
+  String storyPeopleFull(int count, String name) {
+    return '$count qof ayaa raaci kara. $name waa loo kaydiyay sheeko kale.';
+  }
+
+  @override
   String get personRoleFriend => 'Saaxiib';
 
   @override
@@ -2962,7 +2980,8 @@ class AppLocalizationsSo extends AppLocalizations {
   String get familyMemberLooksHint => 'Timo, muraayad, shaal';
 
   @override
-  String get familyMemberPhotoNote => 'Sawirku wuxuu ku sii jiraa qalabkan.';
+  String get familyMemberPhotoNote =>
+      'Sawirku wuxuu ku sii jiraa qalabkan. Waxaa loo diraa in sheeko lagu sawiro oo keliya marka aad oggolaato mar kasta.';
 
   @override
   String get familyMemberSave => 'Kaydi';

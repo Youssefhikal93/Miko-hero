@@ -15,6 +15,7 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/empty_state.dart';
+import 'package:miko_hero/shared/parent_access_gate.dart';
 
 /// Names a role in the interface language.
 String familyRoleLabel(AppLocalizations text, FamilyMemberRole role) {
@@ -28,6 +29,40 @@ String familyRoleLabel(AppLocalizations text, FamilyMemberRole role) {
     FamilyMemberRole.friend => text.familyRoleFriend,
     FamilyMemberRole.other => text.familyRoleOther,
   };
+}
+
+/// Opens the editor sheet for a new person or for the saved [member], and
+/// returns the id of the person the parent saved.
+///
+/// [role] and [name] fill in a new person. Null when nothing was saved: the
+/// parent closed the sheet, deleted the person, did not unlock the parent area
+/// (nothing is asked when it is already open), or the household already saved
+/// [maximumFamilyMembers] people, which a message says.
+Future<String?> showFamilyMemberEditor(
+  BuildContext context,
+  WidgetRef ref, {
+  FamilyMember? member,
+  FamilyMemberRole? role,
+  String name = '',
+}) async {
+  final saved = ref.read(appControllerProvider).value?.familyMembers.length;
+  if (member == null && (saved ?? 0) >= maximumFamilyMembers) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context).familyMemberLimit(maximumFamilyMembers),
+        ),
+      ),
+    );
+    return null;
+  }
+  if (!await requestParentAccess(context, ref) || !context.mounted) return null;
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => _MemberEditor(member: member, role: role, name: name),
+  );
 }
 
 /// Settings page where a parent saves the people who can join a story.
@@ -46,16 +81,15 @@ class FamilyMembersPage extends ConsumerWidget {
   }
 }
 
-class _FamilyMembers extends StatelessWidget {
+class _FamilyMembers extends ConsumerWidget {
   const _FamilyMembers({required this.state});
 
   final AppState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final members = state.familyMembers;
-    final full = members.length >= maximumFamilyMembers;
     return SettingsGroupPage(
       title: text.familyPeopleTitle,
       subtitle: text.familyPeopleBody,
@@ -70,32 +104,17 @@ class _FamilyMembers extends StatelessWidget {
           for (final member in members)
             _MemberCard(
               member: member,
-              onTap: () => _openEditor(context, member),
+              onTap: () => showFamilyMemberEditor(context, ref, member: member),
             ),
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const ValueKey<String>('family-member-add'),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-          onPressed: () => full
-              ? ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(text.familyMemberLimit(maximumFamilyMembers)),
-                  ),
-                )
-              : _openEditor(context, null),
+          onPressed: () => showFamilyMemberEditor(context, ref),
           icon: const Icon(AppIcons.addHero),
           label: Text(text.addFamilyMember),
         ),
       ],
-    );
-  }
-
-  Future<void> _openEditor(BuildContext context, FamilyMember? member) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => _MemberEditor(member: member),
     );
   }
 }
@@ -170,11 +189,16 @@ class MemberAvatar extends StatelessWidget {
   }
 }
 
-/// Bottom sheet that adds a person or edits one, photo included.
+/// Bottom sheet that adds a person or edits one, photo included. Closes with
+/// the saved person's id.
 class _MemberEditor extends ConsumerStatefulWidget {
-  const _MemberEditor({required this.member});
+  const _MemberEditor({required this.member, this.role, this.name = ''});
 
   final FamilyMember? member;
+
+  /// Role and name a new person starts with.
+  final FamilyMemberRole? role;
+  final String name;
 
   @override
   ConsumerState<_MemberEditor> createState() => _MemberEditorState();
@@ -182,6 +206,7 @@ class _MemberEditor extends ConsumerStatefulWidget {
 
 class _MemberEditorState extends ConsumerState<_MemberEditor> {
   final _picker = ImagePicker();
+  final _nameFocus = FocusNode();
   late final TextEditingController _name;
   late final TextEditingController _looks;
   late FamilyMemberRole _role;
@@ -194,9 +219,9 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
   void initState() {
     super.initState();
     final member = widget.member;
-    _name = TextEditingController(text: member?.name ?? '');
+    _name = TextEditingController(text: member?.name ?? widget.name);
     _looks = TextEditingController(text: member?.looks ?? '');
-    _role = member?.role ?? FamilyMemberRole.mother;
+    _role = member?.role ?? widget.role ?? FamilyMemberRole.mother;
     _photo = member?.photoBase64;
     _frame = member?.faceFrame;
   }
@@ -204,6 +229,7 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
   @override
   void dispose() {
     _name.dispose();
+    _nameFocus.dispose();
     _looks.dispose();
     super.dispose();
   }
@@ -269,6 +295,7 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
             TextField(
               key: const ValueKey<String>('family-member-name'),
               controller: _name,
+              focusNode: _nameFocus,
               maxLength: maximumFamilyMemberNameLength,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
@@ -376,11 +403,13 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
     final text = AppLocalizations.of(context);
     if (_name.text.trim().isEmpty) {
       setState(() => _nameMissing = true);
+      // Brings the field into view, which may have scrolled off a phone.
+      _nameFocus.requestFocus();
       return;
     }
     setState(() => _saving = true);
     try {
-      await ref
+      final saved = await ref
           .read(familyMembersControllerProvider)
           .save(
             memberId: widget.member?.id,
@@ -390,7 +419,7 @@ class _MemberEditorState extends ConsumerState<_MemberEditor> {
             looks: _looks.text,
             faceFrame: _frame,
           );
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop(saved.id);
     } on FamilyMemberLimitException {
       _message(text.familyMemberLimit(maximumFamilyMembers));
     } on Exception {

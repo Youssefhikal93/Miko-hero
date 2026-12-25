@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
@@ -38,18 +40,64 @@ List<String> storyMemoryPreviewLines(AppLocalizations t, StoryMemory memory) {
   ];
 }
 
+/// Opens the editor for a story person and returns them as saved, or null.
+///
+/// [memberId] names a saved person to change; without it a new person is
+/// saved, starting from [role] and [name].
+typedef EditStoryPerson =
+    Future<StoryCompanion?> Function({
+      String? memberId,
+      StoryPersonRole? role,
+      String name,
+    });
+
+/// The [EditStoryPerson] of a story about [childId]: the parent-gated member
+/// editor, opened over the story being made.
+EditStoryPerson storyPersonEditor(
+  BuildContext context,
+  WidgetRef ref,
+  String childId,
+) {
+  return ({memberId, role, name = ''}) async {
+    FamilyMember? member;
+    if (memberId != null) {
+      final members = ref.read(appControllerProvider).value?.familyMembers;
+      for (final saved in members ?? const <FamilyMember>[]) {
+        if (saved.id == memberId) member = saved;
+      }
+      if (member == null) return null;
+    }
+    final id = await showFamilyMemberEditor(
+      context,
+      ref,
+      member: member,
+      role: FamilyMemberRole.fromName(role?.name),
+      name: name.trim(),
+    );
+    if (id == null || !context.mounted) return null;
+    final state = ref.read(appControllerProvider).requireValue;
+    return findStoryCompanion(
+      childId: childId,
+      companionId: id,
+      members: state.familyMembers,
+      profiles: state.profiles,
+    );
+  };
+}
+
 /// "Who comes along?": tap the saved people and the hero's brothers and
 /// sisters, or add anybody else by role. Nobody is chosen at first. Up to
 /// [StoryMemory.maximumPeople] people can come, and several may share a role
-/// (two sisters). Create it with a key that names the child, so choosing
-/// another child starts it empty.
+/// (two sisters). A parent can save a person or give one a photo from here;
+/// that person is then chosen. Create it with a key that names the child, so
+/// choosing another child starts it empty.
 class StoryPeopleChoices extends StatefulWidget {
   /// Creates the choices; [onChanged] gets the chosen people on every edit.
   const StoryPeopleChoices({
     required this.onChanged,
     this.initial = const <StoryPerson>[],
     this.companions = const <StoryCompanion>[],
-    this.onAddPerson,
+    this.onEditPerson,
     this.enabled = true,
     super.key,
   });
@@ -63,8 +111,8 @@ class StoryPeopleChoices extends StatefulWidget {
   /// Saved people and the hero's brothers and sisters, shown first.
   final List<StoryCompanion> companions;
 
-  /// Opens where a parent adds a person; null hides the link.
-  final VoidCallback? onAddPerson;
+  /// Lets a parent save a person or change one; null hides those actions.
+  final EditStoryPerson? onEditPerson;
 
   /// Whether the choices and fields accept input.
   final bool enabled;
@@ -99,6 +147,9 @@ class _Pick {
 
 class _StoryPeopleChoicesState extends State<StoryPeopleChoices> {
   final _picks = <_Pick>[];
+
+  /// Whether the editor is open, so a double tap never opens a second one.
+  bool _editing = false;
 
   @override
   void initState() {
@@ -166,6 +217,48 @@ class _StoryPeopleChoicesState extends State<StoryPeopleChoices> {
     _changed();
   }
 
+  /// Opens the editor for a role-told [pick], a saved [companion], or a new
+  /// person. Whoever is saved takes the place they had, or comes along when
+  /// there is room.
+  Future<void> _edit({_Pick? pick, StoryCompanion? companion}) async {
+    final edit = widget.onEditPerson;
+    if (edit == null || _editing) return;
+    _editing = true;
+    final StoryCompanion? saved;
+    try {
+      saved = await edit(
+        memberId: companion?.id,
+        role: pick?.role,
+        name: pick?.name?.text ?? '',
+      );
+    } finally {
+      _editing = false;
+    }
+    if (saved == null || !mounted) return;
+    final person = saved;
+    final at = _picks.indexWhere(
+      (p) => identical(p, pick) || p.memberId == person.id,
+    );
+    if (at >= 0) {
+      final before = _picks[at];
+      _picks[at] = _Pick.saved(person, person.storyRole);
+      before.name?.dispose();
+    } else if (!_full) {
+      _picks.add(_Pick.saved(person, person.storyRole));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).storyPeopleFull(StoryMemory.maximumPeople, person.name),
+          ),
+        ),
+      );
+    }
+    _changed();
+  }
+
   void _remove(_Pick pick) {
     _picks.remove(pick);
     pick.name?.dispose();
@@ -190,16 +283,27 @@ class _StoryPeopleChoicesState extends State<StoryPeopleChoices> {
             runSpacing: 12,
             children: <Widget>[
               for (final companion in widget.companions)
-                _SavedPersonTile(
-                  key: ValueKey<String>('story-person-saved-${companion.id}'),
-                  companion: companion,
-                  selected: _picks.any((p) => p.memberId == companion.id),
-                  onTap:
-                      widget.enabled &&
-                          (!_full ||
-                              _picks.any((p) => p.memberId == companion.id))
-                      ? () => _toggleSaved(companion)
-                      : null,
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    _SavedPersonTile(
+                      key: ValueKey<String>(
+                        'story-person-saved-${companion.id}',
+                      ),
+                      companion: companion,
+                      selected: _picks.any((p) => p.memberId == companion.id),
+                      onTap:
+                          widget.enabled &&
+                              (!_full ||
+                                  _picks.any((p) => p.memberId == companion.id))
+                          ? () => _toggleSaved(companion)
+                          : null,
+                    ),
+                    // A sibling's photo belongs to their own profile.
+                    if (widget.onEditPerson != null &&
+                        !companion.isChildProfile)
+                      _photoAction(t, companion),
+                  ],
                 ),
             ],
           ),
@@ -234,16 +338,46 @@ class _StoryPeopleChoicesState extends State<StoryPeopleChoices> {
               padding: const EdgeInsets.only(top: 10),
               child: _roleField(t, pick, name, seen),
             ),
-        if (widget.onAddPerson != null) ...<Widget>[
+        if (widget.onEditPerson != null) ...<Widget>[
           const SizedBox(height: 4),
           TextButton.icon(
             key: const ValueKey<String>('story-person-add'),
-            onPressed: widget.enabled ? widget.onAddPerson : null,
+            onPressed: widget.enabled ? _edit : null,
             icon: const Icon(AppIcons.addHero),
             label: Text(t.storyMemoryAddPerson),
           ),
         ],
       ],
+    );
+  }
+
+  /// Beneath a saved person: invites a photo, or quietly offers a change.
+  Widget _photoAction(AppLocalizations t, StoryCompanion companion) {
+    final onPressed = widget.enabled ? () => _edit(companion: companion) : null;
+    if (companion.photoBase64 != null) {
+      return IconButton(
+        key: ValueKey<String>('story-person-edit-${companion.id}'),
+        tooltip: t.storyPersonEdit(companion.name),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        onPressed: onPressed,
+        icon: const Icon(AppIcons.editHero, size: 20),
+      );
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 148),
+      child: TextButton.icon(
+        key: ValueKey<String>('story-person-photo-${companion.id}'),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        onPressed: onPressed,
+        icon: const Icon(AppIcons.addPhoto, size: 20),
+        label: Text(
+          t.storyPersonAddPhoto,
+          semanticsLabel: t.storyPersonAddPhotoOf(companion.name),
+        ),
+      ),
     );
   }
 
@@ -263,7 +397,8 @@ class _StoryPeopleChoicesState extends State<StoryPeopleChoices> {
   ) {
     final nth = seen.update(pick.role, (n) => n + 1, ifAbsent: () => 1);
     final suffix = nth == 1 ? '' : '-$nth';
-    return TextField(
+    final label = storyPersonRoleLabel(t, pick.role);
+    final field = TextField(
       key: ValueKey<String>('story-person-name-${pick.role.name}$suffix'),
       controller: name,
       enabled: widget.enabled,
@@ -272,18 +407,47 @@ class _StoryPeopleChoicesState extends State<StoryPeopleChoices> {
       onChanged: (_) => _changed(),
       decoration: InputDecoration(
         counterText: '',
-        labelText:
-            '${storyPersonRoleLabel(t, pick.role)} · ${t.storyMemoryName}',
+        labelText: '$label · ${t.storyMemoryName}',
         suffixIcon: IconButton(
           key: ValueKey<String>('story-person-remove-${pick.role.name}$suffix'),
-          tooltip: t.storyMemoryRemovePerson(
-            storyPersonRoleLabel(t, pick.role),
-          ),
+          tooltip: t.storyMemoryRemovePerson(label),
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: widget.enabled ? () => _remove(pick) : null,
           icon: const Icon(AppIcons.close),
         ),
       ),
+    );
+    if (widget.onEditPerson == null) return field;
+    final typed = name.text.trim();
+    // Outlined, so several of these never outshine the way on.
+    final addPhoto = OutlinedButton.icon(
+      key: ValueKey<String>('story-person-photo-${pick.role.name}$suffix'),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        foregroundColor: Theme.of(context).colorScheme.primary,
+      ),
+      onPressed: widget.enabled ? () => _edit(pick: pick) : null,
+      icon: const Icon(AppIcons.addPhoto),
+      label: Text(
+        t.storyPersonAddPhoto,
+        semanticsLabel: t.storyPersonAddPhotoOf(typed.isEmpty ? label : typed),
+      ),
+    );
+    // Beside the name where there is room for both, else beneath it.
+    return LayoutBuilder(
+      builder: (context, box) =>
+          box.maxWidth >= MediaQuery.textScalerOf(context).scale(440)
+          ? Row(
+              children: <Widget>[
+                Expanded(child: field),
+                const SizedBox(width: 12),
+                addPhoto,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[field, const SizedBox(height: 8), addPhoto],
+            ),
     );
   }
 }
