@@ -252,7 +252,7 @@ The [family site](https://iam-hero-books.youssefhikal.workers.dev) runs on Cloud
 
 [The release workflow](.github/workflows/cloudflare.yml) checks every push and pull request to `dev` and `main`. A push to `main` is a release: it publishes the website and its Worker, and puts the Android and iPhone apps on [GitHub Releases](https://github.com/Youssefhikal93/Miko-hero/releases/latest), where Settings > Apps links to them. A push to `dev` builds everything and releases nothing.
 
-A release needs four repository secrets:
+A release needs four repository secrets. `powershell -ExecutionPolicy Bypass -File tool\setup_release_secrets.ps1` makes the Android key and saves all four:
 
 | Secret | What it is |
 | --- | --- |

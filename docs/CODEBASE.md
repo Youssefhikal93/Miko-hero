@@ -14,7 +14,7 @@ The nine-style fig-tree comparison used an estimated 576–987 Neurons. All nine
 
 `cloud/check-release.mjs` runs before Wrangler uploads and before Actions archives a release. It rejects unexpected files such as stale browser storage exports. `cloud/check-release.test.mjs` covers allowed assets and rejected fixtures.
 
-`.github/workflows/cloudflare.yml` checks `dev` and `main` and builds the Cloudflare edition and both phone apps. Only a push to `main` publishes: the website and Worker to Cloudflare, then the APK and the unsigned IPA to GitHub Releases. The README lists the secrets it needs.
+`.github/workflows/cloudflare.yml` checks `dev` and `main` and builds the Cloudflare edition and both phone apps. Only a push to `main` publishes: the website and Worker to Cloudflare, then the APK and the unsigned IPA to GitHub Releases. The README lists the secrets it needs, and `tool/setup_release_secrets.ps1` saves them once.
 
 The release built with `--dart-define=CLOUD_BOOKS=true` serves Flutter and its AI requests at one HTTPS origin. It uses no PC for new books. The default build retains the original demo and PC modes.
 
