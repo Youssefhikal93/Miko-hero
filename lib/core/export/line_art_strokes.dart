@@ -74,13 +74,14 @@ Future<void> softenTexture(
 /// bold and tiny gaps along them close.
 ///
 /// [reach] is how far the pen goes to each side: 1 gives lines of 3 pixels, 2
-/// lines of 5.
+/// lines of 5. A [square] pen also fills its corners, for slightly fuller lines.
 Future<Uint8List> inkLines(
   Uint8List mask,
   int width,
   int height, {
   required int ink,
   required int reach,
+  required bool square,
   required Future<void> Function() tick,
 }) async {
   final drawn = Uint8List(mask.length);
@@ -88,7 +89,7 @@ Future<Uint8List> inkLines(
     for (var x = reach; x < width - reach; x++) {
       if (mask[y * width + x] != ink) continue;
       for (var dy = -reach; dy <= reach; dy++) {
-        final half = reach > 1 && dy.abs() == reach ? reach - 1 : reach;
+        final half = !square && dy.abs() == reach ? reach - 1 : reach;
         final row = (y + dy) * width + x;
         for (var dx = -half; dx <= half; dx++) {
           drawn[row + dx] = ink;

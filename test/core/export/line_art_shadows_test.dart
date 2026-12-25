@@ -128,6 +128,41 @@ void main() {
     }
   });
 
+  test('eyes on brown skin keep their lines beside a busy frame', () async {
+    // The frame is a dark, high-contrast pattern that wants all the ink.
+    bool inEye(int x, int y, int centerX) =>
+        (x - centerX) * (x - centerX) + (y - 190) * (y - 190) < 49;
+    final result = await _trace((x, y) {
+      if (x < 30 || x >= 370 || y < 30 || y >= 370) {
+        return (x ~/ 9 + y ~/ 9).isEven ? (12, 40, 48) : (120, 84, 30);
+      }
+      if (inEye(x, y, 170) || inEye(x, y, 230)) return (30, 18, 14);
+      if (_inDisc(x, y, 200, 70)) return (120, 76, 50);
+      return (150, 200, 215);
+    });
+    expect(result.failure, isNull);
+    for (final centerX in <int>[170, 230]) {
+      var ink = 0;
+      for (var y = 178; y <= 202; y++) {
+        for (var x = centerX - 12; x <= centerX + 12; x++) {
+          if (result.pixels![y * _side + x] == 0) ink++;
+        }
+      }
+      expect(ink, greaterThan(100), reason: 'eye at $centerX');
+    }
+    expect(_gaps(result, 200, 70), 0);
+  });
+
+  test('a busy dark area never pushes out a small clear shape', () async {
+    // A pale cat on a pale path, above a hedge of dark leaves.
+    final result = await _trace((x, y) {
+      if (y >= 220) return _grey((x ~/ 7 + y ~/ 7).isEven ? 14 : 30);
+      return _grey(_inDisc(x, y, 110, 12) ? 150 : 205);
+    });
+    expect(result.failure, isNull);
+    expect(_gaps(result, 110, 12), 0);
+  });
+
   test('the same picture always gives the same drawing', () async {
     _Rgb paint(int x, int y) => _grey(_inDisc(x, y, 300) ? 34 : 18);
     final first = await _aboveShadow(paint);
