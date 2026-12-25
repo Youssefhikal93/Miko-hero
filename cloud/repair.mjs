@@ -84,7 +84,7 @@ const usable = value => typeof value === "string" && value.trim() !== "" && valu
  * one repair call fails, takes too long, comes back malformed or does not help. [look] is the
  * new book's own look book, [people] the chosen people, both already clean.
  */
-export async function repairScenes(ai, book, {look, people = [], theme, exclude, patience = longestWait}) {
+export async function repairScenes(ai, book, {look, people = [], theme, exclude, until, patience = longestWait}) {
   const before = findGaps(book.pages, {look, people});
   if (!before.people.length && !before.offTheme) return book;
   const count = book.pages.length;
@@ -102,7 +102,7 @@ Return only JSON {"scenes":["scene of page 1","scene of page 2", ...]} with exac
         ...(before.people.length && {missingPeople: [...new Set(before.people.map(i => label(people[i], people)))]}),
         pages: book.pages.map(({text, scene}) => ({text, scene}))
       })}],
-      maxTokens: count * 160 + 200, backup: false
+      maxTokens: count * 160 + 200, backup: false, until
     });
     const result = await Promise.race([call, new Promise((_, stop) => { timer = setTimeout(() => stop(Error("slow")), patience); })]);
     const scenes = result?.scenes;

@@ -168,8 +168,11 @@ jobs:
 
   apps:
     name: Release the phone apps
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     # After the website, so an app never expects a Worker that is not live yet.
+    # GitHub sometimes has no Mac free; that must not hold back the Android app.
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.publish.result == 'success' && needs.android.result == 'success'
     needs: [publish, android, iphone]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -187,11 +190,17 @@ jobs:
         run: |
           version=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)
           tag="v$version-${{ github.run_number }}"
+          # Without a new iPhone app, the last one stays behind the same link.
+          if [ ! -f iam-hero.ipa ]; then
+            echo "::warning::No iPhone app in this run. Re-run the failed job to add it."
+            gh release download --pattern iam-hero.ipa || true
+          fi
+          files=$(ls iam-hero.apk iam-hero.ipa 2>/dev/null || true)
           # A second attempt of the same run refreshes the files.
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" iam-hero.apk iam-hero.ipa --clobber
+            gh release upload "$tag" $files --clobber
           else
-            gh release create "$tag" iam-hero.apk iam-hero.ipa --latest \
+            gh release create "$tag" $files --latest \
               --target "$GITHUB_SHA" --title "Iam - hero $version (${{ github.run_number }})" \
               --notes "Install steps are in the app under Settings, Apps."
           fi

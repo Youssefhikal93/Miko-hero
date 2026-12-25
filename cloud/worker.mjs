@@ -3,7 +3,7 @@ import {cleanMemory, memoryLines, memoryPayload, validMemory} from "./memory.mjs
 import {aboutBook, cleanLook, lookInstructions, lookTokens, sceneAddition, staging} from "./scenes.mjs";
 import {cleanLesson, lessonInstructions, lessonTokens} from "./lesson.mjs";
 import {repairScenes} from "./repair.mjs";
-import {describePicture, writeJson} from "./writer.mjs";
+import {deadline, describePicture, writeJson} from "./writer.mjs";
 import {birthdayLines, birthdayPayload, cleanBirthday, validBirthday} from "./birthday.mjs";
 import {cleanSeries, mergeLook, seriesLines, seriesPayload, validSeries} from "./series.mjs";
 import {translateBook} from "./translate.mjs";
@@ -48,6 +48,7 @@ async function authorized(request, password) {
 const validPortrait = value => typeof value === "string" && value.startsWith("iVBORw0KGgo") && value.length < 1600000;
 
 async function writeStory(ai, data) {
+  const until = deadline();
   const {age, gender, language, count, theme, moral, exclude, favorites, world, filters=[], textAmount="some", mood, memory, birthday, series} = data;
   if (!Array.isArray(filters) || filters.length > 4 || !filters.every(f => typeof f==="string" && Object.hasOwn(guidance,f))) return json({error:"filters"},400);
   if (!validPortrait(data.photo) || !Number.isInteger(age) || age < 1 || age > 17 || !["girl","boy"].includes(gender)
@@ -86,7 +87,7 @@ ${lookInstructions}
 ${lessonInstructions(languages[language])}`;
   let book = await writeJson(ai, {
     messages:[{role:"system", content:system}, {role:"user", content:JSON.stringify({theme,moral,favorites,world,visualDetail:portrait,...(family && {memory:memoryPayload(family)}),...(party && {birthday:birthdayPayload(party)}),...(history.length && {recentBooks:historyPayload(history)}),...(sequel && {series:seriesPayload(sequel)})})}],
-    maxTokens: outputBudget({age, language, count, textAmount}) + lookTokens + lessonTokens,
+    maxTokens: outputBudget({age, language, count, textAmount}) + lookTokens + lessonTokens, until,
     usable: book => text(book.title,200) && Array.isArray(book.pages) && book.pages.length === count
       && book.pages.every(page => text(page?.text,3000) && text(page.scene,900))
       && book.pages.some(page => page.text.includes("HERO"))
@@ -94,9 +95,9 @@ ${lessonInstructions(languages[language])}`;
   if (!book) return json({error:"story"},502);
   // The scenes first, so the words written again below follow the mended ones.
   const written = cleanLook(book.look);
-  book = await repairScenes(ai, book, {look: written, people: family?.people, theme, exclude});
+  book = await repairScenes(ai, book, {look: written, people: family?.people, theme, exclude, until});
   if (data.polish === true) {
-    book = await polishDraft(ai, book, {language, textAmount, age, theme, moral, exclude, filters, mood});
+    book = await polishDraft(ai, book, {language, textAmount, age, theme, moral, exclude, filters, mood, until});
   }
   const look = mergeLook(sequel?.look, written);
   const lesson = cleanLesson(book.lesson, language);
@@ -106,7 +107,7 @@ ${lessonInstructions(languages[language])}`;
 // A short first draft is still useful if the optional words-only edit fails.
 const sentences = value => value.split(/[.?!؟。]+/u).filter(s => /\p{L}/u.test(s)).length;
 export async function polishDraft(ai, book, options) {
-  const {language, textAmount, age, theme, moral, exclude, filters, mood} = options;
+  const {language, textAmount, age, theme, moral, exclude, filters, mood, until} = options;
   const min = {little:1, some:3, lots:6}[textAmount];
   const short = lines => lines.filter(line => sentences(line) < min).length;
   const before = short(book.pages.map(p => p.text));
@@ -120,7 +121,7 @@ Return JSON {"lines":["first page prose","second page prose", ...]} with exactly
   try {
     const answer = await writeJson(ai, {
       messages:[{role:"system",content:system},{role:"user",content:JSON.stringify({theme,moral,title:book.title,pages:book.pages})}],
-      maxTokens: outputBudget({...options,count:book.pages.length}), backup: false
+      maxTokens: outputBudget({...options,count:book.pages.length}), backup: false, until
     });
     const lines = answer?.lines;
     if (!Array.isArray(lines) || lines.length !== book.pages.length ||

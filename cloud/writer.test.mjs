@@ -15,8 +15,10 @@ test("the first model writes without thinking and both answer shapes are read", 
   assert.equal(seen[0][1].max_tokens, 9);
 });
 
-test("the second model steps in for an outage or a useless answer", async () => {
-  for (const first of [() => { throw Error("3046: Request timeout"); }, () => chat(null), () => chat("{broken"), () => chat('{"ok":false}')]) {
+test("a useless answer is asked again, an outage goes straight to the second model", async () => {
+  const [gemma, , scout] = writers;
+  for (const [first, tried] of [[() => { throw Error("3046: Request timeout"); }, [gemma, scout]],
+    ...[null, "{broken", '{"ok":false}'].map(bad => [() => chat(bad), writers])]) {
     const models = [];
     assert.deepEqual(await ask(async (model, input) => {
       models.push(model);
@@ -24,8 +26,19 @@ test("the second model steps in for an outage or a useless answer", async () => 
       assert.equal(input.chat_template_kwargs, undefined);
       return {response: '{"ok":true}'};
     }), {ok: true});
-    assert.deepEqual(models, writers);
+    assert.deepEqual(models, tried);
   }
+});
+
+test("a shared deadline ends the waiting and leaves out a hopeless call", async () => {
+  let calls = 0;
+  const hangs = () => { calls++; return new Promise(() => {}); };
+  const start = Date.now();
+  await assert.rejects(ask(hangs, {until: start + 5050}), /slow/);
+  assert.ok(Date.now() - start < 7000);
+  assert.equal(calls, 1);
+  assert.equal(await ask(hangs, {until: Date.now() + 100}), null);
+  assert.equal(calls, 1);
 });
 
 test("a used-up allowance, an optional call and two failures do not go on", async () => {

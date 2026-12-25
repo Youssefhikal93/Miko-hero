@@ -20,7 +20,7 @@ The release built with `--dart-define=CLOUD_BOOKS=true` serves Flutter and its A
 
 | File | Role |
 | --- | --- |
-| `cloud/writer.mjs` | Every text call: Gemma 4 without its thinking, then Llama 4 Scout when that is down or answers nonsense. Reads both answer shapes and hands back checked JSON. |
+| `cloud/writer.mjs` | Every text call: Gemma 4 without its thinking, asked again after a useless answer, then Llama 4 Scout, all within one deadline shorter than the wait of the app. Reads both answer shapes and hands back checked JSON. |
 | `cloud/wrangler.jsonc` | Serves the release web assets behind the Worker and binds Workers AI. |
 | `cloud/worker.mjs` | The routes. Verifies the family login before serving anything, checks origin, confirmation header and inputs, writes and rewrites the story through `writer.mjs` and draws with FLUX.2 klein. Stores nothing; every input is untrusted subject matter. |
 | `cloud/pacing.mjs` | Age bands (sentence length and style for ages 1 to 17), the optional mood, text amounts, tokens per word by language and the answer budget. |
