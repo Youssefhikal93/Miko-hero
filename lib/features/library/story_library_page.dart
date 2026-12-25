@@ -5,6 +5,7 @@ import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/generation/cloud_story_generator.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
@@ -23,6 +24,7 @@ import 'package:miko_hero/features/story_creation/story_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/accent_choice_chip.dart';
 import 'package:miko_hero/shared/app_icons.dart';
+import 'package:miko_hero/shared/app_language_dropdown.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
 import 'package:miko_hero/shared/child_picker.dart';
 import 'package:miko_hero/shared/duo_icon.dart';
@@ -76,9 +78,10 @@ class _Shelf extends ConsumerStatefulWidget {
   ConsumerState<_Shelf> createState() => _ShelfState();
 }
 
-/// Which child, which filter, and which title search the shelf is showing.
+/// Which child, which filter, which title search, and which language sections
+/// the shelf is showing.
 ///
-/// All three are view state only: nothing here is persisted, and none of it
+/// All of it is view state only: nothing here is persisted, and none of it
 /// survives leaving the destination, exactly as the tab selection it replaces.
 class _ShelfState extends ConsumerState<_Shelf> {
   final TextEditingController _searchController = TextEditingController();
@@ -86,6 +89,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
   ShelfFilter _filter = const AllStories();
   String _query = '';
   bool _searching = false;
+  final Set<AppLanguage> _folded = <AppLanguage>{};
 
   @override
   /// Discards the search text with the screen.
@@ -157,8 +161,27 @@ class _ShelfState extends ConsumerState<_Shelf> {
             ],
           ),
         ),
-        if (showBooks)
+        if (showBooks && view.languages.isEmpty)
           _ShelfMosaic(stories: view.stories, compact: view.isLarge),
+        if (showBooks)
+          for (final (index, group) in view.languages.indexed) ...<Widget>[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(top: index == 0 ? 0 : 22, bottom: 12),
+                child: _LanguageHeader(
+                  group: group,
+                  folded: _folded.contains(group.language),
+                  onTap: () => _toggleLanguage(group.language),
+                ),
+              ),
+            ),
+            if (!_folded.contains(group.language))
+              _ShelfMosaic(
+                stories: group.stories,
+                compact: view.isLarge,
+                leadsLarge: false,
+              ),
+          ],
         const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.only(top: 24),
@@ -167,6 +190,13 @@ class _ShelfState extends ConsumerState<_Shelf> {
         ),
       ],
     );
+  }
+
+  /// Folds one language away, or opens it again.
+  void _toggleLanguage(AppLanguage language) {
+    setState(() {
+      if (!_folded.remove(language)) _folded.add(language);
+    });
   }
 
   /// Opens the title search, or closes it and brings every book back.
@@ -417,6 +447,64 @@ int compactShelfColumns(double width, double textScale) {
   return (base - fewer).clamp(2, base);
 }
 
+/// The name over one language of a mixed shelf; a tap folds its books away.
+class _LanguageHeader extends StatelessWidget {
+  /// Creates the header of [group].
+  const _LanguageHeader({
+    required this.group,
+    required this.folded,
+    required this.onTap,
+  });
+
+  final ShelfLanguage group;
+  final bool folded;
+  final VoidCallback onTap;
+
+  @override
+  /// Prints the badge, the language and how many books are under it.
+  Widget build(BuildContext context) {
+    final name = appLanguageName(AppLocalizations.of(context), group.language);
+    final surfaces = AppSurfaces.of(context);
+    return Semantics(
+      header: true,
+      button: true,
+      expanded: !folded,
+      child: Material(
+        color: surfaces.tile,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: surfaces.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey<String>('shelf-language-${group.language.code}'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: <Widget>[
+                LanguageBadge(language: group.language),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    '$name (${group.stories.length})',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  folded ? AppIcons.dropdownClosed : AppIcons.dropdownOpen,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The visible books as covers.
 ///
 /// A shelf of up to eight books keeps the roomy mosaic. A bigger one becomes a
@@ -426,12 +514,20 @@ int compactShelfColumns(double width, double textScale) {
 /// illustrating, or either kind of deletion.
 class _ShelfMosaic extends ConsumerWidget {
   /// Creates the shelf body from stories already filtered and searched.
-  const _ShelfMosaic({required this.stories, required this.compact});
+  const _ShelfMosaic({
+    required this.stories,
+    required this.compact,
+    this.leadsLarge = true,
+  });
 
   final List<StoryBook> stories;
 
   /// Whether the shelf is big enough for small covers.
   final bool compact;
+
+  /// Whether the newest book of a roomy shelf takes the whole width. Not so
+  /// under a language name, where every section starts alike.
+  final bool leadsLarge;
 
   @override
   /// Picks the roomy mosaic or the lazy grid of small covers.
@@ -445,10 +541,10 @@ class _ShelfMosaic extends ConsumerWidget {
           tiles: (columns) => <MosaicTile>[
             for (var index = 0; index < stories.length; index++)
               MosaicTile(
-                span: shelfTileSpan(index, columns),
+                span: leadsLarge ? shelfTileSpan(index, columns) : 1,
                 child: StoryCard(
                   story: stories[index],
-                  variant: index == 0
+                  variant: leadsLarge && index == 0
                       ? StoryCardVariant.large
                       : StoryCardVariant.small,
                   seriesVolume: _volumeLabel(series, stories[index]),

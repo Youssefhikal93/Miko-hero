@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
@@ -81,6 +82,18 @@ final class StoriesInCollection extends ShelfFilter {
   int get hashCode => Object.hash(StoriesInCollection, name);
 }
 
+/// The visible books of one story language, newest first.
+class ShelfLanguage {
+  /// Groups [stories], all written in [language].
+  const ShelfLanguage(this.language, this.stories);
+
+  /// Language every book of the group is written in.
+  final AppLanguage language;
+
+  /// The books of the group after the search and the filter; never empty.
+  final List<StoryBook> stories;
+}
+
 /// Everything one build of the shelf shows, decided away from the widgets.
 ///
 /// The page keeps only the three things a tap changes — which child chip was
@@ -96,6 +109,7 @@ class ShelfView {
     required this.collections,
     required this.filter,
     required this.stories,
+    required this.languages,
     required this.hasBooks,
     required this.matchingCount,
     required this.shelfCount,
@@ -134,14 +148,20 @@ class ShelfView {
     final searched = _searchedStories(shelf, query);
     final collections = _collectionNames(shelf);
     final resolvedFilter = _resolvedFilter(filter, collections);
+    final visible = _filteredStories(
+      searched,
+      resolvedFilter,
+      profile?.finishedStoryIds.toSet() ?? const <String>{},
+    );
     return ShelfView._(
       profile: profile,
       collections: collections,
       filter: resolvedFilter,
-      stories: _filteredStories(
-        searched,
-        resolvedFilter,
-        profile?.finishedStoryIds.toSet() ?? const <String>{},
+      stories: visible,
+      languages: _languagesOf(
+        shelf,
+        visible,
+        profile?.storyPreferences.defaultLanguage,
       ),
       hasBooks: shelf.isNotEmpty,
       matchingCount: searched.length,
@@ -169,6 +189,13 @@ class ShelfView {
 
   /// The books to lay out: this child's shelf after the search and the filter.
   final List<StoryBook> stories;
+
+  /// The visible books by story language, or empty for a one-language shelf.
+  ///
+  /// Decided on the whole shelf, so a filter never turns the sections on or
+  /// off. The child's own story language leads and the rest keep one fixed
+  /// order, so a section stays where the child last saw it.
+  final List<ShelfLanguage> languages;
 
   /// Whether the child has any approved book at all, before search or filter.
   ///
@@ -198,6 +225,26 @@ class ShelfView {
               story.content.request.profileId == profileId,
         )
         .toList(growable: false);
+  }
+
+  /// Sorts [visible] by language when the whole [shelf] holds several.
+  static List<ShelfLanguage> _languagesOf(
+    List<StoryBook> shelf,
+    List<StoryBook> visible,
+    AppLanguage? preferred,
+  ) {
+    AppLanguage of(StoryBook story) => story.content.request.presentation.language;
+    if (shelf.map(of).toSet().length < 2) return const <ShelfLanguage>[];
+    return <ShelfLanguage>[
+      for (final language in <AppLanguage>{?preferred, ...AppLanguage.values})
+        if (visible.any((story) => of(story) == language))
+          ShelfLanguage(
+            language,
+            visible
+                .where((story) => of(story) == language)
+                .toList(growable: false),
+          ),
+    ];
   }
 
   /// Resolves whose shelf is on screen; see [profile] for the precedence.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/library/story_library_page.dart';
@@ -87,6 +88,36 @@ void main() {
     expect(_cards().evaluate().length, lessThan(30));
   });
 
+  testWidgets('a mixed shelf has a section per language that folds away', (
+    tester,
+  ) async {
+    await _seed(6, arabicEvery: 3);
+    await _pump(tester, textScale: 2);
+
+    expect(find.text('English (4)'), findsOneWidget);
+    expect(find.text('Book 01'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('shelf-language-en')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('English (4)'), findsOneWidget);
+    expect(find.text('Book 01'), findsNothing);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('Arabic (2)'), findsOneWidget);
+    expect(find.text('Book 00'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'a big mixed shelf still builds only the covers near the screen',
+    (tester) async {
+      await _seed(100, arabicEvery: 2);
+      await _pump(tester);
+      expect(find.text('English (50)'), findsOneWidget);
+      expect(_cards().evaluate().length, lessThan(30));
+    },
+  );
+
   testWidgets('Not read yet and Finished split the shelf by finished ids', (
     tester,
   ) async {
@@ -123,7 +154,12 @@ Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
   await pumpApp(tester, route: '/library');
 }
 
-Future<void> _seed(int count, {List<String> finished = const <String>[]}) {
+/// Seeds [count] books; every [arabicEvery]th one, from the first, is Arabic.
+Future<void> _seed(
+  int count, {
+  List<String> finished = const <String>[],
+  int? arabicEvery,
+}) {
   return seedDevice(
     profiles: <ChildProfile>[child(finishedStoryIds: finished)],
     stories: <StoryBook>[
@@ -132,6 +168,9 @@ Future<void> _seed(int count, {List<String> finished = const <String>[]}) {
           profileId: 'miko',
           id: 's-$i',
           title: 'Book ${i.toString().padLeft(2, '0')}',
+          language: arabicEvery != null && i % arabicEvery == 0
+              ? AppLanguage.arabic
+              : AppLanguage.english,
           createdAt: DateTime.utc(2026, 8, 17, 12).subtract(Duration(hours: i)),
         ),
     ],

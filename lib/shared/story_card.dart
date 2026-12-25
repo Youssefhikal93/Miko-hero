@@ -175,8 +175,14 @@ class StoryCard extends StatelessWidget {
               end: 2,
               child: Row(
                 children: <Widget>[
-                  _badges(),
-                  const Spacer(),
+                  Expanded(
+                    // Very large type shrinks the badge instead of the cover.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _badges(),
+                    ),
+                  ),
                   if (story.isFavorite) const _FavoriteHeart(size: 20),
                   _StoryOverflowMenu(
                     story: story,

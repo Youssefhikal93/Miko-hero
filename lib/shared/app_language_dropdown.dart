@@ -114,7 +114,7 @@ class AppLanguageDropdown extends StatelessWidget {
           return DropdownMenuEntry<AppLanguage>(
             value: language,
             label: appLanguageName(text, language),
-            leadingIcon: _LanguageBadge(language: language),
+            leadingIcon: LanguageBadge(language: language),
             trailingIcon: language == selectedLanguage
                 ? Icon(AppIcons.selectedLanguage, color: primary)
                 : null,
@@ -130,11 +130,13 @@ class AppLanguageDropdown extends StatelessWidget {
   }
 }
 
-/// Compact ISO badge displayed beside each localized language name.
-class _LanguageBadge extends StatelessWidget {
+/// Compact ISO badge displayed beside a localized language name, in the
+/// language menu and over each language of a mixed shelf.
+class LanguageBadge extends StatelessWidget {
   /// Creates a badge for one supported application language.
-  const _LanguageBadge({required this.language});
+  const LanguageBadge({required this.language, super.key});
 
+  /// Language whose code is printed.
   final AppLanguage language;
 
   @override
