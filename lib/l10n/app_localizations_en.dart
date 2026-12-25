@@ -315,6 +315,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get storyPersonAddPhoto => 'Add photo';
+
+  @override
+  String storyPersonAddPhotoOf(String name) {
+    return 'Add photo of $name';
+  }
+
+  @override
+  String storyPersonEdit(String name) {
+    return 'Change $name';
+  }
+
+  @override
+  String storyPeopleFull(int count, String name) {
+    return '$count people can come along. $name is saved for another story.';
+  }
+
+  @override
   String get personRoleFriend => 'Friend';
 
   @override

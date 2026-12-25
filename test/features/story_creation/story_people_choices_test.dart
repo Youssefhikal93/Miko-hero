@@ -5,6 +5,7 @@ import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/features/story_creation/story_memory_section.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:miko_hero/l10n/somali_platform_localizations.dart';
 
 import '../../support/seeded_device.dart';
 
@@ -33,15 +34,20 @@ Future<List<List<StoryPerson>>> _pump(
   WidgetTester tester, {
   List<StoryCompanion> companions = const [_nana, _sam, _kit],
   List<StoryPerson> initial = const [],
-  VoidCallback? onAddPerson,
+  EditStoryPerson? onEditPerson,
+  Locale? locale,
   Key? key,
 }) async {
   final seen = <List<StoryPerson>>[];
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
+        SomaliMaterialLocalizationsDelegate(),
+        SomaliCupertinoLocalizationsDelegate(),
         GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
@@ -51,7 +57,7 @@ Future<List<List<StoryPerson>>> _pump(
             key: key,
             companions: companions,
             initial: initial,
-            onAddPerson: onAddPerson,
+            onEditPerson: onEditPerson,
             onChanged: seen.add,
           ),
         ),
@@ -201,11 +207,23 @@ void main() {
     );
   });
 
-  testWidgets('a quiet link adds a person', (tester) async {
-    var opened = 0;
-    await _pump(tester, onAddPerson: () => opened++);
+  testWidgets('a quiet link adds a person, who then comes along', (
+    tester,
+  ) async {
+    final asked = <(String?, StoryPersonRole?, String)>[];
+    final seen = await _pump(
+      tester,
+      companions: const [_sam],
+      onEditPerson: ({memberId, role, name = ''}) async {
+        asked.add((memberId, role, name));
+        return _nana;
+      },
+    );
     await tester.tap(find.byKey(const ValueKey<String>('story-person-add')));
-    expect(opened, 1);
+    await tester.pump();
+    expect(asked, [(null, null, '')]);
+    expect(seen.last.single.memberId, 'person-nana');
+
     await _pump(tester);
     expect(
       find.byKey(const ValueKey<String>('story-person-add')),
@@ -213,21 +231,167 @@ void main() {
     );
   });
 
-  testWidgets('fits a phone at double text size with a full table', (
+  testWidgets('a role-told person keeps their place when saved with a photo', (
     tester,
   ) async {
-    tester.view
-      ..physicalSize = const Size(375, 812)
-      ..devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await _pump(tester, onAddPerson: () {});
-    for (final id in ['person-nana', 'sam', 'person-kit']) {
-      await tester.tap(_saved(id));
-    }
-    await tester.tap(_chip('sister'));
+    final asked = <(String?, StoryPersonRole?, String)>[];
+    StoryCompanion? answer;
+    final seen = await _pump(
+      tester,
+      onEditPerson: ({memberId, role, name = ''}) async {
+        asked.add((memberId, role, name));
+        return answer;
+      },
+    );
+    await tester.tap(_chip('grandmother'));
+    await tester.tap(_chip('friend'));
     await tester.pump();
-    expect(tester.takeException(), isNull);
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('story-person-name-grandmother')),
+      'Nan',
+    );
+    final addPhoto = find.byKey(
+      const ValueKey<String>('story-person-photo-grandmother'),
+    );
+    // Closing the editor without saving changes nothing.
+    await tester.tap(addPhoto);
+    await tester.pump();
+    expect(asked, [(null, StoryPersonRole.grandmother, 'Nan')]);
+    expect(seen.last.map((p) => (p.name, p.memberId)), [
+      ('Nan', null),
+      ('', null),
+    ]);
+
+    answer = _nana;
+    await tester.tap(addPhoto);
+    await tester.pump();
+    expect(seen.last.map((p) => (p.name, p.memberId)), [
+      ('Nana', 'person-nana'),
+      ('', null),
+    ]);
+    expect(addPhoto, findsNothing);
   });
+
+  testWidgets('only a saved person without a photo invites one', (
+    tester,
+  ) async {
+    const omar = StoryCompanion(
+      id: 'person-omar',
+      name: 'Omar',
+      role: FamilyMemberRole.friend,
+      isChildProfile: false,
+    );
+    final asked = <String?>[];
+    final seen = await _pump(
+      tester,
+      companions: const [_nana, omar, _sam, _kit],
+      onEditPerson: ({memberId, role, name = ''}) async {
+        asked.add(memberId);
+        return const StoryCompanion(
+          id: 'person-omar',
+          name: 'Uncle Omar',
+          role: FamilyMemberRole.other,
+          isChildProfile: false,
+          photoBase64: transparentPixelPhoto,
+        );
+      },
+    );
+    Finder photo(String id) =>
+        find.byKey(ValueKey<String>('story-person-photo-$id'));
+    expect(photo('person-nana'), findsNothing);
+    // Brothers and sisters have their photo on their own profile.
+    expect(photo('sam'), findsNothing);
+    expect(photo('person-kit'), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('story-person-edit-sam')),
+      findsNothing,
+    );
+    final size = tester.getSize(photo('person-omar'));
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    expect(find.bySemanticsLabel('Add photo of Omar'), findsOneWidget);
+
+    // Choosing is a separate target and never opens the editor.
+    await tester.tap(_saved('person-omar'));
+    await tester.pump();
+    expect(asked, isEmpty);
+    expect(seen.last.single.name, 'Omar');
+
+    // Already chosen: the new name and role are used, and nobody is doubled.
+    await tester.tap(photo('person-omar'));
+    await tester.pump();
+    expect(asked, ['person-omar']);
+    expect(seen.last, [
+      const StoryPerson(
+        role: StoryPersonRole.other,
+        name: 'Uncle Omar',
+        memberId: 'person-omar',
+      ),
+    ]);
+  });
+
+  testWidgets(
+    'a person saved when four are chosen waits, and a message says so',
+    (tester) async {
+      final seen = await _pump(
+        tester,
+        onEditPerson: ({memberId, role, name = ''}) async => _nana,
+      );
+      for (final role in ['friend', 'mother', 'father', 'sister']) {
+        await tester.tap(_chip(role));
+      }
+      await tester.pump();
+      final add = find.byKey(const ValueKey<String>('story-person-add'));
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pump();
+      expect(seen.last, hasLength(StoryMemory.maximumPeople));
+      expect(seen.last.any((p) => p.memberId != null), isFalse);
+      expect(
+        find.text('4 people can come along. Nana is saved for another story.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  for (final code in ['en', 'ar', 'sv', 'so']) {
+    testWidgets('fits a phone at double text size with a full table ($code)', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(375, 812)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pump(
+        tester,
+        locale: Locale(code),
+        companions: const [
+          _nana,
+          _sam,
+          StoryCompanion(
+            id: 'person-omar',
+            name: 'Omar',
+            role: FamilyMemberRole.friend,
+            isChildProfile: false,
+          ),
+        ],
+        onEditPerson: ({memberId, role, name = ''}) async => null,
+      );
+      await tester.tap(_saved('person-nana'));
+      for (final role in ['sister', 'grandmother', 'grandfather']) {
+        await tester.ensureVisible(_chip(role));
+        await tester.tap(_chip(role));
+        await tester.pump();
+      }
+      expect(tester.takeException(), isNull);
+      final button = tester.getRect(
+        find.byKey(const ValueKey<String>('story-person-photo-grandmother')),
+      );
+      expect(button.left, greaterThanOrEqualTo(0));
+      expect(button.right, lessThanOrEqualTo(375));
+      expect(button.height, greaterThanOrEqualTo(48));
+    });
+  }
 }
