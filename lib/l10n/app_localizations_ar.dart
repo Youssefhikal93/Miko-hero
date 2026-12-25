@@ -1480,6 +1480,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get showLess => 'عرض أقل';
+
+  @override
   String allStoriesCount(int count) {
     return 'الكل $count';
   }

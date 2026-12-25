@@ -1490,6 +1490,9 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
+  String get showLess => 'Muuji in yar';
+
+  @override
   String allStoriesCount(int count) {
     return 'Dhammaan $count';
   }

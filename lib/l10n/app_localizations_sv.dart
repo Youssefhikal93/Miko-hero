@@ -1485,6 +1485,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get showLess => 'Visa färre';
+
+  @override
   String allStoriesCount(int count) {
     return 'Alla $count';
   }

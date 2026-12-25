@@ -473,6 +473,7 @@
   "@tooManyCollections": {"placeholders": {"max": {"type": "int"}}},
   "collectionNameTooLong": "Each collection name must be {max} characters or fewer.",
   "@collectionNameTooLong": {"placeholders": {"max": {"type": "int"}}},
+  "showLess": "Show less",
   "allStoriesCount": "All {count}",
   "@allStoriesCount": {"placeholders": {"count": {"type": "int"}}},
   "favoriteStories": "Favorites",

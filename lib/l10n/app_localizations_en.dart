@@ -1478,6 +1478,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get showLess => 'Show less';
+
+  @override
   String allStoriesCount(int count) {
     return 'All $count';
   }

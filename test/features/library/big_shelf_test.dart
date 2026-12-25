@@ -88,35 +88,43 @@ void main() {
     expect(_cards().evaluate().length, lessThan(30));
   });
 
-  testWidgets('a mixed shelf has a section per language that folds away', (
+  testWidgets('a small mixed shelf shows every book under its language', (
     tester,
   ) async {
     await _seed(6, arabicEvery: 3);
     await _pump(tester, textScale: 2);
 
     expect(find.text('English (4)'), findsOneWidget);
-    expect(find.text('Book 01'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey<String>('shelf-language-en')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('English (4)'), findsOneWidget);
-    expect(find.text('Book 01'), findsNothing);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    expect(find.text('See all'), findsNothing);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
     await tester.pumpAndSettle();
     expect(find.text('Arabic (2)'), findsOneWidget);
-    expect(find.text('Book 00'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'a big mixed shelf still builds only the covers near the screen',
-    (tester) async {
-      await _seed(100, arabicEvery: 2);
-      await _pump(tester);
-      expect(find.text('English (50)'), findsOneWidget);
-      expect(_cards().evaluate().length, lessThan(30));
-    },
-  );
+  testWidgets('a big mixed shelf shows one row per language until See all', (
+    tester,
+  ) async {
+    await _seed(100, arabicEvery: 2);
+    await _pump(tester);
+    expect(_cards(), findsNWidgets(6));
+    expect(find.text('English (50)'), findsOneWidget);
+    expect(find.text('Arabic (50)'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('shelf-language-toggle-en')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Show less'), findsOneWidget);
+    expect(find.text('Book 07'), findsOneWidget);
+    expect(_cards().evaluate().length, lessThan(30));
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('shelf-language-toggle-en')),
+    );
+    await tester.pumpAndSettle();
+    expect(_cards(), findsNWidgets(6));
+  });
 
   testWidgets('Not read yet and Finished split the shelf by finished ids', (
     tester,

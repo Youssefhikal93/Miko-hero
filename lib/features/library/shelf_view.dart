@@ -233,7 +233,8 @@ class ShelfView {
     List<StoryBook> visible,
     AppLanguage? preferred,
   ) {
-    AppLanguage of(StoryBook story) => story.content.request.presentation.language;
+    AppLanguage of(StoryBook story) =>
+        story.content.request.presentation.language;
     if (shelf.map(of).toSet().length < 2) return const <ShelfLanguage>[];
     return <ShelfLanguage>[
       for (final language in <AppLanguage>{?preferred, ...AppLanguage.values})

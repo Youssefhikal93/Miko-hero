@@ -434,6 +434,7 @@
   "saveCollections": "Kaydi ururinta",
   "tooManyCollections": "Isticmaal ugu badnaan {max} ururin.",
   "collectionNameTooLong": "Magac kasta oo ururin ahi ha ahaado {max} xaraf ama ka yar.",
+  "showLess": "Muuji in yar",
   "allStoriesCount": "Dhammaan {count}",
   "favoriteStories": "Kuwa la jecel yahay",
   "notReadStories": "Aan weli la akhriyin",

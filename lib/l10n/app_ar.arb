@@ -434,6 +434,7 @@
   "saveCollections": "حفظ المجموعات",
   "tooManyCollections": "استخدم {max} مجموعات كحد أقصى.",
   "collectionNameTooLong": "يجب ألا يتجاوز اسم المجموعة {max} محرفاً.",
+  "showLess": "عرض أقل",
   "allStoriesCount": "الكل {count}",
   "favoriteStories": "المفضلة",
   "notReadStories": "لم تُقرأ بعد",

@@ -434,6 +434,7 @@
   "saveCollections": "Spara samlingar",
   "tooManyCollections": "Använd högst {max} samlingar.",
   "collectionNameTooLong": "Varje samlingsnamn får vara högst {max} tecken.",
+  "showLess": "Visa färre",
   "allStoriesCount": "Alla {count}",
   "favoriteStories": "Favoriter",
   "notReadStories": "Inte lästa än",

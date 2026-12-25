@@ -2562,6 +2562,12 @@ abstract class AppLocalizations {
   /// **'Each collection name must be {max} characters or fewer.'**
   String collectionNameTooLong(int max);
 
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
   /// No description provided for @allStoriesCount.
   ///
   /// In en, this message translates to:

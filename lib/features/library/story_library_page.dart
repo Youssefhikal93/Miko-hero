@@ -89,7 +89,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
   ShelfFilter _filter = const AllStories();
   String _query = '';
   bool _searching = false;
-  final Set<AppLanguage> _folded = <AppLanguage>{};
+  final Set<AppLanguage> _opened = <AppLanguage>{};
 
   @override
   /// Discards the search text with the screen.
@@ -164,24 +164,16 @@ class _ShelfState extends ConsumerState<_Shelf> {
         if (showBooks && view.languages.isEmpty)
           _ShelfMosaic(stories: view.stories, compact: view.isLarge),
         if (showBooks)
-          for (final (index, group) in view.languages.indexed) ...<Widget>[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.only(top: index == 0 ? 0 : 22, bottom: 12),
-                child: _LanguageHeader(
-                  group: group,
-                  folded: _folded.contains(group.language),
-                  onTap: () => _toggleLanguage(group.language),
-                ),
+          for (final (index, group) in view.languages.indexed)
+            SliverPadding(
+              padding: EdgeInsets.only(top: index == 0 ? 0 : 22),
+              sliver: _LanguageSection(
+                group: group,
+                compact: view.isLarge,
+                open: _opened.contains(group.language),
+                onToggled: () => _toggleLanguage(group.language),
               ),
             ),
-            if (!_folded.contains(group.language))
-              _ShelfMosaic(
-                stories: group.stories,
-                compact: view.isLarge,
-                leadsLarge: false,
-              ),
-          ],
         const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.only(top: 24),
@@ -192,10 +184,10 @@ class _ShelfState extends ConsumerState<_Shelf> {
     );
   }
 
-  /// Folds one language away, or opens it again.
+  /// Shows every book of one language, or only its first row again.
   void _toggleLanguage(AppLanguage language) {
     setState(() {
-      if (!_folded.remove(language)) _folded.add(language);
+      if (!_opened.remove(language)) _opened.add(language);
     });
   }
 
@@ -447,58 +439,89 @@ int compactShelfColumns(double width, double textScale) {
   return (base - fewer).clamp(2, base);
 }
 
-/// The name over one language of a mixed shelf; a tap folds its books away.
-class _LanguageHeader extends StatelessWidget {
-  /// Creates the header of [group].
-  const _LanguageHeader({
+/// One language of a mixed shelf: its name over its books.
+///
+/// On a big shelf only the first row shows until "See all" is tapped, so every
+/// language is in sight without scrolling past all the books of another.
+class _LanguageSection extends StatelessWidget {
+  /// Creates the section of [group].
+  const _LanguageSection({
     required this.group,
-    required this.folded,
-    required this.onTap,
+    required this.compact,
+    required this.open,
+    required this.onToggled,
   });
 
   final ShelfLanguage group;
-  final bool folded;
-  final VoidCallback onTap;
+
+  /// Whether the shelf shows small covers.
+  final bool compact;
+
+  /// Whether every book shows, rather than the first row.
+  final bool open;
+  final VoidCallback onToggled;
 
   @override
-  /// Prints the badge, the language and how many books are under it.
+  /// Offers "See all" only when there is more than one row.
   Widget build(BuildContext context) {
-    final name = appLanguageName(AppLocalizations.of(context), group.language);
-    final surfaces = AppSurfaces.of(context);
-    return Semantics(
-      header: true,
-      button: true,
-      expanded: !folded,
-      child: Material(
-        color: surfaces.tile,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: surfaces.hairline),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey<String>('shelf-language-${group.language.code}'),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            child: Row(
-              children: <Widget>[
-                LanguageBadge(language: group.language),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '$name (${group.stories.length})',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  folded ? AppIcons.dropdownClosed : AppIcons.dropdownOpen,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ],
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final columns = compactShelfColumns(constraints.crossAxisExtent, scale);
+        final folds = compact && group.stories.length > columns;
+        return SliverMainAxisGroup(
+          slivers: <Widget>[
+            SliverToBoxAdapter(child: _header(context, folds: folds)),
+            _ShelfMosaic(
+              stories: folds && !open
+                  ? group.stories.sublist(0, columns)
+                  : group.stories,
+              compact: compact,
+              leadsLarge: false,
             ),
-          ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Prints the badge, the language and how many books it has.
+  Widget _header(BuildContext context, {required bool folds}) {
+    final text = AppLocalizations.of(context);
+    final name = appLanguageName(text, group.language);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: <Widget>[
+            LanguageBadge(language: group.language),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  '$name (${group.stories.length})',
+                  key: ValueKey<String>(
+                    'shelf-language-${group.language.code}',
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            if (folds)
+              TextButton.icon(
+                key: ValueKey<String>(
+                  'shelf-language-toggle-${group.language.code}',
+                ),
+                onPressed: onToggled,
+                iconAlignment: IconAlignment.end,
+                icon: Icon(
+                  open ? AppIcons.dropdownOpen : AppIcons.dropdownClosed,
+                ),
+                label: Text(open ? text.showLess : text.seeAll),
+              ),
+          ],
         ),
       ),
     );
