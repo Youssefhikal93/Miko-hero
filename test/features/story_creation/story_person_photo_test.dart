@@ -248,9 +248,11 @@ void main() {
       familyMembers: const <FamilyMember>[_omar],
       locale: const Locale('ar'),
     );
-    await _openPeople(tester);
+    await pumpApp(tester, route: '/create');
     // The wide test font overflows the first step's header; not this subject.
     tester.takeException();
+    await _tap(tester, 'story-hero-miko');
+    await _tap(tester, 'story-next-step');
     await _tap(tester, 'story-person-grandmother');
     await _tap(tester, 'story-person-photo-grandmother');
     // Saving without a name brings the parent to the empty field.

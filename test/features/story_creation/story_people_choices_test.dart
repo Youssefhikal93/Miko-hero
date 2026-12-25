@@ -328,6 +328,13 @@ void main() {
         memberId: 'person-omar',
       ),
     ]);
+
+    // Somebody who has a photo can still be changed from here.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('story-person-edit-person-nana')),
+    );
+    await tester.pump();
+    expect(asked.last, 'person-nana');
   });
 
   testWidgets(
