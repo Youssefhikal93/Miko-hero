@@ -60,20 +60,22 @@ export function cleanLook(look) {
 /** The writer's instructions for the look book, as prompt lines. */
 export const lookInstructions = `Also return "look": {"subject":"what this book is about in 4 to 12 English words: the theme field translated, no person named","cover":"the cover picture in one English sentence of at most 25 words: HERO alone, doing the one thing this theme is about, with its one most important object, in the place where it happens","places":[1 or 2 main places, each a short English phrase],"light":"time of day and light","props":[2 or 3 recurring objects, each with its color],"people":[{"who":"how the scenes name them (for example the hero's grandmother, or a name)","looks":"hair, skin tone and clothes in a few English words"}]}. Omit HERO from people. List every companion and supporting person once in people, with clothes different from the hero's. Keep it short.`;
 
-// Wide, medium, action, expression close-up and detail shots, in an order that
-// never repeats a shot twice in a row, starts wide and ends warm.
+// Each shot suits what happens on that page (the beats in spine.mjs): the wish
+// is wide, the temptation a close-up, the choice an action, and the page where
+// somebody is glad shows both faces. Never the same shot twice in a row.
 const shots = {
   wide: "wide establishing shot, the whole place in view with the hero's face still clear",
   medium: "medium shot, the hero from the knees up with the place behind",
   action: "dynamic action shot, the movement in the middle of the frame",
   close: "expression close-up, the hero's face large and clear, the place softly blurred behind",
+  together: "medium shot of the hero and whoever else the scene names, all faces in full view, turned to one another",
   detail: "detail shot of the important object or hands, the place hinted behind",
   warm: "warm wide closing shot in soft golden light, caught mid-gesture, eyes on one another or the shared discovery"
 };
 const sequences = {
-  6: ["wide", "medium", "action", "close", "detail", "warm"],
-  8: ["wide", "medium", "action", "close", "detail", "action", "medium", "warm"],
-  10: ["wide", "medium", "action", "close", "detail", "wide", "action", "close", "medium", "warm"]
+  6: ["wide", "medium", "close", "action", "together", "warm"],
+  8: ["wide", "medium", "close", "action", "together", "detail", "together", "warm"],
+  10: ["wide", "medium", "action", "close", "detail", "together", "medium", "wide", "together", "warm"]
 };
 const middle = ["medium", "action", "close", "detail"];
 
@@ -128,8 +130,19 @@ export function lookLines(look, scene) {
   ].filter(Boolean).join(" ");
 }
 
+// Words for people a scene does not count, so the number cannot be told.
+const uncounted = /\b(?:everybody|everyone|people|crowd|guests|visitors|children|kids|neighbou?rs|friends|cousins|relatives|parents|grandparents|siblings|brothers|sisters|classmates|others|class|team|passers)\b/i;
+
+/** Who exactly is in the picture, so nobody is drawn twice; "" when the scene leaves it open. */
+export function headcount(look, scene) {
+  const others = (look?.people ?? []).filter(p => appears(p.who, scene)).map(p => p.who);
+  if (!others.length || uncounted.test(scene)) return "";
+  return `Exactly ${others.length + 1} people in the whole picture, each one time only: the hero child, ${others.join(", ")}. Nobody else.`;
+}
+
 /** What is added to one picture prompt: the framing phrase and the page's look lines. */
 export function sceneAddition({look, scene, page, pages}) {
   const shot = Number.isInteger(page) && Number.isInteger(pages) ? framing(page, pages) : "";
-  return [shot && `Shot: ${shot}.`, lookLines(cleanLook(look), scene)].filter(Boolean).join(" ");
+  const book = cleanLook(look);
+  return [shot && `Shot: ${shot}.`, lookLines(book, scene), headcount(book, scene)].filter(Boolean).join(" ");
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cleanLook, framing, limits, lookLines, sceneAddition, shotPlan, staging} from './scenes.mjs';
+import {cleanLook, framing, headcount, limits, lookLines, sceneAddition, shotPlan, staging} from './scenes.mjs';
 
 const look = {places: ['a mossy garden', 'a quiet harbour'], light: 'soft dawn', props: ['red kite', 'blue watering can'],
   people: [{who: "the hero's grandmother", looks: 'grey bun, green shawl'}, {who: 'Lina', looks: 'curly hair, yellow dress'}]};
@@ -14,14 +14,22 @@ test('every supported book starts wide, ends warm and never repeats a shot twice
     plan.forEach((shot, i) => i && assert.notEqual(shot, plan[i - 1]));
   }
 });
-test('the books the app makes use all five kinds of shot', () => {
+test('the books the app makes use every kind of shot their page needs', () => {
   for (const count of [6, 8, 10]) {
     const kinds = new Set(shotPlan(count));
-    for (const kind of ['wide', 'medium', 'action', 'close', 'detail']) assert.ok(kinds.has(kind), `${count} ${kind}`);
+    for (const kind of ['wide', 'medium', 'action', 'close', 'together']) assert.ok(kinds.has(kind), `${count} ${kind}`);
   }
 });
+test('everybody is counted once, unless the scene leaves the number open', () => {
+  const look = {people: [{who: 'the mother', looks: 'green dress'}, {who: 'the father', looks: 'beige shirt'}]};
+  assert.match(headcount(look, 'The mother, father and HERO eat dates'), /^Exactly 3 people .*the hero child, the mother, the father\. Nobody else\.$/);
+  assert.match(headcount(look, 'HERO hugs the mother'), /^Exactly 2 people/);
+  for (const open of ['HERO sleeps', 'The mother waves to the neighbours', 'HERO and the father in a crowd']) assert.equal(headcount(look, open), '');
+  assert.equal(headcount(null, 'The mother'), '');
+});
 test('the framing is one short phrase and is empty for an unknown page', () => {
-  assert.match(framing(3, 6), /close-up/);
+  assert.match(framing(2, 6), /close-up/);
+  assert.match(framing(4, 6), /all faces in full view/);
   for (const [page, count] of [[-1, 6], [6, 6], [0, 1], [0.5, 6], ['1', 6], [0, undefined]]) assert.equal(framing(page, count), '');
   for (let i = 0; i < 10; i++) assert.ok(framing(i, 10).length < 120);
 });

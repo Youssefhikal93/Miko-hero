@@ -30,6 +30,18 @@ test("a useless answer is asked again, an outage goes straight to the second mod
   }
 });
 
+test("an answer that never ends is given up and the same model is asked again", async context => {
+  context.mock.timers.enable({apis: ["setTimeout"]});
+  const models = [];
+  const answer = ask(async model => {
+    models.push(model);
+    return models.length === 1 ? new Promise(() => {}) : {response: '{"ok":true}'};
+  });
+  context.mock.timers.tick(60000);
+  assert.deepEqual(await answer, {ok: true});
+  assert.deepEqual(models, [writers[0], writers[1]]);
+});
+
 test("a shared deadline ends the waiting and leaves out a hopeless call", async () => {
   let calls = 0;
   const hangs = () => { calls++; return new Promise(() => {}); };

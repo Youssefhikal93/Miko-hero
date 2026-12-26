@@ -45,7 +45,7 @@ test('every plot at every age and mood reads as one prompt and keeps the answer 
   for (const age of [2,6,9,12]) for (const mood of [undefined,'calm','adventurous']) {
     const lines=plotLines({plot:choosePlot({age,mood,seed:2}),hasMemory:true});
     assert.match(lines,/dialogue/);
-    assert.match(lines,/choice/);
+    assert.match(lines,/only colour the plan/);
   }
   for (const count of [6,8,10]) for (const textAmount of Object.keys(amounts)) for (const language of Object.keys(tokensPerWord)) for (const age of [2,6,9,12]) {
     assert.ok(neededTokens({age,language,count,textAmount})<=OUTPUT_LIMIT,`${count} ${textAmount} ${language} ${age}`);
@@ -53,13 +53,10 @@ test('every plot at every age and mood reads as one prompt and keeps the answer 
   }
 });
 
-test('every page has a purpose and the opening clue pays off', async () => {
-  const {pageTurns} = await import('./plots.mjs');
-  for (const n of [6,8,10]) {
-    const beats = pageTurns(n).split('\n').slice(1);
-    assert.equal(beats.length,n);
-    assert.match(beats[n/2-1], /listener question/);
-    assert.match(beats.at(-2), /opening clue/);
-    assert.match(beats.at(-1), /Echo/);
+test('a lesson narrows the problem, whatever the age, mood or history',()=>{
+  const history=[{problem:'mistake'},{problem:'waiting'}];
+  for (let seed=0;seed<20;seed++) for (const age of [2,9]) for (const mood of ['calm',undefined]) {
+    assert.equal(choosePlot({age,mood,history,seed,problems:['mistake']}).problem,'mistake');
+    assert.equal(choosePlot({age,mood,history,seed,problems:['waiting','tooBig']}).problem==='lostThing',false);
   }
 });

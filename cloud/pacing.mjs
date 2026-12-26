@@ -7,7 +7,7 @@ export const OUTPUT_LIMIT = 8000;
 
 /** Names and sentence ranges match StoryTextAmount in the app. */
 export const amounts = {
-  little: {sentences: "1 or 2", most: 2, tokens: 3200},
+  little: {sentences: "2", most: 2, tokens: 3200},
   some: {sentences: "3 to 5", most: 5, tokens: 4800},
   lots: {sentences: "6 to 9", most: 9, tokens: 8000}
 };
@@ -24,7 +24,7 @@ export const moods = {
 
 // Ages run from about 2 to 12; the validator allows 1 to 17.
 const bands = [
-  {upTo: 3, words: 6, style: "Toddler listener. Use very short sentences of at most 6 words, everyday words, sounds and gentle repetition. One simple idea on each page."},
+  {upTo: 3, words: 8, style: "Toddler listener. Use short, whole sentences of at most 8 words, everyday words and one phrase that gently returns. One simple idea on each page."},
   {upTo: 6, words: 9, style: "Preschool listener. Use short sentences of at most 9 words, simple words, a clear wish and a happy turn, with a little playful dialogue."},
   {upTo: 9, words: 14, style: "Early reader. Use sentences of at most 14 words, a small problem to solve, some new words explained by the action and lively dialogue."},
   {upTo: 17, words: 20, style: "Older child. Use sentences of at most 20 words, a fuller plot with a surprise, richer vocabulary, humor and what the hero thinks and feels."}

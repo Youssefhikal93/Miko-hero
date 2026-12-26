@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/export/pdf_book_text.dart';
+import 'package:miko_hero/core/export/pdf_lesson_words.dart';
 import 'package:miko_hero/core/export/prepared_pdf.dart';
 import 'package:miko_hero/core/export/story_pdf_booklet.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
@@ -693,7 +694,7 @@ class StoryPdfService {
           ),
           pw.SizedBox(height: 18),
           PdfBookText(
-            book.story.content.request.moral,
+            pdfMoral(book.story, book.text),
             textAlign: pw.TextAlign.center,
             style: pw.TextStyle(
               fontSize: 13,
@@ -1184,6 +1185,7 @@ class StoryPdfService {
 
   /// Adds the closing sheet: the lesson, the app mark, and nothing private.
   void _addBackCover(pw.Document document, _Book book) {
+    final closing = pdfClosingWords(book.story, book.text);
     document.addPage(
       pw.Page(
         pageTheme: _pageTheme(
@@ -1194,7 +1196,7 @@ class StoryPdfService {
           crossAxisAlignment: pw.CrossAxisAlignment.center,
           mainAxisAlignment: pw.MainAxisAlignment.center,
           children: <pw.Widget>[
-            if (book.story.content.request.moral.length < 275) ...[
+            if (closing.length < 275) ...[
               pw.CustomPaint(
                 size: const PdfPoint(92, 92),
                 painter: (canvas, size) => paintKingdomSymbol(
@@ -1242,7 +1244,7 @@ class StoryPdfService {
                   ),
                   pw.SizedBox(height: 14),
                   PdfBookText(
-                    book.story.content.request.moral,
+                    closing,
                     textAlign: pw.TextAlign.center,
                     style: pw.TextStyle(
                       fontSize: 14,

@@ -9,7 +9,7 @@ import 'package:miko_hero/core/models/story_models.dart';
 abstract final class StoryPacing {
   /// Most words in one sentence for a listener of [age].
   static int wordsPerSentence(int age) {
-    if (age <= 3) return 6;
+    if (age <= 3) return 8;
     if (age <= 6) return 9;
     if (age <= 9) return 14;
     return 20;

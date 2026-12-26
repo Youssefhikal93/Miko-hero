@@ -15,7 +15,9 @@ export const writers = [gemma, gemma, scout];
 export const deadline = () => Date.now() + 165000;
 
 // One call may not eat the time of the next, and one this short is hopeless.
-const longestCall = 100000, shortestCall = 5000;
+// A good answer takes 15 to 40 seconds; now and then one never ends, and asking
+// the same model again is then the best cure.
+const longestCalls = [60000, 55000, 100000], shortestCall = 5000;
 
 /** What the family's free allowance or a rate limit says; another model shares it. */
 const isQuota = error => error?.status === 429
@@ -34,10 +36,12 @@ export function readJson(answer) {
   try { return JSON.parse(answer.slice(from, to + 1)); } catch { return null; }
 }
 
+const slow = Error("slow");
+
 async function within(call, wait) {
   let timer;
   try {
-    return await Promise.race([call, new Promise((_, stop) => { timer = setTimeout(() => stop(Error("slow")), wait); })]);
+    return await Promise.race([call, new Promise((_, stop) => { timer = setTimeout(() => stop(slow), wait); })]);
   } finally {
     clearTimeout(timer);
   }
@@ -45,9 +49,9 @@ async function within(call, wait) {
 
 async function ask(ai, input, read, {backup = true, until = deadline()}) {
   let failure, down;
-  for (const model of backup ? writers : writers.slice(0, 1)) {
+  for (const [turn, model] of (backup ? writers : writers.slice(0, 1)).entries()) {
     if (model === down) continue;
-    const wait = Math.min(longestCall, until - Date.now());
+    const wait = Math.min(longestCalls[turn], until - Date.now());
     if (wait < shortestCall) break;
     try {
       const value = read(answerOf(await within(ai.run(model, {...input, ...settings[model]}), wait)));
@@ -56,7 +60,7 @@ async function ask(ai, input, read, {backup = true, until = deadline()}) {
     } catch (error) {
       if (isQuota(error)) throw error;
       failure = error;
-      down = model;
+      if (error !== slow) down = model;
     }
   }
   if (failure) throw failure;

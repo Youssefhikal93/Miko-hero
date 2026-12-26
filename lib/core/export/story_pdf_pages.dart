@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:miko_hero/core/export/pdf_book_text.dart';
+import 'package:miko_hero/core/export/pdf_lesson_words.dart';
 import 'package:miko_hero/core/export/story_pdf_booklet.dart';
 import 'package:miko_hero/core/export/story_pdf_geometry.dart';
 import 'package:miko_hero/core/export/story_pdf_layout.dart';
@@ -380,7 +381,7 @@ class PdfPageKit {
                   _rule(70 * k),
                   pw.SizedBox(height: 18 * k),
                   PdfBookText(
-                    story.content.request.moral,
+                    pdfMoral(story, text),
                     textAlign: pw.TextAlign.center,
                     style: pw.TextStyle(
                       fontSize: 13 * g.typeScale * look.typeBoost,
@@ -900,7 +901,7 @@ class PdfPageKit {
                       ),
                       pw.SizedBox(height: 14 * k),
                       PdfBookText(
-                        story.content.request.moral,
+                        pdfClosingWords(story, text),
                         textAlign: pw.TextAlign.center,
                         style: pw.TextStyle(
                           fontSize: 14 * g.typeScale * look.typeBoost,

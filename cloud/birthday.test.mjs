@@ -14,8 +14,7 @@ function post(payload,run){
 }
 const written=()=>{
   const seen={};
-  seen.run=async(_,args)=>{
-    if(args.messages.length===1)return {response:'yellow hat'};
+  seen.run=async(_,args)=>{
     [seen.system,seen.user]=args.messages.map(m=>m.content);
     return {response:{title:'HERO turns seven',pages:Array(6).fill({scene:'cake',text:'HERO smiled.'})}};
   };
@@ -83,8 +82,7 @@ test('a bedtime birthday book is calm, and instructions in a highlight are only 
 });
 test('no birthday leaves the request exactly as it was, and bad ones never reach the AI',async()=>{
   const seen=[];
-  const run=async(_,args)=>{
-    if(args.messages.length===1)return {response:'yellow hat'};
+  const run=async(_,args)=>{
     seen.push(args.messages);
     return {response:{title:'HERO sings',pages:Array(6).fill({scene:'singing',text:'HERO sings.'})}};
   };
