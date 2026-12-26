@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/generation/cloud_book_draft.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
 /// Durable lifecycle states for one local story-generation request.
@@ -20,6 +21,7 @@ class GenerationJob {
     required this.createdAt,
     required this.request,
     required this.status,
+    this.draft,
   });
 
   /// Stable identity used to make completed story persistence idempotent.
@@ -34,6 +36,10 @@ class GenerationJob {
   /// Current persisted generation lifecycle state.
   final GenerationJobStatus status;
 
+  /// Written half of a cloud book that stopped before every picture was
+  /// drawn, or null when no story text exists yet.
+  final CloudBookDraft? draft;
+
   /// Converts one pending request into local JSON.
   Map<String, Object> toJson() {
     return <String, Object>{
@@ -41,6 +47,7 @@ class GenerationJob {
       'createdAt': createdAt.toIso8601String(),
       'request': request.toJson(),
       'status': status.name,
+      if (draft != null) 'draft': draft!.toJson(),
     };
   }
 
@@ -50,11 +57,13 @@ class GenerationJob {
     final createdAt = json['createdAt'];
     final request = json['request'];
     final status = json['status'];
+    final draft = json['draft'];
     if (id is! String ||
         id.trim().isEmpty ||
         createdAt is! String ||
         request is! Map<String, Object?> ||
-        status is! String) {
+        status is! String ||
+        (draft != null && draft is! Map<String, Object?>)) {
       throw const FormatException('Malformed generation job.');
     }
     try {
@@ -63,6 +72,7 @@ class GenerationJob {
         createdAt: DateTime.parse(createdAt).toUtc(),
         request: StoryRequest.fromJson(request),
         status: GenerationJobStatus.values.byName(status),
+        draft: _readDraft(draft),
       );
     } on ArgumentError {
       throw const FormatException('Unsupported generation job status.');
@@ -76,6 +86,31 @@ class GenerationJob {
       createdAt: createdAt,
       request: request,
       status: savedStatus,
+      draft: draft,
     );
+  }
+
+  /// Returns the same request carrying the written story saved so far.
+  GenerationJob withDraft(CloudBookDraft savedDraft) {
+    return GenerationJob(
+      id: id,
+      createdAt: createdAt,
+      request: request,
+      status: status,
+      draft: savedDraft,
+    );
+  }
+}
+
+/// Restores a saved draft, or null when it is unreadable.
+///
+/// A damaged draft must not make the whole queue unreadable: the request
+/// itself is still good, and the book is simply written again.
+CloudBookDraft? _readDraft(Object? json) {
+  if (json is! Map<String, Object?>) return null;
+  try {
+    return CloudBookDraft.fromJson(json);
+  } on FormatException {
+    return null;
   }
 }

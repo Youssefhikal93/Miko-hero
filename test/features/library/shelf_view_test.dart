@@ -376,6 +376,57 @@ void main() {
       expect(view.stories.map((story) => story.id), <String>['b']);
     });
   });
+
+  group('languages', () {
+    ShelfView shelf(List<StoryBook> stories, {String query = ''}) =>
+        ShelfView.resolve(
+          profiles: <ChildProfile>[miko],
+          stories: stories,
+          filter: const AllStories(),
+          query: query,
+        );
+    StoryBook told(String id, AppLanguage language) => _story(
+      id: id,
+      profileId: 'miko',
+      title: 'Book $id',
+      language: language,
+    );
+
+    test('one language needs no sections', () {
+      final view = shelf(<StoryBook>[
+        told('a', AppLanguage.arabic),
+        told('b', AppLanguage.arabic),
+      ]);
+      expect(view.languages, isEmpty);
+    });
+
+    test('several languages split in a fixed order, books kept in order', () {
+      final view = shelf(<StoryBook>[
+        told('a', AppLanguage.somali),
+        told('b', AppLanguage.english),
+        told('c', AppLanguage.somali),
+      ]);
+      expect(
+        <String, List<String>>{
+          for (final group in view.languages)
+            group.language.code: <String>[for (final s in group.stories) s.id],
+        },
+        <String, List<String>>{
+          'en': <String>['b'],
+          'so': <String>['a', 'c'],
+        },
+      );
+      expect(view.languages.first.language, AppLanguage.english);
+    });
+
+    test('a search that leaves one language keeps its section', () {
+      final view = shelf(<StoryBook>[
+        told('a', AppLanguage.somali),
+        told('b', AppLanguage.english),
+      ], query: 'book a');
+      expect(view.languages.single.language, AppLanguage.somali);
+    });
+  });
 }
 
 /// One stored child profile with the defaults the editor writes.
@@ -399,6 +450,7 @@ StoryBook _story({
   StoryReviewStatus reviewStatus = StoryReviewStatus.approved,
   bool isFavorite = false,
   List<String> collections = const <String>[],
+  AppLanguage language = AppLanguage.english,
 }) {
   return StoryBook(
     id: id,
@@ -419,8 +471,8 @@ StoryBook _story({
           moral: 'kindness',
           preferences: ChildStoryPreferences(),
         ),
-        presentation: const StoryPresentation(
-          language: AppLanguage.english,
+        presentation: StoryPresentation(
+          language: language,
           length: StoryLength.short,
           style: IllustrationStyle.pictureBook,
         ),

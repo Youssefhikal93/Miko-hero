@@ -9,7 +9,7 @@ import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/empty_state.dart';
 
 /// Protects parent-only destinations while preserving the surrounding shell.
-class ParentAccessGate extends ConsumerWidget {
+class ParentAccessGate extends ConsumerStatefulWidget {
   /// Creates a gate around one routed parent destination.
   const ParentAccessGate({required this.child, super.key});
 
@@ -17,15 +17,43 @@ class ParentAccessGate extends ConsumerWidget {
   final Widget child;
 
   @override
+  /// Creates the state that remembers whether the destination was opened.
+  ConsumerState<ParentAccessGate> createState() => _ParentAccessGateState();
+}
+
+/// Keeps an opened destination alive under the lock.
+///
+/// Leaving the app locks the parent area again. A parent who was typing and
+/// only looked at another app must find those words after the PIN, so the page
+/// is hidden, silenced and out of reach, never thrown away.
+class _ParentAccessGateState extends ConsumerState<ParentAccessGate> {
+  bool _opened = false;
+
+  @override
   /// Shows setup-free content or a localized PIN unlock panel.
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final access = ref.watch(parentAccessControllerProvider);
-    return access.when(
+    final Widget? cover = access.when(
       data: (value) => !value.isConfigured || value.isUnlocked
-          ? child
+          ? null
           : const _ParentUnlockPanel(),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stackTrace) => const _ParentAccessError(),
+    );
+    if (cover == null) _opened = true;
+    if (!_opened) return cover!;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        Offstage(
+          offstage: cover != null,
+          child: ExcludeFocus(
+            excluding: cover != null,
+            child: TickerMode(enabled: cover == null, child: widget.child),
+          ),
+        ),
+        ?cover,
+      ],
     );
   }
 }
@@ -258,12 +286,15 @@ class _ParentAccessError extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     return Center(
-      child: EmptyState(
-        icon: AppIcons.error,
-        title: text.somethingWentWrong,
-        action: FilledButton.tonal(
-          onPressed: () => ref.invalidate(parentAccessControllerProvider),
-          child: Text(text.retry),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: EmptyState(
+          icon: AppIcons.error,
+          title: text.somethingWentWrong,
+          action: FilledButton.tonal(
+            onPressed: () => ref.invalidate(parentAccessControllerProvider),
+            child: Text(text.retry),
+          ),
         ),
       ),
     );

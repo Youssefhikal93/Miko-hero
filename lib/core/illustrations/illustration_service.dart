@@ -162,7 +162,7 @@ class IllustrationService {
     final request = story.content.request;
     final submission = await client.illustrateStory(
       storyId,
-      illustrationStyle: request.presentation.style.name,
+      illustrationStyle: request.presentation.style.forBridge.name,
       genderContext: request.gender.isSpecified ? request.gender.name : null,
     );
     _activeJobId = submission.jobId;

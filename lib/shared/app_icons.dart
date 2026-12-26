@@ -96,6 +96,18 @@ abstract final class AppIcons {
   /// Every child profile on this device, together.
   static const IconData heroFamily = Icons.groups_2_rounded;
 
+  /// One more of something: add a highlight, raise a number.
+  static const IconData increase = Icons.add_rounded;
+
+  /// One less of something: lower a number.
+  static const IconData decrease = Icons.remove_rounded;
+
+  /// A birthday book: the cake.
+  static const IconData birthday = Icons.cake_rounded;
+
+  /// Putting a book into a family volume.
+  static const IconData addBook = Icons.add_circle_rounded;
+
   /// Adding another child profile.
   static const IconData addHero = Icons.person_add_alt_1_rounded;
 
@@ -158,14 +170,26 @@ abstract final class AppIcons {
   /// Reading a story file back in from another device.
   static const IconData import = Icons.file_open_rounded;
 
-  /// Saving a story as a PDF.
-  static const IconData savePdf = Icons.picture_as_pdf_rounded;
-
   /// What a parent may ask a story to be like.
   static const IconData storyPreferences = Icons.tune_rounded;
 
   /// Content written by the demo generator rather than by the PC.
   static const IconData demo = Icons.science_rounded;
+
+  /// Editing a draft's words.
+  static const IconData editStory = Icons.edit_note_rounded;
+
+  /// Seeing a draft the way the reader will show it.
+  static const IconData previewStory = Icons.visibility_rounded;
+
+  /// The earlier versions of a draft.
+  static const IconData versionHistory = Icons.history_rounded;
+
+  /// Putting an earlier version back.
+  static const IconData restoreVersion = Icons.restore_rounded;
+
+  /// A page whose picture may no longer match its words.
+  static const IconData pictureMayNotFit = Icons.image_not_supported_rounded;
 
   // --- The reader ---
 
@@ -174,6 +198,12 @@ abstract final class AppIcons {
 
   /// The page after this one.
   static const IconData nextPage = Icons.arrow_forward_rounded;
+
+  /// Hides the reader's buttons so only the book is left.
+  static const IconData hideControls = Icons.fullscreen_rounded;
+
+  /// Brings the reader's buttons back.
+  static const IconData showControls = Icons.fullscreen_exit_rounded;
 
   /// Bedtime mode, on or off.
   static const IconData bedtime = Icons.bedtime_rounded;
@@ -187,14 +217,8 @@ abstract final class AppIcons {
   /// Ending narration.
   static const IconData narrationStop = Icons.stop_rounded;
 
-  /// How fast the narration reads.
-  static const IconData narrationSpeed = Icons.speed_rounded;
-
-  /// The timer that stops narration on its own.
-  static const IconData sleepTimer = Icons.timer_rounded;
-
-  /// How large the prose is set.
-  static const IconData readerTextSize = Icons.text_fields_rounded;
+  /// Recording a parent's voice for a story page.
+  static const IconData recordNarration = Icons.mic_rounded;
 
   // --- Reading rewards and Kingdom decorations ---
 
@@ -232,6 +256,27 @@ abstract final class AppIcons {
   static const IconData rainbow = Icons.gradient_rounded;
 
   // --- The PC ---
+
+  /// Hosted story and picture generation.
+  static const IconData cloudBooks = Icons.cloud_rounded;
+
+  /// The Android and iPhone apps.
+  static const IconData apps = Icons.install_mobile_rounded;
+
+  /// The Android app.
+  static const IconData androidApp = Icons.android_rounded;
+
+  /// The iPhone app.
+  static const IconData iphoneApp = Icons.phone_iphone_rounded;
+
+  /// The family password an app signs in with.
+  static const IconData familyPassword = Icons.key_rounded;
+
+  /// Showing a typed password.
+  static const IconData showPassword = Icons.visibility_rounded;
+
+  /// Hiding a typed password.
+  static const IconData hidePassword = Icons.visibility_off_rounded;
 
   /// The bridge on the family PC.
   static const IconData bridge = Icons.hub_rounded;

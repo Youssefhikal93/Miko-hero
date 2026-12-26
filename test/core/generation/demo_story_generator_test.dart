@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:miko_hero/core/generation/demo_story_details.dart';
 import 'package:miko_hero/core/generation/demo_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/narration/sentence_splitter.dart';
 
 /// Verifies the observable contract of the temporary local demo generator.
 void main() {
@@ -28,6 +30,34 @@ void main() {
       );
     }
   });
+
+  test(
+    'the chosen amount of text fills every page in every language',
+    () async {
+      for (final language in AppLanguage.values) {
+        for (final amount in StoryTextAmount.values) {
+          final story = await generator.generate(
+            _request(
+              language: language,
+              length: StoryLength.long,
+              textAmount: amount,
+            ),
+          );
+          for (final page in story.content.pages) {
+            expect(
+              demoStoryDetails(language, page.number, amount),
+              hasLength(amount.minimumSentences - 1),
+            );
+            expect(
+              splitIntoSentences(page.text).length,
+              greaterThanOrEqualTo(amount.minimumSentences),
+              reason: '${language.code} page ${page.number}, ${amount.name}',
+            );
+          }
+        }
+      }
+    },
+  );
 
   test('each supported language produces a complete isolated script', () async {
     for (final language in AppLanguage.values) {
@@ -100,6 +130,7 @@ void main() {
 StoryRequest _request({
   AppLanguage language = AppLanguage.english,
   StoryLength length = StoryLength.short,
+  StoryTextAmount textAmount = StoryTextAmount.some,
   ChildGender gender = ChildGender.girl,
   ChildStoryPreferences preferences = const ChildStoryPreferences(),
 }) {
@@ -113,6 +144,7 @@ StoryRequest _request({
     presentation: StoryPresentation(
       language: language,
       length: length,
+      textAmount: textAmount,
       style: IllustrationStyle.pictureBook,
     ),
   );

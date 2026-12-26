@@ -4,24 +4,38 @@ import 'package:flutter/material.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 
-/// An original, offline castle scene with a finite camera approach and scroll depth.
-class StorybookScene extends StatefulWidget {
-  /// The existing welcome controls remain above the decorative scene.
-  const StorybookScene({required this.child, super.key});
+/// Home's own background: a drawn castle under the sky of the child's world.
+///
+/// Fills the whole page behind [child], which scrolls over it. The camera
+/// approaches once when Home opens; after that the castle only drifts and dims
+/// as the page scrolls, so words further down never compete with it.
+class CastleBackdrop extends StatefulWidget {
+  /// Creates the castle behind one scrolling page.
+  const CastleBackdrop({required this.child, this.centered = false, super.key});
 
-  /// Localized welcome content and its existing action.
+  /// Scrolling page content, which paints no background of its own.
   final Widget child;
 
+  /// Whether the castle stands in the middle even on a wide page, where it
+  /// otherwise leaves one side to the greeting.
+  final bool centered;
+
+  /// Room a page leaves under its opening words so the castle is seen.
+  static double clearing(double width) => isWideReaderWidth(width) ? 200 : 228;
+
   @override
-  State<StorybookScene> createState() => _StorybookSceneState();
+  State<CastleBackdrop> createState() => _CastleBackdropState();
 }
 
-class _StorybookSceneState extends State<StorybookScene>
+class _CastleBackdropState extends State<CastleBackdrop>
     with SingleTickerProviderStateMixin {
   late final AnimationController _approach = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 4200),
   );
+
+  /// How far the page above the castle has been scrolled.
+  final ValueNotifier<double> _scrolled = ValueNotifier<double>(0);
 
   @override
   void didChangeDependencies() {
@@ -36,84 +50,44 @@ class _StorybookSceneState extends State<StorybookScene>
   @override
   void dispose() {
     _approach.dispose();
+    _scrolled.dispose();
     super.dispose();
+  }
+
+  /// Follows the page's own scrolling, not the sideways shelf inside it.
+  bool _followScroll(ScrollNotification notification) {
+    if (notification.metrics.axis == Axis.vertical) {
+      _scrolled.value = math.max(0, notification.metrics.pixels);
+    }
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    final scroll = reduced ? null : Scrollable.maybeOf(context)?.position;
-    final accent = Theme.of(context).colorScheme.primary;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = !isWideReaderWidth(constraints.maxWidth);
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _CastlePainter(
-                        approach: _approach,
-                        scroll: scroll,
-                        accent: accent,
-                        textDirection: Directionality.of(context),
-                      ),
-                    ),
-                  ),
-                ),
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        ExcludeSemantics(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _CastlePainter(
+                approach: _approach,
+                scrolled: _scrolled,
+                still: MediaQuery.disableAnimationsOf(context),
+                accent: Theme.of(context).colorScheme.primary,
+                surfaces: AppSurfaces.of(context),
+                centered: widget.centered,
+                textDirection: Directionality.of(context),
               ),
-              Positioned.fill(child: _readingScrim(compact)),
-              _welcomeContent(compact),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _readingScrim(bool compact) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: compact
-              ? Alignment.topCenter
-              : (rtl ? Alignment.centerRight : Alignment.centerLeft),
-          end: compact
-              ? Alignment.bottomCenter
-              : (rtl ? Alignment.centerLeft : Alignment.centerRight),
-          colors: const [
-            AppTheme.castleScrimDense,
-            AppTheme.castleScrimSoft,
-            AppTheme.castleScrimClear,
-          ],
-          stops: compact ? const [0, 0.48, 0.78] : const [0, 0.3, 0.74],
-        ),
-      ),
-    );
-  }
-
-  Widget _welcomeContent(bool compact) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: compact ? 0 : 560),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          compact ? 24 : 40,
-          compact ? 32 : 64,
-          compact ? 24 : 40,
-          compact ? 320 : 64,
-        ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: compact ? 640 : 390),
-            child: widget.child,
+            ),
           ),
         ),
-      ),
+        NotificationListener<ScrollNotification>(
+          onNotification: _followScroll,
+          // One shared snapshot of the castle for every pane of glass on it.
+          child: BackdropGroup(child: widget.child),
+        ),
+      ],
     );
   }
 }
@@ -121,63 +95,123 @@ class _StorybookSceneState extends State<StorybookScene>
 class _CastlePainter extends CustomPainter {
   _CastlePainter({
     required this.approach,
-    required this.scroll,
+    required this.scrolled,
+    required this.still,
     required this.accent,
+    required this.surfaces,
+    required this.centered,
     required this.textDirection,
-  }) : super(repaint: Listenable.merge([approach, ?scroll]));
+  }) : super(repaint: Listenable.merge(<Listenable>[approach, scrolled]));
 
   final Animation<double> approach;
-  final ScrollPosition? scroll;
+  final ValueNotifier<double> scrolled;
+
+  /// Whether the castle moves exactly with the page instead of more slowly.
+  final bool still;
   final Color accent;
+  final AppSurfaces surfaces;
+  final bool centered;
   final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final travel = ((scroll?.pixels ?? 0) / 600).clamp(0.0, 1.0);
     final opening = Curves.easeOutCubic.transform(approach.value);
-    _sky(canvas, size, travel);
-    final compact = !isWideReaderWidth(size.width);
-    final scale = compact ? size.width / 610 : size.width / 1080;
+    final bounds = Offset.zero & size;
+    canvas.save();
+    canvas.clipRect(bounds);
+    _sky(canvas, size);
+
+    final wide = isWideReaderWidth(size.width);
+    final scale = wide
+        ? 1.12
+        : math.min(size.width / 520, centered ? 1.0 : .66);
+    // Where the tower tops stand: under the greeting and the trophies, or near
+    // the top of a page that opens without them.
+    final towers = switch ((wide, centered)) {
+      (true, true) => 24.0,
+      (true, false) => 104.0,
+      (false, true) => 120.0,
+      (false, false) => 232.0,
+    };
+    final aside = wide && !centered;
+    // Mirrored whole, so the moon keeps clear of the greeting as well.
+    final mirrored = aside && textDirection == TextDirection.rtl;
+    final across = !aside ? 0.5 : (mirrored ? 0.34 : 0.66);
     canvas.save();
     canvas.translate(
-      size.width *
-          (compact ? 0.5 : (textDirection == TextDirection.rtl ? 0.27 : 0.73)),
-      compact ? size.height - 142 : size.height * 0.62,
+      size.width * across,
+      towers + 234 * scale - scrolled.value * (still ? 1 : 0.6),
     );
-    canvas.scale(scale);
+    canvas.scale(mirrored ? -scale : scale, scale);
     canvas.save();
-    canvas.scale(0.92 + opening * 0.08 + travel * 0.05);
-    _mountains(canvas, travel);
-    _moon(canvas, travel);
+    canvas.scale(0.92 + opening * 0.08);
+    _rainbow(canvas);
+    _mountains(canvas);
+    // Low enough to stay clear of the words that open the page.
+    if (!centered) canvas.translate(0, 48);
+    _moon(canvas);
     canvas.restore();
-    canvas.scale(0.62 + opening * 0.38 + travel * 0.55);
-    canvas.translate(0, travel * 24);
+    canvas.scale(0.82 + opening * 0.18);
     _bridge(canvas);
     _gatehouse(canvas);
     _lanterns(canvas, approach.value);
-    _mist(canvas, approach.value, travel);
+    _mist(canvas, approach.value);
     canvas.restore();
-    _vignette(canvas, size);
+
+    _shade(canvas, size);
+    canvas.restore();
   }
 
-  void _sky(Canvas canvas, Size size, double travel) {
+  /// Darkens the edges words sit on: the sky behind the greeting, the ground
+  /// behind the tiles, and everything once the page has scrolled past.
+  void _shade(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final night = surfaces.night;
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            night.withValues(alpha: 0.42),
+            night.withValues(alpha: 0),
+            night.withValues(alpha: 0.16),
+            night.withValues(alpha: 0.74),
+          ],
+          stops: const <double>[0, 0.24, 0.55, 0.95],
+        ).createShader(bounds),
+    );
+    final passed = (scrolled.value / 320).clamp(0.0, 1.0);
+    if (passed == 0) return;
+    canvas.drawRect(
+      bounds,
+      Paint()..color = night.withValues(alpha: passed * 0.7),
+    );
+  }
+
+  /// Stone as this world's light falls on it, so the castle belongs to the
+  /// theme instead of standing grey in front of it.
+  Color _lit(Color stone) => Color.lerp(stone, surfaces.sky, 0.24)!;
+
+  void _sky(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
     canvas.drawRect(
       bounds,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppTheme.castleSkyTop,
-            AppTheme.castleHorizon,
-            AppTheme.castleSkyBottom,
+            Color.lerp(surfaces.night, surfaces.sky, 0.42)!,
+            Color.lerp(surfaces.night, surfaces.sky, 0.78)!,
+            surfaces.sunken,
           ],
         ).createShader(bounds),
     );
     for (var star = 0; star < 58; star++) {
       final x = ((star * 137.508) % 997) / 997 * size.width;
-      final y = ((star * 79.3) % 431) / 431 * size.height * 0.66 - travel * 5;
+      final y = ((star * 79.3) % 431) / 431 * size.height * 0.66;
       canvas.drawCircle(
         Offset(x, y),
         star % 7 == 0 ? 1.3 : 0.65,
@@ -189,11 +223,31 @@ class _CastlePainter extends CustomPainter {
     }
   }
 
-  void _mountains(Canvas canvas, double travel) {
-    canvas.save();
-    canvas.translate(0, -travel * 15);
+  /// Bends the world's rainbow, if it has one, over the castle and behind the
+  /// hills.
+  void _rainbow(Canvas canvas) {
+    const band = 13.0;
+    for (final (index, color) in surfaces.arc.indexed) {
+      canvas.drawCircle(
+        const Offset(0, 30),
+        318 - index * band,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = band + 1
+          ..color = color.withValues(alpha: 0.72),
+      );
+    }
+  }
+
+  void _mountains(Canvas canvas) {
     final ridge = Path()
-      ..moveTo(-700, 200)
+      // Past both edges and below the scene at every width, so the ridge never
+      // ends in a visible corner.
+      ..moveTo(-1200, 2400)
+      ..lineTo(-1200, -60)
+      ..lineTo(-1040, -165)
+      ..lineTo(-860, -60)
+      ..lineTo(-780, -100)
       ..lineTo(-700, -30)
       ..lineTo(-490, -140)
       ..lineTo(-355, -80)
@@ -204,14 +258,19 @@ class _CastlePainter extends CustomPainter {
       ..lineTo(390, -190)
       ..lineTo(590, -55)
       ..lineTo(700, -130)
-      ..lineTo(700, 200)
+      ..lineTo(860, -50)
+      ..lineTo(1040, -150)
+      ..lineTo(1200, -60)
+      ..lineTo(1200, 2400)
       ..close();
-    canvas.drawPath(ridge, Paint()..color = AppTheme.castleMountain);
-    canvas.restore();
+    canvas.drawPath(
+      ridge,
+      Paint()..color = Color.lerp(AppTheme.castleMountain, surfaces.sky, 0.3)!,
+    );
   }
 
-  void _moon(Canvas canvas, double travel) {
-    final center = Offset(147, -218 - travel * 8);
+  void _moon(Canvas canvas) {
+    final center = Offset(147, -218);
     canvas.drawCircle(
       center,
       105,
@@ -236,31 +295,35 @@ class _CastlePainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// Runs on below any page, so the shade ends it rather than an edge.
   void _bridge(Canvas canvas) {
     final path = Path()
       ..moveTo(-47, 35)
       ..lineTo(47, 35)
-      ..lineTo(205, 330)
-      ..lineTo(-205, 330)
+      ..lineTo(510, 900)
+      ..lineTo(-510, 900)
       ..close();
     canvas.drawPath(
       path,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppTheme.castleBridgeFar, AppTheme.castleBridgeNear],
-        ).createShader(const Rect.fromLTWH(-205, 35, 410, 295)),
+          colors: [
+            _lit(AppTheme.castleBridgeFar),
+            _lit(AppTheme.castleBridgeNear),
+          ],
+        ).createShader(const Rect.fromLTWH(-510, 35, 1020, 865)),
     );
     final rail = Paint()
       ..color = AppTheme.castleBridgeRail
       ..strokeWidth = 5;
-    canvas.drawLine(const Offset(-50, 35), const Offset(-215, 330), rail);
-    canvas.drawLine(const Offset(50, 35), const Offset(215, 330), rail);
-    for (var step = 1; step < 13; step++) {
-      final depth = step / 12;
-      final y = 35 + math.pow(depth, 1.7).toDouble() * 295;
-      final width = 47 + (y - 35) / 295 * 158;
+    canvas.drawLine(const Offset(-50, 35), const Offset(-522, 900), rail);
+    canvas.drawLine(const Offset(50, 35), const Offset(522, 900), rail);
+    for (var step = 1; step < 22; step++) {
+      final depth = step / 21;
+      final y = 35 + math.pow(depth, 1.7).toDouble() * 865;
+      final width = 47 + (y - 35) / 865 * 463;
       canvas.drawLine(
         Offset(-width, y),
         Offset(width, y),
@@ -289,11 +352,11 @@ class _CastlePainter extends CustomPainter {
     canvas.drawRect(
       wall,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           colors: [
-            AppTheme.castleStoneLeft,
-            AppTheme.castleStoneFace,
-            AppTheme.castleStoneRight,
+            _lit(AppTheme.castleStoneLeft),
+            _lit(AppTheme.castleStoneFace),
+            _lit(AppTheme.castleStoneRight),
           ],
         ).createShader(wall),
     );
@@ -339,19 +402,19 @@ class _CastlePainter extends CustomPainter {
     _window(canvas, Offset(left + 27, -75));
     canvas.drawRect(
       Rect.fromLTWH(left - 3, -19, 74, 6),
-      Paint()..color = AppTheme.castleTowerLedge,
+      Paint()..color = _lit(AppTheme.castleTowerLedge),
     );
   }
 
   void _battlements(Canvas canvas, Rect top) {
     canvas.drawRect(
       Rect.fromLTWH(top.left, top.bottom - 5, top.width, 5),
-      Paint()..color = AppTheme.castleParapet,
+      Paint()..color = _lit(AppTheme.castleParapet),
     );
     for (double x = top.left; x < top.right - 9; x += 24) {
       canvas.drawRect(
         Rect.fromLTWH(x, top.top, 14, top.height),
-        Paint()..color = AppTheme.castleBattlement,
+        Paint()..color = _lit(AppTheme.castleBattlement),
       );
       canvas.drawLine(
         Offset(x, top.top),
@@ -432,7 +495,7 @@ class _CastlePainter extends CustomPainter {
     );
     canvas.drawRect(
       (origin + const Offset(3, 3)) & const Size(6, 30),
-      Paint()..color = Color.lerp(accent, AppTheme.light, 0.25)!,
+      Paint()..color = AppTheme.castleWindowLight,
     );
   }
 
@@ -485,10 +548,10 @@ class _CastlePainter extends CustomPainter {
     }
   }
 
-  void _mist(Canvas canvas, double opening, double travel) {
+  void _mist(Canvas canvas, double opening) {
     for (var layer = 0; layer < 3; layer++) {
       final center = Offset(
-        -180 + layer * 200 + opening * 35 - travel * 55,
+        -180 + layer * 200 + opening * 35,
         72 + layer * 48.0,
       );
       final cloud = Rect.fromCenter(center: center, width: 700, height: 80);
@@ -502,22 +565,11 @@ class _CastlePainter extends CustomPainter {
     }
   }
 
-  void _vignette(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = const RadialGradient(
-          radius: 0.9,
-          colors: [AppTheme.castleVignetteClear, AppTheme.castleVignette],
-          stops: [0.35, 1],
-        ).createShader(Offset.zero & size),
-    );
-  }
-
   @override
   bool shouldRepaint(_CastlePainter oldDelegate) =>
       oldDelegate.textDirection != textDirection ||
       oldDelegate.accent != accent ||
-      oldDelegate.approach != approach ||
-      oldDelegate.scroll != scroll;
+      oldDelegate.centered != centered ||
+      oldDelegate.still != still ||
+      oldDelegate.surfaces != surfaces;
 }

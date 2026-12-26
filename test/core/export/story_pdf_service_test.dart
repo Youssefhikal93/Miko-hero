@@ -220,11 +220,21 @@ void main() {
   });
 
   test('every kingdom symbol draws on the dedication page', () async {
-    final story = _story(AppLanguage.english, 'Miko waved at the moon.');
-    final withoutSymbol = await StoryPdfService().build(story);
+    // Hold the cover fixed. Its fallback ornament also uses the chosen
+    // symbol and can be smaller than the default three sparkles.
+    final story = _illustratedStory(AppLanguage.english);
+    final pictures = {'illustration-1': base64Decode(_transparentPixel)};
+    final withoutSymbol = await StoryPdfService().build(
+      story,
+      illustrationBytesById: pictures,
+    );
 
     for (final symbol in KingdomSymbol.values) {
-      final bytes = await StoryPdfService().build(story, kingdomSymbol: symbol);
+      final bytes = await StoryPdfService().build(
+        story,
+        kingdomSymbol: symbol,
+        illustrationBytesById: pictures,
+      );
 
       expect(
         ascii.decode(bytes.take(4).toList()),
@@ -267,7 +277,7 @@ void main() {
     });
   }
 
-  test('the three styles do not share one palette', () {
+  test('no two styles share one palette', () {
     final palettes = IllustrationStyle.values
         .map(StoryPdfPalette.forStyle)
         .toList();
@@ -276,6 +286,48 @@ void main() {
 
     expect(washes, hasLength(IllustrationStyle.values.length));
     expect(accents, hasLength(IllustrationStyle.values.length));
+  });
+
+  test('nine long sentences share one sheet with their picture', () async {
+    const sentence =
+        'The wind hummed a quiet tune, and behind the tall blue gate somebody '
+        'small began to laugh. ';
+    final short = _illustratedStory(AppLanguage.english);
+    final pictures = <String, Uint8List>{
+      'illustration-1': base64Decode(_transparentPixel),
+      'illustration-2': base64Decode(_transparentPixel),
+    };
+    Future<int> sheets(String text) async => _pageCount(
+      await StoryPdfService().build(
+        _withPageText(short, text),
+        illustrationBytesById: pictures,
+      ),
+    );
+
+    final usual = await sheets(sentence);
+    expect(await sheets(sentence * 9), usual);
+    // Text no sheet could hold continues instead of failing the export.
+    expect(await sheets(sentence * 50), greaterThan(usual));
+    expect(await sheets('la' * 2000), greaterThan(usual));
+  });
+
+  test('short even pages use spreads and long passages keep full width', () {
+    for (final language in AppLanguage.values) {
+      final layout = StoryPdfLayout(language);
+      final pages = _illustratedStory(language).content.pages;
+      expect(layout.useSpread(pages.first), isFalse);
+      expect(layout.useSpread(pages.last), isTrue);
+      expect(
+        layout.useSpread(
+          StoryPage(
+            number: 2,
+            text: 'Long text. ' * 65,
+            sceneDescription: 'garden',
+          ),
+        ),
+        isFalse,
+      );
+    }
   });
 
   group('right-to-left mirroring', () {
@@ -421,6 +473,26 @@ StoryBook _illustratedStory(AppLanguage language) {
             illustrationId: 'illustration-2',
           ).toSceneDescription(),
         ),
+      ],
+    ),
+  );
+}
+
+/// Gives every page of [story] the same [text], keeping its pictures.
+StoryBook _withPageText(StoryBook story, String text) {
+  return StoryBook(
+    id: story.id,
+    createdAt: story.createdAt,
+    content: StoryContent(
+      title: story.content.title,
+      request: story.content.request,
+      pages: <StoryPage>[
+        for (final page in story.content.pages)
+          StoryPage(
+            number: page.number,
+            text: text,
+            sceneDescription: page.sceneDescription,
+          ),
       ],
     ),
   );

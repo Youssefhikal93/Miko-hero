@@ -53,6 +53,8 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
+            // Takes the row, so the card lines up with what is around it.
+            const SizedBox(width: double.infinity),
             Icon(icon, size: 48),
             const SizedBox(height: 14),
             Text(

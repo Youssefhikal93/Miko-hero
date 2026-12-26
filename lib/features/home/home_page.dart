@@ -5,14 +5,17 @@ import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/features/home/home_glass.dart';
 import 'package:miko_hero/features/home/home_hero_switcher.dart';
 import 'package:miko_hero/features/home/home_tiles.dart';
+import 'package:miko_hero/features/home/home_trophies.dart';
 import 'package:miko_hero/features/home/home_view.dart';
 import 'package:miko_hero/features/home/storybook_scene.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_state_boundary.dart';
-import 'package:miko_hero/shared/empty_state.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
+import 'package:miko_hero/shared/new_story_button.dart';
 import 'package:miko_hero/shared/screen_layout.dart';
 import 'package:miko_hero/shared/story_card.dart';
 
@@ -47,112 +50,111 @@ class _HomeContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     if (state.profiles.isEmpty) {
-      return ScreenLayout(
-        child: StorybookScene(child: _ProfileSetupPrompt(text: text)),
+      return const CastleBackdrop(
+        centered: true,
+        child: ScreenLayout(paintsBackdrop: false, child: _HeroWanted()),
       );
     }
     final view = HomeView.of(state, now: DateTime.now());
-    return ScreenLayout(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          HomeHeroHeader(
-            profiles: state.profiles,
-            activeProfile: view.activeProfile,
-          ),
-          const SizedBox(height: 20),
-          StorybookScene(child: _Greeting(view: view)),
-          const SizedBox(height: 18),
-          MosaicGrid(tiles: _tiles(view)),
-          ..._shelf(text, view),
-        ],
+    final line = _line(text, view);
+    return CastleBackdrop(
+      child: ScreenLayout(
+        paintsBackdrop: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = isWideReaderWidth(constraints.maxWidth);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _opening(
+                  text,
+                  view,
+                  // The same width the castle behind the words goes by.
+                  wide: isWideReaderWidth(MediaQuery.sizeOf(context).width),
+                ),
+                if (line != null) ...<Widget>[
+                  const SizedBox(height: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Text(
+                      line,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+                SizedBox(height: CastleBackdrop.clearing(constraints.maxWidth)),
+                _tiles(view, wide: wide),
+                ..._shelf(text, view),
+                // Last, because it is the one thing here not meant for a child.
+                if (view.draftCount > 0) ...<Widget>[
+                  const SizedBox(height: 24),
+                  HomeDraftsRow(draftCount: view.draftCount),
+                ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  /// Lays out only the tiles this family's real state has something to say with.
-  ///
-  /// Home offers no secondary command on a book, so no tile here carries an
-  /// overflow control: favourites, sharing, and deletion stay on the shelf and
-  /// in the parent surfaces that own them.
-  List<MosaicTile> _tiles(HomeView view) {
-    final keepReading = view.keepReading;
+  /// Space between the new-story button and the book.
+  static const double _gap = 14;
+
+  /// Hello and the trophies: on one line when there is room, stacked on a
+  /// phone.
+  Widget _opening(AppLocalizations text, HomeView view, {required bool wide}) {
     final activeProfile = view.activeProfile;
-    return <MosaicTile>[
-      if (keepReading != null)
-        MosaicTile(span: 2, child: HomeKeepReadingTile(story: keepReading)),
-      const MosaicTile(child: HomeNewStoryTile()),
-      if (activeProfile != null)
-        MosaicTile(child: HomeReadingBadgesTile(profile: activeProfile)),
-      if (view.draftCount > 0)
-        MosaicTile(span: 2, child: HomeDraftsRow(draftCount: view.draftCount)),
-    ];
-  }
-
-  /// Adds the shelf strip only when there are covers left to show.
-  List<Widget> _shelf(AppLocalizations text, HomeView view) {
-    final route = view.shelfRoute;
-    if (route == null) return const <Widget>[];
-    return <Widget>[
-      const SizedBox(height: 24),
-      _ShelfHeading(text: text, route: route),
-      const SizedBox(height: 12),
-      _ShelfStrip(covers: view.shelfStrip),
-    ];
-  }
-}
-
-/// Setup prompt shown only before a private profile exists.
-class _ProfileSetupPrompt extends StatelessWidget {
-  /// Creates localized setup guidance.
-  const _ProfileSetupPrompt({required this.text});
-
-  final AppLocalizations text;
-
-  @override
-  /// Presents the single blocking requirement without adding onboarding steps.
-  Widget build(BuildContext context) {
-    return EmptyState(
-      icon: AppIcons.heroPortrait,
-      title: text.profileIncompleteTitle,
-      body: text.profileIncompleteBody,
-      action: FilledButton.icon(
-        onPressed: () => context.go('/profiles/new'),
-        icon: const Icon(AppIcons.addHero),
-        label: Text(text.setUpProfile),
-      ),
+    final greeting = HomeHeroHeader(
+      profiles: state.profiles,
+      activeProfile: activeProfile,
+      greeting: _greeting(text, view),
+    );
+    if (activeProfile == null) return greeting;
+    final trophies = HomeTrophies(profile: activeProfile, wide: wide);
+    if (!wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[greeting, const SizedBox(height: 4), trophies],
+      );
+    }
+    return Row(
+      children: <Widget>[
+        Flexible(child: greeting),
+        const SizedBox(width: 20),
+        trophies,
+      ],
     );
   }
-}
 
-/// Greeting by time of day over one line about what is actually waiting.
-class _Greeting extends StatelessWidget {
-  /// Creates the two-line greeting over the screen Home already resolved.
-  const _Greeting({required this.view});
-
-  final HomeView view;
-
-  @override
-  /// Keeps both lines in one paragraph so they wrap as a single sentence pair.
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final style = Theme.of(context).textTheme.headlineMedium;
-    return Text.rich(
-      TextSpan(
-        children: <InlineSpan>[
-          TextSpan(text: '${_greeting(text)}\n'),
-          TextSpan(
-            text: _line(text),
-            style: const TextStyle(color: AppTheme.mutedDeep),
+  /// The way to a new story, then the book waiting to be finished.
+  ///
+  /// The new-story action is one flat button of its own, never one of the
+  /// book cards, and it sits above the book on every width. The book takes the
+  /// full width, with its cover beside the words when the page is wide.
+  Widget _tiles(HomeView view, {required bool wide}) {
+    final story = view.keepReading;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            // On a wide page the castle gate stays in view beside it.
+            constraints: BoxConstraints(maxWidth: wide ? 420 : double.infinity),
+            child: NewStoryButton(allowance: view.newStory),
           ),
+        ),
+        if (story != null) ...<Widget>[
+          const SizedBox(height: _gap),
+          HomeKeepReadingTile(story: story, wide: wide),
         ],
-      ),
-      style: style?.copyWith(height: 1.2),
+      ],
     );
   }
 
   /// Localized greeting for the part of the day Home was opened in.
-  String _greeting(AppLocalizations text) {
+  String _greeting(AppLocalizations text, HomeView view) {
     return switch (view.timeOfDay) {
       HomeTimeOfDay.morning => text.greetingMorning,
       HomeTimeOfDay.afternoon => text.greetingAfternoon,
@@ -163,18 +165,143 @@ class _Greeting extends StatelessWidget {
 
   /// Localized wording of the line [HomeView] already chose.
   ///
-  /// Which of the three is true is not decided here. The last arm exists only
-  /// so the book naming its own line is read without a bang: a
-  /// [HomeGreetingLine.continueReading] with no book cannot be resolved.
-  String _line(AppLocalizations text) {
-    final keepReading = view.keepReading;
+  /// Nothing for a book waiting to be finished: its tile right below says so.
+  String? _line(AppLocalizations text, HomeView view) {
     return switch (view.greetingLine) {
-      HomeGreetingLine.continueReading when keepReading != null =>
-        text.greetingContinueStory(keepReading.content.title),
+      HomeGreetingLine.continueReading => null,
       HomeGreetingLine.draftsWaiting => text.greetingDraftsWaiting,
-      HomeGreetingLine.continueReading ||
       HomeGreetingLine.invitation => text.greetingCreateStory,
     };
+  }
+
+  /// Adds the shelf strip only when there are covers left to show.
+  List<Widget> _shelf(AppLocalizations text, HomeView view) {
+    final route = view.shelfRoute;
+    if (route == null) return const <Widget>[];
+    return <Widget>[
+      const SizedBox(height: 26),
+      _ShelfHeading(text: text, route: route),
+      const SizedBox(height: 12),
+      _ShelfStrip(covers: view.shelfStrip),
+    ];
+  }
+}
+
+/// What a family with no profile sees: a castle whose hero is still missing.
+///
+/// An empty portrait under a crown says who the app is waiting for before
+/// anyone reads a word, and the one button fills it.
+class _HeroWanted extends StatelessWidget {
+  /// Creates the invitation in front of the castle.
+  const _HeroWanted();
+
+  @override
+  /// Presents the single blocking requirement without adding onboarding steps.
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Column(
+          children: <Widget>[
+            // With no greeting above it, the castle can show its gate.
+            SizedBox(
+              height: CastleBackdrop.clearing(constraints.maxWidth) + 48,
+            ),
+            SizedBox(
+              width: 520,
+              child: HomeGlass(
+                radius: 32,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+                  child: Column(
+                    children: <Widget>[
+                      const _EmptyPortrait(),
+                      const SizedBox(height: 18),
+                      Text(
+                        text.profileIncompleteTitle,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: AppTheme.greetingGold,
+                              height: 1.2,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        text.profileIncompleteBody,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      const SizedBox(height: 22),
+                      FilledButton.icon(
+                        onPressed: () => context.go('/profiles/new'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(60),
+                        ),
+                        icon: const Icon(AppIcons.addHero),
+                        label: Text(text.setUpProfile),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A portrait with nobody in it yet, already wearing the crown.
+class _EmptyPortrait extends StatelessWidget {
+  /// Creates the decorative portrait.
+  const _EmptyPortrait();
+
+  @override
+  /// Rings the empty silhouette in the greeting colours.
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: 140,
+        height: 164,
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: <Widget>[
+            Positioned(
+              bottom: 0,
+              child: Container(
+                width: 124,
+                height: 124,
+                padding: const EdgeInsets.all(5),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: SweepGradient(
+                    colors: <Color>[
+                      ...AppTheme.greetingColors,
+                      // Closes the ring on the colour it opened with.
+                      AppTheme.greetingGold,
+                    ],
+                  ),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppSurfaces.of(context).sunken,
+                  ),
+                  child: const Icon(
+                    AppIcons.heroSilhouette,
+                    size: 84,
+                    color: AppTheme.mutedDeep,
+                  ),
+                ),
+              ),
+            ),
+            const Icon3D(AppIcon3D.crown, size: 64),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -195,7 +322,10 @@ class _ShelfHeading extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         Expanded(
-          child: Text(text.onTheShelf.toUpperCase(), style: AppTheme.overline),
+          child: Text(
+            text.onTheShelf,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
         ),
         TextButton(
           key: const ValueKey<String>('home-see-all'),
@@ -215,7 +345,7 @@ class _ShelfStrip extends StatelessWidget {
   final List<StoryBook> covers;
 
   /// Width of one cover in the strip.
-  static const _coverWidth = 148.0;
+  static const _coverWidth = 164.0;
 
   @override
   /// Scrolls sideways so a long shelf never pushes the page down.

@@ -30,8 +30,10 @@ class IndexedDbIllustrationStore implements IllustrationStore {
   /// Reads one cached page image, or null when this browser has none.
   Future<CachedIllustration?> read(String illustrationId) async {
     requireUsableIllustrationId(illustrationId);
-    final store = await _objectStore(readOnly: true);
-    final stored = await _completed(store.get(illustrationId.toJS));
+    final stored = await _run(
+      'readonly',
+      (store) => store.get(illustrationId.toJS),
+    );
     if (stored == null || !stored.isA<JSObject>()) return null;
     final record = stored as _StoredIllustration;
     final bytes = record.bytes;
@@ -51,9 +53,9 @@ class IndexedDbIllustrationStore implements IllustrationStore {
     String? eTag,
   }) async {
     requireUsableIllustrationId(illustrationId);
-    final store = await _objectStore(readOnly: false);
-    await _completed(
-      store.put(
+    await _run(
+      'readwrite',
+      (store) => store.put(
         _StoredIllustration(bytes: bytes.toJS, eTag: eTag?.toJS),
         illustrationId.toJS,
       ),
@@ -65,32 +67,67 @@ class IndexedDbIllustrationStore implements IllustrationStore {
   Future<void> removeForStory(Iterable<String> illustrationIds) async {
     final usableIds = illustrationIds.where(isUsableIllustrationId);
     if (usableIds.isEmpty) return;
-    final store = await _objectStore(readOnly: false);
-    for (final illustrationId in usableIds) {
-      await _completed(store.delete(illustrationId.toJS));
-    }
+    await _run(
+      'readwrite',
+      (store) => usableIds
+          .map((illustrationId) => store.delete(illustrationId.toJS))
+          .toList(growable: false)
+          .last,
+    );
   }
 
   @override
   /// Drops every cached image in this browser.
   Future<void> clear() async {
-    final store = await _objectStore(readOnly: false);
-    await _completed(store.clear());
+    await _run('readwrite', (store) => store.clear());
   }
 
-  /// Opens one transaction and returns the single object store inside it.
-  Future<web.IDBObjectStore> _objectStore({required bool readOnly}) async {
-    final database = await _openDatabase();
-    final transaction = database.transaction(
-      illustrationObjectStoreName.toJS,
-      readOnly ? 'readonly' : 'readwrite',
-    );
-    return transaction.objectStore(illustrationObjectStoreName);
+  /// Runs one request in its own transaction and waits until it is on disk.
+  ///
+  /// A request succeeds before its transaction commits, so a full device is
+  /// only known at the commit. A browser may also drop the connection, for
+  /// example while an iPhone app is away, so a failure opens a new one and tries
+  /// once more. What the browser throws is not an [Exception], hence `Object`.
+  Future<JSAny?> _run(
+    String mode,
+    web.IDBRequest Function(web.IDBObjectStore store) ask,
+  ) async {
+    for (var retried = false; ; retried = true) {
+      try {
+        final database = await (_database ??= _open());
+        final transaction = database.transaction(
+          illustrationObjectStoreName.toJS,
+          mode,
+        );
+        return await _committed(
+          transaction,
+          ask(transaction.objectStore(illustrationObjectStoreName)),
+        );
+      } on Object {
+        _database = null;
+        if (retried) throw const IllustrationStoreException();
+      }
+    }
   }
 
-  /// Opens the database once per store, creating the object store on first use.
-  Future<web.IDBDatabase> _openDatabase() {
-    return _database ??= _open();
+  /// Awaits the commit of [transaction] and returns what [request] answered.
+  Future<JSAny?> _committed(
+    web.IDBTransaction transaction,
+    web.IDBRequest request,
+  ) {
+    final completer = Completer<JSAny?>();
+    final failed = ((web.Event event) {
+      if (!completer.isCompleted) {
+        completer.completeError(const IllustrationStoreException());
+      }
+    }).toJS;
+    transaction
+      ..oncomplete = ((web.Event event) {
+        if (!completer.isCompleted) completer.complete(request.result);
+      }).toJS
+      ..onerror = failed
+      ..onabort = failed;
+    return completer.future;
   }
 
   /// Performs the actual open, including the one-time schema upgrade.
@@ -113,7 +150,7 @@ class IndexedDbIllustrationStore implements IllustrationStore {
     });
   }
 
-  /// Awaits one IndexedDB request and reports a refused one as a cache failure.
+  /// Awaits the request that opens the database.
   Future<JSAny?> _completed(web.IDBRequest request) {
     final completer = Completer<JSAny?>();
     request.onsuccess = ((web.Event event) {

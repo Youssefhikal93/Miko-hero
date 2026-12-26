@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
@@ -24,6 +25,32 @@ final class AllStories extends ShelfFilter {
 
   @override
   int get hashCode => (AllStories).hashCode;
+}
+
+/// Only the books this child has not read to the last page.
+///
+/// A started book is still "not read yet": the child finishes it, or it stays.
+final class NotReadStories extends ShelfFilter {
+  /// Creates the filter for books not yet finished.
+  const NotReadStories();
+
+  @override
+  bool operator ==(Object other) => other is NotReadStories;
+
+  @override
+  int get hashCode => (NotReadStories).hashCode;
+}
+
+/// Only the books whose id is in the child's finished list.
+final class FinishedStories extends ShelfFilter {
+  /// Creates the filter for finished books.
+  const FinishedStories();
+
+  @override
+  bool operator ==(Object other) => other is FinishedStories;
+
+  @override
+  int get hashCode => (FinishedStories).hashCode;
 }
 
 /// Only the books the child starred.
@@ -55,6 +82,18 @@ final class StoriesInCollection extends ShelfFilter {
   int get hashCode => Object.hash(StoriesInCollection, name);
 }
 
+/// The visible books of one story language, newest first.
+class ShelfLanguage {
+  /// Groups [stories], all written in [language].
+  const ShelfLanguage(this.language, this.stories);
+
+  /// Language every book of the group is written in.
+  final AppLanguage language;
+
+  /// The books of the group after the search and the filter; never empty.
+  final List<StoryBook> stories;
+}
+
 /// Everything one build of the shelf shows, decided away from the widgets.
 ///
 /// The page keeps only the three things a tap changes — which child chip was
@@ -70,9 +109,14 @@ class ShelfView {
     required this.collections,
     required this.filter,
     required this.stories,
+    required this.languages,
     required this.hasBooks,
     required this.matchingCount,
+    required this.shelfCount,
   });
+
+  /// Books a child may have before the shelf switches to small covers.
+  static const int roomyShelfLimit = 8;
 
   /// Resolves one shelf from the whole local library.
   ///
@@ -104,13 +148,24 @@ class ShelfView {
     final searched = _searchedStories(shelf, query);
     final collections = _collectionNames(shelf);
     final resolvedFilter = _resolvedFilter(filter, collections);
+    final visible = _filteredStories(
+      searched,
+      resolvedFilter,
+      profile?.finishedStoryIds.toSet() ?? const <String>{},
+    );
     return ShelfView._(
       profile: profile,
       collections: collections,
       filter: resolvedFilter,
-      stories: _filteredStories(searched, resolvedFilter),
+      stories: visible,
+      languages: _languagesOf(
+        shelf,
+        visible,
+        profile?.storyPreferences.defaultLanguage,
+      ),
       hasBooks: shelf.isNotEmpty,
       matchingCount: searched.length,
+      shelfCount: shelf.length,
     );
   }
 
@@ -135,6 +190,13 @@ class ShelfView {
   /// The books to lay out: this child's shelf after the search and the filter.
   final List<StoryBook> stories;
 
+  /// The visible books by story language, or empty for a one-language shelf.
+  ///
+  /// Decided on the whole shelf, so a filter never turns the sections on or
+  /// off. The child's own story language leads and the rest keep one fixed
+  /// order, so a section stays where the child last saw it.
+  final List<ShelfLanguage> languages;
+
   /// Whether the child has any approved book at all, before search or filter.
   ///
   /// Distinct from `stories.isEmpty`, because a shelf that holds books but
@@ -145,6 +207,15 @@ class ShelfView {
   /// How many books the search left, which is what the All chip counts.
   final int matchingCount;
 
+  /// How many approved books the child has, before search or filter.
+  final int shelfCount;
+
+  /// Whether the shelf has outgrown the roomy layout and uses small covers.
+  ///
+  /// Decided on the whole shelf, not on what a filter left, so the covers do
+  /// not change size under a child's finger while filtering.
+  bool get isLarge => shelfCount > roomyShelfLimit;
+
   /// Keeps the approved books belonging to one child, newest first.
   static List<StoryBook> _shelfOf(List<StoryBook> stories, String profileId) {
     return stories
@@ -154,6 +225,27 @@ class ShelfView {
               story.content.request.profileId == profileId,
         )
         .toList(growable: false);
+  }
+
+  /// Sorts [visible] by language when the whole [shelf] holds several.
+  static List<ShelfLanguage> _languagesOf(
+    List<StoryBook> shelf,
+    List<StoryBook> visible,
+    AppLanguage? preferred,
+  ) {
+    AppLanguage of(StoryBook story) =>
+        story.content.request.presentation.language;
+    if (shelf.map(of).toSet().length < 2) return const <ShelfLanguage>[];
+    return <ShelfLanguage>[
+      for (final language in <AppLanguage>{?preferred, ...AppLanguage.values})
+        if (visible.any((story) => of(story) == language))
+          ShelfLanguage(
+            language,
+            visible
+                .where((story) => of(story) == language)
+                .toList(growable: false),
+          ),
+    ];
   }
 
   /// Resolves whose shelf is on screen; see [profile] for the precedence.
@@ -208,7 +300,10 @@ class ShelfView {
     List<String> collections,
   ) {
     return switch (filter) {
-      AllStories() || FavoriteStories() => filter,
+      AllStories() ||
+      FavoriteStories() ||
+      NotReadStories() ||
+      FinishedStories() => filter,
       StoriesInCollection(:final name) =>
         collections.contains(name) ? filter : const AllStories(),
     };
@@ -218,9 +313,18 @@ class ShelfView {
   static List<StoryBook> _filteredStories(
     List<StoryBook> stories,
     ShelfFilter filter,
+    Set<String> finishedIds,
   ) {
     return switch (filter) {
       AllStories() => stories,
+      NotReadStories() =>
+        stories
+            .where((story) => !finishedIds.contains(story.id))
+            .toList(growable: false),
+      FinishedStories() =>
+        stories
+            .where((story) => finishedIds.contains(story.id))
+            .toList(growable: false),
       FavoriteStories() =>
         stories.where((story) => story.isFavorite).toList(growable: false),
       StoriesInCollection(:final name) =>

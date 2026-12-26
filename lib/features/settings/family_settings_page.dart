@@ -59,6 +59,21 @@ class _FamilySettings extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Card(
+          child: ListTile(
+            key: const ValueKey<String>('settings-manage-people'),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 8,
+            ),
+            leading: const Icon(AppIcons.addHero),
+            title: Text(text.familyPeopleTitle),
+            subtitle: Text(text.familyPeopleCount(state.familyMembers.length)),
+            trailing: const Icon(AppIcons.forward),
+            onTap: () => context.go('/settings/family/people'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: AppLanguageDropdown(

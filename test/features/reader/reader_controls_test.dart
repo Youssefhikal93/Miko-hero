@@ -82,6 +82,38 @@ void main() {
       expect(find.byTooltip('Stop narration'), findsNothing);
     });
 
+    testWidgets('a story no voice can read keeps only its other controls', (
+      tester,
+    ) async {
+      final called = <String>[];
+      await _pumpControls(
+        tester,
+        status: _status(canNarrate: false),
+        actions: _actions(
+          navigation: ReaderNavigation(
+            previous: () => called.add('previous'),
+            next: () => called.add('next'),
+          ),
+        ),
+      );
+
+      expect(find.text('Read to me'), findsNothing);
+      expect(find.byTooltip('Reading speed'), findsNothing);
+      // Taking turns and the background sound live behind it.
+      expect(find.byTooltip('Sleep timer'), findsOneWidget);
+      expect(find.byTooltip('Text size'), findsOneWidget);
+      expect(find.byTooltip('Save PDF'), findsOneWidget);
+
+      final previous = tester.getSize(find.byTooltip('Previous'));
+      expect(previous, tester.getSize(find.byTooltip('Next')));
+      expect(previous.height, 56);
+      expect(previous.width, greaterThan(100));
+
+      await _tap(tester, find.byTooltip('Next'));
+      await _tap(tester, find.byTooltip('Previous'));
+      expect(called, <String>['next', 'previous']);
+    });
+
     testWidgets('a book being read offers pause and stop', (tester) async {
       await _pumpControls(
         tester,
@@ -172,6 +204,19 @@ void main() {
       expect(exported, 1);
     });
 
+    testWidgets('the coloring book is offered only when it can be made', (
+      tester,
+    ) async {
+      await _pumpControls(tester, actions: _actions());
+      expect(find.byTooltip('Make a coloring book'), findsNothing);
+
+      var made = 0;
+      await _pumpControls(tester, actions: _actions(coloring: () => made++));
+      await _tap(tester, find.byTooltip('Make a coloring book'));
+
+      expect(made, 1);
+    });
+
     testWidgets('a PDF being written cannot be asked for again', (
       tester,
     ) async {
@@ -234,12 +279,14 @@ ReaderStatus _status({
   int pageCount = 3,
   NarrationPlayback playback = NarrationPlayback.idle,
   bool exporting = false,
+  bool canNarrate = true,
 }) {
   return ReaderStatus(
     pageIndex: pageIndex,
     pageCount: pageCount,
     playback: playback,
     exporting: exporting,
+    canNarrate: canNarrate,
   );
 }
 
@@ -254,6 +301,7 @@ ReaderActions _actions({
   VoidCallback narrationSettings = _ignore,
   VoidCallback? textSize = _ignore,
   VoidCallback export = _ignore,
+  VoidCallback? coloring,
 }) {
   return ReaderActions(
     navigation: navigation,
@@ -262,6 +310,7 @@ ReaderActions _actions({
     narrationSettings: narrationSettings,
     textSize: textSize,
     export: export,
+    coloring: coloring,
   );
 }
 

@@ -40,16 +40,32 @@ dependencies:
   flutter_tts: ^4.2.3
   go_router: ^16.0.0
   http: ^1.6.0
+  # Decodes and encodes pictures for the colouring-book line art; already
+  # resolved through pdf, declared so it can be imported. Pure Dart, works on
+  # the web.
+  image: ^4.9.1
   image_picker: ^1.1.2
   intl: any
   # Joins cache paths for the file-backed illustration store on desktop and
   # mobile; already resolved through Flutter, declared so it can be imported.
   path: ^1.9.1
+  # Reads the outlines of the navigation icons; already resolved through pdf,
+  # declared so it can be imported.
+  path_parsing: ^1.1.0
   # Resolves the per-platform application support folder the illustration cache
   # writes page images into. First-party Flutter plugin.
   path_provider: ^2.1.5
+  # Shapes Arabic for the PDF; the pdf package already brings it. Used directly
+  # to set an Arabic name on a left-to-right page.
+  bidi: ^2.0.13
   pdf: 3.13.0
+  # Shows the finished PDF before it is saved. Bundles its own PDFium (wasm on
+  # the web, served from this app's assets), so nothing loads from a CDN.
+  pdfrx: ^2.4.8
   shared_preferences: ^2.5.3
+  # Opens the app downloads outside the app. First-party Flutter plugin,
+  # already resolved through pdfrx.
+  url_launcher: ^6.3.2
   # IndexedDB bindings for the web illustration cache; page images are far too
   # large for localStorage, which is the only other browser store available.
   web: ^1.1.1
@@ -61,11 +77,6 @@ dev_dependencies:
   # Already resolved through shared_preferences; declared so a test can install
   # a preference store that fails mid-write and prove the restore rollback.
   shared_preferences_platform_interface: ^2.4.2
-
-  # Already resolved through pdf, which shapes Arabic with it before drawing.
-  # Declared so the font test can shape the exact strings the export prints and
-  # prove every resulting glyph exists in the bundled display face.
-  bidi: ^2.0.13
 
   # Build-time generators slice the mascot masters into platform launch assets.
   flutter_launcher_icons: ^0.14.4
@@ -88,12 +99,19 @@ flutter:
 
   assets:
     - assets/brand/generated/brand_logo.png
+    - assets/brand/generated/app_icon_foreground.png
+    - assets/brand/adventures.png
+    - assets/brand/styles.png
+    - assets/brand/previews/
+    # Fluent Emoji 3D icons (MIT); see assets/icons3d/LICENSE-FluentEmoji.txt.
+    - assets/icons3d/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoNaskhArabic-Regular.ttf
     # Storybook display faces used only by the offline PDF export: Baloo 2 for
     # the Latin story languages, Amiri Bold for Arabic. See
     # assets/fonts/README.md for why two faces rather than one.
     - assets/fonts/Baloo2-Variable.ttf
+    - assets/fonts/Baloo2-Hero-ExtraBold.ttf
     - assets/fonts/Amiri-Bold.ttf
 
   fonts:

@@ -7,8 +7,10 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/hero_face.dart';
 import 'package:miko_hero/shared/hero_label.dart';
+import 'package:miko_hero/shared/screen_layout.dart';
 
-/// Home's header: who the app is reading as, and the way to change it.
+/// Home's opening words: a hello to the child by name, and the way to change
+/// who is reading.
 ///
 /// The whole header is one tap target that opens the family switcher, so a
 /// child can hand the app to a sibling without visiting a parent screen. The
@@ -19,8 +21,12 @@ class HomeHeroHeader extends ConsumerWidget {
   const HomeHeroHeader({
     required this.profiles,
     required this.activeProfile,
+    required this.greeting,
     super.key,
   });
+
+  /// Hello for this part of the day, already localized.
+  final String greeting;
 
   /// Every child of this family, in their stable persisted order.
   final List<ChildProfile> profiles;
@@ -33,47 +39,55 @@ class HomeHeroHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final profile = activeProfile;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: const ValueKey<String>('home-hero-switcher'),
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => _switchHero(context, ref),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(0, 6, 12, 6),
-          child: Row(
-            children: <Widget>[
-              HomeHeroAvatar(profile: profile),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(text.readingAs, style: AppTheme.overlineSoft),
-                    Row(
-                      children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            profile == null
-                                ? text.chooseHero
-                                : context.heroDisplayName(profile),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium,
+    final name = profile == null
+        ? text.chooseHero
+        : context.heroDisplayName(profile);
+    final wide = isWideReaderWidth(MediaQuery.sizeOf(context).width);
+    final styles = Theme.of(context).textTheme;
+    return Semantics(
+      label: '${text.readingAs} $name',
+      button: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('home-hero-switcher'),
+          borderRadius: BorderRadius.circular(999),
+          onTap: () => _switchHero(context, ref),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 20, 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                HomeHeroAvatar(profile: profile, radius: wide ? 42 : 36),
+                const SizedBox(width: 16),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(greeting, style: styles.titleLarge),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Flexible(
+                            child: ColorfulText(
+                              profile == null ? name : '$name!',
+                              size: wide ? 56 : 44,
+                            ),
                           ),
-                        ),
-                        const Icon(
-                          AppIcons.expandMore,
-                          size: 20,
-                          color: AppTheme.mutedDeep,
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: 6),
+                          const Icon(
+                            AppIcons.expandMore,
+                            size: 28,
+                            color: AppTheme.light,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -108,6 +122,47 @@ class HomeHeroHeader extends ConsumerWidget {
   }
 }
 
+/// One line written across the greeting colours, for the words that are meant
+/// to feel like a present.
+class ColorfulText extends StatelessWidget {
+  /// Creates the line at [size], shrinking it rather than cutting a long name.
+  const ColorfulText(this.data, {required this.size, super.key});
+
+  /// Words to print.
+  final String data;
+
+  /// Largest font size the line is printed at.
+  final double size;
+
+  @override
+  /// Colours the finished line rather than single letters, so Arabic keeps its
+  /// joined shapes.
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: AppTheme.greetingColors,
+        ).createShader(bounds, textDirection: Directionality.of(context)),
+        child: Text(
+          data,
+          maxLines: 1,
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(
+            fontSize: size,
+            fontWeight: FontWeight.w900,
+            height: 1.15,
+            color: AppTheme.light,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// One child's photo inside a ring drawn in that child's own accent.
 class HomeHeroAvatar extends StatelessWidget {
   /// Creates the ringed avatar, or the neutral one before a child is active.
@@ -130,7 +185,7 @@ class HomeHeroAvatar extends StatelessWidget {
       profile: profile,
       size: radius * 2,
       ring: true,
-      background: AppTheme.sunken,
+      background: AppSurfaces.of(context).sunken,
       fallbackIcon: AppIcons.heroSilhouette,
       fallbackColor: AppTheme.mutedDeep,
     );
@@ -176,10 +231,7 @@ class _HeroSwitcherSheet extends StatelessWidget {
               title: Text(context.heroDisplayLabel(profile)),
               subtitle: Text(text.yearsOld(profile.age)),
               trailing: active
-                  ? Icon(
-                      AppIcons.activeHero,
-                      color: Color(profile.themeColorValue),
-                    )
+                  ? Icon(AppIcons.activeHero, color: AppTheme.accentOf(profile))
                   : null,
             );
           }),

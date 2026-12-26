@@ -16,18 +16,21 @@ enum StoryCardVariant {
   /// Two-column cover tile: title, page count and date, heart, Demo badge.
   large,
 
-  /// One-column cover tile carrying nothing but the cover and the title.
+  /// One-column cover tile: the cover, the title, and the heart, Demo badge
+  /// and overflow control where the surrounding feature allows any command.
   small,
 
-  /// Two-column row: cover thumbnail, title, meta, and the overflow control.
-  wide,
+  /// Book-shaped cover for a big shelf: the title sits under the cover so it
+  /// stays readable three to a row on a phone, with the heart and overflow
+  /// control on the cover's corners.
+  compact,
 }
 
 /// Story tile that exposes only observable story actions.
 ///
 /// Every variant is one full-size tap target that opens the story. The
 /// secondary commands the surrounding feature allows live behind a single
-/// overflow menu on the [StoryCardVariant.large] and [StoryCardVariant.wide]
+/// overflow menu on both
 /// shapes, so the tile face stays a book cover. The card never decides which
 /// commands exist: the feature does, by passing them in [StoryCardActions].
 class StoryCard extends StatelessWidget {
@@ -36,8 +39,13 @@ class StoryCard extends StatelessWidget {
     required this.story,
     required this.actions,
     this.variant = StoryCardVariant.large,
+    this.seriesVolume,
     super.key,
   });
+
+  /// Volume number printed as a small "Book N" label; null for a book that is
+  /// not part of a series.
+  final int? seriesVolume;
 
   /// Story represented by the tile.
   final StoryBook story;
@@ -54,9 +62,6 @@ class StoryCard extends StatelessWidget {
   /// Height of a one-column cover tile.
   static const double smallHeight = 158;
 
-  /// Height of a two-column story row.
-  static const double wideHeight = 96;
-
   @override
   /// Renders the requested shape without changing what the story can do.
   Widget build(BuildContext context) {
@@ -65,7 +70,7 @@ class StoryCard extends StatelessWidget {
       child: switch (variant) {
         StoryCardVariant.large => _large(context, text),
         StoryCardVariant.small => _small(context),
-        StoryCardVariant.wide => _wide(context, text),
+        StoryCardVariant.compact => _compact(context),
       },
     );
   }
@@ -78,16 +83,17 @@ class StoryCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          _StoryCoverArt(story: story),
+          StoryCoverArt(story: story),
           const _CoverScrim(),
+          const BookSpine(),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Stack(
               children: <Widget>[
-                if (_isDemo)
-                  const Align(
+                if (_isDemo || seriesVolume != null)
+                  Align(
                     alignment: AlignmentDirectional.topStart,
-                    child: StoryDemoBadge(),
+                    child: _badges(),
                   ),
                 Align(
                   alignment: AlignmentDirectional.topEnd,
@@ -145,8 +151,9 @@ class StoryCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          _StoryCoverArt(story: story),
+          StoryCoverArt(story: story),
           const _CoverScrim(),
+          const BookSpine(),
           Padding(
             padding: const EdgeInsets.all(14),
             child: Align(
@@ -161,76 +168,130 @@ class StoryCard extends StatelessWidget {
               ),
             ),
           ),
+          if (_hasSecondaryActions)
+            PositionedDirectional(
+              top: 4,
+              start: 12,
+              end: 2,
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    // Very large type shrinks the badge instead of the cover.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _badges(),
+                    ),
+                  ),
+                  if (story.isFavorite) const _FavoriteHeart(size: 20),
+                  _StoryOverflowMenu(
+                    story: story,
+                    actions: actions,
+                    color: AppTheme.onCover,
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 
-  /// Builds the short row a long shelf reads as a list rather than a wall.
-  Widget _wide(BuildContext context, AppLocalizations text) {
-    return _StoryTileSurface(
-      height: wideHeight,
-      onTap: actions.open,
-      bordered: true,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 14),
-        child: Row(
-          children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: SizedBox.square(
-                dimension: 68,
-                child: _StoryCoverArt(story: story),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          story.content.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      if (story.isFavorite) const _FavoriteHeart(size: 18),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: <Widget>[
-                      if (_isDemo) ...<Widget>[
-                        const StoryDemoBadge(),
-                        const SizedBox(width: 8),
+  /// Builds the small book used once a shelf holds many books.
+  ///
+  /// The cover keeps one book shape (the same artwork every other cover uses)
+  /// and the title is printed beneath it, so a narrow tile never hides it.
+  Widget _compact(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: story.content.title,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: actions.open,
+          borderRadius: BorderRadius.circular(storyTileRadius),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(compactCoverRadius),
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: AppTheme.coverShadow,
+                      blurRadius: 6,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(compactCoverRadius),
+                  child: AspectRatio(
+                    aspectRatio: 3 / 4,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        StoryCoverArt(story: story),
+                        const BookSpine(),
+                        if (story.isFavorite)
+                          const PositionedDirectional(
+                            bottom: 4,
+                            start: 10,
+                            child: _FavoriteHeart(size: 18),
+                          ),
+                        if (seriesVolume != null)
+                          PositionedDirectional(
+                            top: 8,
+                            start: 12,
+                            child: SeriesVolumeLabel(volume: seriesVolume!),
+                          ),
+                        if (_hasSecondaryActions)
+                          PositionedDirectional(
+                            top: 2,
+                            end: 2,
+                            child: _StoryOverflowMenu(
+                              story: story,
+                              actions: actions,
+                              color: AppTheme.onCover,
+                              compact: true,
+                            ),
+                          ),
                       ],
-                      Flexible(
-                        child: Text(
-                          _meta(context, text),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTheme.caption,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
-            if (_hasSecondaryActions)
-              _StoryOverflowMenu(story: story, actions: actions)
-            else
-              const SizedBox(width: 8),
-          ],
+              const SizedBox(height: 6),
+              Text(
+                story.content.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(height: 1.15),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// The small labels printed on a cover: Demo and the series volume.
+  Widget _badges() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (_isDemo) const StoryDemoBadge(),
+        if (_isDemo && seriesVolume != null) const SizedBox(width: 6),
+        if (seriesVolume != null) SeriesVolumeLabel(volume: seriesVolume!),
+      ],
+    );
+  }
+
+  /// Corner radius of a compact cover.
+  static const double compactCoverRadius = 12;
 
   /// Reads the story's length and age the way the shelf refers to a book.
   String _meta(BuildContext context, AppLocalizations text) {
@@ -258,7 +319,16 @@ class StoryCardActions {
     this.collections,
     this.share,
     this.illustrate,
+    this.continueStory,
+    this.series,
+    this.translate,
   });
+
+  /// Starts the next volume of the story when the parent surface allows it.
+  final VoidCallback? continueStory;
+
+  /// Lists every book of the story's series when it has more than one.
+  final VoidCallback? series;
 
   /// Opens the approved reader or parent draft review.
   final VoidCallback open;
@@ -278,6 +348,9 @@ class StoryCardActions {
   /// Asks the paired PC to draw this story's page pictures when available.
   final VoidCallback? illustrate;
 
+  /// Opens the parent-gated second-language editor when available.
+  final VoidCallback? translate;
+
   /// Every allowed command except opening, in one deliberate menu order.
   ///
   /// The favorite marker comes first because it is the one command a child
@@ -293,11 +366,20 @@ class StoryCardActions {
           kind: StoryCardCommandKind.collections,
           run: collections!,
         ),
+      if (series != null)
+        StoryCardCommand(kind: StoryCardCommandKind.series, run: series!),
+      if (continueStory != null)
+        StoryCardCommand(
+          kind: StoryCardCommandKind.continueStory,
+          run: continueStory!,
+        ),
       if (illustrate != null)
         StoryCardCommand(
           kind: StoryCardCommandKind.illustrate,
           run: illustrate!,
         ),
+      if (translate != null)
+        StoryCardCommand(kind: StoryCardCommandKind.translate, run: translate!),
       if (share != null)
         StoryCardCommand(kind: StoryCardCommandKind.share, run: share!),
       if (delete != null)
@@ -314,8 +396,17 @@ enum StoryCardCommandKind {
   /// Opens the parent-gated collection editor.
   collections,
 
+  /// Lists the books of this story's series.
+  series,
+
+  /// Opens the story form for the next volume, behind the parent gate.
+  continueStory,
+
   /// Asks the paired PC for this story's pictures.
   illustrate,
+
+  /// Opens the parent-gated second-language editor.
+  translate,
 
   /// Writes the parent-gated encrypted single-story file.
   share,
@@ -329,21 +420,25 @@ class StoryCardCommand {
   /// Pairs a command kind with the callback its feature supplied.
   const StoryCardCommand({required this.kind, required this.run});
 
-  /// Which of the five secondary commands this entry is.
+  /// Which of the secondary commands this entry is.
   final StoryCardCommandKind kind;
 
   /// The feature's callback, run unchanged so gating stays where it lives.
   final VoidCallback run;
 }
 
-/// The one overflow control the large and wide tiles carry.
+/// The one overflow control both tiles carry.
 class _StoryOverflowMenu extends StatelessWidget {
   /// Creates a menu over the commands the feature allowed.
   const _StoryOverflowMenu({
     required this.story,
     required this.actions,
     this.color = AppTheme.frost,
+    this.compact = false,
   });
+
+  /// Whether the control is the small dark disc used on a compact cover.
+  final bool compact;
 
   /// Story every listed command applies to.
   final StoryBook story;
@@ -360,6 +455,11 @@ class _StoryOverflowMenu extends StatelessWidget {
     final text = AppLocalizations.of(context);
     return PopupMenuButton<StoryCardCommand>(
       tooltip: text.moreStoryActions,
+      padding: EdgeInsets.zero,
+      iconSize: compact ? 20 : 24,
+      style: compact
+          ? IconButton.styleFrom(backgroundColor: AppTheme.coverPill)
+          : null,
       icon: Icon(AppIcons.moreActions, color: color),
       onSelected: (command) => command.run(),
       itemBuilder: (context) => <PopupMenuEntry<StoryCardCommand>>[
@@ -386,7 +486,10 @@ class _StoryOverflowMenu extends StatelessWidget {
       StoryCardCommandKind.favorite =>
         story.isFavorite ? AppIcons.favourite : AppIcons.notFavourite,
       StoryCardCommandKind.collections => AppIcons.collection,
+      StoryCardCommandKind.series => AppIcons.stories,
+      StoryCardCommandKind.continueStory => AppIcons.sparkle,
       StoryCardCommandKind.illustrate => AppIcons.illustrate,
+      StoryCardCommandKind.translate => AppIcons.language,
       StoryCardCommandKind.share => AppIcons.storyFile,
       StoryCardCommandKind.delete => AppIcons.delete,
     };
@@ -398,7 +501,10 @@ class _StoryOverflowMenu extends StatelessWidget {
       StoryCardCommandKind.favorite =>
         story.isFavorite ? text.removeFavorite : text.addFavorite,
       StoryCardCommandKind.collections => text.manageCollections,
+      StoryCardCommandKind.series => text.moreOfThisStory,
+      StoryCardCommandKind.continueStory => text.continueStory,
       StoryCardCommandKind.illustrate => text.illustrateStory,
+      StoryCardCommandKind.translate => text.translateStoryAction,
       StoryCardCommandKind.share => text.shareStoryFile,
       StoryCardCommandKind.delete => text.delete,
     };
@@ -412,7 +518,6 @@ class _StoryTileSurface extends StatelessWidget {
     required this.height,
     required this.onTap,
     required this.child,
-    this.bordered = false,
   });
 
   /// Height the tile keeps so mosaic rows line up.
@@ -424,24 +529,41 @@ class _StoryTileSurface extends StatelessWidget {
   /// Tile content drawn inside the clipped surface.
   final Widget child;
 
-  /// Whether the tile needs a hairline, used where no cover fills it.
-  final bool bordered;
-
   @override
   /// Keeps the open action a full-size tap target on every variant.
   Widget build(BuildContext context) {
     return Material(
-      color: AppTheme.tile,
+      color: AppSurfaces.of(context).tile,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: bordered
-            ? const BorderSide(color: AppTheme.hairline)
-            : BorderSide.none,
+        borderRadius: BorderRadius.circular(storyTileRadius),
       ),
       child: InkWell(
         onTap: onTap,
         child: SizedBox(height: height, child: child),
+      ),
+    );
+  }
+}
+
+/// A soft spine down a cover's leading edge: one dark band and a thin light
+/// line, in translucent black and white so it suits every theme and artwork.
+class BookSpine extends StatelessWidget {
+  /// Creates the spine overlay; place it inside a stack that fills the cover.
+  const BookSpine({super.key});
+
+  @override
+  /// Paints the band on the start side, mirrored for right-to-left.
+  Widget build(BuildContext context) {
+    return const PositionedDirectional(
+      top: 0,
+      bottom: 0,
+      start: 0,
+      width: 9,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: AppTheme.bookSpine),
+        ),
       ),
     );
   }
@@ -456,14 +578,45 @@ class _FavoriteHeart extends StatelessWidget {
   final double size;
 
   @override
-  /// Shows state only; favouriting itself lives in the overflow menu.
+  /// White on the same dark disc as the menu, so it reads on any cover.
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 4),
-      child: Icon(
-        AppIcons.favourite,
-        size: size,
-        color: Theme.of(context).colorScheme.primary,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppTheme.coverPill,
+          shape: BoxShape.circle,
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(size * 0.28),
+          child: Icon(AppIcons.favourite, size: size, color: AppTheme.onCover),
+        ),
+      ),
+    );
+  }
+}
+
+/// The small "Book N" label a cover carries when its story is a series.
+class SeriesVolumeLabel extends StatelessWidget {
+  /// Creates the label for volume [volume].
+  const SeriesVolumeLabel({required this.volume, super.key});
+
+  /// One-based volume number.
+  final int volume;
+
+  @override
+  /// Renders the localized label on the same dark pill as the Demo badge.
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('series-volume-label'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppTheme.coverPill,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        AppLocalizations.of(context).seriesBookLabel(volume),
+        style: AppTheme.badgeLabel,
       ),
     );
   }
@@ -531,7 +684,7 @@ class StoryCover extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          _StoryCoverArt(story: story),
+          StoryCoverArt(story: story),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Stack(
@@ -582,36 +735,54 @@ class StoryCover extends StatelessWidget {
 /// A real drawn cover is deliberately darkened rather than shown at full
 /// strength, because a title, a badge and a heart sit on top of it and have to
 /// stay readable over whatever the PC happened to draw.
-class _StoryCoverArt extends ConsumerWidget {
+class StoryCoverArt extends ConsumerWidget {
   /// Creates the artwork layer of one story's cover.
-  const _StoryCoverArt({required this.story});
+  const StoryCoverArt({required this.story, this.shaded = true, super.key});
 
   /// Story whose first page and style define the artwork.
   final StoryBook story;
+
+  /// Whether a drawn cover is dimmed for words printed over it.
+  final bool shaded;
 
   @override
   /// Paints the cached page image over its stable fallback gradient.
   Widget build(BuildContext context, WidgetRef ref) {
     final cover = StoryArtwork.coverOf(ref, story);
+    final portrait = StoryArtwork.ownCoverOf(ref, story) != null;
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
         DecoratedBox(
           decoration: BoxDecoration(gradient: StoryArtwork.gradientOf(story)),
         ),
-        if (cover != null) _coverImage(cover),
+        if (cover != null)
+          _coverImage(cover, portrait: portrait)
+        else
+          // No drawn picture yet: the book's own bundled cover stands in.
+          // Positioned, so a tile measuring its natural height skips it.
+          Positioned.fill(
+            child: StoryPlaceholderArt(
+              art: StoryArtwork.placeholderArtOf(story),
+            ),
+          ),
       ],
     );
   }
 
   /// Paints the drawn cover behind the tile content, dimmed for readability.
-  Widget _coverImage(Uint8List bytes) {
+  ///
+  /// A dedicated cover is a 2:3 portrait with the hero's face about a quarter
+  /// of the way down, so a wide tile that shows only a band of it is aimed at
+  /// the face rather than the middle.
+  Widget _coverImage(Uint8List bytes, {required bool portrait}) {
     return Image.memory(
       bytes,
       key: const ValueKey<String>('story-cover-image'),
       fit: BoxFit.cover,
-      color: AppTheme.coverShade,
-      colorBlendMode: BlendMode.darken,
+      alignment: portrait ? const Alignment(0, -0.5) : Alignment.center,
+      color: shaded ? AppTheme.coverShade : null,
+      colorBlendMode: shaded ? BlendMode.darken : null,
       gaplessPlayback: true,
     );
   }

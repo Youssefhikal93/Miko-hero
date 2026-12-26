@@ -9,8 +9,10 @@ import 'package:miko_hero/core/ai_connection/bridge_exception.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
+import 'package:miko_hero/core/storage/library_transaction.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
@@ -121,6 +123,18 @@ void main() {
     final controller = container.read(librarySyncControllerProvider.notifier);
     await controller.syncNow();
     await container.read(storyControllerProvider).toggleFavorite('story-a');
+    const lesson = StoryLesson(text: 'Small lights help.');
+    await container
+        .read(libraryTransactionProvider)
+        .updateStory(
+          'story-a',
+          (story) => story.withEditedText(
+            title: story.content.title,
+            pageTexts: <String>[for (final p in story.content.pages) p.text],
+            lesson: lesson,
+            now: DateTime.utc(2026),
+          ),
+        );
 
     bridge.stories = <Map<String, Object>>[
       bridgeManifestStory(
@@ -142,6 +156,7 @@ void main() {
         .single;
     expect(story.content.title, 'The Lantern Path, retold');
     expect(story.isFavorite, isTrue, reason: 'local metadata survives');
+    expect(story.content.lesson, lesson, reason: 'the PC knows none');
     expect(bridge.httpClient.callsTo('/sync/stories/story-a'), 2);
   });
 

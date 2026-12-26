@@ -3,19 +3,13 @@ import 'package:miko_hero/core/models/app_language.dart';
 /// Safe device speech speeds offered by the story reader.
 enum NarrationSpeed {
   /// Slower speech for younger readers.
-  slow(0.35),
+  slow,
 
   /// Balanced default speech pace.
-  normal(0.5),
+  normal,
 
   /// Faster speech for confident readers.
-  fast(0.65);
-
-  /// Associates the choice with the cross-platform TTS plugin rate.
-  const NarrationSpeed(this.platformRate);
-
-  /// Rate sent only to the current device speech engine.
-  final double platformRate;
+  fast,
 }
 
 /// Amount of story text spoken by one play action.
@@ -60,10 +54,10 @@ class NarrationRequest {
     required this.speed,
   });
 
-  /// Story prose to speak without sending it across the network.
+  /// Story prose handed to the device's own speech engine.
   final String text;
 
-  /// Installed device voice locale requested for the prose.
+  /// Story language the voice must speak, in any of its regions.
   final AppLanguage language;
 
   /// Reader-selected platform speech pace.

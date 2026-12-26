@@ -27,11 +27,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get createFirstStory => 'Skapa en första berättelse';
 
   @override
-  String get profileIncompleteTitle => 'Lägg till en hjälteprofil';
+  String get profileIncompleteTitle => 'Det här slottet behöver en hjälte!';
 
   @override
   String get profileIncompleteBody =>
-      'Lägg till barnets namn, ålder, välj flicka eller pojke och lägg till ett referensfoto innan du skapar en berättelse.';
+      'Lägg till ett barn, så handlar alla berättelser här om barnet.';
 
   @override
   String get setUpProfile => 'Lägg till profil';
@@ -40,21 +40,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readingAs => 'Läser som';
 
   @override
-  String get greetingMorning => 'God morgon.';
+  String get greetingMorning => 'God morgon';
 
   @override
-  String get greetingAfternoon => 'God eftermiddag.';
+  String get greetingAfternoon => 'God eftermiddag';
 
   @override
-  String get greetingEvening => 'God kväll.';
+  String get greetingEvening => 'God kväll';
 
   @override
-  String get greetingNight => 'God natt.';
-
-  @override
-  String greetingContinueStory(String title) {
-    return '$title väntar på att bli utläst.';
-  }
+  String get greetingNight => 'God natt';
 
   @override
   String get greetingDraftsWaiting =>
@@ -225,6 +220,220 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pages => 'sidor';
 
   @override
+  String get textPerPage => 'Text på varje sida';
+
+  @override
+  String get textLittle => 'Lite';
+
+  @override
+  String get textSome => 'Lagom';
+
+  @override
+  String get textLots => 'Mycket';
+
+  @override
+  String sentencesPerPage(int min, int max) {
+    return '$min–$max meningar';
+  }
+
+  @override
+  String get storyMood => 'Känslan';
+
+  @override
+  String get moodCalm => 'Lugn';
+
+  @override
+  String get moodCheerful => 'Glad';
+
+  @override
+  String get moodAdventurous => 'Äventyrlig';
+
+  @override
+  String readingMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cirka $count minuter att läsa',
+      one: 'Cirka en minut att läsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryTitle => 'Ett verkligt ögonblick (valfritt)';
+
+  @override
+  String get storyMemoryIntro =>
+      'De här orden skickas med sagan. Om du väljer sparade personer får du först frågan om deras foton också får skickas.';
+
+  @override
+  String get storyMemoryEvent => 'En verklig händelse';
+
+  @override
+  String get storyMemoryEventHint => 'Första skoldagen';
+
+  @override
+  String get storyMemoryObject => 'En favoritsak';
+
+  @override
+  String get storyMemoryObjectHint => 'En röd ryggsäck';
+
+  @override
+  String get personRoleMother => 'Mamma';
+
+  @override
+  String get personRoleFather => 'Pappa';
+
+  @override
+  String get personRoleSister => 'Syster';
+
+  @override
+  String get personRoleBrother => 'Bror';
+
+  @override
+  String get personRoleGrandmother => 'Mormor eller farmor';
+
+  @override
+  String get personRoleGrandfather => 'Morfar eller farfar';
+
+  @override
+  String get storyMemoryPeople => 'Vem följer med?';
+
+  @override
+  String get storyMemoryName => 'Namn (valfritt)';
+
+  @override
+  String get storyMemoryOthers => 'Någon annan';
+
+  @override
+  String get storyMemoryAddPerson => 'Lägg till en person';
+
+  @override
+  String storyMemoryRemovePerson(String role) {
+    return 'Ta bort $role';
+  }
+
+  @override
+  String get storyPersonAddPhoto => 'Lägg till foto';
+
+  @override
+  String storyPersonAddPhotoOf(String name) {
+    return 'Lägg till foto på $name';
+  }
+
+  @override
+  String storyPersonEdit(String name) {
+    return 'Ändra $name';
+  }
+
+  @override
+  String storyPeopleFull(int count, String name) {
+    return '$count personer kan följa med. $name är sparad till en annan saga.';
+  }
+
+  @override
+  String get personRoleFriend => 'Vän';
+
+  @override
+  String storyMemoryPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryPreviewTitle => 'Uppgifter som skickas med sagan';
+
+  @override
+  String storyMemoryPreviewEvent(String event) {
+    return 'Händelse: $event';
+  }
+
+  @override
+  String storyMemoryPreviewObject(String object) {
+    return 'Favoritsak: $object';
+  }
+
+  @override
+  String storyMemoryPreviewPerson(String name, String role) {
+    return '$name, $role';
+  }
+
+  @override
+  String get birthdayBookTitle => 'Födelsedagsbok';
+
+  @override
+  String get birthdayBookIntro =>
+      'En berättelse som firar en födelsedag. Bara åldern och höjdpunkterna skickas. Dedikationen stannar på den här enheten.';
+
+  @override
+  String get birthdayAgeLabel => 'Åldern som firas';
+
+  @override
+  String birthdayAgeYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age år',
+      one: '1 år',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birthdayYounger => 'Ett år yngre';
+
+  @override
+  String get birthdayOlder => 'Ett år äldre';
+
+  @override
+  String get birthdayHighlightsTitle => 'Årets höjdpunkter (högst 5)';
+
+  @override
+  String get birthdayHighlightLabel => 'Höjdpunkt';
+
+  @override
+  String get birthdayHighlightHint => 'Lärde sig cykla';
+
+  @override
+  String get birthdayHighlightRemove => 'Ta bort den här höjdpunkten';
+
+  @override
+  String get birthdayHighlightAdd => 'Lägg till en höjdpunkt';
+
+  @override
+  String get birthdayFromBooks => 'Från tidigare böcker';
+
+  @override
+  String get birthdayDedicationLabel => 'Dedikation (valfritt)';
+
+  @override
+  String get birthdayDedicationHint => 'Grattis på födelsedagen från oss alla';
+
+  @override
+  String get birthdayPreviewTitle =>
+      'Födelsedagsuppgifter som skickas med berättelsen';
+
+  @override
+  String birthdayPreviewAge(int age) {
+    return 'Firar $age år';
+  }
+
+  @override
+  String birthdayPreviewHighlight(String text) {
+    return 'Höjdpunkt: $text';
+  }
+
+  @override
+  String birthdayPreviewDedication(String text) {
+    return 'Dedikation, stannar på den här enheten: $text';
+  }
+
+  @override
   String get lookAndLanguage => 'Utseende och språk';
 
   @override
@@ -269,6 +478,24 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get threeDStyle => 'Färgstark 3D';
+
+  @override
+  String get classicWatercolorStyle => 'Klassisk akvarell';
+
+  @override
+  String get paperCutoutStyle => 'Pappersklipp';
+
+  @override
+  String get coloredPencilStyle => 'Färgpenna';
+
+  @override
+  String get cozy3dStyle => 'Mysig 3D';
+
+  @override
+  String get scandinavianStyle => 'Skandinavisk';
+
+  @override
+  String get arabicStorybookStyle => 'Arabisk sagobok';
 
   @override
   String get demoModeNotice =>
@@ -363,6 +590,93 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ingen kompatibel röst är installerad för språket.';
 
   @override
+  String get narrationRecordTitle => 'Spela in din röst';
+
+  @override
+  String get narrationRecordIntro =>
+      'Läs varje sida högt. Inspelningarna stannar på den här enheten. De laddas aldrig upp, skrivs inte ut i PDF:en och sparas inte i någon sagofil.';
+
+  @override
+  String narrationRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor inspelade',
+      one: '1 sida inspelad',
+      zero: 'Ingen sida inspelad än',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String narrationRecordingNow(int seconds) {
+    return 'Spelar in... $seconds s';
+  }
+
+  @override
+  String get narrationRecordReview =>
+      'Lyssna och behåll den eller försök igen.';
+
+  @override
+  String get narrationRecordOutdated =>
+      'Sidans ord har ändrats. Spela in den igen.';
+
+  @override
+  String get narrationRecordSaved => 'Inspelad. Din röst läser den här sidan.';
+
+  @override
+  String get narrationRecordNone =>
+      'Ingen inspelning. Enhetens röst läser den här sidan.';
+
+  @override
+  String get narrationRecordStart => 'Spela in';
+
+  @override
+  String get narrationRecordReplace => 'Spela in igen';
+
+  @override
+  String get narrationRecordStop => 'Stopp';
+
+  @override
+  String get narrationRecordKeep => 'Behåll';
+
+  @override
+  String get narrationRecordListen => 'Lyssna';
+
+  @override
+  String get narrationRecordRetry => 'Försök igen';
+
+  @override
+  String get narrationRecordDelete => 'Ta bort inspelning';
+
+  @override
+  String get narrationRecordDenied =>
+      'Mikrofonen är blockerad. Tillåt den i webbläsarens inställningar och försök igen.';
+
+  @override
+  String get narrationRecordNoMic =>
+      'Ingen mikrofon hittades på den här enheten.';
+
+  @override
+  String get narrationRecordUnsupported =>
+      'Den här webbläsaren kan inte spela in här. Öppna appen i Safari, Chrome eller Firefox via en säker länk.';
+
+  @override
+  String get narrationRecordFailed =>
+      'Inspelningen fungerade inte. Försök igen.';
+
+  @override
+  String get narrationRecordInterrupted =>
+      'Inspelningen avbröts eftersom appen inte längre visades på skärmen. Spela in sidan igen.';
+
+  @override
+  String get narrationRecordSaveFailed =>
+      'Inspelningen kunde inte sparas på den här enheten.';
+
+  @override
+  String get narrationRecordEntry => 'Spela in din röst';
+
+  @override
   String get settingsTitle => 'Inställningar och integritet';
 
   @override
@@ -383,7 +697,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'Alla profiler, foton och berättelser tas bort permanent från enheten.';
+      'Alla profiler, familjemedlemmar, foton och berättelser tas bort permanent från enheten.';
 
   @override
   String get allDataDeleted => 'All lokal data togs bort';
@@ -433,8 +747,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get kingdomTitle => 'Mitt kungarike';
 
   @override
-  String get kingdomSubtitle =>
-      'Välj en hjälte, uppdatera profilen och ge varje barn sin egen appfärg.';
+  String get kingdomSubtitle => 'Välj din stil och se dina märken.';
 
   @override
   String get activeHero => 'Aktiv hjälte';
@@ -447,52 +760,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get addAnotherHero => 'Lägg till en hjälte';
-
-  @override
-  String get themeColor => 'Kungarikets färg';
-
-  @override
-  String themeColorHint(String name) {
-    return 'Färgen sparas endast i profilen för $name.';
-  }
-
-  @override
-  String get goldenTheme => 'Guld';
-
-  @override
-  String get roseTheme => 'Rosa';
-
-  @override
-  String get purpleTheme => 'Lila';
-
-  @override
-  String get cyanTheme => 'Cyan';
-
-  @override
-  String get greenTheme => 'Grön';
-
-  @override
-  String get customColor => 'Egen färg';
-
-  @override
-  String get customColorTitle => 'Välj en egen färg';
-
-  @override
-  String get hue => 'Färg';
-
-  @override
-  String get intensity => 'Intensitet';
-
-  @override
-  String get brightness => 'Ljusstyrka';
-
-  @override
-  String get applyColor => 'Använd färgen';
-
-  @override
-  String profileThemeSaved(String name) {
-    return 'Färgen sparades för $name';
-  }
 
   @override
   String get parentSecurityTitle => 'Föräldraskydd';
@@ -514,6 +781,52 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setParentPin => 'Ställ in PIN';
+
+  @override
+  String get newStoryReadFirst => 'Läs en bok först';
+
+  @override
+  String get newStoryReadFirstTitle => 'Dags att läsa en bok!';
+
+  @override
+  String get newStoryReadFirstBody =>
+      'Några böcker väntar på dig. Läs en och gör sedan en ny berättelse.';
+
+  @override
+  String get newStoryGrownUp => 'En vuxen har en berättelse att titta på';
+
+  @override
+  String get newStoryGrownUpBody =>
+      'En ny berättelse väntar på att en vuxen ska titta på den. Fråga, och kom sedan tillbaka.';
+
+  @override
+  String get unreadLimitTitle => 'Böcker att läsa före en ny berättelse';
+
+  @override
+  String get unreadLimitBody =>
+      'Ett barn med så här många olästa böcker läser en bok innan en ny berättelse görs.';
+
+  @override
+  String unreadLimitValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count olästa böcker',
+      one: '1 oläst bok',
+      zero: 'Av',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLimitChooseTitle => 'Olästa böcker före paus';
+
+  @override
+  String get unreadLimitNoPinTitle => 'Ställ in en föräldra-PIN först';
+
+  @override
+  String get unreadLimitNoPinBody =>
+      'Bara en förälder ska ändra detta. Skapa en föräldra-PIN på den här sidan och kom sedan tillbaka.';
 
   @override
   String get changeParentPin => 'Byt PIN';
@@ -682,11 +995,56 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den här säkerhetskopian skapades av en nyare version av appen.';
 
   @override
+  String get backupChoiceTitle => 'Vad ska säkerhetskopian innehålla?';
+
+  @override
+  String backupWithPicturesOption(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilder',
+      one: '1 bild',
+    );
+    return 'Med bilder ($_temp0): ungefär $size';
+  }
+
+  @override
+  String backupWithoutPicturesOption(String size) {
+    return 'Utan bilder: ungefär $size';
+  }
+
+  @override
+  String backupPicturesTooBig(String size) {
+    return 'Med bilder blir den ungefär $size, vilket är för stort för en fil. Spara utan bilder, eller dela böckerna en i taget.';
+  }
+
+  @override
+  String get backupWithPicturesButton => 'Med bilder';
+
+  @override
+  String get backupWithoutPicturesButton => 'Utan bilder';
+
+  @override
+  String confirmRestorePictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Säkerhetskopian innehåller också $count bilder.',
+      one: 'Säkerhetskopian innehåller också 1 bild.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fileStorageFull =>
+      'Den här enheten har inte plats för bilderna. Ingenting ändrades.';
+
+  @override
   String get storyPreferencesTitle => 'Berättelseval och trygghet';
 
   @override
   String storyPreferencesBody(String name) {
-    return 'Välj vad som inspirerar ${name}s berättelser och vad lokal AI ska undvika.';
+    return 'Välj vad som inspirerar ${name}s berättelser och vad AI ska undvika.';
   }
 
   @override
@@ -727,7 +1085,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get safetyControlsHint =>
-      'Undantagen skickas till framtida lokal berättelse- och bildgenerering.';
+      'Undantagen skickas till framtida berättelser.';
 
   @override
   String safetyRulesValue(int count) {
@@ -816,6 +1174,264 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get reviewEdit => 'Ändra orden';
+
+  @override
+  String get reviewTitleLabel => 'Titel';
+
+  @override
+  String get reviewLessonLabel => 'Lärdom för barnet';
+
+  @override
+  String get reviewLessonHelper =>
+      'Visas för barnet efter sista sidan. Lämna tomt för att inte visa något.';
+
+  @override
+  String get reviewQuestionLabel => 'Fråga att prata om';
+
+  @override
+  String get readerLessonTitle => 'Det här lärde vi oss';
+
+  @override
+  String get readerLessonQuestion => 'Nu pratar vi';
+
+  @override
+  String get reviewSaveChanges => 'Spara ändringar';
+
+  @override
+  String get reviewDiscardChanges => 'Släng ändringar';
+
+  @override
+  String get reviewFieldRequired => 'Det här får inte vara tomt.';
+
+  @override
+  String get reviewChangesSaved => 'Ändringarna sparades';
+
+  @override
+  String get reviewPreview => 'Förhandsgranska';
+
+  @override
+  String get reviewPreviewBanner =>
+      'Bara förhandsvisning. Det räknas inte som läsning.';
+
+  @override
+  String get reviewVersions => 'Tidigare versioner';
+
+  @override
+  String get reviewNoVersions => 'Inga tidigare versioner än.';
+
+  @override
+  String get reviewRestore => 'Återställ';
+
+  @override
+  String get reviewVersionRestored => 'Tidigare version återställd';
+
+  @override
+  String get reviewPictureMayNotFit =>
+      'Bilden kanske inte passar orden längre.';
+
+  @override
+  String reviewPicturesMayNotFit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor kan behöva nya bilder.',
+      one: 'En sida kan behöva en ny bild.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rewriteButton => 'Skriv om en sida';
+
+  @override
+  String get rewriteTitle => 'Skriv om en sida';
+
+  @override
+  String get rewriteChoosePage => 'Vilken sida ska skrivas om?';
+
+  @override
+  String rewriteEndingPage(int number) {
+    return 'Sida $number, slutet';
+  }
+
+  @override
+  String get rewriteShorter => 'Kortare';
+
+  @override
+  String get rewriteSimpler => 'Enklare';
+
+  @override
+  String get rewriteFunnier => 'Roligare';
+
+  @override
+  String get rewriteOwn => 'Mina egna ord';
+
+  @override
+  String get rewriteOwnLabel => 'Vad ska ändras?';
+
+  @override
+  String get rewriteGo => 'Skriv om sidan';
+
+  @override
+  String get rewriteOtherPage => 'Välj en annan sida';
+
+  @override
+  String get rewriteWorking => 'Sidan skrivs. Det kan ta en minut.';
+
+  @override
+  String get rewriteCurrent => 'Nu';
+
+  @override
+  String get rewriteNew => 'Ny';
+
+  @override
+  String get rewriteKeepNew => 'Behåll de nya orden';
+
+  @override
+  String get rewriteKeepCurrent => 'Behåll orden jag har';
+
+  @override
+  String get rewriteSaved =>
+      'Sidan ändrades. Den tidigare versionen finns under Tidigare versioner.';
+
+  @override
+  String get rewriteQuota =>
+      'Den gratis skrivgränsen är slut för tillfället. Inget ändrades. Försök igen senare.';
+
+  @override
+  String get rewriteFailed => 'Sidan kunde inte skrivas om. Inget ändrades.';
+
+  @override
+  String get rewriteStopped => 'Stoppad. Inget ändrades.';
+
+  @override
+  String get translateStoryAction => 'Två språk';
+
+  @override
+  String get translateIntro =>
+      'Lägg till sagan på ett andra språk och skriv ut båda på samma sida. Du läser varje sida innan den kan skrivas ut.';
+
+  @override
+  String get translateLanguageLabel => 'Andra språk';
+
+  @override
+  String translateTitleLabel(String language) {
+    return 'Titel på $language';
+  }
+
+  @override
+  String translatePageLabel(int number, String language) {
+    return 'Sida $number på $language';
+  }
+
+  @override
+  String translateOriginal(String language) {
+    return 'Original, $language';
+  }
+
+  @override
+  String get translateAsk => 'Översätt åt mig';
+
+  @override
+  String get translateReplaceQuestion =>
+      'Ersätta orden i rutorna med en ny översättning?';
+
+  @override
+  String get translateReplace => 'Ersätt';
+
+  @override
+  String get translateWorking => 'Boken översätts. Det kan ta en minut.';
+
+  @override
+  String get translateDraftNote =>
+      'Detta är ett utkast. Läs varje sida och rätta orden innan du markerar den som granskad.';
+
+  @override
+  String translateMissingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor är tomma. Fyll i dem före utskrift.',
+      one: '1 sida är tom. Fyll i den före utskrift.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get translateTitleMissing =>
+      'Titeln är tom. Fyll i den före utskrift.';
+
+  @override
+  String get translateSave => 'Spara orden';
+
+  @override
+  String get translateSaved =>
+      'Sparat. Den måste ändå granskas innan den kan skrivas ut.';
+
+  @override
+  String get translateUnsaved =>
+      'Det finns ändringar som inte är sparade. Spara orden först.';
+
+  @override
+  String get translateReview =>
+      'Jag har läst varje sida. Markera som granskad.';
+
+  @override
+  String get translateReviewedSaved =>
+      'Markerad som granskad. Den kan nu skrivas ut.';
+
+  @override
+  String get translateReviewedState => 'Granskad. Den kan skrivas ut.';
+
+  @override
+  String get translateNeedsReview =>
+      'Inte granskad. Den kan inte skrivas ut än.';
+
+  @override
+  String get translateOriginalChanged =>
+      'Sagan ändrades efter granskningen. Läs den igen och granska den på nytt.';
+
+  @override
+  String get translateRemove => 'Ta bort den här översättningen';
+
+  @override
+  String get translateRemoveQuestion =>
+      'Ta bort översättningen? Orden raderas.';
+
+  @override
+  String get translateQuota =>
+      'Den gratis skrivgränsen är slut för tillfället. Inget ändrades. Försök igen senare.';
+
+  @override
+  String get translateFailed => 'Boken kunde inte översättas. Inget ändrades.';
+
+  @override
+  String get translateStopped => 'Stoppad. Inget ändrades.';
+
+  @override
+  String get pdfOptionsTwoLanguagesHeading => 'Två språk';
+
+  @override
+  String get pdfOptionsTwoLanguagesNote =>
+      'En tvåspråkig bok skrivs ut på A4 med båda texterna under bilden.';
+
+  @override
+  String pdfOptionsOneLanguage(String language) {
+    return 'Bara $language';
+  }
+
+  @override
+  String pdfOptionsTwoLanguages(String first, String second) {
+    return '$first och $second';
+  }
+
+  @override
+  String reviewVersionSaved(String when) {
+    return 'Sparad $when';
+  }
+
+  @override
   String get noDrafts => 'Inga berättelser väntar på granskning.';
 
   @override
@@ -834,6 +1450,49 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get manageCollections => 'Hantera samlingar';
+
+  @override
+  String seriesBookLabel(int number) {
+    return 'Bok $number';
+  }
+
+  @override
+  String get continueStory => 'Fortsätt sagan';
+
+  @override
+  String get moreOfThisStory => 'Mer av den här sagan';
+
+  @override
+  String moreOfThisStoryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count böcker i den här sagan',
+      one: '1 bok i den här sagan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesContinuityTitle(int number, String title) {
+    return 'Bok $number efter ”$title”';
+  }
+
+  @override
+  String get seriesContinuityIntro =>
+      'De här delarna av den tidigare boken berättas för skribenten. Stäng av eller ändra det du inte vill ha med.';
+
+  @override
+  String get seriesPeopleHeading => 'Vem som kommer tillbaka';
+
+  @override
+  String get seriesPlacesHeading => 'Var det händer';
+
+  @override
+  String get seriesEventsHeading => 'Vad som hände förut';
+
+  @override
+  String get seriesEventField => 'Något som hände';
 
   @override
   String collectionsHint(int max) {
@@ -860,12 +1519,21 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get showLess => 'Visa färre';
+
+  @override
   String allStoriesCount(int count) {
     return 'Alla $count';
   }
 
   @override
   String get favoriteStories => 'Favoriter';
+
+  @override
+  String get notReadStories => 'Inte lästa än';
+
+  @override
+  String get finishedStories => 'Utlästa';
 
   @override
   String get noStoriesInFilter => 'Inga berättelser matchar filtret ännu.';
@@ -963,6 +1631,36 @@ class AppLocalizationsSv extends AppLocalizations {
       'En sparad PDF är inte krypterad och lämnar appen.';
 
   @override
+  String get pdfPreviewTitle => 'Titta på boken';
+
+  @override
+  String pdfPreviewMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor saknar bild',
+      one: '1 sida saknar bild',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingPages(String pages) {
+    return 'Sidor: $pages';
+  }
+
+  @override
+  String get pdfPreviewTextOnlyNote =>
+      'Du kan spara boken ändå; de sidorna får ingen bild.';
+
+  @override
+  String get pdfPreviewSaveTextOnly => 'Spara ändå';
+
+  @override
+  String get pdfPreviewUnavailable =>
+      'Förhandsvisningen kunde inte visas, men PDF-filen är redo att sparas.';
+
+  @override
   String pdfForHero(String name) {
     return 'till $name';
   }
@@ -987,6 +1685,280 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pdfTheEnd => 'Slut';
+
+  @override
+  String get pdfColoringBook => 'Målarbok';
+
+  @override
+  String get pdfColoringDrawHere => 'Rita din egen bild här!';
+
+  @override
+  String get coloringBookTooltip => 'Gör en målarbok';
+
+  @override
+  String get coloringBookDialogTitle => 'Målarbok';
+
+  @override
+  String get coloringBookExplain =>
+      'Varje bild blir svarta linjer på vitt papper, redo för färgkritor.';
+
+  @override
+  String get coloringBookCaptions => 'Skriv ut sagans ord under varje bild';
+
+  @override
+  String get coloringBookMake => 'Gör den';
+
+  @override
+  String coloringBookWorking(int done, int total) {
+    return 'Ritar sida $done av $total…';
+  }
+
+  @override
+  String get coloringBookFailed => 'Kunde inte göra målarboken';
+
+  @override
+  String get pdfVolumeContents => 'Innehåll';
+
+  @override
+  String pdfVolumeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sagor',
+      one: '1 saga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingInBook(String title, String pages) {
+    return '$title: sidor $pages';
+  }
+
+  @override
+  String get familyBookAction => 'Gör en familjebok';
+
+  @override
+  String get familyBookDialogTitle => 'Familjebok';
+
+  @override
+  String get familyBookExplain =>
+      'Samla godkända böcker från alla barn i en PDF att skriva ut eller spara.';
+
+  @override
+  String get familyBookChosenHeading => 'I boken, i ordning';
+
+  @override
+  String get familyBookAvailableHeading => 'Godkända böcker att lägga till';
+
+  @override
+  String get familyBookNoBooks =>
+      'Det finns inga godkända böcker än. Utkast tas aldrig med.';
+
+  @override
+  String familyBookChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count böcker valda',
+      one: '1 bok vald',
+      zero: 'Välj minst en bok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyBookTitleLabel => 'Familjebokens titel';
+
+  @override
+  String get familyBookDefaultTitle => 'Vår familjebok';
+
+  @override
+  String get familyBookDedicationLabel => 'Dedikation (valfritt)';
+
+  @override
+  String get familyBookPhotos =>
+      'Skriv ut varje barns foto på sagans första sida';
+
+  @override
+  String familyBookLimit(int max) {
+    return 'En familjebok rymmer upp till $max böcker, så att filen går att hantera på den här enheten.';
+  }
+
+  @override
+  String familyBookTooLong(int max) {
+    return 'Tillsammans är böckerna för långa. En familjebok rymmer upp till $max sagosidor.';
+  }
+
+  @override
+  String get familyBookMoveUp => 'Flytta upp';
+
+  @override
+  String get familyBookMoveDown => 'Flytta ner';
+
+  @override
+  String get familyBookRemove => 'Ta bort ur boken';
+
+  @override
+  String get familyBookAdd => 'Lägg till i boken';
+
+  @override
+  String get familyBookMake => 'Gör boken';
+
+  @override
+  String familyBookWorking(int current, int total) {
+    return 'Lägger till bok $current av $total…';
+  }
+
+  @override
+  String get familyBookFailed => 'Kunde inte göra familjeboken';
+
+  @override
+  String get familyBookTooBig =>
+      'Den färdiga boken skulle bli för lång. Välj färre böcker.';
+
+  @override
+  String get pdfQuestionsHeading => 'Låt oss prata om sagan';
+
+  @override
+  String get pdfQuestionFavourite => 'Vilken del av sagan tyckte du bäst om?';
+
+  @override
+  String get pdfQuestionKind =>
+      'Vem var snäll eller modig i sagan, och vad gjorde hen?';
+
+  @override
+  String pdfQuestionFeeling(String name) {
+    return 'Hur tror du att $name kände sig på slutet?';
+  }
+
+  @override
+  String get pdfQuestionYou => 'Vad hade du gjort i sagan?';
+
+  @override
+  String get pdfActivityHeading => 'Min sagosida';
+
+  @override
+  String get pdfActivityDraw => 'Rita din favoritdel';
+
+  @override
+  String get pdfActivityWord => 'Mitt favoritord i sagan';
+
+  @override
+  String get pdfActivityRemember => 'En sak jag kommer att minnas';
+
+  @override
+  String get pdfCertificateHeading => 'Läsdiplom';
+
+  @override
+  String pdfCertificateBody(String title) {
+    return 'har läst \"$title\" från första sidan till sista. Bra jobbat!';
+  }
+
+  @override
+  String get pdfCertificateDate => 'Datum';
+
+  @override
+  String get pdfCertificateSigned => 'Underskrift';
+
+  @override
+  String get pdfOptionsCoverHeading => 'Omslag';
+
+  @override
+  String pdfOptionsShowHeroOnCover(String name) {
+    return 'Skriv \"till $name\" på omslaget';
+  }
+
+  @override
+  String get pdfOptionsDedicationLabel =>
+      'Ett meddelande till dedikationssidan';
+
+  @override
+  String get pdfOptionsDedicationHint => 'Till exempel: Med kärlek, farmor';
+
+  @override
+  String get pdfOptionsShowDate => 'Visa datumet';
+
+  @override
+  String get pdfOptionsPagesHeading => 'Extra sidor';
+
+  @override
+  String get pdfOptionsQuestions => 'Frågor att prata om';
+
+  @override
+  String get pdfOptionsActivity => 'Aktivitetssida';
+
+  @override
+  String get pdfOptionsCertificate => 'Läsdiplom';
+
+  @override
+  String get pdfOptionsOnlyThisBook =>
+      'Valen gäller bara den här PDF-filen. Sagan ändras inte.';
+
+  @override
+  String get pdfOptionsLayoutHeading => 'Sidlayout';
+
+  @override
+  String get pdfLayoutClassic => 'Klassisk';
+
+  @override
+  String get pdfLayoutFullArt => 'Helbild';
+
+  @override
+  String get pdfLayoutSpread => 'Liggande uppslag';
+
+  @override
+  String get pdfLayoutBedtime => 'Läggdags';
+
+  @override
+  String get pdfLayoutLowInk => 'Lite bläck';
+
+  @override
+  String get pdfOptionsMoreHeading => 'Fler utskriftsval';
+
+  @override
+  String get pdfOptionsPaperHeading => 'Papper';
+
+  @override
+  String get pdfPaperA4 => 'A4';
+
+  @override
+  String get pdfPaperA5 => 'A5';
+
+  @override
+  String get pdfPaperSquare => 'Kvadrat';
+
+  @override
+  String get pdfOptionsTextSizeHeading => 'Textstorlek';
+
+  @override
+  String get pdfTextSizeSmall => 'Liten';
+
+  @override
+  String get pdfTextSizeMedium => 'Mellan';
+
+  @override
+  String get pdfTextSizeLarge => 'Stor';
+
+  @override
+  String get pdfOptionsBooklet => 'Vikt häfte';
+
+  @override
+  String get pdfOptionsBookletHint =>
+      'Så skriver du ut ett häfte: skriv ut på båda sidor, vänd på kortsidan och vik på mitten. Två sidor delar ark, så A5-sidor kräver A4-papper.';
+
+  @override
+  String get pdfOptionsBookletNotWithSpread =>
+      'Finns inte med liggande uppslag.';
+
+  @override
+  String get pdfOptionsFileHeading => 'Fil';
+
+  @override
+  String get pdfFileBest => 'Bäst för utskrift';
+
+  @override
+  String get pdfFileSmaller => 'Mindre fil';
 
   @override
   String get narrationSettings => 'Berättarinställningar';
@@ -1032,11 +2004,52 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get kingdomStyleTitle => 'Kungarikets stil';
+  String get readTogetherTitle => 'Läs tillsammans';
+
+  @override
+  String get takeTurnsLabel => 'Turas om';
+
+  @override
+  String get takeTurnsHint => 'Rösten läser en sida och sedan läser du nästa.';
+
+  @override
+  String get autoTurnLabel => 'Bläddra av sig själv';
+
+  @override
+  String get autoTurnHint =>
+      'När en sida har lästs upp bläddrar boken till nästa sida.';
+
+  @override
+  String get ambienceTitle => 'Tyst bakgrundsljud';
+
+  @override
+  String get ambienceOff => 'Av';
+
+  @override
+  String get ambienceRain => 'Regn';
+
+  @override
+  String get ambienceWaves => 'Vågor';
+
+  @override
+  String get ambienceSoft => 'Mjuk musik';
+
+  @override
+  String get yourTurnTitle => 'Din tur';
+
+  @override
+  String get yourTurnGoOn => 'Fortsätt';
+
+  @override
+  String get yourTurnAnnouncement =>
+      'Din tur att läsa den här sidan. Tryck på Fortsätt när du är klar.';
+
+  @override
+  String get kingdomStyleTitle => 'Min stil';
 
   @override
   String kingdomStyleBody(String name) {
-    return 'Välj slott, fotoram, bakgrund och symbol för ${name}s kungarike.';
+    return 'Välj tema och favoritsymbol för $name. Temat ändrar hela appen, och utlästa berättelser vinner nya teman.';
   }
 
   @override
@@ -1075,7 +2088,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get avatarFrameLaurel => 'Lagerkrans';
 
   @override
-  String get kingdomBackdrop => 'Bakgrund';
+  String get kingdomBackdrop => 'Tema';
 
   @override
   String get backdropNightSky => 'Natthimmel';
@@ -1088,6 +2101,51 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get backdropSunset => 'Solnedgång';
+
+  @override
+  String get backdropCandy => 'Godis';
+
+  @override
+  String get backdropDesert => 'Öken';
+
+  @override
+  String get backdropSnow => 'Snö';
+
+  @override
+  String get backdropJungle => 'Dinodjungel';
+
+  @override
+  String get backdropVolcano => 'Vulkan';
+
+  @override
+  String get backdropSpace => 'Rymden';
+
+  @override
+  String get backdropCastle => 'Kungaslott';
+
+  @override
+  String get backdropRainbow => 'Regnbåge';
+
+  @override
+  String themeStoriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count berättelser till',
+      one: '1 berättelse till',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeLocked(String stories, String theme) {
+    return 'Läs $stories för att vinna $theme';
+  }
+
+  @override
+  String themeWon(String theme) {
+    return 'Nytt tema vunnet: $theme';
+  }
 
   @override
   String get kingdomSymbol => 'Favoritsymbol';
@@ -1170,6 +2228,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get turnOffBedtimeMode => 'Stäng av godnattläget';
 
   @override
+  String get hideReaderControls => 'Dölj knapparna';
+
+  @override
+  String get showReaderControls => 'Visa knapparna';
+
+  @override
+  String get zoomPicture => 'Förstora bilden';
+
+  @override
+  String get choosePage => 'Välj sida';
+
+  @override
   String bedtimeSleepTimerApplied(int minutes) {
     return 'Godnattläget satte en sovtimer på $minutes min.';
   }
@@ -1213,11 +2283,58 @@ class AppLocalizationsSv extends AppLocalizations {
   String get allBadgesEarned => 'Alla märken tagna. Fantastisk läsning!';
 
   @override
+  String get sceneryTitle => 'Landskap';
+
+  @override
+  String get sceneryNone => 'Inget landskap';
+
+  @override
+  String get sceneryHills => 'Dinosauriedalen';
+
+  @override
+  String get sceneryClouds => 'Molnslottet';
+
+  @override
+  String get sceneryLanterns => 'Lyktträdgården';
+
+  @override
+  String get sceneryAurora => 'Rakethimlen';
+
+  @override
+  String sceneryNext(String scenery) {
+    return 'Nästa att vinna: $scenery';
+  }
+
+  @override
+  String sceneryLocked(String scenery) {
+    return '$scenery, inte vunnet än';
+  }
+
+  @override
+  String get storyFinishedTitle => 'Berättelsen är slut!';
+
+  @override
+  String sceneryWon(String scenery) {
+    return 'Nytt landskap vunnet: $scenery';
+  }
+
+  @override
+  String storiesToNextTrophy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sagor kvar till nästa trofé!',
+      one: 'Bara en saga kvar till nästa trofé!',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shareStoryFile => 'Spara berättelsefil';
 
   @override
   String get storyFileNotice =>
-      'Berättelsefilen krypteras med det här lösenordet. Barnets foto följer aldrig med.';
+      'Berättelsefilen krypteras med det här lösenordet. Bokens bilder följer med, men barnets foto och hjältebild gör det aldrig.';
 
   @override
   String get createStoryPasswordTitle =>
@@ -1801,6 +2918,100 @@ class AppLocalizationsSv extends AppLocalizations {
       'Hjältarna på den här enheten och språket appen talar.';
 
   @override
+  String get familyPeopleTitle => 'Personer i sagor';
+
+  @override
+  String familyPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer',
+      one: '1 person',
+      zero: 'Ingen sparad än',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyPeopleBody =>
+      'Mamma, pappa, systrar, bröder, mor- och farföräldrar och vänner som kan vara med i en saga. Fotona stannar på den här enheten.';
+
+  @override
+  String get familyPeopleEmptyTitle => 'Ingen sparad än';
+
+  @override
+  String get familyPeopleEmptyBody =>
+      'Lägg till personer som en saga kan ha med.';
+
+  @override
+  String get addFamilyMember => 'Lägg till en person';
+
+  @override
+  String get editFamilyMember => 'Ändra person';
+
+  @override
+  String get familyMemberName => 'Namn';
+
+  @override
+  String get familyMemberNameRequired => 'Skriv ett namn.';
+
+  @override
+  String get familyMemberRole => 'Vem är det?';
+
+  @override
+  String get familyRoleMother => 'Mamma';
+
+  @override
+  String get familyRoleFather => 'Pappa';
+
+  @override
+  String get familyRoleSister => 'Syster';
+
+  @override
+  String get familyRoleBrother => 'Bror';
+
+  @override
+  String get familyRoleGrandmother => 'Mormor eller farmor';
+
+  @override
+  String get familyRoleGrandfather => 'Morfar eller farfar';
+
+  @override
+  String get familyRoleFriend => 'Vän';
+
+  @override
+  String get familyRoleOther => 'Någon annan';
+
+  @override
+  String get familyMemberLooks => 'Hur ser personen ut? (valfritt)';
+
+  @override
+  String get familyMemberLooksHint => 'Hår, glasögon, en halsduk';
+
+  @override
+  String get familyMemberPhotoNote =>
+      'Fotot stannar på den här enheten. Det skickas för att rita en berättelse bara när du godkänner det varje gång.';
+
+  @override
+  String get familyMemberSave => 'Spara';
+
+  @override
+  String familyMemberDeleteTitle(String name) {
+    return 'Ta bort $name?';
+  }
+
+  @override
+  String get familyMemberDeleteBody => 'Fotot tas bort från den här enheten.';
+
+  @override
+  String familyMemberLimit(int count) {
+    return 'Du kan spara högst $count personer.';
+  }
+
+  @override
+  String get familyMemberSaveFailed => 'Det gick inte att spara. Försök igen.';
+
+  @override
   String get settingsReadingTitle => 'Läsning';
 
   @override
@@ -1819,11 +3030,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsSafetyBody =>
-      'Föräldra-PIN och ämnena berättelserna håller sig borta från.';
-
-  @override
-  String get settingsSafetyTopicsBody =>
-      'Väljs för varje barn i Mitt kungarike.';
+      'Föräldra-PIN samt varje barns berättelsespråk, idéer och ämnen att undvika.';
 
   @override
   String get settingsDataTitle => 'Dina data';
@@ -1835,6 +3042,153 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get settingsAboutSummary =>
       'Vad appen är och vad som skriver berättelserna';
+
+  @override
+  String get appsTitle => 'Appar';
+
+  @override
+  String get appsSummary => 'Iam - hero för Android och iPhone';
+
+  @override
+  String get appsBody => 'Lägg Iam - hero på en telefon eller surfplatta.';
+
+  @override
+  String get appsAndroidTitle => 'Android';
+
+  @override
+  String get appsAndroidDownload => 'Ladda ner för Android (APK)';
+
+  @override
+  String get appsAndroidOpen =>
+      'Tryck på knappen i telefonen och öppna sedan den nedladdade filen.';
+
+  @override
+  String get appsAndroidAllow =>
+      'Om Android frågar, tillåt webbläsaren att installera appar och tryck sedan på Installera.';
+
+  @override
+  String get appsAndroidUpdate =>
+      'För att uppdatera, ladda ner igen och installera den nya versionen över den gamla. Böckerna finns kvar.';
+
+  @override
+  String get appsIphoneTitle => 'iPhone och iPad';
+
+  @override
+  String get appsIphoneHome =>
+      'Det enkla sättet: öppna webbplatsen i Safari, tryck på Dela och sedan Lägg till på hemskärmen. Ingen fil behövs.';
+
+  @override
+  String get appsIphoneDownload => 'Ladda ner för iPhone (IPA)';
+
+  @override
+  String get appsIphoneSideload =>
+      'Om du hellre vill ha appfilen, ladda ner den på en dator och installera den med Sideloadly (sideloadly.io) och familjens eget Apple-ID. Filen är osignerad och kan därför inte öppnas direkt i telefonen.';
+
+  @override
+  String get appsIphoneRenew =>
+      'Med ett gratis Apple-ID måste appen förnyas från datorn var sjunde dag.';
+
+  @override
+  String get appsThisDevice => 'För den här enheten';
+
+  @override
+  String get appsGoodToKnow => 'Bra att veta';
+
+  @override
+  String appsBooksStay(String page) {
+    return 'Böckerna stannar där de gjordes. En app och en webbläsare har var sin hylla, även på samma telefon. Spara en säkerhetskopia under Inställningar > $page och återställ den på det andra stället för att flytta böcker.';
+  }
+
+  @override
+  String get appsPasswordOnce =>
+      'I appen skriver en förälder in familjens lösenord en gång.';
+
+  @override
+  String get appsUpdateHere =>
+      'Öppna den här sidan på webbplatsen och jämför versionsnumren för att se om det finns en uppdatering.';
+
+  @override
+  String appsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get appsVersionNone =>
+      'Den här versionen är byggd för hand och saknar nummer.';
+
+  @override
+  String appsLinkFailed(String link) {
+    return 'Länken kunde inte öppnas: $link';
+  }
+
+  @override
+  String get cloudPasswordTitle => 'Familjens lösenord';
+
+  @override
+  String get cloudPasswordBody =>
+      'Skriv in lösenordet som du använder på webbplatsen. Det sparas bara i enhetens skyddade lagring, skickas bara till familjens egen webbplats och ingår aldrig i en säkerhetskopia.';
+
+  @override
+  String get cloudPasswordShow => 'Visa lösenordet';
+
+  @override
+  String get cloudPasswordHide => 'Dölj lösenordet';
+
+  @override
+  String get cloudPasswordCheck => 'Kontrollera och spara';
+
+  @override
+  String get cloudPasswordSaved => 'Lösenordet stämmer. Nu kan du skapa sagor.';
+
+  @override
+  String get cloudPasswordWrong =>
+      'Lösenordet godkändes inte. Kontrollera stora och små bokstäver och försök igen.';
+
+  @override
+  String get cloudPasswordUnreachable =>
+      'Webbplatsen svarade inte. Kontrollera internetanslutningen och försök igen.';
+
+  @override
+  String get cloudPasswordNotKept =>
+      'Enheten kunde inte spara lösenordet. Försök igen.';
+
+  @override
+  String get cloudPasswordForget => 'Ta bort lösenordet från enheten';
+
+  @override
+  String get cloudPasswordEnter => 'Skriv in familjens lösenord';
+
+  @override
+  String get cloudPasswordNeeded =>
+      'Innan enheten kan skapa sagor skriver en förälder in familjens lösenord en gång.';
+
+  @override
+  String get cloudPasswordChanged =>
+      'Familjens lösenord har ändrats. Skriv in det nya för att fortsätta.';
+
+  @override
+  String get cloudPasswordWebsite =>
+      'Bara apparna för Android och iPhone behöver detta. På webbplatsen frågar webbläsaren efter lösenordet.';
+
+  @override
+  String get cloudAccessReady => 'Inskrivet på enheten';
+
+  @override
+  String get cloudAccessMissing => 'Inte inskrivet än';
+
+  @override
+  String get cloudAccessRefused => 'Godkänns inte längre';
+
+  @override
+  String get cloudNoAddressTitle => 'Den här appen kan inte skapa sagor';
+
+  @override
+  String get cloudNoAddressBody =>
+      'Den här kopian av appen byggdes utan adressen till familjens webbplats och kan därför inte skapa nya sagor. Allt annat fungerar.';
+
+  @override
+  String get cloudSignedOut =>
+      'Familjens lösenord saknas eller har ändrats. Skriv in det och fortsätt sedan. Färdiga sidor finns kvar.';
 
   @override
   String get settingsNoHeroes => 'Inga hjälteprofiler på den här enheten än';
@@ -1928,4 +3282,413 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get nameSpellingTooLong => 'Det är för långt för ett namn.';
+
+  @override
+  String cloudConsentTitle(String name) {
+    return 'Använd fotot på $name?';
+  }
+
+  @override
+  String get cloudNotice =>
+      'Cloudflare AI får ett förminskat foto, ett närbildsfoto av ansiktet, en kort beskrivning av hur hjälten ser ut, ålder, kön, idéer, önskemål och ämnen att undvika. Hjältens namn stannar på enheten; namn och beskrivningar på familjemedlemmar som du väljer till en saga skickas. Undvik privata detaljer. Böckerna sparas på enheten.';
+
+  @override
+  String get cloudWordsTitle => 'Skicka sagans ord?';
+
+  @override
+  String get cloudWordsNotice =>
+      'Bara sagans ord, läsåldern och dina innehållsregler skickas till Cloudflare AI. Inget foto och ingen bild skickas, och hjältens namn byts ut först.';
+
+  @override
+  String get cloudAccept => 'Tillåt för denna bok';
+
+  @override
+  String get cloudConsentPeople =>
+      'Fotona av de här personerna skickas också, så att de liknar sig själva i bilderna. Avmarkera en person för att rita personen enbart utifrån ord.';
+
+  @override
+  String get cloudQuota => 'Gränsen för AI har nåtts. Försök igen senare.';
+
+  @override
+  String get cloudFailed =>
+      'Boken kunde inte slutföras. Kontrollera anslutningen och försök igen.';
+
+  @override
+  String get cloudStorageFull =>
+      'Det finns inte plats för bilderna på den här enheten. Färdiga sidor sparas. Frigör utrymme och fortsätt sedan.';
+
+  @override
+  String generationPicturesDrawn(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total bilder',
+      one: '1 bild',
+    );
+    return '$done av $_temp0 ritade';
+  }
+
+  @override
+  String get keepWithoutPictures => 'Behåll utan de saknade bilderna';
+
+  @override
+  String get liveStageWriting => 'Berättelsen skrivs';
+
+  @override
+  String get liveStageHero => 'Hjälten görs redo';
+
+  @override
+  String get liveStageFinishing => 'Boken sätts ihop';
+
+  @override
+  String get liveKeepOpen =>
+      'Låt appen vara öppen medan boken görs. Stänger du den avbryts arbetet. Öppna appen igen och tryck på pilen vid boken för att fortsätta där den slutade.';
+
+  @override
+  String get liveDraftNotice =>
+      'Utkastbilder som inte är godkända än. Bara en förälder ser dem här.';
+
+  @override
+  String liveEstimate(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minuter',
+      one: '1 minut',
+    );
+    return 'Cirka $_temp0 kvar';
+  }
+
+  @override
+  String get liveBookInProgress => 'En bok görs just nu';
+
+  @override
+  String get liveSeeProgress => 'Se hur långt den har kommit';
+
+  @override
+  String cloudQuotaDaily(String time) {
+    return 'Dagens gratis AI-kvot är slut. Den börjar om kl. $time. Färdiga sidor sparas.';
+  }
+
+  @override
+  String get cloudQuotaShort =>
+      'AI:n är upptagen en stund. Vänta några minuter och fortsätt sedan.';
+
+  @override
+  String get storyFlavors => 'Berättelsens stil';
+
+  @override
+  String get islamicFlavor => 'Islamisk';
+
+  @override
+  String get funnyFlavor => 'Rolig';
+
+  @override
+  String get learningFlavor => 'Lärorik';
+
+  @override
+  String get bedtimeFlavor => 'Godnattsaga';
+
+  @override
+  String get surpriseBook => 'Överraska mig';
+
+  @override
+  String get ramadanWorld => 'Ramadan';
+
+  @override
+  String get spaceWorld => 'Rymden';
+
+  @override
+  String get oceanWorld => 'Havet';
+
+  @override
+  String get dinoWorld => 'Dinosaurier';
+
+  @override
+  String get castleWorld => 'Slott';
+
+  @override
+  String get dreamWorld => 'Drömmar';
+
+  @override
+  String get ramadanIdea => 'Ramadankvällar i Egypten';
+
+  @override
+  String get spaceIdea => 'En raketresa till Saturnus';
+
+  @override
+  String get oceanIdea => 'En gömd stad under havet';
+
+  @override
+  String get dinoIdea => 'Ett äventyr med en liten dinosaurie';
+
+  @override
+  String get castleIdea => 'Ett slott ovanför molnen';
+
+  @override
+  String get dreamIdea => 'En sömnig räv på månen';
+
+  @override
+  String get surpriseIdea01 => 'En liten stjärna som tappade sitt blink';
+
+  @override
+  String get surpriseIdea02 => 'En picknick på en snäll komet';
+
+  @override
+  String get surpriseIdea03 => 'En robot som vill lära sig dansa';
+
+  @override
+  String get surpriseIdea04 => 'En sköldpadda som bär på ett fyrtorn';
+
+  @override
+  String get surpriseIdea05 => 'En kapplöpning med sjöhästar bland korallerna';
+
+  @override
+  String get surpriseIdea06 =>
+      'Ett meddelande i en flaska från en vän långt borta';
+
+  @override
+  String get surpriseIdea07 => 'En liten drake som är rädd för eld';
+
+  @override
+  String get surpriseIdea08 =>
+      'En liten dinosaurie som hittar ett jättestort ägg';
+
+  @override
+  String get surpriseIdea09 => 'En dinosaurie som älskar att måla';
+
+  @override
+  String get surpriseIdea10 => 'En riddare som är rädd för mörkret';
+
+  @override
+  String get surpriseIdea11 => 'Ett slott där varje rum har sin egen årstid';
+
+  @override
+  String get surpriseIdea12 => 'Ett moln som vill röra vid bergen';
+
+  @override
+  String get surpriseIdea13 => 'En läggdagslykta som besöker sömniga djur';
+
+  @override
+  String get surpriseIdea14 => 'En katt som seglar på en kuddbåt';
+
+  @override
+  String get surpriseIdea15 => 'En regnbågsrutschkana till drömskogen';
+
+  @override
+  String get surpriseIdea16 => 'Ett lyktetåg genom gamla stan';
+
+  @override
+  String get surpriseIdea17 => 'En liten trädgård som växte över natten';
+
+  @override
+  String get surpriseIdea18 => 'En modig liten snigel på en lång resa';
+
+  @override
+  String get surpriseIdea19 => 'En skattkarta ritad av en vänlig björn';
+
+  @override
+  String get surpriseIdea20 => 'En regnig dag som förvandlas till en parad';
+
+  @override
+  String get surpriseIdea21 => 'Ett bageri där brödet berättar skämt';
+
+  @override
+  String get surpriseIdea22 => 'Ett tåg som åker genom alla fyra årstider';
+
+  @override
+  String get surpriseIdea23 => 'Två vänner som bygger en båt av kartonger';
+
+  @override
+  String get surpriseIdea24 => 'En bortflugen flygdrake som hittar hem';
+
+  @override
+  String get kindLesson => 'Vänlighet';
+
+  @override
+  String get shareLesson => 'Dela med sig';
+
+  @override
+  String get braveLesson => 'Mod';
+
+  @override
+  String get patientLesson => 'Tålamod';
+
+  @override
+  String get gratefulLesson => 'Tacksamhet';
+
+  @override
+  String get yourBook => 'Din bok';
+
+  @override
+  String get heroReuse =>
+      'Fotot används för att skriva sagan och skapa en tecknad hjälte. Figuren sparas på enheten och används för varje bild, tillsammans med en närbild av ansiktet och en kort beskrivning av utseendet. Ett nytt foto skapar en ny figur i nästa saga.';
+
+  @override
+  String get nameSpellingsBodyUnnamed =>
+      'Hur barnets namn skrivs på varje berättelsespråk. Lämna en ruta tom så används namnet precis som du skrev det.';
+
+  @override
+  String storyStep(int step, int count) {
+    return 'Steg $step av $count';
+  }
+
+  @override
+  String get celebrationTitle => 'Hurra!';
+
+  @override
+  String get importStoryFileBody =>
+      'Lägg till en berättelse som en annan familj har delat med dig.';
+
+  @override
+  String get iconCredits =>
+      'Navigeringsikoner: Solar av 480 Design, CC BY 4.0. 3D-bilder: Fluent Emoji av Microsoft, MIT.';
+
+  @override
+  String get picturesTitle => 'Bilder';
+
+  @override
+  String picturesDrawMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rita de $count saknade bilderna',
+      one: 'Rita den saknade bilden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String picturesDrawn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilder ritades.',
+      one: 'En bild ritades.',
+      zero: 'Inga bilder ritades.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get picturesAnother => 'Rita en ny version';
+
+  @override
+  String get picturesDrawing => 'Ritar bilden. Det kan ta en minut.';
+
+  @override
+  String get picturesAbsent => 'Ingen bild än';
+
+  @override
+  String get picturesCoverTitle => 'Omslag';
+
+  @override
+  String get picturesCoverDraw => 'Rita ett omslag';
+
+  @override
+  String get picturesCoverAnother => 'Rita ett nytt omslag';
+
+  @override
+  String get picturesCoverAbsent =>
+      'Inget omslag än. Hyllan visar första bilden.';
+
+  @override
+  String get picturesCurrent => 'Nu';
+
+  @override
+  String get picturesNew => 'Ny';
+
+  @override
+  String get picturesKeepNew => 'Behåll den nya';
+
+  @override
+  String get picturesKeepCurrent => 'Behåll den jag har';
+
+  @override
+  String get picturesSaved => 'Bilden sparades.';
+
+  @override
+  String get picturesQuota =>
+      'Den kostnadsfria ritgränsen är slut just nu. Inget ändrades. Försök igen senare.';
+
+  @override
+  String get picturesNoRoom =>
+      'Enheten har inte plats för bilden. Den nuvarande bilden behölls.';
+
+  @override
+  String get picturesFailed =>
+      'Bilden kunde inte ritas. Den nuvarande bilden behölls.';
+
+  @override
+  String get faceFramerTitle => 'Rama in ansiktet';
+
+  @override
+  String get faceFramerHint => 'Dra och zooma tills ansiktet fyller rutan.';
+
+  @override
+  String get faceTipOnePerson => 'Bara en person på fotot.';
+
+  @override
+  String get faceTipFacing => 'Vänd mot kameran, i bra ljus.';
+
+  @override
+  String get faceTipNoCovering => 'Ingen hatt eller solglasögon.';
+
+  @override
+  String get faceFramerUse => 'Använd rutan';
+
+  @override
+  String get frameFaceButton => 'Rama in ansiktet';
+
+  @override
+  String get heroLookTitle => 'Hur hjälten ser ut';
+
+  @override
+  String get heroLookOpen => 'Granska hjälten';
+
+  @override
+  String get heroLookSaveFirst =>
+      'Spara profilen först och granska sedan hjälten.';
+
+  @override
+  String get heroLookPhoto => 'Foto';
+
+  @override
+  String get heroLookHero => 'Hjälte';
+
+  @override
+  String get heroLookNoHero =>
+      'Ingen hjälte ritad än. Första boken ritar en, eller rita den nu.';
+
+  @override
+  String get heroLookWordsLabel => 'Vad syns: hår, ögon, hud, glasögon';
+
+  @override
+  String get heroLookReadPhoto => 'Läs från fotot';
+
+  @override
+  String get heroLookSaveWords => 'Spara orden';
+
+  @override
+  String get heroLookWordsSaved => 'Orden sparades. Nästa hjälte använder dem.';
+
+  @override
+  String get heroLookDescribed =>
+      'Kontrollera orden, ändra vid behov och spara.';
+
+  @override
+  String get heroLookDraw => 'Rita hjälten';
+
+  @override
+  String get heroLookAnother => 'En annan version';
+
+  @override
+  String get heroLookDrawing => 'Ritar hjälten. Det kan ta en minut.';
+
+  @override
+  String get heroLookKept =>
+      'Sparad. Alla böcker använder den här hjälten tills fotot eller orden ändras.';
+
+  @override
+  String get picturesStopped => 'Stoppad. Inget ändrades.';
 }

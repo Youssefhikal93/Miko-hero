@@ -6,14 +6,31 @@ import 'package:miko_hero/shared/story_motion.dart';
 class ScreenLayout extends StatelessWidget {
   /// Creates a scrollable screen with an optional narrower content width.
   const ScreenLayout({
-    required this.child,
+    required Widget this.child,
     this.maxWidth = 1160,
     this.backgroundGradient,
+    this.paintsBackdrop = true,
     super.key,
-  });
+  }) : slivers = null;
+
+  /// Creates a screen whose long content is built only as it scrolls into view.
+  ///
+  /// [slivers] fill the same padded, width-limited column [child] would, but
+  /// the scroll view only builds the ones near the viewport, so a shelf of a
+  /// hundred books never builds a hundred covers.
+  const ScreenLayout.slivers({
+    required List<Widget> this.slivers,
+    this.maxWidth = 1160,
+    this.backgroundGradient,
+    this.paintsBackdrop = true,
+    super.key,
+  }) : child = null;
 
   /// Feature content rendered inside the responsive constraint.
-  final Widget child;
+  final Widget? child;
+
+  /// Slivers laid out in the same column, built lazily; null for [child].
+  final List<Widget>? slivers;
 
   /// Largest content width before centered gutters grow.
   final double maxWidth;
@@ -24,34 +41,55 @@ class ScreenLayout extends StatelessWidget {
   /// gradient must stay dark enough for the shared light-on-dark text.
   final Gradient? backgroundGradient;
 
+  /// Whether the page is painted at all; false where the feature has already
+  /// put a picture behind it, as Home does with its castle.
+  final bool paintsBackdrop;
+
   @override
   /// Adds safe-area spacing and a subtle ambient background gradient.
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: backgroundGradient ?? _ambientGradient,
+        gradient: paintsBackdrop
+            ? backgroundGradient ?? AppSurfaces.of(context).backdrop
+            : null,
       ),
       child: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: StoryEntrance(child: child),
-            ),
-          ),
-        ),
+        child: slivers != null
+            ? _lazy()
+            : SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    child: StoryEntrance(child: child!),
+                  ),
+                ),
+              ),
       ),
     );
   }
 
-  /// Shared ambient wash used by every page without its own backdrop.
-  static const _ambientGradient = RadialGradient(
-    center: Alignment(0.8, -0.9),
-    radius: 1.2,
-    colors: <Color>[AppTheme.ambientGlow, AppTheme.night],
-  );
+  /// The lazy column: the same side gutters and width limit as the box above.
+  Widget _lazy() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = ((constraints.maxWidth - maxWidth) / 2).clamp(
+          0.0,
+          double.infinity,
+        );
+        return CustomScrollView(
+          slivers: <Widget>[
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(20 + side, 24, 20 + side, 40),
+              sliver: SliverMainAxisGroup(slivers: slivers!),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 /// Width from which the application lays itself out for a desktop window.
@@ -232,23 +270,38 @@ class _MosaicSegment {
 /// Reusable tile reserved for hero-level content.
 class AccentPanel extends StatelessWidget {
   /// Creates a highlighted panel around the supplied content.
-  const AccentPanel({required this.child, super.key});
+  const AccentPanel({required this.child, this.backdrop, super.key});
 
   /// Content displayed on the tile surface.
   final Widget child;
+
+  /// Decoration filling the tile behind [child], cut to its corners.
+  final Widget? backdrop;
 
   @override
   /// Renders a flat tile ringed by the active child's accent.
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    final backdrop = this.backdrop;
+    final content = Padding(padding: const EdgeInsets.all(28), child: child);
     return Container(
-      padding: const EdgeInsets.all(28),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppTheme.tile,
+        color: AppSurfaces.of(context).tile,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: accent.withValues(alpha: 0.55)),
       ),
-      child: child,
+      child: backdrop == null
+          ? content
+          : Stack(
+              children: <Widget>[
+                Positioned.fill(child: backdrop),
+                content,
+              ],
+            ),
     );
   }
 }

@@ -27,11 +27,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createFirstStory => 'أنشئ القصة الأولى';
 
   @override
-  String get profileIncompleteTitle => 'أضف ملف بطل';
+  String get profileIncompleteTitle => 'هذه القلعة تحتاج إلى بطل!';
 
   @override
-  String get profileIncompleteBody =>
-      'أضف اسم الطفل وعمره واختر فتاة أو فتى وأضف صورة مرجعية قبل إنشاء القصة.';
+  String get profileIncompleteBody => 'أضف طفلاً، وستكون كل القصص هنا عنه.';
 
   @override
   String get setUpProfile => 'إضافة ملف';
@@ -40,21 +39,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingAs => 'القراءة باسم';
 
   @override
-  String get greetingMorning => 'صباح الخير.';
+  String get greetingMorning => 'صباح الخير';
 
   @override
-  String get greetingAfternoon => 'طاب نهارك.';
+  String get greetingAfternoon => 'طاب نهارك';
 
   @override
-  String get greetingEvening => 'مساء الخير.';
+  String get greetingEvening => 'مساء الخير';
 
   @override
-  String get greetingNight => 'طابت ليلتك.';
-
-  @override
-  String greetingContinueStory(String title) {
-    return '$title تنتظر أن تُكمَل.';
-  }
+  String get greetingNight => 'طابت ليلتك';
 
   @override
   String get greetingDraftsWaiting => 'قصص جديدة تنتظر أن يقرأها أحد الوالدين.';
@@ -223,6 +217,224 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pages => 'صفحات';
 
   @override
+  String get textPerPage => 'النص في كل صفحة';
+
+  @override
+  String get textLittle => 'قليل';
+
+  @override
+  String get textSome => 'متوسط';
+
+  @override
+  String get textLots => 'كثير';
+
+  @override
+  String sentencesPerPage(int min, int max) {
+    return 'من $min إلى $max جمل';
+  }
+
+  @override
+  String get storyMood => 'الإحساس';
+
+  @override
+  String get moodCalm => 'هادئة';
+
+  @override
+  String get moodCheerful => 'مبهجة';
+
+  @override
+  String get moodAdventurous => 'مغامرة';
+
+  @override
+  String readingMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count دقيقة للقراءة',
+      few: 'نحو $count دقائق للقراءة',
+      two: 'نحو دقيقتين للقراءة',
+      one: 'نحو دقيقة للقراءة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryTitle => 'لحظة حقيقية (اختياري)';
+
+  @override
+  String get storyMemoryIntro =>
+      'تُرسل هذه الكلمات مع القصة. إذا اخترت أشخاصًا محفوظين فسنسألك أولًا إن كان يمكن إرسال صورهم أيضًا.';
+
+  @override
+  String get storyMemoryEvent => 'حدث حقيقي';
+
+  @override
+  String get storyMemoryEventHint => 'أول يوم في المدرسة';
+
+  @override
+  String get storyMemoryObject => 'شيء مفضّل';
+
+  @override
+  String get storyMemoryObjectHint => 'حقيبة حمراء';
+
+  @override
+  String get personRoleMother => 'الأم';
+
+  @override
+  String get personRoleFather => 'الأب';
+
+  @override
+  String get personRoleSister => 'الأخت';
+
+  @override
+  String get personRoleBrother => 'الأخ';
+
+  @override
+  String get personRoleGrandmother => 'الجدة';
+
+  @override
+  String get personRoleGrandfather => 'الجد';
+
+  @override
+  String get storyMemoryPeople => 'من يشارك في المغامرة؟';
+
+  @override
+  String get storyMemoryName => 'الاسم (اختياري)';
+
+  @override
+  String get storyMemoryOthers => 'شخص آخر';
+
+  @override
+  String get storyMemoryAddPerson => 'إضافة شخص';
+
+  @override
+  String storyMemoryRemovePerson(String role) {
+    return 'إزالة $role';
+  }
+
+  @override
+  String get storyPersonAddPhoto => 'إضافة صورة';
+
+  @override
+  String storyPersonAddPhotoOf(String name) {
+    return 'إضافة صورة لـ $name';
+  }
+
+  @override
+  String storyPersonEdit(String name) {
+    return 'تعديل $name';
+  }
+
+  @override
+  String storyPeopleFull(int count, String name) {
+    return 'يمكن أن يشارك $count أشخاص. تم حفظ $name لقصة أخرى.';
+  }
+
+  @override
+  String get personRoleFriend => 'صديق';
+
+  @override
+  String storyMemoryPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyMemoryPreviewTitle => 'تفاصيل تُرسل مع القصة';
+
+  @override
+  String storyMemoryPreviewEvent(String event) {
+    return 'الحدث: $event';
+  }
+
+  @override
+  String storyMemoryPreviewObject(String object) {
+    return 'الشيء المفضّل: $object';
+  }
+
+  @override
+  String storyMemoryPreviewPerson(String name, String role) {
+    return '$name، $role';
+  }
+
+  @override
+  String get birthdayBookTitle => 'كتاب عيد ميلاد';
+
+  @override
+  String get birthdayBookIntro =>
+      'قصة تحتفل بعيد الميلاد. يُرسل العمر والمحطات فقط. أما الإهداء فيبقى على هذا الجهاز.';
+
+  @override
+  String get birthdayAgeLabel => 'العمر الذي نحتفل به';
+
+  @override
+  String birthdayAgeYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age سنوات',
+      two: 'سنتان',
+      one: 'سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birthdayYounger => 'أصغر بسنة';
+
+  @override
+  String get birthdayOlder => 'أكبر بسنة';
+
+  @override
+  String get birthdayHighlightsTitle => 'أجمل محطات العام (حتى 5)';
+
+  @override
+  String get birthdayHighlightLabel => 'محطة';
+
+  @override
+  String get birthdayHighlightHint => 'تعلّم ركوب الدراجة';
+
+  @override
+  String get birthdayHighlightRemove => 'احذف هذه المحطة';
+
+  @override
+  String get birthdayHighlightAdd => 'أضف محطة';
+
+  @override
+  String get birthdayFromBooks => 'من الكتب السابقة';
+
+  @override
+  String get birthdayDedicationLabel => 'الإهداء (اختياري)';
+
+  @override
+  String get birthdayDedicationHint => 'عيد ميلاد سعيد من كلنا';
+
+  @override
+  String get birthdayPreviewTitle => 'تفاصيل عيد الميلاد المرسلة مع القصة';
+
+  @override
+  String birthdayPreviewAge(int age) {
+    return 'نحتفل بعمر $age';
+  }
+
+  @override
+  String birthdayPreviewHighlight(String text) {
+    return 'محطة: $text';
+  }
+
+  @override
+  String birthdayPreviewDedication(String text) {
+    return 'الإهداء، يبقى على هذا الجهاز: $text';
+  }
+
+  @override
   String get lookAndLanguage => 'الشكل واللغة';
 
   @override
@@ -266,6 +478,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get threeDStyle => 'ثلاثي الأبعاد ملون';
+
+  @override
+  String get classicWatercolorStyle => 'ألوان مائية كلاسيكية';
+
+  @override
+  String get paperCutoutStyle => 'قصاصات ورقية';
+
+  @override
+  String get coloredPencilStyle => 'أقلام ملونة';
+
+  @override
+  String get cozy3dStyle => 'ثلاثي الأبعاد دافئ';
+
+  @override
+  String get scandinavianStyle => 'طراز اسكندنافي';
+
+  @override
+  String get arabicStorybookStyle => 'حكاية عربية مصورة';
 
   @override
   String get demoModeNotice =>
@@ -358,6 +588,93 @@ class AppLocalizationsAr extends AppLocalizations {
   String get narrationUnavailable => 'لا يوجد صوت متوافق مثبت لهذه اللغة.';
 
   @override
+  String get narrationRecordTitle => 'سجّل صوتك';
+
+  @override
+  String get narrationRecordIntro =>
+      'اقرأ كل صفحة بصوت عالٍ. تبقى التسجيلات على هذا الجهاز ولا تُرفع ولا تُطبع في ملف PDF ولا تُحفظ في ملف القصة.';
+
+  @override
+  String narrationRecordedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سُجّلت $count صفحة',
+      many: 'سُجّلت $count صفحة',
+      few: 'سُجّلت $count صفحات',
+      two: 'سُجّلت صفحتان',
+      one: 'سُجّلت صفحة واحدة',
+      zero: 'لم تُسجَّل أي صفحة بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String narrationRecordingNow(int seconds) {
+    return 'جارٍ التسجيل... $seconds ث';
+  }
+
+  @override
+  String get narrationRecordReview =>
+      'استمع ثم احتفظ بالتسجيل أو أعد المحاولة.';
+
+  @override
+  String get narrationRecordOutdated => 'تغيّرت كلمات الصفحة. سجّلها من جديد.';
+
+  @override
+  String get narrationRecordSaved => 'تم التسجيل. صوتك يقرأ هذه الصفحة.';
+
+  @override
+  String get narrationRecordNone =>
+      'لا يوجد تسجيل. صوت الجهاز يقرأ هذه الصفحة.';
+
+  @override
+  String get narrationRecordStart => 'سجّل';
+
+  @override
+  String get narrationRecordReplace => 'سجّل مرة أخرى';
+
+  @override
+  String get narrationRecordStop => 'إيقاف';
+
+  @override
+  String get narrationRecordKeep => 'احتفظ';
+
+  @override
+  String get narrationRecordListen => 'استمع';
+
+  @override
+  String get narrationRecordRetry => 'حاول مرة أخرى';
+
+  @override
+  String get narrationRecordDelete => 'احذف التسجيل';
+
+  @override
+  String get narrationRecordDenied =>
+      'الميكروفون محظور. اسمح به من إعدادات المتصفح ثم حاول مرة أخرى.';
+
+  @override
+  String get narrationRecordNoMic =>
+      'لم يتم العثور على ميكروفون في هذا الجهاز.';
+
+  @override
+  String get narrationRecordUnsupported =>
+      'لا يستطيع هذا المتصفح التسجيل هنا. افتح التطبيق في Safari أو Chrome أو Firefox عبر رابط آمن.';
+
+  @override
+  String get narrationRecordFailed => 'لم ينجح التسجيل. حاول مرة أخرى.';
+
+  @override
+  String get narrationRecordInterrupted =>
+      'توقف التسجيل لأن التطبيق لم يعد ظاهرًا على الشاشة. سجّل هذه الصفحة مرة أخرى.';
+
+  @override
+  String get narrationRecordSaveFailed => 'تعذّر حفظ التسجيل على هذا الجهاز.';
+
+  @override
+  String get narrationRecordEntry => 'سجّل صوتك';
+
+  @override
   String get settingsTitle => 'الإعدادات والخصوصية';
 
   @override
@@ -378,7 +695,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'سيتم حذف جميع الملفات والصور والقصص نهائيًا من هذا الجهاز.';
+      'سيتم حذف جميع الملفات وأفراد العائلة والصور والقصص نهائيًا من هذا الجهاز.';
 
   @override
   String get allDataDeleted => 'تم حذف جميع البيانات المحلية';
@@ -428,8 +745,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get kingdomTitle => 'مملكتي';
 
   @override
-  String get kingdomSubtitle =>
-      'اختر بطلاً، وعدّل ملفه، وامنح كل طفل لوناً خاصاً للتطبيق.';
+  String get kingdomSubtitle => 'اختر مظهرك وشاهد شاراتك.';
 
   @override
   String get activeHero => 'البطل الحالي';
@@ -442,52 +758,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addAnotherHero => 'إضافة بطل آخر';
-
-  @override
-  String get themeColor => 'لون المملكة';
-
-  @override
-  String themeColorHint(String name) {
-    return 'يُحفظ هذا اللون في ملف $name فقط.';
-  }
-
-  @override
-  String get goldenTheme => 'ذهبي';
-
-  @override
-  String get roseTheme => 'وردي';
-
-  @override
-  String get purpleTheme => 'بنفسجي';
-
-  @override
-  String get cyanTheme => 'سماوي';
-
-  @override
-  String get greenTheme => 'أخضر';
-
-  @override
-  String get customColor => 'لون مخصص';
-
-  @override
-  String get customColorTitle => 'اختر لوناً مخصصاً';
-
-  @override
-  String get hue => 'اللون';
-
-  @override
-  String get intensity => 'قوة اللون';
-
-  @override
-  String get brightness => 'السطوع';
-
-  @override
-  String get applyColor => 'استخدام هذا اللون';
-
-  @override
-  String profileThemeSaved(String name) {
-    return 'تم حفظ لون $name';
-  }
 
   @override
   String get parentSecurityTitle => 'حماية الوالدين';
@@ -508,6 +778,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get setParentPin => 'تعيين رمز PIN';
+
+  @override
+  String get newStoryReadFirst => 'اقرأ كتابًا أولًا';
+
+  @override
+  String get newStoryReadFirstTitle => 'حان وقت قراءة كتاب!';
+
+  @override
+  String get newStoryReadFirstBody =>
+      'هناك كتب تنتظرك. اقرأ واحدًا ثم اصنع قصة جديدة.';
+
+  @override
+  String get newStoryGrownUp => 'عند أحد الكبار قصة لمراجعتها';
+
+  @override
+  String get newStoryGrownUpBody =>
+      'قصة جديدة تنتظر أحد الكبار ليراجعها. اطلب منه ذلك ثم عد.';
+
+  @override
+  String get unreadLimitTitle => 'كتب للقراءة قبل قصة جديدة';
+
+  @override
+  String get unreadLimitBody =>
+      'الطفل الذي لديه هذا العدد من الكتب غير المقروءة يقرأ كتابًا قبل صنع قصة جديدة.';
+
+  @override
+  String unreadLimitValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كتاب غير مقروء',
+      many: '$count كتابًا غير مقروء',
+      few: '$count كتب غير مقروءة',
+      two: 'كتابان غير مقروءين',
+      one: 'كتاب واحد غير مقروء',
+      zero: 'متوقف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLimitChooseTitle => 'كتب غير مقروءة قبل التوقف';
+
+  @override
+  String get unreadLimitNoPinTitle => 'عيّن رمز PIN للوالدين أولًا';
+
+  @override
+  String get unreadLimitNoPinBody =>
+      'يجب أن يغيّر هذا أحد الوالدين فقط. أنشئ رمز PIN للوالدين في هذه الصفحة ثم عد.';
 
   @override
   String get changeParentPin => 'تغيير الرمز';
@@ -670,11 +989,56 @@ class AppLocalizationsAr extends AppLocalizations {
       'أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من التطبيق.';
 
   @override
+  String get backupChoiceTitle => 'ماذا تريد أن تحفظ في النسخة الاحتياطية؟';
+
+  @override
+  String backupWithPicturesOption(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صور',
+      one: 'صورة واحدة',
+    );
+    return 'مع الصور ($_temp0): حوالي $size';
+  }
+
+  @override
+  String backupWithoutPicturesOption(String size) {
+    return 'بدون صور: حوالي $size';
+  }
+
+  @override
+  String backupPicturesTooBig(String size) {
+    return 'مع الصور سيبلغ الحجم حوالي $size، وهذا أكبر من أن يُحفظ في ملف واحد. احفظها بدون صور، أو شارك الكتب واحداً واحداً.';
+  }
+
+  @override
+  String get backupWithPicturesButton => 'مع الصور';
+
+  @override
+  String get backupWithoutPicturesButton => 'بدون صور';
+
+  @override
+  String confirmRestorePictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تحتوي النسخة أيضاً على $count صور.',
+      one: 'تحتوي النسخة أيضاً على صورة واحدة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fileStorageFull =>
+      'لا توجد مساحة كافية على هذا الجهاز للصور. لم يتغير شيء.';
+
+  @override
   String get storyPreferencesTitle => 'تفضيلات القصة والأمان';
 
   @override
   String storyPreferencesBody(String name) {
-    return 'اختر ما يلهم قصص $name وما يجب على الذكاء الاصطناعي المحلي تجنبه.';
+    return 'اختر ما يلهم قصص $name وما يجب على الذكاء الاصطناعي تجنبه.';
   }
 
   @override
@@ -715,7 +1079,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get safetyControlsHint =>
-      'ستُمرر هذه الاستثناءات إلى توليد القصص والصور المحلي مستقبلاً.';
+      'ستُمرر هذه الاستثناءات إلى طلبات القصص مستقبلاً.';
 
   @override
   String safetyRulesValue(int count) {
@@ -802,6 +1166,264 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get reviewEdit => 'تعديل الكلمات';
+
+  @override
+  String get reviewTitleLabel => 'العنوان';
+
+  @override
+  String get reviewLessonLabel => 'الدرس للطفل';
+
+  @override
+  String get reviewLessonHelper =>
+      'يظهر للطفل بعد الصفحة الأخيرة. اتركه فارغًا حتى لا يظهر شيء.';
+
+  @override
+  String get reviewQuestionLabel => 'سؤال نتحدث عنه';
+
+  @override
+  String get readerLessonTitle => 'ماذا تعلّمنا';
+
+  @override
+  String get readerLessonQuestion => 'هيا نتحدث';
+
+  @override
+  String get reviewSaveChanges => 'حفظ التغييرات';
+
+  @override
+  String get reviewDiscardChanges => 'تجاهل التغييرات';
+
+  @override
+  String get reviewFieldRequired => 'لا يمكن ترك هذا فارغًا.';
+
+  @override
+  String get reviewChangesSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get reviewPreview => 'معاينة';
+
+  @override
+  String get reviewPreviewBanner => 'معاينة فقط. لا تُحسب كقراءة.';
+
+  @override
+  String get reviewVersions => 'النسخ السابقة';
+
+  @override
+  String get reviewNoVersions => 'لا توجد نسخ سابقة بعد.';
+
+  @override
+  String get reviewRestore => 'استعادة';
+
+  @override
+  String get reviewVersionRestored => 'تمت استعادة النسخة السابقة';
+
+  @override
+  String get reviewPictureMayNotFit => 'قد لا تطابق الصورة هذه الكلمات.';
+
+  @override
+  String reviewPicturesMayNotFit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة قد تحتاج إلى صور جديدة.',
+      many: '$count صفحة قد تحتاج إلى صور جديدة.',
+      few: '$count صفحات قد تحتاج إلى صور جديدة.',
+      two: 'صفحتان قد تحتاجان إلى صورة جديدة.',
+      one: 'صفحة واحدة قد تحتاج إلى صورة جديدة.',
+      zero: 'لا توجد صفحات تحتاج إلى صورة جديدة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rewriteButton => 'إعادة كتابة صفحة';
+
+  @override
+  String get rewriteTitle => 'إعادة كتابة صفحة';
+
+  @override
+  String get rewriteChoosePage => 'أي صفحة تريد إعادة كتابتها؟';
+
+  @override
+  String rewriteEndingPage(int number) {
+    return 'الصفحة $number، النهاية';
+  }
+
+  @override
+  String get rewriteShorter => 'أقصر';
+
+  @override
+  String get rewriteSimpler => 'أبسط';
+
+  @override
+  String get rewriteFunnier => 'أطرف';
+
+  @override
+  String get rewriteOwn => 'كلماتي أنا';
+
+  @override
+  String get rewriteOwnLabel => 'ما الذي يجب أن يتغير؟';
+
+  @override
+  String get rewriteGo => 'أعد كتابة هذه الصفحة';
+
+  @override
+  String get rewriteOtherPage => 'اختر صفحة أخرى';
+
+  @override
+  String get rewriteWorking => 'تتم كتابة الصفحة. قد يستغرق ذلك دقيقة.';
+
+  @override
+  String get rewriteCurrent => 'الآن';
+
+  @override
+  String get rewriteNew => 'الجديد';
+
+  @override
+  String get rewriteKeepNew => 'احتفظ بالكلمات الجديدة';
+
+  @override
+  String get rewriteKeepCurrent => 'احتفظ بالكلمات الحالية';
+
+  @override
+  String get rewriteSaved =>
+      'تم تغيير الصفحة. النسخة السابقة موجودة في النسخ السابقة.';
+
+  @override
+  String get rewriteQuota =>
+      'انتهى حد الكتابة المجاني حاليًا. لم يتغير شيء. حاول لاحقًا.';
+
+  @override
+  String get rewriteFailed => 'تعذرت إعادة كتابة الصفحة. لم يتغير شيء.';
+
+  @override
+  String get rewriteStopped => 'تم الإيقاف. لم يتغير شيء.';
+
+  @override
+  String get translateStoryAction => 'لغتان';
+
+  @override
+  String get translateIntro =>
+      'أضف القصة بلغة ثانية واطبع اللغتين في الصفحة نفسها. تقرأ كل صفحة قبل أن تصبح جاهزة للطباعة.';
+
+  @override
+  String get translateLanguageLabel => 'اللغة الثانية';
+
+  @override
+  String translateTitleLabel(String language) {
+    return 'العنوان ($language)';
+  }
+
+  @override
+  String translatePageLabel(int number, String language) {
+    return 'الصفحة $number ($language)';
+  }
+
+  @override
+  String translateOriginal(String language) {
+    return 'الأصل ($language)';
+  }
+
+  @override
+  String get translateAsk => 'ترجمها لي';
+
+  @override
+  String get translateReplaceQuestion =>
+      'هل تستبدل الكلمات في الخانات بترجمة جديدة؟';
+
+  @override
+  String get translateReplace => 'استبدال';
+
+  @override
+  String get translateWorking => 'جارٍ ترجمة الكتاب. قد يستغرق ذلك دقيقة.';
+
+  @override
+  String get translateDraftNote =>
+      'هذه مسودة. اقرأ كل صفحة وصحّح أي كلمة قبل أن تضع علامة المراجعة.';
+
+  @override
+  String translateMissingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة فارغة. املأها قبل الطباعة.',
+      many: '$count صفحة فارغة. املأها قبل الطباعة.',
+      few: '$count صفحات فارغة. املأها قبل الطباعة.',
+      two: 'صفحتان فارغتان. املأهما قبل الطباعة.',
+      one: 'صفحة واحدة فارغة. املأها قبل الطباعة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get translateTitleMissing => 'العنوان فارغ. املأه قبل الطباعة.';
+
+  @override
+  String get translateSave => 'احفظ الكلمات';
+
+  @override
+  String get translateSaved =>
+      'تم الحفظ. لا تزال بحاجة إلى مراجعة قبل أن تُطبع.';
+
+  @override
+  String get translateUnsaved => 'هناك تغييرات غير محفوظة. احفظ الكلمات أولاً.';
+
+  @override
+  String get translateReview => 'قرأت كل صفحة. ضع علامة المراجعة.';
+
+  @override
+  String get translateReviewedSaved => 'تمت المراجعة. يمكن طباعتها الآن.';
+
+  @override
+  String get translateReviewedState => 'تمت المراجعة. يمكن طباعتها.';
+
+  @override
+  String get translateNeedsReview => 'لم تتم المراجعة. لا يمكن طباعتها بعد.';
+
+  @override
+  String get translateOriginalChanged =>
+      'تغيّرت القصة بعد المراجعة. اقرأها مرة أخرى وراجعها من جديد.';
+
+  @override
+  String get translateRemove => 'احذف هذه الترجمة';
+
+  @override
+  String get translateRemoveQuestion =>
+      'هل تريد إزالة هذه الترجمة؟ ستُحذف كلماتها.';
+
+  @override
+  String get translateQuota =>
+      'استُنفدت حصة الكتابة المجانية الآن. لم يتغير شيء. حاول لاحقاً.';
+
+  @override
+  String get translateFailed => 'تعذّرت ترجمة الكتاب. لم يتغير شيء.';
+
+  @override
+  String get translateStopped => 'تم الإيقاف. لم يتغير شيء.';
+
+  @override
+  String get pdfOptionsTwoLanguagesHeading => 'لغتان';
+
+  @override
+  String get pdfOptionsTwoLanguagesNote =>
+      'يُطبع الكتاب بلغتين على ورق A4، والنصّان تحت الصورة.';
+
+  @override
+  String pdfOptionsOneLanguage(String language) {
+    return '$language فقط';
+  }
+
+  @override
+  String pdfOptionsTwoLanguages(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String reviewVersionSaved(String when) {
+    return 'حُفظت $when';
+  }
+
+  @override
   String get noDrafts => 'لا توجد قصص بانتظار المراجعة.';
 
   @override
@@ -820,6 +1442,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get manageCollections => 'إدارة المجموعات';
+
+  @override
+  String seriesBookLabel(int number) {
+    return 'الكتاب $number';
+  }
+
+  @override
+  String get continueStory => 'أكمل هذه القصة';
+
+  @override
+  String get moreOfThisStory => 'المزيد من هذه القصة';
+
+  @override
+  String moreOfThisStoryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كتاب في هذه القصة',
+      many: '$count كتابًا في هذه القصة',
+      few: '$count كتب في هذه القصة',
+      two: 'كتابان في هذه القصة',
+      one: 'كتاب واحد في هذه القصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesContinuityTitle(int number, String title) {
+    return 'الكتاب $number بعد «$title»';
+  }
+
+  @override
+  String get seriesContinuityIntro =>
+      'تُرسل هذه الأجزاء من الكتاب السابق إلى كاتب القصة. أوقف أو عدّل ما لا تريده.';
+
+  @override
+  String get seriesPeopleHeading => 'من يعود';
+
+  @override
+  String get seriesPlacesHeading => 'أين تجري الأحداث';
+
+  @override
+  String get seriesEventsHeading => 'ما حدث من قبل';
+
+  @override
+  String get seriesEventField => 'شيء حدث';
 
   @override
   String collectionsHint(int max) {
@@ -846,12 +1514,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get showLess => 'عرض أقل';
+
+  @override
   String allStoriesCount(int count) {
     return 'الكل $count';
   }
 
   @override
   String get favoriteStories => 'المفضلة';
+
+  @override
+  String get notReadStories => 'لم تُقرأ بعد';
+
+  @override
+  String get finishedStories => 'انتهيت منها';
 
   @override
   String get noStoriesInFilter => 'لا توجد قصص تطابق هذا المرشح بعد.';
@@ -947,6 +1624,39 @@ class AppLocalizationsAr extends AppLocalizations {
       'ملف PDF المحفوظ غير مشفّر ويخرج من التطبيق.';
 
   @override
+  String get pdfPreviewTitle => 'تحقّق من الكتاب';
+
+  @override
+  String pdfPreviewMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة بلا صورة',
+      many: '$count صفحة بلا صورة',
+      few: '$count صفحات بلا صورة',
+      two: 'صفحتان بلا صورة',
+      one: 'صفحة واحدة بلا صورة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingPages(String pages) {
+    return 'الصفحات: $pages';
+  }
+
+  @override
+  String get pdfPreviewTextOnlyNote =>
+      'يمكنك حفظ الكتاب على أي حال، وستكون هذه الصفحات بلا صورة.';
+
+  @override
+  String get pdfPreviewSaveTextOnly => 'احفظ على أي حال';
+
+  @override
+  String get pdfPreviewUnavailable =>
+      'تعذّر عرض المعاينة، لكن ملف PDF جاهز للحفظ.';
+
+  @override
   String pdfForHero(String name) {
     return 'إلى $name';
   }
@@ -971,6 +1681,284 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pdfTheEnd => 'النهاية';
+
+  @override
+  String get pdfColoringBook => 'كتاب تلوين';
+
+  @override
+  String get pdfColoringDrawHere => 'ارسم صورتك هنا!';
+
+  @override
+  String get coloringBookTooltip => 'اصنع كتاب تلوين';
+
+  @override
+  String get coloringBookDialogTitle => 'كتاب تلوين';
+
+  @override
+  String get coloringBookExplain =>
+      'تتحول كل صورة إلى خطوط سوداء على ورق أبيض، جاهزة للألوان.';
+
+  @override
+  String get coloringBookCaptions => 'اطبع كلمات القصة تحت كل صورة';
+
+  @override
+  String get coloringBookMake => 'اصنعه';
+
+  @override
+  String coloringBookWorking(int done, int total) {
+    return 'جارٍ رسم الصفحة $done من $total…';
+  }
+
+  @override
+  String get coloringBookFailed => 'تعذّر صنع كتاب التلوين';
+
+  @override
+  String get pdfVolumeContents => 'المحتويات';
+
+  @override
+  String pdfVolumeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قصة',
+      many: '$count قصة',
+      few: '$count قصص',
+      two: 'قصتان',
+      one: 'قصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfPreviewMissingInBook(String title, String pages) {
+    return '$title: الصفحات $pages';
+  }
+
+  @override
+  String get familyBookAction => 'اصنع كتاب العائلة';
+
+  @override
+  String get familyBookDialogTitle => 'كتاب العائلة';
+
+  @override
+  String get familyBookExplain =>
+      'اجمع الكتب المعتمدة لأي طفل في ملف PDF واحد للطباعة أو الحفظ.';
+
+  @override
+  String get familyBookChosenHeading => 'في الكتاب، بالترتيب';
+
+  @override
+  String get familyBookAvailableHeading => 'كتب معتمدة يمكن إضافتها';
+
+  @override
+  String get familyBookNoBooks =>
+      'لا توجد كتب معتمدة بعد. لا تُضاف المسودات أبدًا.';
+
+  @override
+  String familyBookChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اختير $count كتابًا',
+      many: 'اختير $count كتابًا',
+      few: 'اختيرت $count كتب',
+      two: 'اختير كتابان',
+      one: 'اختير كتاب واحد',
+      zero: 'اختر كتابًا واحدًا على الأقل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyBookTitleLabel => 'عنوان كتاب العائلة';
+
+  @override
+  String get familyBookDefaultTitle => 'كتاب عائلتنا';
+
+  @override
+  String get familyBookDedicationLabel => 'إهداء (اختياري)';
+
+  @override
+  String get familyBookPhotos => 'اطبع صورة كل طفل على أول صفحة من قصته';
+
+  @override
+  String familyBookLimit(int max) {
+    return 'يتسع كتاب العائلة لما يصل إلى $max كتبًا، حتى يبقى الملف صغيرًا بما يكفي لهذا الجهاز.';
+  }
+
+  @override
+  String familyBookTooLong(int max) {
+    return 'الكتب معًا طويلة جدًا. يتسع كتاب العائلة لما يصل إلى $max صفحة قصة.';
+  }
+
+  @override
+  String get familyBookMoveUp => 'انقل للأعلى';
+
+  @override
+  String get familyBookMoveDown => 'انقل للأسفل';
+
+  @override
+  String get familyBookRemove => 'أخرجه من الكتاب';
+
+  @override
+  String get familyBookAdd => 'أضفه إلى الكتاب';
+
+  @override
+  String get familyBookMake => 'اصنع الكتاب';
+
+  @override
+  String familyBookWorking(int current, int total) {
+    return 'إضافة الكتاب $current من $total…';
+  }
+
+  @override
+  String get familyBookFailed => 'تعذّر صنع كتاب العائلة';
+
+  @override
+  String get familyBookTooBig =>
+      'سيكون الكتاب النهائي طويلًا جدًا. اختر كتبًا أقل.';
+
+  @override
+  String get pdfQuestionsHeading => 'لنتحدث عن القصة';
+
+  @override
+  String get pdfQuestionFavourite => 'ما هو الجزء المفضل لديك في القصة؟';
+
+  @override
+  String get pdfQuestionKind =>
+      'من كان لطيفاً أو شجاعاً في هذه القصة، وماذا فعل؟';
+
+  @override
+  String pdfQuestionFeeling(String name) {
+    return 'كيف تظن أن $name شعر في النهاية؟';
+  }
+
+  @override
+  String get pdfQuestionYou => 'ماذا كنت ستفعل لو كنت في القصة؟';
+
+  @override
+  String get pdfActivityHeading => 'صفحتي من القصة';
+
+  @override
+  String get pdfActivityDraw => 'ارسم الجزء المفضل لديك';
+
+  @override
+  String get pdfActivityWord => 'كلمتي المفضلة من القصة';
+
+  @override
+  String get pdfActivityRemember => 'شيء واحد سأتذكره';
+
+  @override
+  String get pdfCertificateHeading => 'شهادة قراءة';
+
+  @override
+  String pdfCertificateBody(String title) {
+    return 'قرأ \"$title\" من الصفحة الأولى إلى الأخيرة. أحسنت!';
+  }
+
+  @override
+  String get pdfCertificateDate => 'التاريخ';
+
+  @override
+  String get pdfCertificateSigned => 'التوقيع';
+
+  @override
+  String get pdfOptionsCoverHeading => 'الغلاف';
+
+  @override
+  String pdfOptionsShowHeroOnCover(String name) {
+    return 'اكتب \"إلى $name\" على الغلاف';
+  }
+
+  @override
+  String get pdfOptionsDedicationLabel => 'رسالة لصفحة الإهداء';
+
+  @override
+  String get pdfOptionsDedicationHint => 'مثلاً: مع حبي، جدّتك';
+
+  @override
+  String get pdfOptionsShowDate => 'أظهر التاريخ';
+
+  @override
+  String get pdfOptionsPagesHeading => 'صفحات إضافية';
+
+  @override
+  String get pdfOptionsQuestions => 'أسئلة للحديث عنها';
+
+  @override
+  String get pdfOptionsActivity => 'صفحة نشاط';
+
+  @override
+  String get pdfOptionsCertificate => 'شهادة قراءة';
+
+  @override
+  String get pdfOptionsOnlyThisBook =>
+      'هذه الخيارات لملف PDF هذا فقط. القصة لا تتغير.';
+
+  @override
+  String get pdfOptionsLayoutHeading => 'تخطيط الصفحات';
+
+  @override
+  String get pdfLayoutClassic => 'كلاسيكي';
+
+  @override
+  String get pdfLayoutFullArt => 'صورة كاملة';
+
+  @override
+  String get pdfLayoutSpread => 'صفحتان أفقيتان';
+
+  @override
+  String get pdfLayoutBedtime => 'وقت النوم';
+
+  @override
+  String get pdfLayoutLowInk => 'حبر قليل';
+
+  @override
+  String get pdfOptionsMoreHeading => 'خيارات طباعة إضافية';
+
+  @override
+  String get pdfOptionsPaperHeading => 'الورق';
+
+  @override
+  String get pdfPaperA4 => 'A4';
+
+  @override
+  String get pdfPaperA5 => 'A5';
+
+  @override
+  String get pdfPaperSquare => 'مربع';
+
+  @override
+  String get pdfOptionsTextSizeHeading => 'حجم النص';
+
+  @override
+  String get pdfTextSizeSmall => 'صغير';
+
+  @override
+  String get pdfTextSizeMedium => 'متوسط';
+
+  @override
+  String get pdfTextSizeLarge => 'كبير';
+
+  @override
+  String get pdfOptionsBooklet => 'كتيّب مطوي';
+
+  @override
+  String get pdfOptionsBookletHint =>
+      'لطباعة كتيّب: اطبع على الوجهين، واقلب من الحافة القصيرة، ثم اطوِ الورقة من المنتصف. تتشارك صفحتان الورقة الواحدة، لذا تحتاج صفحات A5 إلى ورق A4.';
+
+  @override
+  String get pdfOptionsBookletNotWithSpread =>
+      'غير متاح مع تخطيط الصفحتين الأفقيتين.';
+
+  @override
+  String get pdfOptionsFileHeading => 'الملف';
+
+  @override
+  String get pdfFileBest => 'الأفضل للطباعة';
+
+  @override
+  String get pdfFileSmaller => 'ملف أصغر';
 
   @override
   String get narrationSettings => 'إعدادات القراءة الصوتية';
@@ -1016,11 +2004,52 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get kingdomStyleTitle => 'طراز المملكة';
+  String get readTogetherTitle => 'القراءة معًا';
+
+  @override
+  String get takeTurnsLabel => 'بالتناوب';
+
+  @override
+  String get takeTurnsHint => 'الصوت يقرأ صفحة ثم تقرأ أنت الصفحة التالية.';
+
+  @override
+  String get autoTurnLabel => 'قلب الصفحات تلقائيًا';
+
+  @override
+  String get autoTurnHint =>
+      'بعد قراءة الصفحة بصوت عالٍ ينتقل الكتاب إلى الصفحة التالية.';
+
+  @override
+  String get ambienceTitle => 'صوت خلفي هادئ';
+
+  @override
+  String get ambienceOff => 'متوقّف';
+
+  @override
+  String get ambienceRain => 'مطر';
+
+  @override
+  String get ambienceWaves => 'أمواج';
+
+  @override
+  String get ambienceSoft => 'موسيقى هادئة';
+
+  @override
+  String get yourTurnTitle => 'دورك';
+
+  @override
+  String get yourTurnGoOn => 'تابع';
+
+  @override
+  String get yourTurnAnnouncement =>
+      'دورك لقراءة هذه الصفحة. اضغط تابع عندما تنتهي.';
+
+  @override
+  String get kingdomStyleTitle => 'مظهري';
 
   @override
   String kingdomStyleBody(String name) {
-    return 'اختر القلعة وإطار الصورة والخلفية والرمز لمملكة $name.';
+    return 'اختر المظهر والرمز المفضل لـ $name. المظهر يغيّر التطبيق كله، وإكمال القصص يفتح مظاهر جديدة.';
   }
 
   @override
@@ -1059,7 +2088,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get avatarFrameLaurel => 'إكليل غار';
 
   @override
-  String get kingdomBackdrop => 'الخلفية';
+  String get kingdomBackdrop => 'المظهر';
 
   @override
   String get backdropNightSky => 'سماء الليل';
@@ -1072,6 +2101,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backdropSunset => 'غروب الشمس';
+
+  @override
+  String get backdropCandy => 'الحلوى';
+
+  @override
+  String get backdropDesert => 'الصحراء';
+
+  @override
+  String get backdropSnow => 'الثلج';
+
+  @override
+  String get backdropJungle => 'غابة الديناصورات';
+
+  @override
+  String get backdropVolcano => 'البركان';
+
+  @override
+  String get backdropSpace => 'الفضاء';
+
+  @override
+  String get backdropCastle => 'القلعة الملكية';
+
+  @override
+  String get backdropRainbow => 'قوس قزح';
+
+  @override
+  String themeStoriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قصة أخرى',
+      many: '$count قصة أخرى',
+      few: '$count قصص أخرى',
+      two: 'قصتين أخريين',
+      one: 'قصة واحدة أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeLocked(String stories, String theme) {
+    return 'اقرأ $stories لتفوز بمظهر $theme';
+  }
+
+  @override
+  String themeWon(String theme) {
+    return 'مظهر جديد فزت به: $theme';
+  }
 
   @override
   String get kingdomSymbol => 'الرمز المفضّل';
@@ -1154,6 +2231,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get turnOffBedtimeMode => 'إيقاف وضع وقت النوم';
 
   @override
+  String get hideReaderControls => 'إخفاء الأزرار';
+
+  @override
+  String get showReaderControls => 'إظهار الأزرار';
+
+  @override
+  String get zoomPicture => 'تكبير الصورة';
+
+  @override
+  String get choosePage => 'اختيار صفحة';
+
+  @override
   String bedtimeSleepTimerApplied(int minutes) {
     return 'ضبط وضع وقت النوم مؤقت نوم مدته $minutes دقيقة.';
   }
@@ -1197,11 +2286,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allBadgesEarned => 'تم الحصول على كل الأوسمة. قراءة رائعة!';
 
   @override
+  String get sceneryTitle => 'المناظر';
+
+  @override
+  String get sceneryNone => 'بلا منظر';
+
+  @override
+  String get sceneryHills => 'وادي الديناصور';
+
+  @override
+  String get sceneryClouds => 'قلعة الغيوم';
+
+  @override
+  String get sceneryLanterns => 'حديقة الفانوس';
+
+  @override
+  String get sceneryAurora => 'سماء الصاروخ';
+
+  @override
+  String sceneryNext(String scenery) {
+    return 'التالي لتفوز به: $scenery';
+  }
+
+  @override
+  String sceneryLocked(String scenery) {
+    return '$scenery، لم تُكسب بعد';
+  }
+
+  @override
+  String get storyFinishedTitle => 'انتهت القصة!';
+
+  @override
+  String sceneryWon(String scenery) {
+    return 'منظر جديد فزت به: $scenery';
+  }
+
+  @override
+  String storiesToNextTrophy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count قصة للجائزة التالية!',
+      many: 'بقيت $count قصة للجائزة التالية!',
+      few: 'بقيت $count قصص للجائزة التالية!',
+      two: 'بقيت قصتان للجائزة التالية!',
+      one: 'بقيت قصة واحدة للجائزة التالية!',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shareStoryFile => 'حفظ ملف القصة';
 
   @override
   String get storyFileNotice =>
-      'ملف القصة مشفر بكلمة المرور هذه، وصورة الطفل لا تُضمَّن أبداً.';
+      'ملف القصة مشفر بكلمة المرور هذه. صور الكتاب مضمَّنة، أما صورة الطفل وصورة البطل فلا تُضمَّن أبداً.';
 
   @override
   String get createStoryPasswordTitle => 'إنشاء كلمة مرور لملف القصة';
@@ -1763,6 +2902,99 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsFamilyBody => 'الأبطال على هذا الجهاز، ولغة التطبيق.';
 
   @override
+  String get familyPeopleTitle => 'أشخاص في القصص';
+
+  @override
+  String familyPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أشخاص',
+      one: 'شخص واحد',
+      zero: 'لا أحد محفوظ بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyPeopleBody =>
+      'الأم والأب والأخوات والإخوة والأجداد والأصدقاء الذين يمكنهم الظهور في قصة. تبقى الصور على هذا الجهاز.';
+
+  @override
+  String get familyPeopleEmptyTitle => 'لا أحد محفوظ بعد';
+
+  @override
+  String get familyPeopleEmptyBody => 'أضف الأشخاص الذين يمكن أن تضمّهم القصة.';
+
+  @override
+  String get addFamilyMember => 'أضف شخصًا';
+
+  @override
+  String get editFamilyMember => 'تعديل الشخص';
+
+  @override
+  String get familyMemberName => 'الاسم';
+
+  @override
+  String get familyMemberNameRequired => 'اكتب اسمًا.';
+
+  @override
+  String get familyMemberRole => 'من هذا؟';
+
+  @override
+  String get familyRoleMother => 'الأم';
+
+  @override
+  String get familyRoleFather => 'الأب';
+
+  @override
+  String get familyRoleSister => 'الأخت';
+
+  @override
+  String get familyRoleBrother => 'الأخ';
+
+  @override
+  String get familyRoleGrandmother => 'الجدة';
+
+  @override
+  String get familyRoleGrandfather => 'الجد';
+
+  @override
+  String get familyRoleFriend => 'صديق';
+
+  @override
+  String get familyRoleOther => 'شخص آخر';
+
+  @override
+  String get familyMemberLooks => 'كيف يبدو؟ (اختياري)';
+
+  @override
+  String get familyMemberLooksHint => 'الشعر، النظارات، وشاح';
+
+  @override
+  String get familyMemberPhotoNote =>
+      'تبقى الصورة على هذا الجهاز، ولا تُرسل لرسم قصة إلا بعد موافقتك في كل مرة.';
+
+  @override
+  String get familyMemberSave => 'حفظ';
+
+  @override
+  String familyMemberDeleteTitle(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get familyMemberDeleteBody => 'ستُزال صورته من هذا الجهاز.';
+
+  @override
+  String familyMemberLimit(int count) {
+    return 'يمكنك حفظ $count أشخاص على الأكثر.';
+  }
+
+  @override
+  String get familyMemberSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
   String get settingsReadingTitle => 'القراءة';
 
   @override
@@ -1781,10 +3013,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSafetyBody =>
-      'رمز PIN للوالدين والمواضيع التي تتجنبها القصص.';
-
-  @override
-  String get settingsSafetyTopicsBody => 'تُختار لكل طفل في مملكتي.';
+      'رمز PIN للوالدين، ولغة القصص وأفكارها والمواضيع التي يجب تجنبها لكل طفل.';
 
   @override
   String get settingsDataTitle => 'بياناتك';
@@ -1795,6 +3024,152 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAboutSummary => 'ما هذا التطبيق ومن يكتب قصصه';
+
+  @override
+  String get appsTitle => 'التطبيقات';
+
+  @override
+  String get appsSummary => 'Iam - hero لأجهزة أندرويد وآيفون';
+
+  @override
+  String get appsBody => 'ضع Iam - hero على هاتف أو جهاز لوحي.';
+
+  @override
+  String get appsAndroidTitle => 'أندرويد';
+
+  @override
+  String get appsAndroidDownload => 'تنزيل لأندرويد (APK)';
+
+  @override
+  String get appsAndroidOpen =>
+      'اضغط الزر على هاتفك، ثم افتح الملف الذي تم تنزيله.';
+
+  @override
+  String get appsAndroidAllow =>
+      'إذا سألك أندرويد، فاسمح للمتصفح بتثبيت التطبيقات، ثم اضغط تثبيت.';
+
+  @override
+  String get appsAndroidUpdate =>
+      'للتحديث، نزّل الملف مجددًا وثبّت الإصدار الجديد فوق القديم. تبقى كتبك محفوظة.';
+
+  @override
+  String get appsIphoneTitle => 'آيفون وآيباد';
+
+  @override
+  String get appsIphoneHome =>
+      'الطريقة السهلة: افتح الموقع في Safari، واضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية. لا حاجة إلى أي ملف.';
+
+  @override
+  String get appsIphoneDownload => 'تنزيل لآيفون (IPA)';
+
+  @override
+  String get appsIphoneSideload =>
+      'لاستخدام ملف التطبيق بدلًا من ذلك، نزّله على كمبيوتر وثبّته ببرنامج Sideloadly (sideloadly.io) وحساب Apple الخاص بعائلتك. الملف غير موقّع، لذلك لا يمكن فتحه مباشرة على الآيفون.';
+
+  @override
+  String get appsIphoneRenew =>
+      'مع حساب Apple المجاني، يجب تجديد التطبيق من الكمبيوتر كل 7 أيام.';
+
+  @override
+  String get appsThisDevice => 'لهذا الجهاز';
+
+  @override
+  String get appsGoodToKnow => 'معلومات مفيدة';
+
+  @override
+  String appsBooksStay(String page) {
+    return 'تبقى الكتب حيث صُنعت. لكل تطبيق ولكل متصفح رفّ خاص به، حتى على الهاتف نفسه. لنقل الكتب، احفظ ملف نسخة احتياطية من الإعدادات > $page واستعده في المكان الآخر.';
+  }
+
+  @override
+  String get appsPasswordOnce =>
+      'في التطبيق، يُدخل أحد الوالدين كلمة مرور العائلة مرة واحدة.';
+
+  @override
+  String get appsUpdateHere =>
+      'لمعرفة إن كان هناك تحديث، افتح هذه الصفحة على الموقع وقارن رقم الإصدار.';
+
+  @override
+  String appsVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get appsVersionNone => 'بُني هذا الإصدار يدويًا وليس له رقم.';
+
+  @override
+  String appsLinkFailed(String link) {
+    return 'تعذر فتح الرابط: $link';
+  }
+
+  @override
+  String get cloudPasswordTitle => 'كلمة مرور العائلة';
+
+  @override
+  String get cloudPasswordBody =>
+      'أدخل كلمة المرور التي تستخدمها على الموقع. تُحفظ فقط في التخزين المحمي على هذا الجهاز، وتُرسل فقط إلى موقع عائلتك، ولا تدخل أبدًا في أي نسخة احتياطية.';
+
+  @override
+  String get cloudPasswordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get cloudPasswordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String get cloudPasswordCheck => 'تحقق واحفظ';
+
+  @override
+  String get cloudPasswordSaved => 'كلمة المرور صحيحة. يمكنك صنع القصص الآن.';
+
+  @override
+  String get cloudPasswordWrong =>
+      'لم تُقبل كلمة المرور. انتبه إلى الأحرف الكبيرة وحاول مجددًا.';
+
+  @override
+  String get cloudPasswordUnreachable =>
+      'لم يستجب الموقع. تحقق من الاتصال بالإنترنت ثم حاول مجددًا.';
+
+  @override
+  String get cloudPasswordNotKept =>
+      'تعذر على هذا الجهاز حفظ كلمة المرور. حاول مجددًا.';
+
+  @override
+  String get cloudPasswordForget => 'إزالة كلمة المرور من هذا الجهاز';
+
+  @override
+  String get cloudPasswordEnter => 'أدخل كلمة مرور العائلة';
+
+  @override
+  String get cloudPasswordNeeded =>
+      'قبل أن يصنع هذا الجهاز القصص، يُدخل أحد الوالدين كلمة مرور العائلة مرة واحدة.';
+
+  @override
+  String get cloudPasswordChanged =>
+      'تغيّرت كلمة مرور العائلة. أدخل الجديدة للمتابعة.';
+
+  @override
+  String get cloudPasswordWebsite =>
+      'يحتاج إلى هذا تطبيقا أندرويد وآيفون فقط. على الموقع، يطلب المتصفح كلمة المرور.';
+
+  @override
+  String get cloudAccessReady => 'أُدخلت على هذا الجهاز';
+
+  @override
+  String get cloudAccessMissing => 'لم تُدخل بعد';
+
+  @override
+  String get cloudAccessRefused => 'لم تعد مقبولة';
+
+  @override
+  String get cloudNoAddressTitle => 'لا يستطيع هذا التطبيق صنع القصص';
+
+  @override
+  String get cloudNoAddressBody =>
+      'بُنيت هذه النسخة من التطبيق دون عنوان موقع عائلتك، لذلك لا تستطيع صنع قصص جديدة. كل ما عدا ذلك يعمل.';
+
+  @override
+  String get cloudSignedOut =>
+      'كلمة مرور العائلة غير موجودة أو تغيّرت. أدخلها ثم تابع. الصفحات المكتملة محفوظة.';
 
   @override
   String get settingsNoHeroes => 'لا توجد ملفات أبطال على هذا الجهاز بعد';
@@ -1887,4 +3262,419 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nameSpellingTooLong => 'هذا أطول من أن يكون اسمًا.';
+
+  @override
+  String cloudConsentTitle(String name) {
+    return 'استخدام صورة $name؟';
+  }
+
+  @override
+  String get cloudNotice =>
+      'يتلقى Cloudflare AI صورة مصغرة ولقطة قريبة للوجه ووصفًا قصيرًا لشكل البطل والعمر والجنس وأفكار القصة والتفضيلات والمواضيع المستبعدة. يبقى اسم البطل على هذا الجهاز، أما أسماء أفراد العائلة الذين تختارهم للقصة وأوصافهم فتُرسل. تجنب التفاصيل الخاصة. تُحفظ الكتب على هذا الجهاز.';
+
+  @override
+  String get cloudWordsTitle => 'إرسال كلمات هذه القصة؟';
+
+  @override
+  String get cloudWordsNotice =>
+      'تُرسل إلى Cloudflare AI كلمات القصة وعمر القارئ وقواعد المحتوى فقط. لا تُرسل أي صورة، ويُستبدل اسم البطل أولًا.';
+
+  @override
+  String get cloudAccept => 'السماح لهذا الكتاب';
+
+  @override
+  String get cloudConsentPeople =>
+      'تُرسل أيضًا صور هؤلاء الأشخاص ليظهروا في الرسومات كما هم. ألغِ تحديد أي شخص لرسمه من الوصف فقط.';
+
+  @override
+  String get cloudQuota =>
+      'بلغت حد الاستخدام. أعد محاولة الطلب المحفوظ لاحقًا.';
+
+  @override
+  String get cloudFailed =>
+      'تعذر إكمال الكتاب. تحقق من اتصالك وأعد محاولة الطلب المحفوظ.';
+
+  @override
+  String get cloudStorageFull =>
+      'لا توجد مساحة كافية على هذا الجهاز للصور. الصفحات المكتملة محفوظة. أفرغ بعض المساحة ثم تابع.';
+
+  @override
+  String generationPicturesDrawn(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total صورة',
+      many: '$total صورة',
+      few: '$total صور',
+      two: 'صورتين',
+      one: 'صورة واحدة',
+    );
+    return 'تم رسم $done من $_temp0';
+  }
+
+  @override
+  String get keepWithoutPictures => 'احتفظ بالكتاب بدون الصور الناقصة';
+
+  @override
+  String get liveStageWriting => 'تُكتب القصة';
+
+  @override
+  String get liveStageHero => 'يُجهَّز البطل';
+
+  @override
+  String get liveStageFinishing => 'يُجمَع الكتاب';
+
+  @override
+  String get liveKeepOpen =>
+      'أبقِ التطبيق مفتوحًا أثناء صنع الكتاب. إغلاقه يوقف العمل. افتح التطبيق مجددًا واضغط السهم على هذا الكتاب لإكمال ما توقف.';
+
+  @override
+  String get liveDraftNotice =>
+      'صور مسودة لم تُعتمد بعد. لا يراها هنا إلا الوالد.';
+
+  @override
+  String liveEstimate(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      many: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'متبقٍ نحو $_temp0';
+  }
+
+  @override
+  String get liveBookInProgress => 'يُصنع كتاب الآن';
+
+  @override
+  String get liveSeeProgress => 'شاهد مدى التقدم';
+
+  @override
+  String cloudQuotaDaily(String time) {
+    return 'انتهى حد الذكاء الاصطناعي المجاني لليوم. يبدأ من جديد في $time. الصفحات المكتملة محفوظة.';
+  }
+
+  @override
+  String get cloudQuotaShort =>
+      'الذكاء الاصطناعي مشغول لحظة. انتظر بضع دقائق ثم تابع.';
+
+  @override
+  String get storyFlavors => 'طابع القصة';
+
+  @override
+  String get islamicFlavor => 'إسلامية';
+
+  @override
+  String get funnyFlavor => 'مضحكة';
+
+  @override
+  String get learningFlavor => 'تعليمية';
+
+  @override
+  String get bedtimeFlavor => 'قبل النوم';
+
+  @override
+  String get surpriseBook => 'فاجئني';
+
+  @override
+  String get ramadanWorld => 'رمضان';
+
+  @override
+  String get spaceWorld => 'الفضاء';
+
+  @override
+  String get oceanWorld => 'البحر';
+
+  @override
+  String get dinoWorld => 'الديناصورات';
+
+  @override
+  String get castleWorld => 'القلعة';
+
+  @override
+  String get dreamWorld => 'الأحلام';
+
+  @override
+  String get ramadanIdea => 'ليالي رمضان في مصر';
+
+  @override
+  String get spaceIdea => 'رحلة صاروخية إلى زحل';
+
+  @override
+  String get oceanIdea => 'مدينة مخفية تحت البحر';
+
+  @override
+  String get dinoIdea => 'مغامرة مع ديناصور صغير';
+
+  @override
+  String get castleIdea => 'قلعة فوق السحاب';
+
+  @override
+  String get dreamIdea => 'ثعلب نعسان على القمر';
+
+  @override
+  String get surpriseIdea01 => 'نجمة صغيرة فقدت لمعانها';
+
+  @override
+  String get surpriseIdea02 => 'نزهة على مذنّب لطيف';
+
+  @override
+  String get surpriseIdea03 => 'روبوت يريد أن يتعلم الرقص';
+
+  @override
+  String get surpriseIdea04 => 'سلحفاة تحمل منارة على ظهرها';
+
+  @override
+  String get surpriseIdea05 => 'سباق أحصنة البحر بين المرجان';
+
+  @override
+  String get surpriseIdea06 => 'رسالة في زجاجة من صديق بعيد';
+
+  @override
+  String get surpriseIdea07 => 'تنّين صغير يخاف من النار';
+
+  @override
+  String get surpriseIdea08 => 'ديناصور صغير يجد بيضة ضخمة';
+
+  @override
+  String get surpriseIdea09 => 'ديناصور يحب الرسم';
+
+  @override
+  String get surpriseIdea10 => 'فارس يخاف من الظلام';
+
+  @override
+  String get surpriseIdea11 => 'قلعة في كل غرفة منها فصل مختلف';
+
+  @override
+  String get surpriseIdea12 => 'سحابة تريد أن تلمس الجبال';
+
+  @override
+  String get surpriseIdea13 => 'فانوس النوم يزور الحيوانات النعسانة';
+
+  @override
+  String get surpriseIdea14 => 'قطة تبحر في قارب من وسائد';
+
+  @override
+  String get surpriseIdea15 => 'زحليقة قوس قزح إلى غابة الأحلام';
+
+  @override
+  String get surpriseIdea16 => 'موكب فوانيس في المدينة القديمة';
+
+  @override
+  String get surpriseIdea17 => 'حديقة صغيرة نمت في ليلة واحدة';
+
+  @override
+  String get surpriseIdea18 => 'حلزون صغير شجاع في رحلة كبيرة';
+
+  @override
+  String get surpriseIdea19 => 'خريطة كنز رسمها دبّ لطيف';
+
+  @override
+  String get surpriseIdea20 => 'يوم ماطر يتحول إلى احتفال';
+
+  @override
+  String get surpriseIdea21 => 'مخبز يحكي فيه الخبز النكات';
+
+  @override
+  String get surpriseIdea22 => 'قطار يعبر الفصول الأربعة';
+
+  @override
+  String get surpriseIdea23 => 'صديقان يبنيان قاربًا من الصناديق';
+
+  @override
+  String get surpriseIdea24 => 'طائرة ورقية ضائعة تجد طريقها إلى البيت';
+
+  @override
+  String get kindLesson => 'اللطف';
+
+  @override
+  String get shareLesson => 'المشاركة';
+
+  @override
+  String get braveLesson => 'الشجاعة';
+
+  @override
+  String get patientLesson => 'الصبر';
+
+  @override
+  String get gratefulLesson => 'الشكر';
+
+  @override
+  String get yourBook => 'كتابك';
+
+  @override
+  String get heroReuse =>
+      'تُستخدم صورة البطل لكتابة القصة وإنشاء شخصية مرسومة تُحفظ على هذا الجهاز وتُستخدم في كل رسمة، ويُرسل معها في كل صورة وجه البطل مقرّبًا ووصف قصير لشكله. عند تغيير الصورة تتجدد الشخصية في القصة التالية.';
+
+  @override
+  String get nameSpellingsBodyUnnamed =>
+      'كيف يُكتب اسم هذا الطفل في كل لغة من لغات القصص. اترك الخانة فارغة لاستخدام الاسم كما كتبته تمامًا.';
+
+  @override
+  String storyStep(int step, int count) {
+    return 'الخطوة $step من $count';
+  }
+
+  @override
+  String get celebrationTitle => 'يا للروعة!';
+
+  @override
+  String get importStoryFileBody => 'أضف قصة شاركتها معك عائلة أخرى.';
+
+  @override
+  String get iconCredits =>
+      'أيقونات التنقل: Solar من 480 Design، برخصة CC BY 4.0. الصور ثلاثية الأبعاد: Fluent Emoji من Microsoft، برخصة MIT.';
+
+  @override
+  String get picturesTitle => 'الصور';
+
+  @override
+  String picturesDrawMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ارسم الصور الناقصة ($count)',
+      many: 'ارسم الصور الناقصة ($count)',
+      few: 'ارسم الصور الناقصة ($count)',
+      two: 'ارسم الصورتين الناقصتين',
+      one: 'ارسم الصورة الناقصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String picturesDrawn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رُسمت $count صورة.',
+      many: 'رُسمت $count صورة.',
+      few: 'رُسمت $count صور.',
+      two: 'رُسمت صورتان.',
+      one: 'رُسمت صورة واحدة.',
+      zero: 'لم تُرسم أي صورة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get picturesAnother => 'ارسم نسخة أخرى';
+
+  @override
+  String get picturesDrawing => 'جارٍ رسم الصورة. قد يستغرق ذلك دقيقة.';
+
+  @override
+  String get picturesAbsent => 'لا توجد صورة بعد';
+
+  @override
+  String get picturesCoverTitle => 'الغلاف';
+
+  @override
+  String get picturesCoverDraw => 'ارسم غلافًا';
+
+  @override
+  String get picturesCoverAnother => 'ارسم غلافًا آخر';
+
+  @override
+  String get picturesCoverAbsent => 'لا يوجد غلاف بعد. يعرض الرف أول صورة.';
+
+  @override
+  String get picturesCurrent => 'الحالية';
+
+  @override
+  String get picturesNew => 'الجديدة';
+
+  @override
+  String get picturesKeepNew => 'احتفظ بالجديدة';
+
+  @override
+  String get picturesKeepCurrent => 'احتفظ بالتي عندي';
+
+  @override
+  String get picturesSaved => 'تم حفظ الصورة.';
+
+  @override
+  String get picturesQuota =>
+      'انتهى حد الرسم المجاني حاليًا. لم يتغير شيء. حاول لاحقًا.';
+
+  @override
+  String get picturesNoRoom =>
+      'لا توجد مساحة كافية على هذا الجهاز للصورة. بقيت الصورة الحالية.';
+
+  @override
+  String get picturesFailed => 'تعذّر رسم الصورة. بقيت الصورة الحالية.';
+
+  @override
+  String get faceFramerTitle => 'تحديد الوجه';
+
+  @override
+  String get faceFramerHint => 'اسحب وقرّب حتى يملأ الوجه المربع.';
+
+  @override
+  String get faceTipOnePerson => 'شخص واحد فقط في الصورة.';
+
+  @override
+  String get faceTipFacing => 'ينظر إلى الكاميرا وفي إضاءة جيدة.';
+
+  @override
+  String get faceTipNoCovering => 'بلا قبعة أو نظارة شمسية.';
+
+  @override
+  String get faceFramerUse => 'استخدم هذا الإطار';
+
+  @override
+  String get frameFaceButton => 'حدّد الوجه';
+
+  @override
+  String get heroLookTitle => 'شكل البطل';
+
+  @override
+  String get heroLookOpen => 'راجع البطل';
+
+  @override
+  String get heroLookSaveFirst => 'احفظ الملف أولًا ثم راجع البطل.';
+
+  @override
+  String get heroLookPhoto => 'الصورة';
+
+  @override
+  String get heroLookHero => 'البطل';
+
+  @override
+  String get heroLookNoHero =>
+      'لم يُرسم بطل بعد. أول كتاب يرسمه، أو ارسمه الآن.';
+
+  @override
+  String get heroLookWordsLabel => 'ما يظهر: الشعر والعينان والبشرة والنظارة';
+
+  @override
+  String get heroLookReadPhoto => 'اقرأ من الصورة';
+
+  @override
+  String get heroLookSaveWords => 'احفظ الكلمات';
+
+  @override
+  String get heroLookWordsSaved => 'حُفظت الكلمات. سيستخدمها البطل التالي.';
+
+  @override
+  String get heroLookDescribed => 'راجع الكلمات وصحّحها عند الحاجة ثم احفظ.';
+
+  @override
+  String get heroLookDraw => 'ارسم البطل';
+
+  @override
+  String get heroLookAnother => 'نسخة أخرى';
+
+  @override
+  String get heroLookDrawing => 'جارٍ رسم البطل. قد يستغرق دقيقة.';
+
+  @override
+  String get heroLookKept =>
+      'تم الحفظ. تستخدم كل الكتب هذا البطل حتى تتغير الصورة أو الكلمات.';
+
+  @override
+  String get picturesStopped => 'تم الإيقاف. لم يتغير شيء.';
 }

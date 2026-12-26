@@ -724,6 +724,7 @@ class BridgeStoryRequest {
     required this.moral,
     required this.pageCount,
     required this.illustrationStyle,
+    this.textAmount = '',
     this.heroNameSpelling = '',
     this.favoriteTopics = '',
     this.recurringWorld = '',
@@ -761,6 +762,12 @@ class BridgeStoryRequest {
   /// Requested reader page count: 6, 8, or 10.
   final int pageCount;
 
+  /// How much prose each page carries: `little`, `some`, or `lots`.
+  ///
+  /// Optional on the wire: an empty value is left out of the body entirely,
+  /// and the bridge then writes its usual amount.
+  final String textAmount;
+
   /// Requested illustration direction understood by the bridge.
   final String illustrationStyle;
 
@@ -787,6 +794,7 @@ class BridgeStoryRequest {
       'theme': theme,
       'moral': moral,
       'pageCount': pageCount,
+      if (textAmount.isNotEmpty) 'textAmount': textAmount,
       'illustrationStyle': illustrationStyle,
       if (favoriteTopics.isNotEmpty) 'favoriteTopics': favoriteTopics,
       if (recurringWorld.isNotEmpty) 'recurringWorld': recurringWorld,

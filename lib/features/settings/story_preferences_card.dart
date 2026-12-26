@@ -8,14 +8,16 @@ import 'package:miko_hero/features/profile/profile_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/app_language_dropdown.dart';
-import 'package:miko_hero/shared/reading_comfort_controls.dart';
 
 /// Per-child story defaults, recurring world, interests, and safety controls.
+///
+/// Lives on the Safety page of Settings: these are a parent's decisions, made
+/// for the child the page is showing.
 class StoryPreferencesCard extends ConsumerWidget {
-  /// Creates preference controls for the active My Kingdom profile.
+  /// Creates preference controls for one child.
   const StoryPreferencesCard({required this.profile, super.key});
 
-  /// Active child whose preferences are summarized and edited.
+  /// Child whose preferences are summarized and edited.
   final ChildProfile profile;
 
   @override
@@ -42,8 +44,6 @@ class StoryPreferencesCard extends ConsumerWidget {
               icon: const Icon(AppIcons.storyPreferences),
               label: Text(text.editStoryPreferences),
             ),
-            const Divider(height: 34),
-            ReadingComfortControls(profile: profile),
           ],
         ),
       ),

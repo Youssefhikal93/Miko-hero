@@ -15,6 +15,32 @@ void main() {
   final moment = DateTime(2026, 9, 3, 19);
 
   group('the keep-reading book', () {
+    test('prioritizes the last paused story on this child’s shelf', () {
+      final child = _profile('miko', 'Miko')
+          .withBookmark('older', 1)
+          .withBookmark('newest', 1)
+          .withBookmark('older', 1);
+      final saved = ChildProfile.fromJson(child.toJson());
+      final state = AppState.validated(
+        locale: AppLanguage.english.locale,
+        profiles: [saved, _profile('abbas', 'Abbas')],
+        activeProfileId: 'miko',
+        stories: [
+          _story(id: 'newest', hour: 14),
+          _story(id: 'older'),
+        ],
+      );
+      expect(HomeView.of(state, now: moment).keepReading?.id, 'older');
+      expect(state.profileById('abbas')?.bookmarks, isEmpty);
+      expect(saved.resumeIndex('older', 2), 0);
+      expect(saved.withoutFinishedStory('older').bookmarks.keys, ['newest']);
+      final finished = saved
+          .withFinishedStory('older')
+          .withFinishedStory('older');
+      expect(finished.finishedStoryCount, 1);
+      expect(finished.bookmarks.keys, ['newest']);
+    });
+
     test('is the newest book on the active shelf nobody finished', () {
       final view = HomeView.of(
         _state(
@@ -313,7 +339,7 @@ ChildProfile _profile(
     id: id,
     name: name,
     legacyAge: 7,
-    photoBase64: '',
+    photoBase64: 'AQ==',
     gender: ChildGender.girl,
     themeColorValue: roseProfileThemeColorValue,
     hasCustomThemeColor: false,
@@ -356,6 +382,12 @@ StoryBook _story({
           number: 1,
           text: 'The garden glowed.',
           sceneDescription: 'a glowing garden',
+        ),
+        StoryPage(number: 2, text: 'A bell rang.', sceneDescription: 'a bell'),
+        StoryPage(
+          number: 3,
+          text: 'Time for bed.',
+          sceneDescription: 'the moon',
         ),
       ],
     ),

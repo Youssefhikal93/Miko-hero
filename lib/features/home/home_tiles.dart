@@ -1,168 +1,126 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:miko_hero/app/app_theme.dart';
-import 'package:miko_hero/core/models/child_profile.dart';
-import 'package:miko_hero/core/models/reading_badge.dart';
+import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/features/home/home_glass.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/story_card.dart';
 
-/// The book Home offers to open again, on a full-width cover tile.
+/// The book Home offers to open again: its cover, its name, and a play button.
 ///
 /// Nothing about a reading position is stored, so the tile promises nothing
-/// about one: it opens the reader at the first page and states how long the
-/// book is, which is the honest version of the design's progress line.
+/// about one: it states how long the book is and opens the reader. The words
+/// sit under the cover rather than on it, so the picture is all picture.
 class HomeKeepReadingTile extends StatelessWidget {
   /// Creates the tile for one unfinished story of the active child.
-  const HomeKeepReadingTile({required this.story, super.key});
+  const HomeKeepReadingTile({
+    required this.story,
+    this.wide = false,
+    super.key,
+  });
 
   /// Story opened when the tile is tapped.
   final StoryBook story;
 
-  /// Height shared with the mosaic's two-column cover tile.
-  static const double height = StoryCard.largeHeight;
+  /// Whether the tile spans a wide page, with the cover beside the words
+  /// instead of above them, so a full-width cover is not stretched thin.
+  final bool wide;
+
+  /// Cover height, short enough that the title shows without scrolling.
+  static const double coverHeight = 176;
+
+  /// Least height of the whole tile on a wide page, where it takes the full width.
+  static const double wideHeight = 220;
 
   @override
-  /// Keeps the whole cover one tap target that opens the reader.
+  /// Keeps the whole book one tap target that opens the reader.
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return HomeTileSurface(
-      key: const ValueKey<String>('home-keep-reading'),
-      height: height,
-      onTap: () => context.go('/story/${story.id}'),
-      child: Stack(
-        fit: StackFit.expand,
+    final colors = Theme.of(context).colorScheme;
+    final cover = Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        StoryCoverArt(story: story, shaded: false),
+        if (!BridgeStoryProvenance.marksStory(story))
+          const PositionedDirectional(
+            top: 14,
+            start: 14,
+            child: StoryDemoBadge(),
+          ),
+      ],
+    );
+    final details = Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
         children: <Widget>[
-          StoryCover(story: story, height: height),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    text.keepReading.toUpperCase(),
-                    style: AppTheme.overlineTile.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  text.keepReading,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    // Light enough to read over whatever shows through.
+                    color: Color.lerp(colors.primary, AppTheme.light, 0.55),
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    text.storyPageCount(story.content.pages.length),
-                    style: AppTheme.coverCaption,
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  story.content.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(height: 1.2),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  text.storyPageCount(story.content.pages.length),
+                  style: AppTheme.caption.copyWith(color: AppTheme.light),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: colors.primary,
+            child: Icon(
+              AppIcons.narrationPlay,
+              size: 38,
+              color: colors.onPrimary,
             ),
           ),
         ],
       ),
     );
-  }
-}
-
-/// The one-tap path to a new story, in the active profile accent.
-class HomeNewStoryTile extends StatelessWidget {
-  /// Creates the create-story tile.
-  const HomeNewStoryTile({super.key});
-
-  /// Height shared by the two one-column tiles of the first mosaic row.
-  static const double height = 128;
-
-  @override
-  /// Sends the family to the existing creation form without pre-filling it.
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    return HomeTileSurface(
-      key: const ValueKey<String>('home-new-story'),
-      height: height,
-      color: Theme.of(context).colorScheme.primary,
-      onTap: () => context.go('/create'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Icon(
-              AppIcons.sparkle,
-              size: 26,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-            Text(
-              text.newStory,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                height: 1.2,
-                color: Theme.of(context).colorScheme.onPrimary,
+    return HomeGlass(
+      key: const ValueKey<String>('home-keep-reading'),
+      onTap: () => context.go('/story/${story.id}'),
+      child: wide
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: wideHeight),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(flex: 3, child: cover),
+                    Expanded(flex: 2, child: details),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// How many of the four reading badges the active child has earned.
-///
-/// Read-only, like every other surface that shows badges: the count comes from
-/// the child's own finished-story history and nothing here can change it.
-class HomeReadingBadgesTile extends StatelessWidget {
-  /// Creates the badge count tile for one child.
-  const HomeReadingBadgesTile({required this.profile, super.key});
-
-  /// Child whose finished stories produced the earned badges.
-  final ChildProfile profile;
-
-  /// Height shared by the two one-column tiles of the first mosaic row.
-  static const double height = HomeNewStoryTile.height;
-
-  @override
-  /// States the count plainly rather than hinting at a reward to chase.
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final earned = ReadingBadge.earnedWith(profile.finishedStoryCount).length;
-    return HomeTileSurface(
-      key: const ValueKey<String>('home-reading-badges'),
-      height: height,
-      bordered: true,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Icon(
-              AppIcons.readingBadge,
-              size: 26,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text(
-                  text.readingBadgesEarned(earned, ReadingBadge.values.length),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                Text(
-                  text.readingBadgesTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTheme.caption,
-                ),
+                SizedBox(height: coverHeight, child: cover),
+                details,
               ],
             ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -178,23 +136,15 @@ class HomeDraftsRow extends StatelessWidget {
   /// Number of generated stories still waiting for a parent decision.
   final int draftCount;
 
-  /// Height of the two-column parent notice row.
-  static const double height = 72;
-
   @override
   /// Says who the row is for, so a child is never puzzled by it.
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return HomeTileSurface(
+    return HomeGlass(
       key: const ValueKey<String>('home-drafts-waiting'),
-      height: height,
-      borderColor: Theme.of(
-        context,
-      ).colorScheme.primary.withValues(alpha: 0.24),
-      bordered: true,
       onTap: () => context.go('/review'),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 12, 0),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
         child: Row(
           children: <Widget>[
             Container(
@@ -231,7 +181,7 @@ class HomeDraftsRow extends StatelessWidget {
                     text.draftsWaitingHint,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.caption,
+                    style: AppTheme.caption.copyWith(color: AppTheme.light),
                   ),
                 ],
               ),
@@ -239,55 +189,6 @@ class HomeDraftsRow extends StatelessWidget {
             const Icon(AppIcons.forward, color: AppTheme.mutedDeep),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// One rounded Home tile: a fixed height, and a whole face that acts at once.
-class HomeTileSurface extends StatelessWidget {
-  /// Creates a tile of [height], tappable only when [onTap] is supplied.
-  const HomeTileSurface({
-    required this.height,
-    required this.child,
-    this.onTap,
-    this.color = AppTheme.tile,
-    this.bordered = false,
-    this.borderColor = AppTheme.hairline,
-    super.key,
-  });
-
-  /// Height the tile keeps so mosaic rows line up.
-  final double height;
-
-  /// Tile content drawn inside the clipped surface.
-  final Widget child;
-
-  /// Command owning the whole tile face, absent on tiles that only report.
-  final VoidCallback? onTap;
-
-  /// Tile background.
-  final Color color;
-
-  /// Whether the tile needs a hairline, used where no artwork fills it.
-  final bool bordered;
-
-  /// Hairline colour, warm on the tiles addressed to a parent.
-  final Color borderColor;
-
-  @override
-  /// Keeps a tile's action a full-size tap target, exactly like a story tile.
-  Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: bordered ? BorderSide(color: borderColor) : BorderSide.none,
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(height: height, child: child),
       ),
     );
   }

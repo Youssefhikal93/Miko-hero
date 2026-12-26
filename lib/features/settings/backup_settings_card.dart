@@ -3,12 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:miko_hero/core/models/app_state.dart';
+import 'package:miko_hero/core/backup/backup_bundle_codec.dart';
 import 'package:miko_hero/features/settings/backup_controller.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/encrypted_file_messages.dart';
 import 'package:miko_hero/shared/encryption_password_dialog.dart';
+import 'package:miko_hero/shared/file_size.dart';
 
 /// Encrypted portable backup and restore controls for parent settings.
 class BackupSettingsCard extends ConsumerStatefulWidget {
@@ -74,6 +75,25 @@ class _BackupSettingsCardState extends ConsumerState<BackupSettingsCard> {
   /// Encrypts current state, then requires a fresh click to save the file.
   Future<void> _exportBackup() async {
     final text = AppLocalizations.of(context);
+    final controller = ref.read(backupControllerProvider);
+    _setBusy(true);
+    final BackupPlan plan;
+    try {
+      plan = await controller.planBackup();
+    } on Exception catch (error) {
+      if (mounted) {
+        _setBusy(false);
+        _showMessage(backupFileMessage(text, error));
+      }
+      return;
+    }
+    if (!mounted) return;
+    _setBusy(false);
+    // Only a library that has pictures has anything to choose about.
+    final includePictures = plan.hasPictures
+        ? await _choosePictures(plan)
+        : false;
+    if (includePictures == null || !mounted) return;
     final password = await showEncryptionPasswordDialog(
       context,
       copy: _passwordCopy(text, text.createBackupPasswordTitle),
@@ -82,9 +102,11 @@ class _BackupSettingsCardState extends ConsumerState<BackupSettingsCard> {
     if (password == null || !mounted) return;
     _setBusy(true);
     try {
-      final bytes = await ref
-          .read(backupControllerProvider)
-          .createBackup(password);
+      final bytes = await controller.createBackup(
+        password,
+        plan: plan,
+        includePictures: includePictures,
+      );
       if (!mounted) return;
       _setBusy(false);
       final saved = await _showPreparedBackup(bytes);
@@ -131,6 +153,42 @@ class _BackupSettingsCardState extends ConsumerState<BackupSettingsCard> {
     }
   }
 
+  /// Shows the expected file sizes and asks whether to include pictures.
+  ///
+  /// Null means the parent cancelled. When the pictures do not fit in one
+  /// file the only choice offered is the one without them.
+  Future<bool?> _choosePictures(BackupPlan plan) {
+    final text = AppLocalizations.of(context);
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(text.backupChoiceTitle),
+        content: Text(
+          plan.picturesFit
+              ? '${text.backupWithPicturesOption(plan.pictures.length, formatFileSize(plan.sizeWithPictures))}\n'
+                    '${text.backupWithoutPicturesOption(formatFileSize(plan.sizeWithoutPictures))}'
+              : '${text.backupPicturesTooBig(formatFileSize(plan.sizeWithPictures))}\n'
+                    '${text.backupWithoutPicturesOption(formatFileSize(plan.sizeWithoutPictures))}',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => dialogContext.pop(),
+            child: Text(text.cancel),
+          ),
+          OutlinedButton(
+            onPressed: () => dialogContext.pop(false),
+            child: Text(text.backupWithoutPicturesButton),
+          ),
+          if (plan.picturesFit)
+            FilledButton(
+              onPressed: () => dialogContext.pop(true),
+              child: Text(text.backupWithPicturesButton),
+            ),
+        ],
+      ),
+    );
+  }
+
   /// Shows the browser-safe explicit save step after encryption finishes.
   Future<bool?> _showPreparedBackup(Uint8List bytes) {
     final text = AppLocalizations.of(context);
@@ -167,17 +225,21 @@ class _BackupSettingsCardState extends ConsumerState<BackupSettingsCard> {
   }
 
   /// Summarizes replacement scope without displaying private backup content.
-  Future<bool?> _confirmRestore(AppState restored) {
+  Future<bool?> _confirmRestore(BackupBundle restored) {
     final text = AppLocalizations.of(context);
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(text.confirmRestoreTitle),
         content: Text(
-          text.confirmRestoreBody(
-            restored.profiles.length,
-            restored.stories.length,
-          ),
+          <String>[
+            text.confirmRestoreBody(
+              restored.state.profiles.length,
+              restored.state.stories.length,
+            ),
+            if (restored.pictures.isNotEmpty)
+              text.confirmRestorePictures(restored.pictures.length),
+          ].join(' '),
         ),
         actions: <Widget>[
           TextButton(

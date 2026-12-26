@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:miko_hero/core/illustrations/face_frame.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
@@ -106,7 +107,15 @@ class ChildProfileDraft {
     required this.photoBase64,
     required this.gender,
     this.nameSpellings = const <AppLanguage, String>{},
+    this.faceFrame,
+    this.appearance = '',
   });
+
+  /// The square the parent framed around the face, or null for none.
+  final FaceFrame? faceFrame;
+
+  /// The child's visible features in words, as the parent confirmed them.
+  final String appearance;
 
   /// Child name inserted into stories.
   final String name;
@@ -146,8 +155,20 @@ class ChildProfile {
     this.storyPreferences = const ChildStoryPreferences(),
     this.kingdomTheme = const KingdomTheme(),
     this.readingSettings = const ChildReadingSettings(),
+    this.bookmarks = const <String, int>{},
     this.finishedStoryIds = const <String>[],
+    this.faceFrame,
+    this.appearance = '',
   });
+
+  /// The square the parent framed around the face, absent on profiles saved
+  /// before framing existed (their photo is then cut automatically).
+  final FaceFrame? faceFrame;
+
+  /// The child's visible features in words (hair, eyes, skin tone, glasses,
+  /// head covering, freckles), confirmed by the parent and repeated in every
+  /// picture request. Empty when none were written.
+  final String appearance;
 
   /// Stable local identity used to associate stories with this child.
   final String id;
@@ -207,6 +228,25 @@ class ChildProfile {
   /// never counts twice and a deleted story stops counting on this device.
   final List<String> finishedStoryIds;
 
+  /// Unfinished page indices in order of last reading, most recent last.
+  final Map<String, int> bookmarks;
+
+  /// Ignore stale positions so a shortened book cannot award a badge on open.
+  int resumeIndex(String id, int pageCount) {
+    final index = bookmarks[id] ?? 0;
+    return index > 0 && index < pageCount - 1 && !finishedStoryIds.contains(id)
+        ? index
+        : 0;
+  }
+
+  /// Returning to page one removes the saved position.
+  ChildProfile withBookmark(String storyId, int index) {
+    if (finishedStoryIds.contains(storyId)) return this;
+    final next = Map<String, int>.of(bookmarks)..remove(storyId);
+    if (index > 0) next[storyId] = index;
+    return _copy(bookmarks: Map.unmodifiable(next));
+  }
+
   /// User-facing personalized label requested for profile selection and tabs.
   ///
   /// Written with the name as the parent typed it. Prefer [heroNameIn] on any
@@ -250,12 +290,15 @@ class ChildProfile {
         },
       if (birth != null) 'birthDate': formatChildBirthDate(birth),
       'photoBase64': photoBase64,
+      if (faceFrame != null) 'faceFrame': faceFrame!.toJson(),
+      if (appearance.isNotEmpty) 'appearance': appearance,
       'gender': gender.name,
       'themeColorValue': themeColorValue,
       'hasCustomThemeColor': hasCustomThemeColor,
       'storyPreferences': storyPreferences.toJson(),
       'kingdomTheme': kingdomTheme.toJson(),
       'readingSettings': readingSettings.toJson(),
+      if (bookmarks.isNotEmpty) 'bookmarks': bookmarks,
       'finishedStoryIds': finishedStoryIds,
     };
   }
@@ -299,6 +342,17 @@ class ChildProfile {
     );
   }
 
+  /// Saves how the face is framed and how the hero looks in words.
+  ///
+  /// A null [frame] means "none", and the words are trimmed and bounded.
+  ChildProfile withHeroLook({FaceFrame? frame, required String appearance}) {
+    return _copy(
+      faceFrame: frame,
+      replaceFaceFrame: true,
+      appearance: validChildAppearance(appearance),
+    );
+  }
+
   /// Returns the same identity with newly confirmed name spellings.
   ///
   /// A blank entry is dropped rather than stored: a language the parent
@@ -329,6 +383,9 @@ class ChildProfile {
     if (storyId.trim().isEmpty) throw ArgumentError.value(storyId, 'storyId');
     if (finishedStoryIds.contains(storyId)) return this;
     return _copy(
+      bookmarks: Map.unmodifiable(
+        Map<String, int>.of(bookmarks)..remove(storyId),
+      ),
       finishedStoryIds: List<String>.unmodifiable(<String>[
         ...finishedStoryIds,
         storyId,
@@ -338,8 +395,14 @@ class ChildProfile {
 
   /// Returns the same identity after a story no longer exists on this device.
   ChildProfile withoutFinishedStory(String storyId) {
-    if (!finishedStoryIds.contains(storyId)) return this;
+    if (!finishedStoryIds.contains(storyId) &&
+        !bookmarks.containsKey(storyId)) {
+      return this;
+    }
     return _copy(
+      bookmarks: Map.unmodifiable(
+        Map<String, int>.of(bookmarks)..remove(storyId),
+      ),
       finishedStoryIds: List<String>.unmodifiable(
         finishedStoryIds.where((identity) => identity != storyId),
       ),
@@ -351,6 +414,9 @@ class ChildProfile {
   /// Centralized so a newly stored field can never be dropped by a
   /// single-purpose transformation such as [withThemeColor].
   ChildProfile _copy({
+    FaceFrame? faceFrame,
+    bool replaceFaceFrame = false,
+    String? appearance,
     ChildGender? gender,
     int? themeColorValue,
     bool? hasCustomThemeColor,
@@ -358,6 +424,7 @@ class ChildProfile {
     ChildStoryPreferences? storyPreferences,
     KingdomTheme? kingdomTheme,
     ChildReadingSettings? readingSettings,
+    Map<String, int>? bookmarks,
     List<String>? finishedStoryIds,
   }) {
     return ChildProfile(
@@ -367,12 +434,15 @@ class ChildProfile {
       birthDate: birthDate,
       nameSpellings: nameSpellings ?? this.nameSpellings,
       photoBase64: photoBase64,
+      faceFrame: replaceFaceFrame ? faceFrame : this.faceFrame,
+      appearance: appearance ?? this.appearance,
       gender: gender ?? this.gender,
       themeColorValue: themeColorValue ?? this.themeColorValue,
       hasCustomThemeColor: hasCustomThemeColor ?? this.hasCustomThemeColor,
       storyPreferences: storyPreferences ?? this.storyPreferences,
       kingdomTheme: kingdomTheme ?? this.kingdomTheme,
       readingSettings: readingSettings ?? this.readingSettings,
+      bookmarks: bookmarks ?? this.bookmarks,
       finishedStoryIds: finishedStoryIds ?? this.finishedStoryIds,
     );
   }
@@ -398,6 +468,15 @@ ChildProfile _validatedProfile({
   final storyPreferences = _decodedStoryPreferences(json['storyPreferences']);
   final kingdomTheme = _decodedKingdomTheme(json['kingdomTheme']);
   final readingSettings = _decodedReadingSettings(json['readingSettings']);
+  final raw = json['bookmarks'];
+  final bookmarks = <String, int>{};
+  if (raw is Map<String, Object?>) {
+    for (final entry in raw.entries) {
+      if (entry.value case final int index when index > 0) {
+        bookmarks[entry.key] = index;
+      }
+    }
+  }
   final finishedStoryIds = _decodedFinishedStoryIds(json['finishedStoryIds']);
   if (profileId is! String || profileId.trim().isEmpty) {
     throw const FormatException('Malformed child profile identity.');
@@ -408,6 +487,7 @@ ChildProfile _validatedProfile({
   if (!isValidChildAge(age) || photoBase64 is! String) {
     throw const FormatException('Malformed child profile.');
   }
+  final storedAppearance = json['appearance'];
   final photoBytes = base64Decode(photoBase64);
   if (photoBytes.isEmpty || photoBytes.length > maximumReferencePhotoBytes) {
     throw const FormatException('Malformed child profile photo.');
@@ -419,12 +499,17 @@ ChildProfile _validatedProfile({
     birthDate: birthDate,
     nameSpellings: nameSpellings,
     photoBase64: photoBase64,
+    faceFrame: FaceFrame.tryParse(json['faceFrame']),
+    appearance: storedAppearance is String
+        ? _lenientAppearance(storedAppearance)
+        : '',
     gender: gender,
     themeColorValue: theme.colorValue,
     hasCustomThemeColor: theme.isCustom,
     storyPreferences: storyPreferences,
     kingdomTheme: kingdomTheme,
     readingSettings: readingSettings,
+    bookmarks: Map.unmodifiable(bookmarks),
     finishedStoryIds: finishedStoryIds,
   );
 }
@@ -593,4 +678,24 @@ ChildGender _decodedGender(
   } on ArgumentError {
     throw const FormatException('Unsupported child profile gender.');
   }
+}
+
+/// Longest appearance text a profile keeps and the Worker will repeat.
+const maximumChildAppearanceLength = 240;
+
+/// Trims [words] and refuses text longer than [maximumChildAppearanceLength].
+String validChildAppearance(String words) {
+  final trimmed = words.trim();
+  if (trimmed.length > maximumChildAppearanceLength) {
+    throw const FormatException('Malformed child appearance.');
+  }
+  return trimmed;
+}
+
+/// Reads a stored appearance without ever failing a profile over it.
+String _lenientAppearance(String stored) {
+  final trimmed = stored.trim();
+  return trimmed.length > maximumChildAppearanceLength
+      ? trimmed.substring(0, maximumChildAppearanceLength)
+      : trimmed;
 }

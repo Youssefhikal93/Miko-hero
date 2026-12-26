@@ -1,3 +1,4 @@
+import 'package:miko_hero/core/generation/demo_story_details.dart';
 import 'package:miko_hero/core/generation/story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
@@ -58,7 +59,14 @@ class DemoStoryGenerator implements StoryGenerator {
           final pageNumber = entry.$1 + 1;
           return StoryPage(
             number: pageNumber,
-            text: entry.$2,
+            text: <String>[
+              entry.$2,
+              ...demoStoryDetails(
+                request.presentation.language,
+                pageNumber,
+                request.presentation.textAmount,
+              ),
+            ].join(' '),
             sceneDescription:
                 '$setting$inspiration — ${request.gender.name} hero — illustrated scene $pageNumber',
           );

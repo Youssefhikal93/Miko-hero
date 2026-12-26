@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_theme.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/generation_job.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
+import 'package:miko_hero/features/settings/cloud_access_prompt.dart';
+import 'package:miko_hero/features/story_creation/cloud_consent.dart';
 import 'package:miko_hero/features/story_creation/generation_progress_controller.dart';
 import 'package:miko_hero/features/story_creation/generation_queue_controller.dart';
+import 'package:miko_hero/features/story_creation/live_book_view.dart';
 import 'package:miko_hero/features/story_creation/story_controller.dart';
+import 'package:miko_hero/features/story_creation/story_people_consent.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/local_ai_messages.dart';
@@ -39,11 +45,12 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SectionHeading(
-            title: text.generationCenterTitle,
-            subtitle: text.generationCenterBody,
+            title: cloudBooks ? 'Cloudflare' : text.generationCenterTitle,
+            subtitle: cloudBooks ? text.cloudNotice : text.generationCenterBody,
           ),
           const SizedBox(height: 20),
-          const _ActiveGeneratorCard(),
+          const CloudAccessNotice(),
+          if (!cloudBooks) const _ActiveGeneratorCard(),
           const SizedBox(height: 20),
           Text(
             text.generationQueueTitle,
@@ -76,16 +83,25 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
       );
     }
     final progress = ref.watch(generationProgressProvider);
+    // One book at a time: a second one would stop the first.
+    final idle =
+        _activeJobId == null &&
+        !jobs.any((job) => job.status == GenerationJobStatus.running);
     return Column(
       children: jobs
           .map(
             (job) => _GenerationJobCard(
               job: job,
               isBusy: _activeJobId == job.id,
+              canRetry: idle,
               progressMessage: _activeJobId == job.id && progress != null
                   ? localAiProgressMessage(text, progress)
                   : null,
+              picturesDrawn: job.draft == null
+                  ? null
+                  : ref.watch(cloudDraftPicturesProvider(job.id)).value,
               onRetry: () => _retry(job),
+              onKeep: () => _keep(job),
               onCancel: () => _cancel(job),
             ),
           )
@@ -96,16 +112,43 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
   /// Retries one job and routes its successfully saved draft to review.
   Future<void> _retry(GenerationJob job) async {
     if (_activeJobId != null) return;
+    final consent = cloudBooks
+        ? await CloudConsent.ask(
+            context,
+            ref,
+            job.request.profileId,
+            job.request.heroName,
+            people: photoPeopleOf(
+              ref.read(appControllerProvider).requireValue,
+              job.request.profileId,
+              job.request.prompt.memory,
+            ),
+          )
+        : null;
+    if (!mounted || (cloudBooks && consent == null)) return;
     setState(() => _activeJobId = job.id);
     try {
       final story = await ref
           .read(storyControllerProvider)
-          .retryGeneration(job.id);
+          .retryGeneration(job.id, consent: consent);
       if (mounted) context.go('/review/${story.id}');
     } on Exception catch (error) {
       if (!mounted) return;
       _showError(error);
       setState(() => _activeJobId = null);
+    }
+  }
+
+  /// Keeps an unfinished book without its missing pictures and opens it.
+  Future<void> _keep(GenerationJob job) async {
+    if (_activeJobId != null) return;
+    try {
+      final story = await ref
+          .read(storyControllerProvider)
+          .keepUnfinishedStory(job.id);
+      if (mounted) context.go('/review/${story.id}');
+    } on Exception catch (error) {
+      if (mounted) _showError(error);
     }
   }
 
@@ -146,7 +189,12 @@ class _GenerationCenterPageState extends ConsumerState<GenerationCenterPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(localAiFailureMessage(text, error))),
+        SnackBar(
+          content: Text(
+            cloudFailureMessage(context, text, error) ??
+                localAiFailureMessage(text, error),
+          ),
+        ),
       );
   }
 }
@@ -233,7 +281,9 @@ class _ReadinessRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon),
       title: Text(title),
-      trailing: Text(status, style: TextStyle(color: statusColor)),
+      // Below the title, not beside it: beside it a long status leaves the
+      // title no width at large text sizes.
+      subtitle: Text(status, style: TextStyle(color: statusColor)),
     );
   }
 }
@@ -244,15 +294,27 @@ class _GenerationJobCard extends StatelessWidget {
   const _GenerationJobCard({
     required this.job,
     required this.isBusy,
+    required this.canRetry,
     required this.progressMessage,
+    required this.picturesDrawn,
     required this.onRetry,
+    required this.onKeep,
     required this.onCancel,
   });
 
   final GenerationJob job;
   final bool isBusy;
+
+  /// Whether nothing is being made now, so this request may start again.
+  final bool canRetry;
   final String? progressMessage;
+
+  /// Pictures already kept on this device for an unfinished book, else null.
+  final int? picturesDrawn;
   final VoidCallback onRetry;
+
+  /// Keeps the book as a draft without the pictures still missing.
+  final VoidCallback onKeep;
   final VoidCallback onCancel;
 
   @override
@@ -277,6 +339,23 @@ class _GenerationJobCard extends StatelessWidget {
                   ),
                   Text(job.request.theme),
                   Text(_statusName(text, job.status)),
+                  if (picturesDrawn != null)
+                    Text(
+                      text.generationPicturesDrawn(
+                        picturesDrawn!,
+                        job.draft!.pictureKeys.length,
+                      ),
+                      key: ValueKey<String>('job-pictures-${job.id}'),
+                    ),
+                  LiveBookDetails(job: job),
+                  if (picturesDrawn != null &&
+                      !isBusy &&
+                      job.status != GenerationJobStatus.running)
+                    TextButton(
+                      key: ValueKey<String>('job-keep-${job.id}'),
+                      onPressed: onKeep,
+                      child: Text(text.keepWithoutPictures),
+                    ),
                   if (progressMessage != null)
                     Semantics(
                       liveRegion: true,
@@ -289,9 +368,7 @@ class _GenerationJobCard extends StatelessWidget {
               ),
             ),
             IconButton.filledTonal(
-              onPressed: isBusy || job.status == GenerationJobStatus.running
-                  ? null
-                  : onRetry,
+              onPressed: canRetry ? onRetry : null,
               tooltip: text.retryGeneration,
               icon: isBusy
                   ? const SizedBox.square(

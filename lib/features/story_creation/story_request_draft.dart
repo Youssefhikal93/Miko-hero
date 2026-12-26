@@ -1,6 +1,11 @@
 import 'package:miko_hero/core/models/app_language.dart';
+import 'package:miko_hero/core/models/birthday_book.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/story_memory.dart';
 import 'package:miko_hero/core/models/story_models.dart';
+import 'package:miko_hero/core/models/story_pacing.dart';
+import 'package:miko_hero/core/models/story_series.dart';
+import 'package:miko_hero/core/models/story_series_index.dart';
 
 /// The one thing a story request is still waiting for.
 ///
@@ -51,10 +56,41 @@ class StoryRequestDraft {
     this.theme = '',
     this.moral = '',
     this.length = StoryLength.short,
+    this.textAmount = StoryTextAmount.some,
+    this.mood,
+    this.memory = StoryMemory.none,
+    this.birthday,
     this.style = IllustrationStyle.pictureBook,
     this.isGenerating = false,
     this.isSavingHero = false,
+    this.series,
   });
+
+  /// Starts the next volume of [book]'s series for its own child.
+  ///
+  /// Language, length, text amount, mood, style and the supporting people come
+  /// from the earlier book; the adventure and lesson are left for the parent,
+  /// because a new volume tells a new problem. [index] numbers the volume and
+  /// builds the recap the parent can still switch off or edit.
+  factory StoryRequestDraft.continuing(
+    StoryBook book,
+    ChildProfile hero,
+    StorySeriesIndex index, {
+    Iterable<int> queuedVolumes = const <int>[],
+  }) {
+    final earlier = book.content.request;
+    return StoryRequestDraft(
+      hero: hero,
+      gender: hero.gender.isSpecified ? hero.gender : earlier.gender,
+      language: earlier.presentation.language,
+      length: earlier.presentation.length,
+      textAmount: earlier.presentation.textAmount,
+      mood: earlier.presentation.mood,
+      style: earlier.presentation.style,
+      memory: StoryMemory.cleaned(people: earlier.prompt.memory.people),
+      series: index.continuing(book, queuedVolumes: queuedVolumes),
+    );
+  }
 
   /// Child this story is about, absent until one has been tapped.
   ///
@@ -78,6 +114,18 @@ class StoryRequestDraft {
   /// Page count the parent chose.
   final StoryLength length;
 
+  /// How much text the parent wants on each page.
+  final StoryTextAmount textAmount;
+
+  /// Feeling the parent chose, or null to let the writer decide.
+  final StoryMood? mood;
+
+  /// Family details for this request only; they belong to [hero].
+  final StoryMemory memory;
+
+  /// Birthday book choices, or null for an ordinary book; they belong to [hero].
+  final BirthdayBook? birthday;
+
   /// Illustration direction the parent chose.
   final IllustrationStyle style;
 
@@ -87,18 +135,36 @@ class StoryRequestDraft {
   /// Whether the hero's Girl/Boy choice is being written to storage.
   final bool isSavingHero;
 
+  /// Where the book stands in a series when this is a sequel; else null.
+  final StorySeries? series;
+
+  /// The same draft with the parent's edited recap of the earlier volume.
+  StoryRequestDraft withRecap(StorySeriesRecap recap) {
+    final current = series;
+    return current == null ? this : _copy(series: current.withRecap(recap));
+  }
+
   /// Adopts a tapped hero, seeding what that child already decided.
   ///
   /// The saved default story language follows the child, so a family that
   /// reads in Swedish does not re-pick it every time. A legacy profile with no
   /// Girl/Boy choice leaves [gender] absent, which is what makes the form ask.
   StoryRequestDraft withHero(ChildProfile chosen) {
+    // Tapping the same child again keeps every choice already made.
+    if (chosen.id == hero?.id) return this;
     final specified = chosen.gender.isSpecified;
     return _copy(
       hero: chosen,
       gender: specified ? chosen.gender : null,
       clearGender: !specified,
       language: chosen.storyPreferences.defaultLanguage,
+      // The amount of text that suits this child's age, still changeable.
+      textAmount: StoryPacing.recommendedTextAmount(chosen.age),
+      // Details written about one child are never carried to another, and a
+      // sequel stays with the child of the earlier book.
+      memory: StoryMemory.none,
+      clearBirthday: true,
+      clearSeries: true,
     );
   }
 
@@ -135,6 +201,30 @@ class StoryRequestDraft {
 
   /// Records the chosen page count.
   StoryRequestDraft withLength(StoryLength chosen) => _copy(length: chosen);
+
+  /// Records how much text each page should carry.
+  StoryRequestDraft withTextAmount(StoryTextAmount chosen) =>
+      _copy(textAmount: chosen);
+
+  /// Records the chosen mood; choosing the same one again gives it up.
+  StoryRequestDraft withMood(StoryMood chosen) =>
+      _copy(mood: chosen, clearMood: mood == chosen);
+
+  /// Records the family details as the parent last edited them.
+  StoryRequestDraft withMemory(StoryMemory chosen) => _copy(memory: chosen);
+
+  /// Records the birthday book choices; null makes it an ordinary book again.
+  StoryRequestDraft withBirthday(BirthdayBook? chosen) =>
+      _copy(birthday: chosen, clearBirthday: chosen == null);
+
+  /// Minutes the book would take to read aloud, or null before a hero is chosen.
+  int? get readingMinutes => hero == null
+      ? null
+      : StoryPacing.readingMinutes(
+          age: hero!.age,
+          length: length,
+          amount: textAmount,
+        );
 
   /// Records the chosen illustration direction.
   StoryRequestDraft withStyle(IllustrationStyle chosen) => _copy(style: chosen);
@@ -193,7 +283,7 @@ class StoryRequestDraft {
   ///
   /// Throws [IncompleteStoryRequestException] rather than inventing a hero or
   /// an empty adventure; [gap] names what is missing before it is called.
-  StoryRequest toRequest() {
+  StoryRequest toRequest({Set<StoryFilter> filters = const {}}) {
     final missing = gap;
     if (missing != null) throw IncompleteStoryRequestException(missing);
     final chosen = hero!;
@@ -203,12 +293,18 @@ class StoryRequestDraft {
         theme: theme.trim(),
         moral: moral.trim(),
         preferences: chosen.storyPreferences,
+        filters: Set.unmodifiable(filters),
+        memory: memory,
+        birthday: birthday,
       ),
       presentation: StoryPresentation(
         language: language,
         length: length,
+        textAmount: textAmount,
+        mood: mood,
         style: style,
       ),
+      series: series,
     );
   }
 
@@ -224,9 +320,17 @@ class StoryRequestDraft {
     String? moral,
     AppLanguage? language,
     StoryLength? length,
+    StoryTextAmount? textAmount,
+    StoryMood? mood,
+    bool clearMood = false,
+    StoryMemory? memory,
+    BirthdayBook? birthday,
+    bool clearBirthday = false,
     IllustrationStyle? style,
     bool? isGenerating,
     bool? isSavingHero,
+    StorySeries? series,
+    bool clearSeries = false,
   }) {
     return StoryRequestDraft(
       hero: hero ?? this.hero,
@@ -235,9 +339,14 @@ class StoryRequestDraft {
       moral: moral ?? this.moral,
       language: language ?? this.language,
       length: length ?? this.length,
+      textAmount: textAmount ?? this.textAmount,
+      mood: clearMood ? null : (mood ?? this.mood),
+      memory: memory ?? this.memory,
+      birthday: clearBirthday ? null : (birthday ?? this.birthday),
       style: style ?? this.style,
       isGenerating: isGenerating ?? this.isGenerating,
       isSavingHero: isSavingHero ?? this.isSavingHero,
+      series: clearSeries ? null : (series ?? this.series),
     );
   }
 }

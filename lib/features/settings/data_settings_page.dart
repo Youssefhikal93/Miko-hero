@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:miko_hero/app/app_controller.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
+import 'package:miko_hero/features/library/story_share_actions.dart';
 import 'package:miko_hero/features/settings/backup_settings_card.dart';
 import 'package:miko_hero/features/settings/settings_controller.dart';
 import 'package:miko_hero/features/settings/settings_group_page.dart';
@@ -21,6 +24,8 @@ class DataSettingsPage extends ConsumerWidget {
       subtitle: text.settingsDataBody,
       children: <Widget>[
         const BackupSettingsCard(),
+        const SizedBox(height: 16),
+        const _ImportStoryCard(),
         const SizedBox(height: 16),
         _PrivacyCard(text: text),
         SettingsDangerAction(
@@ -63,6 +68,34 @@ class DataSettingsPage extends ConsumerWidget {
   }
 }
 
+/// Adds one shared story file to a child's shelf.
+///
+/// Lives here rather than on the shelf, because the file, its password and the
+/// parent gate are all grown-up business.
+class _ImportStoryCard extends ConsumerWidget {
+  /// Creates the row that starts the import.
+  const _ImportStoryCard();
+
+  @override
+  /// Waits for the family to load, since the import asks which child it is for.
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    final state = ref.watch(appControllerProvider).value;
+    return Card(
+      child: ListTile(
+        key: const ValueKey<String>('settings-import-story'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        leading: const Icon(AppIcons.import),
+        title: Text(text.importStoryFile),
+        subtitle: Text(text.importStoryFileBody),
+        onTap: state == null
+            ? null
+            : () => importStoryFile(context, ref, state: state),
+      ),
+    );
+  }
+}
+
 /// States the actual local storage behavior instead of making broad claims.
 class _PrivacyCard extends StatelessWidget {
   /// Creates the privacy note in the already-resolved interface language.
@@ -89,11 +122,11 @@ class _PrivacyCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    text.privacyTitle,
+                    cloudBooks ? 'Cloudflare' : text.privacyTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 6),
-                  Text(text.privacyBody),
+                  Text(cloudBooks ? text.cloudNotice : text.privacyBody),
                 ],
               ),
             ),

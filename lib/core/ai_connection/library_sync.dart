@@ -354,12 +354,16 @@ class LibrarySync {
           presentation: StoryPresentation(
             language: _storyLanguage(story.languageCode),
             length: _storyLength(pages.length),
+            textAmount:
+                localRequest?.presentation.textAmount ?? StoryTextAmount.some,
             style:
                 localRequest?.presentation.style ??
                 IllustrationStyle.pictureBook,
           ),
         ),
         pages: List<StoryPage>.unmodifiable(pages),
+        // The PC knows no lesson, so one a parent wrote here stays.
+        lesson: localStory?.content.lesson,
       ),
       reviewStatus: StoryReviewStatus.approved,
       isFavorite: localStory?.isFavorite ?? false,

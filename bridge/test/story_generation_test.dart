@@ -553,6 +553,41 @@ void main() {
     }
   });
 
+  test('only a lot of text widens the context, for both passes', () async {
+    for (final (amount, sentences, window) in <(String?, String, int?)>[
+      (null, '3 to 5', null),
+      ('little', '1 to 2', null),
+      ('lots', '6 to 9', 8192),
+    ]) {
+      final printedCodes = <String>[];
+      final client = FakeOllamaStoryClient.writing(
+        story: storyPayload(pageCount: 6),
+        outline: outlinePayload(pageCount: 6),
+      );
+      final testServer = await createTestServer(
+        ollamaClient: client,
+        notifyCode: printedCodes.add,
+      );
+      addTearDown(testServer.close);
+      final token = await pairDevice(testServer, printedCodes);
+
+      final jobId = await startJob(
+        testServer,
+        token,
+        body: generateRequestBody()..['textAmount'] = amount,
+      );
+      final settled = await testServer.server.awaitStoryJob(jobId);
+
+      expect(settled.status, GenerationJobStatus.completed);
+      expect(client.requests, hasLength(2));
+      expect(client.requests.last.prompt, contains(sentences));
+      for (final call in client.requests) {
+        final options = call.toJson()['options']! as Map<String, Object?>;
+        expect(options['num_ctx'], window);
+      }
+    }
+  });
+
   test('a confirmed name spelling is the only name both passes see', () async {
     final printedCodes = <String>[];
     final client = FakeOllamaStoryClient.writing(
@@ -1004,6 +1039,7 @@ void main() {
         'favorite topics': generateRequestBody()
           ..['favoriteTopics'] = 'a' * 241,
         'recurring world': generateRequestBody()..['recurringWorld'] = 7,
+        'text amount': generateRequestBody()..['textAmount'] = 'endless',
       };
       for (final entry in invalidBodies.entries) {
         final body = Map<String, Object?>.of(entry.value);

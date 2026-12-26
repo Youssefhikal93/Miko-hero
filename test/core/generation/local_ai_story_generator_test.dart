@@ -95,6 +95,27 @@ void main() {
     }
   });
 
+  test('only an unusual amount of text is spelled out to the PC', () async {
+    for (final amount in StoryTextAmount.values) {
+      final httpClient = _bridge(
+        story: bridgeStoryPayload(
+          storyId: 'story-9',
+          languageCode: 'en',
+          pageCount: 6,
+        ),
+      );
+      final generator = _generator(httpClient, currentTime: () => fixedTime);
+
+      await generator.generate(_request(textAmount: amount));
+
+      expect(
+        httpClient.jsonBodiesFor('/stories/generate').single['textAmount'],
+        amount == StoryTextAmount.some ? isNull : amount.name,
+        reason: 'an older bridge must see the body it has always seen',
+      );
+    }
+  });
+
   test('the confirmed spelling travels beside the entered name', () async {
     final httpClient = _bridge(
       story: bridgeStoryPayload(
@@ -422,6 +443,7 @@ FakeBridgeHttpClient _bridge({
 StoryRequest _request({
   AppLanguage language = AppLanguage.english,
   StoryLength length = StoryLength.short,
+  StoryTextAmount textAmount = StoryTextAmount.some,
   ChildGender gender = ChildGender.girl,
 }) {
   return StoryRequest(
@@ -434,6 +456,7 @@ StoryRequest _request({
     presentation: StoryPresentation(
       language: language,
       length: length,
+      textAmount: textAmount,
       style: IllustrationStyle.pictureBook,
     ),
   );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miko_hero/core/ai_connection/bridge_exception.dart';
+import 'package:miko_hero/core/generation/cloud_story_generator.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/features/settings/ai_connection_controller.dart';
@@ -125,9 +126,9 @@ class _NameSpellingsSectionState extends ConsumerState<NameSpellingsSection> {
             ),
             const SizedBox(height: 8),
             Text(
-              text.nameSpellingsBody(
-                heroName.isEmpty ? text.childName : heroName,
-              ),
+              heroName.isEmpty
+                  ? text.nameSpellingsBodyUnnamed
+                  : text.nameSpellingsBody(heroName),
             ),
             const SizedBox(height: 16),
             for (final language in AppLanguage.values) ...<Widget>[
@@ -150,32 +151,33 @@ class _NameSpellingsSectionState extends ConsumerState<NameSpellingsSection> {
               ),
               const SizedBox(height: 12),
             ],
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                FilledButton.tonalIcon(
-                  key: const ValueKey<String>('suggest-name-spellings'),
-                  onPressed: widget.enabled && paired && !_asking
-                      ? _suggest
-                      : null,
-                  icon: _asking
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(AppIcons.suggest),
-                  label: Text(text.suggestNameSpellings),
-                ),
-                const SizedBox(height: 12),
-                if (_asking || !paired)
-                  Text(
-                    _asking
-                        ? text.nameSpellingsSuggesting
-                        : text.nameSpellingsNeedPc,
-                    style: Theme.of(context).textTheme.bodySmall,
+            if (!cloudBooks)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  FilledButton.tonalIcon(
+                    key: const ValueKey<String>('suggest-name-spellings'),
+                    onPressed: widget.enabled && paired && !_asking
+                        ? _suggest
+                        : null,
+                    icon: _asking
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(AppIcons.suggest),
+                    label: Text(text.suggestNameSpellings),
                   ),
-              ],
-            ),
+                  const SizedBox(height: 12),
+                  if (_asking || !paired)
+                    Text(
+                      _asking
+                          ? text.nameSpellingsSuggesting
+                          : text.nameSpellingsNeedPc,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
+              ),
           ],
         ),
       ),

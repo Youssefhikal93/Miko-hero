@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/narration/ambience/ambience.dart';
 import 'package:miko_hero/core/narration/narration_options.dart';
 import 'package:miko_hero/features/reader/reader_dialogs.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
@@ -12,77 +13,6 @@ import 'package:miko_hero/l10n/app_localizations.dart';
 /// and the value it hands back is the whole of what it did.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  group('export options', () {
-    testWidgets('confirming keeps the photo the question started on', (
-      tester,
-    ) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: true, childName: 'Miko'),
-        (tester) async {
-          expect(
-            find.text("Include Miko's photo on the cover"),
-            findsOneWidget,
-          );
-          await tester.tap(find.text('Save PDF'));
-        },
-      );
-
-      expect(answer, isTrue);
-    });
-
-    testWidgets('clearing the checkbox returns a photo-free cover', (
-      tester,
-    ) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: true, childName: 'Miko'),
-        (tester) async {
-          await tester.tap(find.byType(CheckboxListTile));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Save PDF'));
-        },
-      );
-
-      expect(answer, isFalse);
-    });
-
-    testWidgets('a question that starts off stays off until it is ticked', (
-      tester,
-    ) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: false, childName: 'Miko'),
-        (tester) async {
-          expect(_checkbox(tester).value, isFalse);
-          await tester.tap(find.byType(CheckboxListTile));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Save PDF'));
-        },
-      );
-
-      expect(answer, isTrue);
-    });
-
-    testWidgets('cancelling returns nothing at all', (tester) async {
-      final answer = await _answerOf<bool>(
-        tester,
-        (context) =>
-            showExportOptionsDialog(context, current: true, childName: 'Miko'),
-        (tester) async {
-          await tester.tap(find.byType(CheckboxListTile));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Cancel'));
-        },
-      );
-
-      expect(answer, isNull);
-    });
-  });
 
   group('text size', () {
     testWidgets('the saved size is the one marked when the chooser opens', (
@@ -160,6 +90,66 @@ void main() {
       expect(answer.scope, NarrationScope.remainingStory);
       expect(answer.sleepTimer, NarrationSleepTimer.twentyMinutes);
       expect(answer.sleepTimerChosen, isFalse);
+    });
+
+    testWidgets('read-together options start off and apply separately', (
+      tester,
+    ) async {
+      var tapped = 0;
+      final answer = await _answerOf<NarrationSelection>(
+        tester,
+        (context) => showNarrationSettingsDialog(
+          context,
+          onApplyTap: () => tapped++,
+          current: const NarrationSelection(
+            speed: NarrationSpeed.normal,
+            scope: NarrationScope.currentPage,
+            sleepTimer: NarrationSleepTimer.off,
+            ambienceSupported: true,
+          ),
+        ),
+        (tester) async {
+          final autoTurn = find.byKey(
+            const ValueKey('read-together-auto-turn'),
+          );
+          await tester.ensureVisible(autoTurn);
+          await tester.tap(autoTurn);
+          final rain = find.byKey(const ValueKey('ambience-rain'));
+          await tester.ensureVisible(rain);
+          await tester.tap(rain);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Apply'));
+        },
+      );
+
+      expect(answer!.takeTurns, isFalse);
+      expect(answer.autoTurn, isTrue);
+      expect(answer.ambience, AmbienceSound.rain);
+      expect(tapped, 1);
+    });
+
+    testWidgets('background sound is hidden where it is unsupported', (
+      tester,
+    ) async {
+      await _answerOf<NarrationSelection>(
+        tester,
+        (context) => showNarrationSettingsDialog(
+          context,
+          current: const NarrationSelection(
+            speed: NarrationSpeed.normal,
+            scope: NarrationScope.currentPage,
+            sleepTimer: NarrationSleepTimer.off,
+          ),
+        ),
+        (tester) async {
+          expect(find.byKey(const ValueKey('ambience-rain')), findsNothing);
+          expect(
+            find.byKey(const ValueKey('read-together-take-turns')),
+            findsOne,
+          );
+          await tester.tap(find.text('Cancel'));
+        },
+      );
     });
 
     testWidgets('pace, scope, and bedtime limit come back as one value', (
@@ -272,11 +262,6 @@ Future<T?> _answerOf<T>(
   await tester.pumpAndSettle();
 
   return answer;
-}
-
-/// The one cover-photo checkbox the export question is asked through.
-CheckboxListTile _checkbox(WidgetTester tester) {
-  return tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
 }
 
 /// The chip standing for one prose size.

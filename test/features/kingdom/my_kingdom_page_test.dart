@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/kingdom_theme.dart';
+import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:miko_hero/features/kingdom/kingdom_decorations.dart';
+import 'package:miko_hero/features/kingdom/kingdom_style_card.dart';
+import 'package:miko_hero/shared/icon_3d.dart';
 
 import '../../support/seeded_device.dart';
 
-/// Verifies that each child keeps their own kingdom decoration.
+/// Verifies that each child keeps their own look, and that a theme is the
+/// whole app's rather than one page's.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -20,56 +25,130 @@ void main() {
     );
   });
 
-  testWidgets('choosing a castle, frame, backdrop, and symbol saves them', (
+  testWidgets('choosing a theme repaints the app and brings its accent', (
     tester,
   ) async {
     await pumpApp(tester, route: '/kingdom');
 
-    expect(_castle(tester).style, CastleStyle.classicTowers);
-
-    await _choose(tester, 'castle-crystalSpires');
-    expect(find.text('Kingdom style saved for Miko'), findsOneWidget);
-    expect(_castle(tester).style, CastleStyle.crystalSpires);
-
-    await _choose(tester, 'frame-hearts');
-    expect(_summaryAvatar(tester).frame, AvatarFrameStyle.hearts);
+    expect(_surfaces(tester).night, AppTheme.night);
 
     await _choose(tester, 'backdrop-ocean');
-    await _choose(tester, 'symbol-rocket');
-
+    expect(find.text('Kingdom style saved for Miko'), findsOneWidget);
     expect(_selected(tester, 'backdrop-ocean'), isTrue);
-    expect(_selected(tester, 'symbol-rocket'), isTrue);
-    expect(find.byIcon(kingdomSymbolIcon(KingdomSymbol.rocket)), findsWidgets);
+    expect(_surfaces(tester).night, AppSurfaces.ocean.night);
+    expect(_theme(tester).scaffoldBackgroundColor, AppSurfaces.ocean.night);
+    expect(_theme(tester).colorScheme.primary, AppSurfaces.ocean.accent);
+
+    final stored = await (await LocalRepository.open()).readState();
+    final miko = stored.profileById('miko')!;
+    expect(miko.kingdomTheme.backdrop, KingdomBackdrop.ocean);
+    expect(miko.themeColorValue, AppSurfaces.ocean.accent.toARGB32());
   });
 
-  testWidgets('a second hero keeps decoration choices of their own', (
+  testWidgets('choosing a symbol saves it and draws it beside the hero', (
     tester,
   ) async {
     await pumpApp(tester, route: '/kingdom');
 
-    await _choose(tester, 'castle-roundDomes');
+    await _choose(tester, 'symbol-rocket');
+
+    expect(_selected(tester, 'symbol-rocket'), isTrue);
+    expect(_selected(tester, 'symbol-star'), isFalse);
+    // Once in the picker and once on the hero's banner.
+    expect(_drawn(tester, kingdomSymbolIcon(KingdomSymbol.rocket)), 2);
+  });
+
+  testWidgets('a theme still to win says what it takes and is not applied', (
+    tester,
+  ) async {
+    await pumpApp(tester, route: '/kingdom');
+
+    expect(find.text('3 more stories'), findsOneWidget);
+    await _choose(tester, 'backdrop-snow');
+
+    expect(find.text('Read 3 more stories to win Snow'), findsOneWidget);
+    expect(_selected(tester, 'backdrop-snow'), isFalse);
+    final stored = await (await LocalRepository.open()).readState();
+    expect(
+      stored.profileById('miko')!.kingdomTheme.backdrop,
+      KingdomBackdrop.nightSky,
+    );
+  });
+
+  testWidgets('a won theme can be chosen and is never taken away', (
+    tester,
+  ) async {
+    await seedDevice(
+      profiles: <ChildProfile>[
+        child()
+            .withFinishedStory('one')
+            .withFinishedStory('two')
+            .withFinishedStory('three'),
+        // Already uses a prize, though fewer stories are left on the device.
+        child(
+          id: 'abbas',
+          name: 'Abbas',
+          gender: ChildGender.boy,
+        ).withKingdomTheme(
+          const KingdomTheme(backdrop: KingdomBackdrop.jungle),
+        ),
+      ],
+      activeProfileId: 'miko',
+    );
+    await pumpApp(tester, route: '/kingdom');
+
+    await _choose(tester, 'backdrop-snow');
+    expect(_selected(tester, 'backdrop-snow'), isTrue);
+    expect(_surfaces(tester).night, AppSurfaces.snow.night);
+
+    await _switchHero(tester, 'abbas');
+    expect(_selected(tester, 'backdrop-jungle'), isTrue);
+    expect(_surfaces(tester).night, AppSurfaces.jungle.night);
+  });
+
+  testWidgets('the castle and photo frame are no longer offered', (
+    tester,
+  ) async {
+    await pumpApp(tester, route: '/kingdom');
+
+    for (final style in CastleStyle.values) {
+      expect(
+        find.byKey(ValueKey<String>('castle-${style.name}')),
+        findsNothing,
+      );
+    }
+    for (final frame in AvatarFrameStyle.values) {
+      expect(find.byKey(ValueKey<String>('frame-${frame.name}')), findsNothing);
+    }
+  });
+
+  testWidgets('a second hero keeps a look of their own', (tester) async {
+    await pumpApp(tester, route: '/kingdom');
+
+    await _choose(tester, 'backdrop-meadow');
     await _choose(tester, 'symbol-football');
 
     await _switchHero(tester, 'abbas');
-    expect(_castle(tester).style, CastleStyle.classicTowers);
+    expect(_selected(tester, 'backdrop-nightSky'), isTrue);
     expect(_selected(tester, 'symbol-star'), isTrue);
+    expect(_surfaces(tester).night, AppTheme.night);
 
-    await _choose(tester, 'castle-forestTreehouse');
+    await _choose(tester, 'backdrop-sunset');
     expect(find.text('Kingdom style saved for Abbas'), findsOneWidget);
-    expect(_castle(tester).style, CastleStyle.forestTreehouse);
 
     await _switchHero(tester, 'miko');
-    expect(_castle(tester).style, CastleStyle.roundDomes);
+    expect(_selected(tester, 'backdrop-meadow'), isTrue);
     expect(_selected(tester, 'symbol-football'), isTrue);
+    expect(_surfaces(tester).night, AppSurfaces.meadow.night);
   });
 }
 
-/// Selects one decoration chip and waits for its persisted rebuild.
-Future<void> _choose(WidgetTester tester, String chipKey) async {
-  final chip = find.byKey(ValueKey<String>(chipKey));
-  await tester.ensureVisible(chip);
+/// Selects one choice and waits for its persisted rebuild.
+Future<void> _choose(WidgetTester tester, String choiceKey) async {
+  final choice = find.byKey(ValueKey<String>(choiceKey));
+  await tester.ensureVisible(choice);
   await tester.pumpAndSettle();
-  await tester.tap(chip, warnIfMissed: false);
+  await tester.tap(choice, warnIfMissed: false);
   await tester.pumpAndSettle();
 }
 
@@ -82,19 +161,27 @@ Future<void> _switchHero(WidgetTester tester, String profileId) async {
   await tester.pumpAndSettle();
 }
 
-/// Reads the decorative header currently painted for the active hero.
-KingdomCastle _castle(WidgetTester tester) {
-  return tester.widget<KingdomCastle>(find.byType(KingdomCastle));
-}
-
-/// Reads the framed avatar shown in the active hero's summary card.
-KingdomAvatar _summaryAvatar(WidgetTester tester) {
-  return tester.widget<KingdomAvatar>(find.byType(KingdomAvatar).last);
-}
-
-/// Reports whether one decoration chip currently shows as selected.
-bool _selected(WidgetTester tester, String chipKey) {
+/// Reports whether one choice currently shows as the saved one.
+bool _selected(WidgetTester tester, String choiceKey) {
   return tester
-      .widget<ChoiceChip>(find.byKey(ValueKey<String>(chipKey)))
+      .widget<KingdomChoice>(find.byKey(ValueKey<String>(choiceKey)))
       .selected;
+}
+
+/// The theme the page is really drawn in.
+ThemeData _theme(WidgetTester tester) {
+  return Theme.of(tester.element(find.byType(KingdomStyleCard)));
+}
+
+/// The surfaces the active child's theme resolved to.
+AppSurfaces _surfaces(WidgetTester tester) {
+  return AppSurfaces.of(tester.element(find.byType(KingdomStyleCard)));
+}
+
+/// How many times one 3D picture is on screen.
+int _drawn(WidgetTester tester, AppIcon3D icon) {
+  return tester
+      .widgetList<Icon3D>(find.byType(Icon3D))
+      .where((widget) => widget.icon == icon)
+      .length;
 }

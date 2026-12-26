@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
@@ -25,6 +25,37 @@ void main() {
     expect(_pageImage, findsOneWidget);
     expect(_placeholderFace, findsNothing);
     expect(find.text('1'), findsOneWidget, reason: 'the page number stays');
+  });
+
+  testWidgets('a picture opens large from the keyboard and a screen reader', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _seed();
+    final store = await _storeHolding(const <String>['illustration-1']);
+    await pumpApp(tester, route: '/story/story-1', illustrationStore: store);
+    final zoomed = find.byKey(const ValueKey<String>('picture-zoom'));
+
+    tester.semantics.tap(find.semantics.byLabel('Enlarge the picture'));
+    await tester.pumpAndSettle();
+    expect(zoomed, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(zoomed, findsNothing);
+
+    Focus.of(
+      tester.element(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('page-illustration-zoom')),
+          matching: find.byType(GestureDetector),
+        ),
+      ),
+    ).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(zoomed, findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a page with no picture keeps the gradient placeholder', (

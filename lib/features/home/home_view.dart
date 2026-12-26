@@ -1,5 +1,6 @@
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/new_story_allowance.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/features/library/story_library_page.dart';
 
@@ -62,6 +63,7 @@ class HomeView {
     required this.shelfRoute,
     required this.timeOfDay,
     required this.greetingLine,
+    required this.newStory,
   });
 
   /// Resolves everything Home shows for [state] at [now].
@@ -92,6 +94,7 @@ class HomeView {
         keepReading: keepReading,
         draftCount: draftCount,
       ),
+      newStory: newStoryAllowance(state, activeProfile?.id),
     );
   }
 
@@ -103,11 +106,7 @@ class HomeView {
 
   /// The book Home offers to keep reading, or null when there is none.
   ///
-  /// The newest approved story on the active child's own shelf that this
-  /// device has not recorded as read to its last page. Nothing about a reading
-  /// position is stored, so a shelf where every book is finished, an empty
-  /// shelf, and a family with no active child all resolve to null rather than
-  /// to a book the child already closed.
+  /// The most recently paused book or the newest unfinished one.
   final StoryBook? keepReading;
 
   /// The covers under "On the shelf", newest first and at most six.
@@ -131,13 +130,12 @@ class HomeView {
   /// Which of the three lines goes under the greeting.
   final HomeGreetingLine greetingLine;
 
-  /// The newest book on [profile]'s shelf this device has not finished.
+  /// Whether the active child may start a new story, and where to go if not.
+  final NewStoryAllowance newStory;
+
+  /// The last paused or newest book this device has not finished.
   static StoryBook? _keepReading(List<StoryBook> shelf, ChildProfile? profile) {
-    if (profile == null) return null;
-    for (final story in shelf) {
-      if (!profile.finishedStoryIds.contains(story.id)) return story;
-    }
-    return null;
+    return nextBookToRead(shelf, profile);
   }
 
   /// Picks the one line that is true, in the order a family would act on it.

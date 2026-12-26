@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_theme.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/kingdom_theme.dart';
 
 /// Verifies the shared skin: palette tokens, interface type, and the accent.
 void main() {
@@ -20,8 +21,8 @@ void main() {
     expect(AppTheme.onCandle, const Color(0xFF2A1900));
     expect(AppTheme.light, const Color(0xFFF2EFEA));
     expect(AppTheme.frost, const Color(0xFFC6CBDC));
-    expect(AppTheme.muted, const Color(0xFF9AA1B8));
-    expect(AppTheme.mutedDeep, const Color(0xFF6E7793));
+    expect(AppTheme.muted, const Color(0xFFB8BED0));
+    expect(AppTheme.mutedDeep, const Color(0xFFA5ACC2));
     expect(AppTheme.hairline, const Color(0xFF262D45));
     expect(AppTheme.hairlineWarm, const Color(0xFF3A3320));
   });
@@ -31,7 +32,7 @@ void main() {
     expect(AppTheme.onCover, const Color(0xFFFFFFFF));
     expect(AppTheme.onCoverMuted, const Color(0xCCFFFFFF));
     expect(AppTheme.onCoverVeil, const Color(0x3DFFFFFF));
-    expect(AppTheme.coverShade, const Color(0x73000000));
+    expect(AppTheme.coverShade, const Color(0x8C000000));
     expect(AppTheme.coverPill, const Color(0x66000000));
     expect(AppTheme.danger, const Color(0xFFFF5252));
     expect(AppTheme.ready, const Color(0xFF69F0AE));
@@ -56,8 +57,6 @@ void main() {
     expect(AppTheme.overlineTile.fontSize, 11);
     expect(AppTheme.overlineTile.letterSpacing, 1.3);
     expect(AppTheme.overlineTile.fontWeight, FontWeight.w700);
-    expect(AppTheme.overlineSoft.fontSize, 11);
-    expect(AppTheme.overlineSoft.letterSpacing, 1.1);
     expect(AppTheme.badgeLabel.fontSize, 11);
     expect(AppTheme.badgeLabel.fontWeight, FontWeight.w900);
     expect(AppTheme.codeBadge.fontSize, 12);
@@ -70,7 +69,6 @@ void main() {
     expect(AppTheme.caption.color, AppTheme.mutedDeep);
     expect(AppTheme.coverCaption.color, AppTheme.frost);
     expect(AppTheme.overline.color, AppTheme.mutedDeep);
-    expect(AppTheme.overlineSoft.color, AppTheme.mutedDeep);
     expect(AppTheme.sectionLabel.color, AppTheme.mutedDeep);
     expect(AppTheme.overlineTile.color, AppTheme.candleLight);
     expect(AppTheme.caption.fontSize, AppTheme.coverCaption.fontSize);
@@ -185,6 +183,49 @@ void main() {
     );
   });
 
+  test('a chosen theme decides the accent, whatever colour was saved', () {
+    // Saved by an earlier version, which let a parent pick any colour.
+    final child = _profile(0xFF336699)
+        .withThemeColor(0xFF336699)
+        .withKingdomTheme(const KingdomTheme(backdrop: KingdomBackdrop.jungle));
+
+    expect(AppTheme.accentOf(child), AppSurfaces.jungle.accent);
+    expect(AppTheme.dark(child).colorScheme.primary, AppSurfaces.jungle.accent);
+  });
+
+  test('every theme keeps its quiet words and its accent readable', () {
+    for (final world in KingdomBackdrop.values) {
+      final surfaces = AppSurfaces.forBackdrop(world);
+      for (final behind in <Color>[
+        surfaces.tile,
+        surfaces.sunken,
+        surfaces.night,
+        ...surfaces.backdrop.colors,
+      ]) {
+        expect(
+          _contrast(AppTheme.mutedDeep, behind),
+          greaterThanOrEqualTo(4.5),
+          reason: 'quiet words on ${world.name}',
+        );
+      }
+      expect(
+        _contrast(surfaces.accent, surfaces.tile),
+        greaterThanOrEqualTo(4.5),
+        reason: 'the accent of ${world.name}',
+      );
+      final scheme = AppTheme.dark(
+        _profile(surfaces.accent.toARGB32())
+            .withThemeColor(surfaces.accent.toARGB32())
+            .withKingdomTheme(KingdomTheme(backdrop: world)),
+      ).colorScheme;
+      expect(
+        _contrast(scheme.onPrimary, scheme.primary),
+        greaterThanOrEqualTo(4.5),
+        reason: 'button words on ${world.name}',
+      );
+    }
+  });
+
   test('the interface speaks in Outfit', () {
     final theme = AppTheme.dark(null);
 
@@ -211,13 +252,13 @@ void main() {
     );
   });
 
-  test('the Arabic interface never asks for Outfit', () {
+  test('the Arabic interface takes only Latin letters from Outfit', () {
     final theme = AppTheme.dark(null, locale: const Locale('ar'));
 
     for (final style in _interfaceStyles(theme)) {
       expect(style.fontFamily, isNot(interfaceFontFamily));
       expect(style.fontFamily, arabicInterfaceFontFamily);
-      expect(style.fontVariations, isNull);
+      expect(style.fontFamilyFallback, contains(interfaceFontFamily));
     }
     expect(theme.chipTheme.labelStyle?.fontFamily, arabicInterfaceFontFamily);
     expect(
@@ -294,7 +335,7 @@ void main() {
       isEmpty,
       reason:
           'Tracking is a type-scale decision: use AppTheme.overline, '
-          'overlineTile, overlineSoft, codeBadge or sectionLabel.\n'
+          'overlineTile, codeBadge or sectionLabel.\n'
           '${offenders.join('\n')}',
     );
   });
@@ -332,7 +373,6 @@ const _slots = <TextStyle>[
   AppTheme.coverCaption,
   AppTheme.overline,
   AppTheme.overlineTile,
-  AppTheme.overlineSoft,
   AppTheme.badgeLabel,
   AppTheme.codeBadge,
   AppTheme.sectionLabel,
@@ -381,6 +421,15 @@ ChildProfile _profile(int themeColorValue) {
     themeColorValue: themeColorValue,
     hasCustomThemeColor: false,
   );
+}
+
+/// WCAG contrast of [a] on [b], with a see-through [b] taken as solid.
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.withValues(alpha: 1).computeLuminance();
+  final light = first > second ? first : second;
+  final dark = first > second ? second : first;
+  return (light + 0.05) / (dark + 0.05);
 }
 
 /// Every text slot the interface can speak through.

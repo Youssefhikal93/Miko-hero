@@ -10,6 +10,8 @@ import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
 import 'package:miko_hero/core/models/shared_story.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
+import 'package:miko_hero/core/models/story_look_book.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 
 /// Verifies single-story file confidentiality, integrity, and format identity.
@@ -28,6 +30,8 @@ void main() {
     expect(restored.pageCount, 2);
     expect(restored.story.reviewStatus, StoryReviewStatus.draft);
     expect(restored.story.collections, <String>['Bedtime']);
+    expect(restored.story.content.lesson, original.story.content.lesson);
+    expect(restored.story.content.lookBook!.subject, 'a moon garden');
     expect(utf8.decode(encrypted), isNot(contains('Moon Garden')));
     expect(utf8.decode(encrypted), isNot(contains('A kind beginning')));
   });
@@ -135,6 +139,8 @@ StoryBook _story() {
     createdAt: DateTime.utc(2026, 8, 18),
     content: StoryContent(
       title: 'Moon Garden',
+      lesson: const StoryLesson(text: 'Small care grows.', question: 'Why?'),
+      lookBook: const StoryLookBook(subject: 'a moon garden'),
       request: const StoryRequest(
         hero: StoryHero(
           profileId: 'miko',

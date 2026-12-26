@@ -12,6 +12,8 @@ import 'package:miko_hero/core/security/parent_security_service.dart';
 import 'package:miko_hero/core/storage/bridge_credential_storage.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
 import 'package:miko_hero/features/settings/parent_access_controller.dart';
+import 'package:miko_hero/l10n/app_localizations.dart';
+import 'package:miko_hero/shared/parent_access_gate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Verifies the parent gate from the point of view of someone at the device.
@@ -53,6 +55,53 @@ void main() {
 
     expect(find.text('Settings and privacy'), findsOneWidget);
     expect(find.text('Parent area locked'), findsNothing);
+  });
+
+  testWidgets('words typed before the app was left are there after the PIN', (
+    tester,
+  ) async {
+    await _configurePin(service, correctPin);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          parentSecurityServiceProvider.overrideWithValue(service),
+          parentSecurityClockProvider.overrideWithValue(() => clock),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ParentAccessGate(
+              child: TextField(key: ValueKey<String>('draft')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final draft = find.byKey(const ValueKey<String>('draft'));
+    expect(
+      find.byKey(const ValueKey<String>('draft'), skipOffstage: false),
+      findsNothing,
+      reason: 'a page that was never opened is not even built',
+    );
+    await tester.enterText(find.byType(TextField), correctPin);
+    await tester.tap(find.text('Unlock'));
+    await tester.pumpAndSettle();
+    await tester.enterText(draft, 'A new ending');
+
+    ProviderScope.containerOf(
+      tester.element(draft),
+    ).read(parentAccessControllerProvider.notifier).lock();
+    await tester.pumpAndSettle();
+    expect(find.text('Parent area locked'), findsOneWidget);
+    expect(draft, findsNothing);
+    expect(find.text('A new ending'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), correctPin);
+    await tester.tap(find.text('Unlock'));
+    await tester.pumpAndSettle();
+    expect(find.text('A new ending'), findsOneWidget);
   });
 
   testWidgets('repeated wrong PINs refuse input with a remaining time', (

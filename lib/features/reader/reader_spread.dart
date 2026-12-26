@@ -7,8 +7,11 @@ import 'package:miko_hero/core/ai_connection/bridge_story_provenance.dart';
 import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_reading_settings.dart';
+import 'package:miko_hero/core/models/story_lesson.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/narration/sentence_splitter.dart';
+import 'package:miko_hero/features/reader/reader_lesson_card.dart';
+import 'package:miko_hero/features/reader/reader_page_picker.dart';
 import 'package:miko_hero/l10n/app_localizations.dart';
 import 'package:miko_hero/shared/app_icons.dart';
 import 'package:miko_hero/shared/hero_face.dart';
@@ -35,6 +38,7 @@ class ReaderPageContext {
     required this.readingSettings,
     required this.bedtime,
     required this.highlightedSentence,
+    this.onToggleControls,
   });
 
   /// Book the page belongs to, read for its title, artwork, and language.
@@ -54,6 +58,17 @@ class ReaderPageContext {
 
   /// Sentence narration is speaking, or null while nothing is being read.
   final int? highlightedSentence;
+
+  /// Hides or restores the reader's buttons when the prose is tapped.
+  ///
+  /// Absent where a page is drawn without a reader around it.
+  final VoidCallback? onToggleControls;
+
+  /// The book's lesson when this is its last page; null everywhere else and
+  /// for a book that has none.
+  StoryLesson? get lesson => page.number == story.content.pages.last.number
+      ? story.content.lesson
+      : null;
 }
 
 /// Story page with explicit direction independent of the application locale.
@@ -64,6 +79,9 @@ class ReaderSpread extends StatelessWidget {
   /// Everything this page is drawn from.
   final ReaderPageContext pageContext;
 
+  /// Characters past which a phone gives the words the larger share.
+  static const _wordyPage = 140;
+
   @override
   /// Switches between stacked phone content and a desktop two-column spread.
   Widget build(BuildContext context) {
@@ -72,13 +90,17 @@ class ReaderSpread extends StatelessWidget {
         final illustration = _PageIllustration(pageContext: pageContext);
         final prose = _StoryProse(pageContext: pageContext);
         if (!isWideReaderWidth(constraints.maxWidth)) {
+          // A picture leads a line or two; a longer page needs the room itself.
+          final wordy =
+              pageContext.lesson != null ||
+              pageContext.page.text.length > _wordyPage;
           return Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
               children: <Widget>[
-                Expanded(flex: 3, child: illustration),
+                Expanded(flex: wordy ? 4 : 6, child: illustration),
                 const SizedBox(height: 16),
-                Expanded(flex: 2, child: prose),
+                Expanded(flex: wordy ? 5 : 4, child: prose),
               ],
             ),
           );
@@ -106,7 +128,7 @@ class _PageIllustration extends ConsumerWidget {
   final ReaderPageContext pageContext;
 
   @override
-  /// Shows the PC's picture once this device has it, and the gradient until
+  /// Shows the drawn picture once this device has it, and bundled art until
   /// then. No spinner ever appears over a child's page: a book that is waiting
   /// for artwork simply looks like the book it already was. Demo stories keep
   /// their DEMO chip, and the page number stays on top in both cases.
@@ -114,6 +136,41 @@ class _PageIllustration extends ConsumerWidget {
     final story = pageContext.story;
     final page = pageContext.page;
     final illustration = StoryArtwork.pageOf(ref, page);
+    final frame = _frame(context, story, page, illustration);
+    if (illustration == null) return frame;
+    void enlarge() => showPictureZoom(context, illustration);
+    // The picture, once drawn, opens large on a tap; without one there is
+    // nothing to enlarge, so no control is offered.
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).zoomPicture,
+      excludeSemantics: true,
+      onTap: enlarge,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          frame,
+          // Over the picture, so keyboard focus shows on top of it.
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: const ValueKey<String>('page-illustration-zoom'),
+              borderRadius: BorderRadius.circular(28),
+              onTap: enlarge,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The rounded picture frame with its chips, page number, and bedtime wash.
+  Widget _frame(
+    BuildContext context,
+    StoryBook story,
+    StoryPage page,
+    Uint8List? illustration,
+  ) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -126,7 +183,7 @@ class _PageIllustration extends ConsumerWidget {
         fit: StackFit.expand,
         children: <Widget>[
           if (illustration == null)
-            _placeholderFace()
+            _placeholderPage(story)
           else
             _drawnPage(illustration),
           if (!BridgeStoryProvenance.marksStory(story))
@@ -143,7 +200,11 @@ class _PageIllustration extends ConsumerWidget {
             bottom: 18,
             child: Text(
               '${page.number}',
-              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w900,
+                shadows: <Shadow>[Shadow(blurRadius: 8, color: AppTheme.night)],
+              ),
             ),
           ),
           if (pageContext.bedtime)
@@ -171,21 +232,35 @@ class _PageIllustration extends ConsumerWidget {
         bytes,
         key: const ValueKey<String>('page-illustration'),
         fit: BoxFit.cover,
+        // Faces sit in the upper half of a scene; a wide frame keeps them.
+        alignment: const Alignment(0, -0.35),
         gaplessPlayback: true,
       ),
     );
   }
 
-  /// Centres the child's own photo, or a friendly face, over the gradient.
-  Widget _placeholderFace() {
-    return Center(
-      child: HeroFace(
-        key: const ValueKey<String>('page-placeholder-face'),
-        profile: pageContext.profile,
-        size: 144,
-        background: AppTheme.onCoverVeil,
-        fallbackIcon: AppIcons.hero,
-        fallbackColor: AppTheme.onCover,
+  /// The book's bundled 3D picture, with the child's own face in its corner.
+  Widget _placeholderPage(StoryBook story) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          StoryPlaceholderArt(art: StoryArtwork.placeholderArtOf(story)),
+          PositionedDirectional(
+            start: 14,
+            bottom: 14,
+            child: HeroFace(
+              key: const ValueKey<String>('page-placeholder-face'),
+              profile: pageContext.profile,
+              size: 72,
+              ring: true,
+              background: AppTheme.onCoverVeil,
+              fallbackIcon: AppIcons.hero,
+              fallbackColor: AppTheme.onCover,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -210,28 +285,44 @@ class _StoryProse extends StatelessWidget {
     final direction = language == AppLanguage.arabic
         ? TextDirection.rtl
         : TextDirection.ltr;
+    final lesson = pageContext.lesson;
     return Directionality(
       textDirection: direction,
       child: Card(
         color: pageContext.bedtime ? AppTheme.bedtimeSurface : null,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(
-                story.content.title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: pageContext.bedtime ? AppTheme.bedtimeProse : null,
+        child: GestureDetector(
+          key: const ValueKey<String>('story-prose-tap'),
+          behavior: HitTestBehavior.opaque,
+          onTap: pageContext.onToggleControls,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  story.content.title,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: pageContext.bedtime ? AppTheme.bedtimeProse : null,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Text.rich(
-                _prose(context),
-                key: const ValueKey<String>('story-prose'),
-                style: _proseStyle(context, language),
-              ),
-            ],
+                const SizedBox(height: 22),
+                Text.rich(
+                  _prose(context),
+                  key: const ValueKey<String>('story-prose'),
+                  style: _proseStyle(context, language),
+                ),
+                if (lesson != null) ...<Widget>[
+                  const SizedBox(height: 28),
+                  ReaderLessonCard(
+                    key: const ValueKey<String>('story-lesson'),
+                    lesson: lesson,
+                    language: language,
+                    style: _proseStyle(context, language),
+                    bedtime: pageContext.bedtime,
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

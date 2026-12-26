@@ -1,12 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:miko_hero/features/family_members/family_members_page.dart';
 import 'package:miko_hero/features/home/home_page.dart';
 import 'package:miko_hero/features/kingdom/my_kingdom_page.dart';
 import 'package:miko_hero/features/library/story_library_page.dart';
+import 'package:miko_hero/features/narration_recording/narration_recording_page.dart';
 import 'package:miko_hero/features/profile/profile_page.dart';
 import 'package:miko_hero/features/reader/story_reader_page.dart';
+import 'package:miko_hero/features/review/story_preview_page.dart';
 import 'package:miko_hero/features/review/story_review_page.dart';
 import 'package:miko_hero/features/settings/about_settings_page.dart';
+import 'package:miko_hero/features/settings/apps_settings_page.dart';
+import 'package:miko_hero/features/settings/cloud_settings_page.dart';
 import 'package:miko_hero/features/settings/data_settings_page.dart';
 import 'package:miko_hero/features/settings/family_settings_page.dart';
 import 'package:miko_hero/features/settings/pc_settings_page.dart';
@@ -98,7 +103,9 @@ final List<AppRoute> appRoutes = <AppRoute>[
   AppRoute(
     path: '/create',
     paintsOwnHeader: true,
-    builder: (context, state) => const StoryCreationPage(),
+    builder: (context, state) => StoryCreationPage(
+      continueFromId: state.uri.queryParameters[continueStoryQueryParameter],
+    ),
   ),
   AppRoute(
     path: '/generation',
@@ -134,6 +141,13 @@ final List<AppRoute> appRoutes = <AppRoute>[
     },
   ),
   AppRoute(
+    path: '/settings/family/people',
+    paintsOwnHeader: true,
+    builder: (context, state) {
+      return const ParentAccessGate(child: FamilyMembersPage());
+    },
+  ),
+  AppRoute(
     path: '/settings/reading',
     paintsOwnHeader: true,
     builder: (context, state) {
@@ -159,6 +173,20 @@ final List<AppRoute> appRoutes = <AppRoute>[
     paintsOwnHeader: true,
     builder: (context, state) {
       return const ParentAccessGate(child: DataSettingsPage());
+    },
+  ),
+  AppRoute(
+    path: '/settings/cloud',
+    paintsOwnHeader: true,
+    builder: (context, state) {
+      return const ParentAccessGate(child: CloudSettingsPage());
+    },
+  ),
+  AppRoute(
+    path: '/settings/apps',
+    paintsOwnHeader: true,
+    builder: (context, state) {
+      return const ParentAccessGate(child: AppsSettingsPage());
     },
   ),
   AppRoute(
@@ -209,6 +237,29 @@ final List<AppRoute> appRoutes = <AppRoute>[
     builder: (context, state) {
       return ParentAccessGate(
         child: StoryReviewPage(storyId: state.pathParameters['storyId']!),
+      );
+    },
+  ),
+  AppRoute(
+    path: '/review/:storyId/preview',
+    builder: (context, state) {
+      return ParentAccessGate(
+        child: StoryPreviewPage(
+          storyId: state.pathParameters['storyId']!,
+          revisionIndex: int.tryParse(
+            state.uri.queryParameters['revision'] ?? '',
+          ),
+        ),
+      );
+    },
+  ),
+  AppRoute(
+    path: '/narration/:storyId',
+    builder: (context, state) {
+      return ParentAccessGate(
+        child: NarrationRecordingPage(
+          storyId: state.pathParameters['storyId']!,
+        ),
       );
     },
   ),

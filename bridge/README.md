@@ -432,12 +432,18 @@ Queues one story generation job. Body:
 
 `profileId`, `heroName`, `ageYears`, `genderContext`, `languageCode`, `theme`,
 `moral`, `pageCount` and `illustrationStyle` are required;
-`heroNameSpelling`, `favoriteTopics` and `recurringWorld` are optional.
+`textAmount`, `heroNameSpelling`, `favoriteTopics` and `recurringWorld` are
+optional.
 `genderContext` is `girl` or
 `boy` (the app's unspecified state never reaches here), `languageCode` is
 `ar`, `en`, `sv` or `so`, `pageCount` is `6`, `8` or `10`, and
 `illustrationStyle` is `pictureBook`, `watercolor` or `colorful3d`. Anything
 else is rejected with `400 invalid_field` before a job exists.
+
+`textAmount` is **optional** and says how much prose each page carries:
+`little` (1–2 sentences), `some` (3–5, also what an absent value means) or
+`lots` (6–9). `lots` asks Ollama for an 8192-token context, because ten such
+pages do not fit the 4k window it picks on a small card.
 
 `favoriteTopics` and `recurringWorld` are **optional** (≤ 240 characters
 each) and carry the child's saved story preferences. Absent, `null` and blank

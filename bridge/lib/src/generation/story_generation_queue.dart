@@ -202,6 +202,8 @@ class StoryGenerationQueue
             token,
             prompt: buildStoryOutlinePrompt(request, heroSheet: heroSheet),
             format: storyOutlineResponseSchema(request.pageCount),
+            // The same window for both passes: a change reloads the model.
+            contextLength: request.textAmount.contextLength,
           );
           if (token.isCancelled) {
             _logCancelled(jobId, start);
@@ -231,6 +233,7 @@ class StoryGenerationQueue
           token,
           prompt: buildStoryPagesPrompt(request, outline),
           format: storyResponseSchema(request.pageCount),
+          contextLength: request.textAmount.contextLength,
         );
         if (token.isCancelled) {
           _logCancelled(jobId, start);
@@ -328,11 +331,13 @@ class StoryGenerationQueue
     CancellationToken token, {
     required String prompt,
     required Map<String, Object?> format,
+    required int? contextLength,
   }) async {
     final call = _config.ollama.generateRequest(
       prompt: prompt,
       format: format,
       temperature: storyGenerationTemperature,
+      contextLength: contextLength,
     );
     final OllamaGenerateResponse response;
     try {

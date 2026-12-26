@@ -77,8 +77,8 @@ A parent-chosen label on a story, used as a shelf filter.
 _Avoid_: tag, folder, category
 
 **Keep reading**:
-The newest approved story on the active child's shelf that this device has not
-recorded as finished. Nothing about a reading position is stored.
+The most recently paused approved story on the active child’s shelf, or the
+newest unfinished story. Finishing a story clears its saved page.
 _Avoid_: continue, resume, bookmark
 
 **Story artwork**:

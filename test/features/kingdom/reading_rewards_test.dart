@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miko_hero/app/app_controller.dart';
 import 'package:miko_hero/app/app_router.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
+import 'package:miko_hero/core/models/kingdom_scenery.dart';
+import 'package:miko_hero/core/models/kingdom_theme.dart';
 import 'package:miko_hero/core/models/reading_badge.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/storage/local_repository.dart';
@@ -72,6 +75,81 @@ void main() {
     );
   });
 
+  test('scenery opens with its badge and the rest stays free', () {
+    expect(KingdomScenery.unlockedWith(0), <KingdomScenery>[
+      KingdomScenery.none,
+    ]);
+    expect(KingdomScenery.unlockedWith(5), <KingdomScenery>[
+      KingdomScenery.none,
+      KingdomScenery.hills,
+      KingdomScenery.clouds,
+    ]);
+    expect(KingdomScenery.nextAfter(5), KingdomScenery.lanterns);
+    expect(KingdomScenery.nextAfter(25), isNull);
+    expect(KingdomScenery.wonAt(10), KingdomScenery.lanterns);
+    expect(KingdomScenery.wonAt(2), isNull);
+    // A deleted story that drops a child below a threshold only rests it.
+    expect(KingdomScenery.shown(KingdomScenery.clouds, 4), KingdomScenery.none);
+    expect(
+      KingdomScenery.shown(KingdomScenery.clouds, 5),
+      KingdomScenery.clouds,
+    );
+  });
+
+  test('scenery survives a stored round trip and old data decodes', () {
+    const theme = KingdomTheme(scenery: KingdomScenery.lanterns);
+    expect(
+      KingdomTheme.fromJson(theme.toJson()).scenery,
+      KingdomScenery.lanterns,
+    );
+    expect(
+      KingdomTheme.fromJson(const <String, Object?>{}).scenery,
+      KingdomScenery.none,
+    );
+    expect(const KingdomTheme().toJson().containsKey('scenery'), isFalse);
+  });
+
+  test('a first finish reports the scenery won and a reread nothing', () async {
+    final container = await _familyContainer();
+    final controller = container.read(profileControllerProvider);
+
+    final first = await controller.completeStory('miko', 'story-moon');
+    final again = await controller.completeStory('miko', 'story-moon');
+
+    expect(first!.scenery, KingdomScenery.hills);
+    expect(again, isNull);
+  });
+
+  test('chosen scenery is kept per child across a restart', () async {
+    final container = await _familyContainer();
+    final controller = container.read(profileControllerProvider);
+    await controller.completeStory('miko', 'story-moon');
+
+    // Two taps in one moment: neither undoes the other.
+    await Future.wait(<Future<void>>[
+      controller.setKingdomTheme(
+        'miko',
+        (theme) => theme.withScenery(KingdomScenery.hills),
+      ),
+      controller.setKingdomTheme(
+        'miko',
+        (theme) => theme.withSymbol(KingdomSymbol.values.last),
+      ),
+      controller.setKingdomLook(
+        'miko',
+        change: (theme) => theme.withBackdrop(KingdomBackdrop.ocean),
+        themeColorValue: 0xFF336699,
+      ),
+    ]);
+
+    final reopened = await (await LocalRepository.open()).readState();
+    final miko = reopened.profileById('miko')!;
+    expect(miko.kingdomTheme.scenery, KingdomScenery.hills);
+    expect(miko.kingdomTheme.symbol, KingdomSymbol.values.last);
+    expect(miko.kingdomTheme.backdrop, KingdomBackdrop.ocean);
+    expect(miko.themeColorValue, 0xFF336699);
+  });
+
   test('deleting a story removes it from the reward history', () async {
     final container = await _familyContainer(
       stories: <StoryBook>[_story('story-moon'), _story('story-sun')],
@@ -111,6 +189,11 @@ void main() {
 
     expect(find.text('Page 2 of 2'), findsOneWidget);
     expect(find.text('New badge earned: First story'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('dismiss-finished-celebration')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('New badge earned: First story'), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
@@ -131,6 +214,71 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Stories finished: 1'), findsOneWidget);
+  });
+
+  testWidgets('the third finished book wins a theme and says so', (
+    tester,
+  ) async {
+    await seedDevice(
+      profiles: <ChildProfile>[
+        child().withFinishedStory('a').withFinishedStory('b'),
+      ],
+      stories: <StoryBook>[book(profileId: 'miko', id: 'story-moon')],
+      activeProfileId: 'miko',
+    );
+    await pumpApp(tester, route: '/story/story-moon');
+
+    await tester.tap(find.byIcon(AppIcons.nextPage));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New theme won: Snow'), findsOneWidget);
+    expect(find.textContaining('New badge earned'), findsNothing);
+  });
+
+  testWidgets(
+    'a draft is never opened as a book, so it is neither counted nor celebrated',
+    (tester) async {
+      await seedDevice(
+        profiles: <ChildProfile>[child()],
+        stories: <StoryBook>[
+          book(
+            profileId: 'miko',
+            id: 'story-draft',
+            reviewStatus: StoryReviewStatus.draft,
+          ),
+        ],
+        activeProfileId: 'miko',
+      );
+
+      await pumpApp(tester, route: '/story/story-draft');
+      expect(find.byIcon(AppIcons.nextPage), findsNothing);
+      expect(find.text('Story finished!'), findsNothing);
+      final saved = await (await LocalRepository.open()).readState();
+      expect(saved.profileById('miko')!.finishedStoryCount, 0);
+    },
+  );
+
+  testWidgets('the kingdom shows won scenery and only the next one locked', (
+    tester,
+  ) async {
+    await seedDevice(
+      profiles: <ChildProfile>[child().withFinishedStory('a')],
+      activeProfileId: 'miko',
+    );
+
+    await pumpApp(tester, route: '/kingdom');
+
+    expect(find.byKey(const ValueKey<String>('scenery-none')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('scenery-hills')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('scenery-locked-clouds')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('scenery-clouds')), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('scenery-locked-lanterns')),
+      findsNothing,
+    );
   });
 }
 

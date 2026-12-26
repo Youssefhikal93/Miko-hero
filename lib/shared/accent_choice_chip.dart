@@ -13,8 +13,8 @@ const double _selectedAccentAlpha = 0.18;
 /// Every chip in the app already agrees on what "selected" looks like — the
 /// accent at [_selectedAccentAlpha] behind the label, the accent as the ring
 /// around it — because `AppTheme` says so once. The shelf is the exception:
-/// its child chips and filter chips belong to the child they name rather than
-/// to whoever is reading, so each one has to say which accent it is lit by.
+/// its filter chips belong to the child whose shelf it is rather than to
+/// whoever is reading, so each one has to say which accent it is lit by.
 /// That is the whole of [accent]: leave it out and the chip is the theme's,
 /// pass a colour and the chip is that child's, and either way the selected
 /// tint and the ring are the same two decisions.
@@ -35,8 +35,7 @@ class AccentChoiceChip extends StatelessWidget {
     super.key,
   });
 
-  /// What the chip says. A widget rather than a string because the shelf's
-  /// child chips print a kingdom symbol beside the hero name and the creation
+  /// What the chip says. A widget rather than a string because the creation
   /// form writes each language in its own script.
   final Widget label;
 
@@ -64,7 +63,9 @@ class AccentChoiceChip extends StatelessWidget {
       selectedColor: accent?.withValues(alpha: _selectedAccentAlpha),
       side: accent == null
           ? null
-          : BorderSide(color: selected ? accent : AppTheme.hairline),
+          : BorderSide(
+              color: selected ? accent : AppSurfaces.of(context).hairline,
+            ),
       avatar: avatar,
       label: label,
     );

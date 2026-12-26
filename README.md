@@ -1,8 +1,9 @@
 # Iam - hero
 
 Iam - hero is a private Flutter storybook for one parent and multiple children.
-It runs without accounts, payments, analytics, advertising, or a required cloud
-service.
+It runs without accounts, payments, analytics or advertising. It comes in two
+editions: the PC edition described first below, and the
+[Cloudflare edition](#deployment) for the web, Android and iPhone.
 
 Stories are written by a local Ollama model and page illustrations are drawn
 by a local ComfyUI, both running on the family's own PC and reached over the
@@ -76,7 +77,7 @@ the source tree lives in [Codebase map](docs/CODEBASE.md).
 Girl/Boy choice, theme color, kingdom decoration, reading comfort and finished-story
 badges, the active profile, base64-encoded reference photos, and story JSON through
 `shared_preferences`; downloaded page illustrations live in files (or IndexedDB
-on the web). The app's only network client talks to the family's own PC bridge,
+on the web). In the PC edition the only network client talks to the family's PC bridge,
 on the home network or, when the owner publishes it with Tailscale Funnel over
 HTTPS, from anywhere: the child's reference photo travels only there, and no
 profile or story content is ever sent to an external service. Remote setup and
@@ -196,9 +197,10 @@ An iOS build requires macOS with Xcode. The iOS project and bundle identifier
 are generated in this repository, but Windows cannot compile or sign that
 target.
 
-The checked-in Android release configuration currently uses Flutter's debug
-signing key for private family installation. Create and protect a private
-release keystore before any store distribution.
+A local Android release build uses this computer's debug signing key. Set
+`ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD` and optionally
+`ANDROID_KEY_ALIAS` (default `iam-hero`) to sign with the private release key.
+Android installs a new version only over one signed with the same key.
 
 ## Quality requirements
 
@@ -208,8 +210,7 @@ release keystore before any store distribution.
   behavior, constraints, side effects, or recovery semantics.
 - Tests assert user-visible behavior and real local persistence rather than
   private helper calls.
-- New services must remain free and local; no paid API or required cloud service
-  may be introduced.
+- New services must remain free; no paid API may be introduced.
 - Generated localization files are produced from the four ARB source files.
 
 ## Known limitations
@@ -248,30 +249,37 @@ release keystore before any store distribution.
 
 ## Deployment
 
-Every push to `main` runs the GitHub Actions workflow in
-[`.github/workflows/web-deploy.yml`](.github/workflows/web-deploy.yml):
+The [family site](https://iam-hero-books.youssefhikal.workers.dev) runs on Cloudflare. The Worker serves the app and handles Workers AI requests behind the family login. New stories work with the family PC off.
 
-1. **Build and test** — `flutter analyze`, the full app test suite, the bridge
-   package's analyzer and tests, and a `flutter build web --release`. The
-   built site is kept as a workflow artifact for 7 days.
-2. **Deploy** — the same build is published to Vercel production. This step
-   runs only when the repository has the three Vercel secrets configured
-   under *Settings → Secrets and variables → Actions*: `VERCEL_TOKEN`,
-   `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. Without them the deploy is
-   skipped and the workflow still verifies the push.
+[The release workflow](.github/workflows/cloudflare.yml) checks every push and pull request to `dev` and `main`. A push to `main` is a release: it publishes the website and its Worker, and puts the Android and iPhone apps on [GitHub Releases](https://github.com/Youssefhikal93/Miko-hero/releases/latest), where Settings > Apps links to them. A push to `dev` builds everything and releases nothing.
 
-`dev` is the trunk: every change lands there through a pull request, and
-`main` is only ever moved by a release pull request from `dev` that the owner
-merges. That merge is the deploy.
+A release needs four repository secrets. `powershell -ExecutionPolicy Bypass -File tool\setup_release_secrets.ps1` makes the Android key and saves all four:
 
+| Secret | What it is |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare token made from the "Edit Cloudflare Workers" template |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID on the Cloudflare Workers page |
+| `ANDROID_KEYSTORE_BASE64` | The Android signing key, a PKCS12 file in base64, with the alias `iam-hero` |
+| `ANDROID_KEYSTORE_PASSWORD` | Its password |
+
+Keep a copy of the Android key and its password. A new key cannot update an installed app, and uninstalling deletes the books on that phone. `FAMILY_PASSWORD` stays in the Worker secret store. See [the deployment notes](docs/CODEBASE.md#cloudflare-web-edition) for initial setup.
+
+To publish the website by hand, use a clean checkout of a checked commit with Wrangler signed in:
+
+```sh
+flutter build web --release --dart-define=CLOUD_BOOKS=true
+cd cloud
+npx --yes wrangler@4.177.0 deploy
 ```
-gh pr create --base main --head dev --title "Release: ..."
+
+### Android and iPhone apps
+
+Settings → Apps on the family site links to the newest [release](https://github.com/Youssefhikal93/Miko-hero/releases/latest) and explains how to install it. To build the Android app by hand:
+
+```sh
+flutter build apk --release --dart-define=CLOUD_BOOKS=true --dart-define=CLOUD_URL=https://<worker address>
 ```
 
-Privacy note: the deployed site is static files only. Profiles, photos,
-stories, and pictures live in each browser's local storage and IndexedDB;
-nothing is uploaded to the hosting service. The PC bridge binds to loopback
-only; the hosted page reaches it either on the PC itself or through the
-owner's Tailscale Funnel, which terminates HTTPS and forwards to that loopback
-port. The bridge accepts browser calls only from the exact origins listed in
-its configuration, and every request beyond pairing needs a device token.
+A parent enters the family password in the app once. It stays in the device's protected storage and goes only to that address. Add `--dart-define="APP_VERSION=<version> (<build>)"` to show the version on the Apps page.
+
+Browser storage belongs to each site and device. Export an encrypted backup and illustrated PDFs from the old origin before clearing it. Use a full backup to include stored artwork. With parental consent the browser sends resized reference pictures and story details to Workers AI. Keep the parent PIN separate from the family login.

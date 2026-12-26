@@ -141,13 +141,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileIncompleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add a hero profile'**
+  /// **'This castle needs a hero!'**
   String get profileIncompleteTitle;
 
   /// No description provided for @profileIncompleteBody.
   ///
   /// In en, this message translates to:
-  /// **'Add a child\'s name, age, Girl/Boy choice, and reference photo before creating a story.'**
+  /// **'Add a child, and every story here will be about them.'**
   String get profileIncompleteBody;
 
   /// No description provided for @setUpProfile.
@@ -165,32 +165,26 @@ abstract class AppLocalizations {
   /// No description provided for @greetingMorning.
   ///
   /// In en, this message translates to:
-  /// **'Good morning.'**
+  /// **'Good morning'**
   String get greetingMorning;
 
   /// No description provided for @greetingAfternoon.
   ///
   /// In en, this message translates to:
-  /// **'Good afternoon.'**
+  /// **'Good afternoon'**
   String get greetingAfternoon;
 
   /// No description provided for @greetingEvening.
   ///
   /// In en, this message translates to:
-  /// **'Good evening.'**
+  /// **'Good evening'**
   String get greetingEvening;
 
   /// No description provided for @greetingNight.
   ///
   /// In en, this message translates to:
-  /// **'Good night.'**
+  /// **'Good night'**
   String get greetingNight;
-
-  /// No description provided for @greetingContinueStory.
-  ///
-  /// In en, this message translates to:
-  /// **'{title} is waiting to be finished.'**
-  String greetingContinueStory(String title);
 
   /// No description provided for @greetingDraftsWaiting.
   ///
@@ -498,6 +492,336 @@ abstract class AppLocalizations {
   /// **'pages'**
   String get pages;
 
+  /// No description provided for @textPerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Words on each page'**
+  String get textPerPage;
+
+  /// No description provided for @textLittle.
+  ///
+  /// In en, this message translates to:
+  /// **'A little'**
+  String get textLittle;
+
+  /// No description provided for @textSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Some'**
+  String get textSome;
+
+  /// No description provided for @textLots.
+  ///
+  /// In en, this message translates to:
+  /// **'A lot'**
+  String get textLots;
+
+  /// No description provided for @sentencesPerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} sentences'**
+  String sentencesPerPage(int min, int max);
+
+  /// No description provided for @storyMood.
+  ///
+  /// In en, this message translates to:
+  /// **'How it feels'**
+  String get storyMood;
+
+  /// No description provided for @moodCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get moodCalm;
+
+  /// No description provided for @moodCheerful.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheerful'**
+  String get moodCheerful;
+
+  /// No description provided for @moodAdventurous.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventurous'**
+  String get moodAdventurous;
+
+  /// No description provided for @readingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{About one minute to read} other{About {count} minutes to read}}'**
+  String readingMinutes(int count);
+
+  /// No description provided for @storyMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A real moment (optional)'**
+  String get storyMemoryTitle;
+
+  /// No description provided for @storyMemoryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'These words are sent with the story. If you choose saved people, you are asked first whether their photos may be sent too.'**
+  String get storyMemoryIntro;
+
+  /// No description provided for @storyMemoryEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'A real event'**
+  String get storyMemoryEvent;
+
+  /// No description provided for @storyMemoryEventHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first day of school'**
+  String get storyMemoryEventHint;
+
+  /// No description provided for @storyMemoryObject.
+  ///
+  /// In en, this message translates to:
+  /// **'A favourite thing'**
+  String get storyMemoryObject;
+
+  /// No description provided for @storyMemoryObjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A red backpack'**
+  String get storyMemoryObjectHint;
+
+  /// No description provided for @personRoleMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get personRoleMother;
+
+  /// No description provided for @personRoleFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get personRoleFather;
+
+  /// No description provided for @personRoleSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get personRoleSister;
+
+  /// No description provided for @personRoleBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get personRoleBrother;
+
+  /// No description provided for @personRoleGrandmother.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandmother'**
+  String get personRoleGrandmother;
+
+  /// No description provided for @personRoleGrandfather.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather'**
+  String get personRoleGrandfather;
+
+  /// No description provided for @storyMemoryPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Who comes along?'**
+  String get storyMemoryPeople;
+
+  /// No description provided for @storyMemoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get storyMemoryName;
+
+  /// No description provided for @storyMemoryOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody else'**
+  String get storyMemoryOthers;
+
+  /// No description provided for @storyMemoryAddPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a person'**
+  String get storyMemoryAddPerson;
+
+  /// No description provided for @storyMemoryRemovePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {role}'**
+  String storyMemoryRemovePerson(String role);
+
+  /// No description provided for @storyPersonAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get storyPersonAddPhoto;
+
+  /// No description provided for @storyPersonAddPhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo of {name}'**
+  String storyPersonAddPhotoOf(String name);
+
+  /// No description provided for @storyPersonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}'**
+  String storyPersonEdit(String name);
+
+  /// No description provided for @storyPeopleFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people can come along. {name} is saved for another story.'**
+  String storyPeopleFull(int count, String name);
+
+  /// No description provided for @personRoleFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get personRoleFriend;
+
+  /// No description provided for @storyMemoryPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String storyMemoryPeopleCount(int count);
+
+  /// No description provided for @storyMemoryPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details sent with the story'**
+  String get storyMemoryPreviewTitle;
+
+  /// No description provided for @storyMemoryPreviewEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event: {event}'**
+  String storyMemoryPreviewEvent(String event);
+
+  /// No description provided for @storyMemoryPreviewObject.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite thing: {object}'**
+  String storyMemoryPreviewObject(String object);
+
+  /// No description provided for @storyMemoryPreviewPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {role}'**
+  String storyMemoryPreviewPerson(String name, String role);
+
+  /// No description provided for @birthdayBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday book'**
+  String get birthdayBookTitle;
+
+  /// No description provided for @birthdayBookIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A story that celebrates a birthday. Only the age and the highlights are sent. The dedication stays on this device.'**
+  String get birthdayBookIntro;
+
+  /// No description provided for @birthdayAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age being celebrated'**
+  String get birthdayAgeLabel;
+
+  /// No description provided for @birthdayAgeYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{age, plural, =1{1 year} other{{age} years}}'**
+  String birthdayAgeYears(int age);
+
+  /// No description provided for @birthdayYounger.
+  ///
+  /// In en, this message translates to:
+  /// **'One year younger'**
+  String get birthdayYounger;
+
+  /// No description provided for @birthdayOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'One year older'**
+  String get birthdayOlder;
+
+  /// No description provided for @birthdayHighlightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights of the year (up to 5)'**
+  String get birthdayHighlightsTitle;
+
+  /// No description provided for @birthdayHighlightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get birthdayHighlightLabel;
+
+  /// No description provided for @birthdayHighlightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned to ride a bike'**
+  String get birthdayHighlightHint;
+
+  /// No description provided for @birthdayHighlightRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this highlight'**
+  String get birthdayHighlightRemove;
+
+  /// No description provided for @birthdayHighlightAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a highlight'**
+  String get birthdayHighlightAdd;
+
+  /// No description provided for @birthdayFromBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'From earlier books'**
+  String get birthdayFromBooks;
+
+  /// No description provided for @birthdayDedicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedication (optional)'**
+  String get birthdayDedicationLabel;
+
+  /// No description provided for @birthdayDedicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy birthday from all of us'**
+  String get birthdayDedicationHint;
+
+  /// No description provided for @birthdayPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday details sent with the story'**
+  String get birthdayPreviewTitle;
+
+  /// No description provided for @birthdayPreviewAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrating age {age}'**
+  String birthdayPreviewAge(int age);
+
+  /// No description provided for @birthdayPreviewHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight: {text}'**
+  String birthdayPreviewHighlight(String text);
+
+  /// No description provided for @birthdayPreviewDedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedication, kept on this device: {text}'**
+  String birthdayPreviewDedication(String text);
+
   /// No description provided for @lookAndLanguage.
   ///
   /// In en, this message translates to:
@@ -587,6 +911,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Colorful 3D'**
   String get threeDStyle;
+
+  /// No description provided for @classicWatercolorStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic watercolor'**
+  String get classicWatercolorStyle;
+
+  /// No description provided for @paperCutoutStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper cutout'**
+  String get paperCutoutStyle;
+
+  /// No description provided for @coloredPencilStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colored pencil'**
+  String get coloredPencilStyle;
+
+  /// No description provided for @cozy3dStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy 3D'**
+  String get cozy3dStyle;
+
+  /// No description provided for @scandinavianStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scandinavian'**
+  String get scandinavianStyle;
+
+  /// No description provided for @arabicStorybookStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic storybook'**
+  String get arabicStorybookStyle;
 
   /// No description provided for @demoModeNotice.
   ///
@@ -762,6 +1122,138 @@ abstract class AppLocalizations {
   /// **'No compatible voice is installed for this language.'**
   String get narrationUnavailable;
 
+  /// No description provided for @narrationRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your voice'**
+  String get narrationRecordTitle;
+
+  /// No description provided for @narrationRecordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Read each page aloud. Recordings stay on this device. They are never uploaded, printed in the PDF or saved in a story file.'**
+  String get narrationRecordIntro;
+
+  /// No description provided for @narrationRecordedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No pages recorded yet} =1{1 page recorded} other{{count} pages recorded}}'**
+  String narrationRecordedCount(int count);
+
+  /// No description provided for @narrationRecordingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording... {seconds} s'**
+  String narrationRecordingNow(int seconds);
+
+  /// No description provided for @narrationRecordReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, then keep it or try again.'**
+  String get narrationRecordReview;
+
+  /// No description provided for @narrationRecordOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The page words changed. Record it again.'**
+  String get narrationRecordOutdated;
+
+  /// No description provided for @narrationRecordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded. Your voice reads this page.'**
+  String get narrationRecordSaved;
+
+  /// No description provided for @narrationRecordNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No recording. The device voice reads this page.'**
+  String get narrationRecordNone;
+
+  /// No description provided for @narrationRecordStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get narrationRecordStart;
+
+  /// No description provided for @narrationRecordReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get narrationRecordReplace;
+
+  /// No description provided for @narrationRecordStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get narrationRecordStop;
+
+  /// No description provided for @narrationRecordKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get narrationRecordKeep;
+
+  /// No description provided for @narrationRecordListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get narrationRecordListen;
+
+  /// No description provided for @narrationRecordRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get narrationRecordRetry;
+
+  /// No description provided for @narrationRecordDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get narrationRecordDelete;
+
+  /// No description provided for @narrationRecordDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is blocked. Allow it in the browser settings, then try again.'**
+  String get narrationRecordDenied;
+
+  /// No description provided for @narrationRecordNoMic.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone was found on this device.'**
+  String get narrationRecordNoMic;
+
+  /// No description provided for @narrationRecordUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser cannot record here. Open the app in Safari, Chrome or Firefox over a secure link.'**
+  String get narrationRecordUnsupported;
+
+  /// No description provided for @narrationRecordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording did not work. Please try again.'**
+  String get narrationRecordFailed;
+
+  /// No description provided for @narrationRecordInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording stopped because the app was no longer on screen. Please record this page again.'**
+  String get narrationRecordInterrupted;
+
+  /// No description provided for @narrationRecordSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording could not be saved on this device.'**
+  String get narrationRecordSaveFailed;
+
+  /// No description provided for @narrationRecordEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your voice'**
+  String get narrationRecordEntry;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -801,7 +1293,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAllBody.
   ///
   /// In en, this message translates to:
-  /// **'All profiles, photos, and stories will be permanently deleted from this device.'**
+  /// **'All profiles, family members, photos, and stories will be permanently deleted from this device.'**
   String get deleteAllBody;
 
   /// No description provided for @allDataDeleted.
@@ -891,7 +1383,7 @@ abstract class AppLocalizations {
   /// No description provided for @kingdomSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose a hero, update their profile, and give each child their own app color.'**
+  /// **'Pick your look and see your badges.'**
   String get kingdomSubtitle;
 
   /// No description provided for @activeHero.
@@ -917,90 +1409,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another hero'**
   String get addAnotherHero;
-
-  /// No description provided for @themeColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Kingdom color'**
-  String get themeColor;
-
-  /// No description provided for @themeColorHint.
-  ///
-  /// In en, this message translates to:
-  /// **'This color is saved only for {name}\'s profile.'**
-  String themeColorHint(String name);
-
-  /// No description provided for @goldenTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Golden'**
-  String get goldenTheme;
-
-  /// No description provided for @roseTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Rose'**
-  String get roseTheme;
-
-  /// No description provided for @purpleTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Purple'**
-  String get purpleTheme;
-
-  /// No description provided for @cyanTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Cyan'**
-  String get cyanTheme;
-
-  /// No description provided for @greenTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Green'**
-  String get greenTheme;
-
-  /// No description provided for @customColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom color'**
-  String get customColor;
-
-  /// No description provided for @customColorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a custom color'**
-  String get customColorTitle;
-
-  /// No description provided for @hue.
-  ///
-  /// In en, this message translates to:
-  /// **'Color'**
-  String get hue;
-
-  /// No description provided for @intensity.
-  ///
-  /// In en, this message translates to:
-  /// **'Intensity'**
-  String get intensity;
-
-  /// No description provided for @brightness.
-  ///
-  /// In en, this message translates to:
-  /// **'Brightness'**
-  String get brightness;
-
-  /// No description provided for @applyColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Use this color'**
-  String get applyColor;
-
-  /// No description provided for @profileThemeSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Color saved for {name}'**
-  String profileThemeSaved(String name);
 
   /// No description provided for @parentSecurityTitle.
   ///
@@ -1037,6 +1445,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set parent PIN'**
   String get setParentPin;
+
+  /// No description provided for @newStoryReadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a book first'**
+  String get newStoryReadFirst;
+
+  /// No description provided for @newStoryReadFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to read a book!'**
+  String get newStoryReadFirstTitle;
+
+  /// No description provided for @newStoryReadFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some books are waiting for you. Read one, then make a new story.'**
+  String get newStoryReadFirstBody;
+
+  /// No description provided for @newStoryGrownUp.
+  ///
+  /// In en, this message translates to:
+  /// **'A grown-up has a story to check'**
+  String get newStoryGrownUp;
+
+  /// No description provided for @newStoryGrownUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new story is waiting for a grown-up to look at. Ask them, then come back.'**
+  String get newStoryGrownUpBody;
+
+  /// No description provided for @unreadLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Books to read before a new story'**
+  String get unreadLimitTitle;
+
+  /// No description provided for @unreadLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A child with this many unread books reads one before making a new story.'**
+  String get unreadLimitBody;
+
+  /// No description provided for @unreadLimitValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Off} one{1 unread book} other{{count} unread books}}'**
+  String unreadLimitValue(int count);
+
+  /// No description provided for @unreadLimitChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread books before a pause'**
+  String get unreadLimitChooseTitle;
+
+  /// No description provided for @unreadLimitNoPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a parent PIN first'**
+  String get unreadLimitNoPinTitle;
+
+  /// No description provided for @unreadLimitNoPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a parent should change this. Create a parent PIN on this page, then come back.'**
+  String get unreadLimitNoPinBody;
 
   /// No description provided for @changeParentPin.
   ///
@@ -1332,6 +1806,54 @@ abstract class AppLocalizations {
   /// **'This backup was created by a newer version of the app.'**
   String get backupNewerVersion;
 
+  /// No description provided for @backupChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should the backup hold?'**
+  String get backupChoiceTitle;
+
+  /// No description provided for @backupWithPicturesOption.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures ({count, plural, =1{1 picture} other{{count} pictures}}): about {size}'**
+  String backupWithPicturesOption(int count, String size);
+
+  /// No description provided for @backupWithoutPicturesOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Without pictures: about {size}'**
+  String backupWithoutPicturesOption(String size);
+
+  /// No description provided for @backupPicturesTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures it would be about {size}, which is too big for one file. Save it without pictures, or share your books one at a time.'**
+  String backupPicturesTooBig(String size);
+
+  /// No description provided for @backupWithPicturesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures'**
+  String get backupWithPicturesButton;
+
+  /// No description provided for @backupWithoutPicturesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Without pictures'**
+  String get backupWithoutPicturesButton;
+
+  /// No description provided for @confirmRestorePictures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The backup also holds 1 picture.} other{The backup also holds {count} pictures.}}'**
+  String confirmRestorePictures(int count);
+
+  /// No description provided for @fileStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no room for the pictures. Nothing was changed.'**
+  String get fileStorageFull;
+
   /// No description provided for @storyPreferencesTitle.
   ///
   /// In en, this message translates to:
@@ -1341,7 +1863,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyPreferencesBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose what inspires {name}\'s stories and what local AI must avoid.'**
+  /// **'Choose what inspires {name}\'s stories and what AI must avoid.'**
   String storyPreferencesBody(String name);
 
   /// No description provided for @editStoryPreferences.
@@ -1407,7 +1929,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyControlsHint.
   ///
   /// In en, this message translates to:
-  /// **'These exclusions will be passed to future local story and image generation.'**
+  /// **'These exclusions will be passed to future story requests.'**
   String get safetyControlsHint;
 
   /// No description provided for @safetyRulesValue.
@@ -1542,6 +2064,426 @@ abstract class AppLocalizations {
   /// **'Page {number}'**
   String reviewPageNumber(int number);
 
+  /// No description provided for @reviewEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit words'**
+  String get reviewEdit;
+
+  /// No description provided for @reviewTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get reviewTitleLabel;
+
+  /// No description provided for @reviewLessonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson for the child'**
+  String get reviewLessonLabel;
+
+  /// No description provided for @reviewLessonHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to the child after the last page. Leave it empty to show nothing.'**
+  String get reviewLessonHelper;
+
+  /// No description provided for @reviewQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question to talk about'**
+  String get reviewQuestionLabel;
+
+  /// No description provided for @readerLessonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we learned'**
+  String get readerLessonTitle;
+
+  /// No description provided for @readerLessonQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s talk'**
+  String get readerLessonQuestion;
+
+  /// No description provided for @reviewSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get reviewSaveChanges;
+
+  /// No description provided for @reviewDiscardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get reviewDiscardChanges;
+
+  /// No description provided for @reviewFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be empty.'**
+  String get reviewFieldRequired;
+
+  /// No description provided for @reviewChangesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get reviewChangesSaved;
+
+  /// No description provided for @reviewPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get reviewPreview;
+
+  /// No description provided for @reviewPreviewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. This is not saved as reading.'**
+  String get reviewPreviewBanner;
+
+  /// No description provided for @reviewVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions'**
+  String get reviewVersions;
+
+  /// No description provided for @reviewNoVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier versions yet.'**
+  String get reviewNoVersions;
+
+  /// No description provided for @reviewRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get reviewRestore;
+
+  /// No description provided for @reviewVersionRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier version restored'**
+  String get reviewVersionRestored;
+
+  /// No description provided for @reviewPictureMayNotFit.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture may not match these words.'**
+  String get reviewPictureMayNotFit;
+
+  /// No description provided for @reviewPicturesMayNotFit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One page may need a new picture.} other{{count} pages may need new pictures.}}'**
+  String reviewPicturesMayNotFit(int count);
+
+  /// No description provided for @rewriteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite a page'**
+  String get rewriteButton;
+
+  /// No description provided for @rewriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite a page'**
+  String get rewriteTitle;
+
+  /// No description provided for @rewriteChoosePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Which page should be written again?'**
+  String get rewriteChoosePage;
+
+  /// No description provided for @rewriteEndingPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}, the ending'**
+  String rewriteEndingPage(int number);
+
+  /// No description provided for @rewriteShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter'**
+  String get rewriteShorter;
+
+  /// No description provided for @rewriteSimpler.
+  ///
+  /// In en, this message translates to:
+  /// **'Simpler'**
+  String get rewriteSimpler;
+
+  /// No description provided for @rewriteFunnier.
+  ///
+  /// In en, this message translates to:
+  /// **'Funnier'**
+  String get rewriteFunnier;
+
+  /// No description provided for @rewriteOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'My own words'**
+  String get rewriteOwn;
+
+  /// No description provided for @rewriteOwnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get rewriteOwnLabel;
+
+  /// No description provided for @rewriteGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite this page'**
+  String get rewriteGo;
+
+  /// No description provided for @rewriteOtherPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another page'**
+  String get rewriteOtherPage;
+
+  /// No description provided for @rewriteWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the page. This can take a minute.'**
+  String get rewriteWorking;
+
+  /// No description provided for @rewriteCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get rewriteCurrent;
+
+  /// No description provided for @rewriteNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get rewriteNew;
+
+  /// No description provided for @rewriteKeepNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the new words'**
+  String get rewriteKeepNew;
+
+  /// No description provided for @rewriteKeepCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the words I have'**
+  String get rewriteKeepCurrent;
+
+  /// No description provided for @rewriteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The page was changed. The earlier version is under Earlier versions.'**
+  String get rewriteSaved;
+
+  /// No description provided for @rewriteQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The free writing limit is used up for now. Nothing was changed. Try again later.'**
+  String get rewriteQuota;
+
+  /// No description provided for @rewriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be rewritten. Nothing was changed.'**
+  String get rewriteFailed;
+
+  /// No description provided for @rewriteStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was changed.'**
+  String get rewriteStopped;
+
+  /// No description provided for @translateStoryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Two languages'**
+  String get translateStoryAction;
+
+  /// No description provided for @translateIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the story in a second language and print both on the same page. You read every page before it can be printed.'**
+  String get translateIntro;
+
+  /// No description provided for @translateLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Second language'**
+  String get translateLanguageLabel;
+
+  /// No description provided for @translateTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title in {language}'**
+  String translateTitleLabel(String language);
+
+  /// No description provided for @translatePageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} in {language}'**
+  String translatePageLabel(int number, String language);
+
+  /// No description provided for @translateOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original, {language}'**
+  String translateOriginal(String language);
+
+  /// No description provided for @translateAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate it for me'**
+  String get translateAsk;
+
+  /// No description provided for @translateReplaceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the words in the boxes with a new translation?'**
+  String get translateReplaceQuestion;
+
+  /// No description provided for @translateReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get translateReplace;
+
+  /// No description provided for @translateWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating the book. This can take a minute.'**
+  String get translateWorking;
+
+  /// No description provided for @translateDraftNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a draft. Read every page and fix any word before you mark it as reviewed.'**
+  String get translateDraftNote;
+
+  /// No description provided for @translateMissingPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page is empty. Fill it in before printing.} other{{count} pages are empty. Fill them in before printing.}}'**
+  String translateMissingPages(int count);
+
+  /// No description provided for @translateTitleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The title is empty. Fill it in before printing.'**
+  String get translateTitleMissing;
+
+  /// No description provided for @translateSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the words'**
+  String get translateSave;
+
+  /// No description provided for @translateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It must still be reviewed before it can be printed.'**
+  String get translateSaved;
+
+  /// No description provided for @translateUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'There are changes that are not saved. Save the words first.'**
+  String get translateUnsaved;
+
+  /// No description provided for @translateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read every page. Mark as reviewed.'**
+  String get translateReview;
+
+  /// No description provided for @translateReviewedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as reviewed. It can now be printed.'**
+  String get translateReviewedSaved;
+
+  /// No description provided for @translateReviewedState.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed. It can be printed.'**
+  String get translateReviewedState;
+
+  /// No description provided for @translateNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reviewed. It cannot be printed yet.'**
+  String get translateNeedsReview;
+
+  /// No description provided for @translateOriginalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The story changed after the review. Read it again and review it again.'**
+  String get translateOriginalChanged;
+
+  /// No description provided for @translateRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this translation'**
+  String get translateRemove;
+
+  /// No description provided for @translateRemoveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this translation? Its words are deleted.'**
+  String get translateRemoveQuestion;
+
+  /// No description provided for @translateQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The free writing limit is used up for now. Nothing was changed. Try again later.'**
+  String get translateQuota;
+
+  /// No description provided for @translateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The book could not be translated. Nothing was changed.'**
+  String get translateFailed;
+
+  /// No description provided for @translateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was changed.'**
+  String get translateStopped;
+
+  /// No description provided for @pdfOptionsTwoLanguagesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Two languages'**
+  String get pdfOptionsTwoLanguagesHeading;
+
+  /// No description provided for @pdfOptionsTwoLanguagesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A two-language book prints on A4, with both texts under the picture.'**
+  String get pdfOptionsTwoLanguagesNote;
+
+  /// No description provided for @pdfOptionsOneLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} only'**
+  String pdfOptionsOneLanguage(String language);
+
+  /// No description provided for @pdfOptionsTwoLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String pdfOptionsTwoLanguages(String first, String second);
+
+  /// No description provided for @reviewVersionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {when}'**
+  String reviewVersionSaved(String when);
+
   /// No description provided for @noDrafts.
   ///
   /// In en, this message translates to:
@@ -1577,6 +2519,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage collections'**
   String get manageCollections;
+
+  /// No description provided for @seriesBookLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {number}'**
+  String seriesBookLabel(int number);
+
+  /// No description provided for @continueStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue this story'**
+  String get continueStory;
+
+  /// No description provided for @moreOfThisStory.
+  ///
+  /// In en, this message translates to:
+  /// **'More of this story'**
+  String get moreOfThisStory;
+
+  /// No description provided for @moreOfThisStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 book in this story} other{{count} books in this story}}'**
+  String moreOfThisStoryTitle(int count);
+
+  /// No description provided for @seriesContinuityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {number} after “{title}”'**
+  String seriesContinuityTitle(int number, String title);
+
+  /// No description provided for @seriesContinuityIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'These parts of the earlier book are told to the writer. Switch off or change anything you do not want.'**
+  String get seriesContinuityIntro;
+
+  /// No description provided for @seriesPeopleHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Who comes back'**
+  String get seriesPeopleHeading;
+
+  /// No description provided for @seriesPlacesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it happens'**
+  String get seriesPlacesHeading;
+
+  /// No description provided for @seriesEventsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened before'**
+  String get seriesEventsHeading;
+
+  /// No description provided for @seriesEventField.
+  ///
+  /// In en, this message translates to:
+  /// **'Something that happened'**
+  String get seriesEventField;
 
   /// No description provided for @collectionsHint.
   ///
@@ -1614,6 +2616,12 @@ abstract class AppLocalizations {
   /// **'Each collection name must be {max} characters or fewer.'**
   String collectionNameTooLong(int max);
 
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
   /// No description provided for @allStoriesCount.
   ///
   /// In en, this message translates to:
@@ -1625,6 +2633,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorites'**
   String get favoriteStories;
+
+  /// No description provided for @notReadStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get notReadStories;
+
+  /// No description provided for @finishedStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get finishedStories;
 
   /// No description provided for @noStoriesInFilter.
   ///
@@ -1800,6 +2820,42 @@ abstract class AppLocalizations {
   /// **'A saved PDF is not encrypted and leaves the app.'**
   String get exportPdfPhotoNotice;
 
+  /// No description provided for @pdfPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the book'**
+  String get pdfPreviewTitle;
+
+  /// No description provided for @pdfPreviewMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page has no picture} other{{count} pages have no picture}}'**
+  String pdfPreviewMissing(int count);
+
+  /// No description provided for @pdfPreviewMissingPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages: {pages}'**
+  String pdfPreviewMissingPages(String pages);
+
+  /// No description provided for @pdfPreviewTextOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save the book anyway; those pages will have no picture.'**
+  String get pdfPreviewTextOnlyNote;
+
+  /// No description provided for @pdfPreviewSaveTextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get pdfPreviewSaveTextOnly;
+
+  /// No description provided for @pdfPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview could not be shown, but the PDF is ready to save.'**
+  String get pdfPreviewUnavailable;
+
   /// No description provided for @pdfForHero.
   ///
   /// In en, this message translates to:
@@ -1835,6 +2891,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The End'**
   String get pdfTheEnd;
+
+  /// No description provided for @pdfColoringBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Coloring book'**
+  String get pdfColoringBook;
+
+  /// No description provided for @pdfColoringDrawHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw your own picture here!'**
+  String get pdfColoringDrawHere;
+
+  /// No description provided for @coloringBookTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a coloring book'**
+  String get coloringBookTooltip;
+
+  /// No description provided for @coloringBookDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coloring book'**
+  String get coloringBookDialogTitle;
+
+  /// No description provided for @coloringBookExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Every picture becomes black lines on white paper, ready for crayons.'**
+  String get coloringBookExplain;
+
+  /// No description provided for @coloringBookCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Print the story words under each picture'**
+  String get coloringBookCaptions;
+
+  /// No description provided for @coloringBookMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it'**
+  String get coloringBookMake;
+
+  /// No description provided for @coloringBookWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing page {done} of {total}…'**
+  String coloringBookWorking(int done, int total);
+
+  /// No description provided for @coloringBookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the coloring book'**
+  String get coloringBookFailed;
+
+  /// No description provided for @pdfVolumeContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get pdfVolumeContents;
+
+  /// No description provided for @pdfVolumeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 story} other{{count} stories}}'**
+  String pdfVolumeCount(int count);
+
+  /// No description provided for @pdfPreviewMissingInBook.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: pages {pages}'**
+  String pdfPreviewMissingInBook(String title, String pages);
+
+  /// No description provided for @familyBookAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a family book'**
+  String get familyBookAction;
+
+  /// No description provided for @familyBookDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family book'**
+  String get familyBookDialogTitle;
+
+  /// No description provided for @familyBookExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Put approved books of any child into one PDF to print or keep.'**
+  String get familyBookExplain;
+
+  /// No description provided for @familyBookChosenHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'In the book, in order'**
+  String get familyBookChosenHeading;
+
+  /// No description provided for @familyBookAvailableHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved books to add'**
+  String get familyBookAvailableHeading;
+
+  /// No description provided for @familyBookNoBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no approved books yet. Drafts are never included.'**
+  String get familyBookNoBooks;
+
+  /// No description provided for @familyBookChosenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose at least one book} =1{1 book chosen} other{{count} books chosen}}'**
+  String familyBookChosenCount(int count);
+
+  /// No description provided for @familyBookTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title of the family book'**
+  String get familyBookTitleLabel;
+
+  /// No description provided for @familyBookDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our family book'**
+  String get familyBookDefaultTitle;
+
+  /// No description provided for @familyBookDedicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedication (optional)'**
+  String get familyBookDedicationLabel;
+
+  /// No description provided for @familyBookPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Print each child\'s photo on their story\'s first page'**
+  String get familyBookPhotos;
+
+  /// No description provided for @familyBookLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A family book holds up to {max} books, so the file stays small enough for this device.'**
+  String familyBookLimit(int max);
+
+  /// No description provided for @familyBookTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Together these books are too long. A family book holds up to {max} story pages.'**
+  String familyBookTooLong(int max);
+
+  /// No description provided for @familyBookMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get familyBookMoveUp;
+
+  /// No description provided for @familyBookMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get familyBookMoveDown;
+
+  /// No description provided for @familyBookRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the book'**
+  String get familyBookRemove;
+
+  /// No description provided for @familyBookAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the book'**
+  String get familyBookAdd;
+
+  /// No description provided for @familyBookMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the book'**
+  String get familyBookMake;
+
+  /// No description provided for @familyBookWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding book {current} of {total}…'**
+  String familyBookWorking(int current, int total);
+
+  /// No description provided for @familyBookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the family book'**
+  String get familyBookFailed;
+
+  /// No description provided for @familyBookTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The finished book would be too long. Choose fewer books.'**
+  String get familyBookTooBig;
+
+  /// No description provided for @pdfQuestionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s talk about the story'**
+  String get pdfQuestionsHeading;
+
+  /// No description provided for @pdfQuestionFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'What was your favourite part of the story?'**
+  String get pdfQuestionFavourite;
+
+  /// No description provided for @pdfQuestionKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Who was kind or brave in this story, and what did they do?'**
+  String get pdfQuestionKind;
+
+  /// No description provided for @pdfQuestionFeeling.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you think {name} felt at the end?'**
+  String pdfQuestionFeeling(String name);
+
+  /// No description provided for @pdfQuestionYou.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you have done in the story?'**
+  String get pdfQuestionYou;
+
+  /// No description provided for @pdfActivityHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'My story page'**
+  String get pdfActivityHeading;
+
+  /// No description provided for @pdfActivityDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw your favourite part'**
+  String get pdfActivityDraw;
+
+  /// No description provided for @pdfActivityWord.
+  ///
+  /// In en, this message translates to:
+  /// **'My favourite word from the story'**
+  String get pdfActivityWord;
+
+  /// No description provided for @pdfActivityRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'One thing I will remember'**
+  String get pdfActivityRemember;
+
+  /// No description provided for @pdfCertificateHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Certificate'**
+  String get pdfCertificateHeading;
+
+  /// No description provided for @pdfCertificateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'read \"{title}\" from the first page to the last. Well done!'**
+  String pdfCertificateBody(String title);
+
+  /// No description provided for @pdfCertificateDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get pdfCertificateDate;
+
+  /// No description provided for @pdfCertificateSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get pdfCertificateSigned;
+
+  /// No description provided for @pdfOptionsCoverHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get pdfOptionsCoverHeading;
+
+  /// No description provided for @pdfOptionsShowHeroOnCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Show \"for {name}\" on the cover'**
+  String pdfOptionsShowHeroOnCover(String name);
+
+  /// No description provided for @pdfOptionsDedicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A message for the dedication page'**
+  String get pdfOptionsDedicationLabel;
+
+  /// No description provided for @pdfOptionsDedicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: With love, Grandma'**
+  String get pdfOptionsDedicationHint;
+
+  /// No description provided for @pdfOptionsShowDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the date'**
+  String get pdfOptionsShowDate;
+
+  /// No description provided for @pdfOptionsPagesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra pages'**
+  String get pdfOptionsPagesHeading;
+
+  /// No description provided for @pdfOptionsQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions to talk about'**
+  String get pdfOptionsQuestions;
+
+  /// No description provided for @pdfOptionsActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity page'**
+  String get pdfOptionsActivity;
+
+  /// No description provided for @pdfOptionsCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading certificate'**
+  String get pdfOptionsCertificate;
+
+  /// No description provided for @pdfOptionsOnlyThisBook.
+  ///
+  /// In en, this message translates to:
+  /// **'These choices are for this PDF only. The story does not change.'**
+  String get pdfOptionsOnlyThisBook;
+
+  /// No description provided for @pdfOptionsLayoutHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Page layout'**
+  String get pdfOptionsLayoutHeading;
+
+  /// No description provided for @pdfLayoutClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get pdfLayoutClassic;
+
+  /// No description provided for @pdfLayoutFullArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Full art'**
+  String get pdfLayoutFullArt;
+
+  /// No description provided for @pdfLayoutSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape spread'**
+  String get pdfLayoutSpread;
+
+  /// No description provided for @pdfLayoutBedtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime'**
+  String get pdfLayoutBedtime;
+
+  /// No description provided for @pdfLayoutLowInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Low ink'**
+  String get pdfLayoutLowInk;
+
+  /// No description provided for @pdfOptionsMoreHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'More print options'**
+  String get pdfOptionsMoreHeading;
+
+  /// No description provided for @pdfOptionsPaperHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get pdfOptionsPaperHeading;
+
+  /// No description provided for @pdfPaperA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4'**
+  String get pdfPaperA4;
+
+  /// No description provided for @pdfPaperA5.
+  ///
+  /// In en, this message translates to:
+  /// **'A5'**
+  String get pdfPaperA5;
+
+  /// No description provided for @pdfPaperSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get pdfPaperSquare;
+
+  /// No description provided for @pdfOptionsTextSizeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get pdfOptionsTextSizeHeading;
+
+  /// No description provided for @pdfTextSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get pdfTextSizeSmall;
+
+  /// No description provided for @pdfTextSizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get pdfTextSizeMedium;
+
+  /// No description provided for @pdfTextSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get pdfTextSizeLarge;
+
+  /// No description provided for @pdfOptionsBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Folded booklet'**
+  String get pdfOptionsBooklet;
+
+  /// No description provided for @pdfOptionsBookletHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To print a booklet: print on both sides, flip on the short edge, then fold in half. Two pages share a sheet, so A5 pages need A4 paper.'**
+  String get pdfOptionsBookletHint;
+
+  /// No description provided for @pdfOptionsBookletNotWithSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available with the landscape spread layout.'**
+  String get pdfOptionsBookletNotWithSpread;
+
+  /// No description provided for @pdfOptionsFileHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get pdfOptionsFileHeading;
+
+  /// No description provided for @pdfFileBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best for printing'**
+  String get pdfFileBest;
+
+  /// No description provided for @pdfFileSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller file'**
+  String get pdfFileSmaller;
 
   /// No description provided for @narrationSettings.
   ///
@@ -1914,16 +3432,94 @@ abstract class AppLocalizations {
   /// **'Narration stops in about {minutes} min.'**
   String sleepTimerRemaining(int minutes);
 
+  /// No description provided for @readTogetherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read together'**
+  String get readTogetherTitle;
+
+  /// No description provided for @takeTurnsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take turns'**
+  String get takeTurnsLabel;
+
+  /// No description provided for @takeTurnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice reads one page, then you read the next.'**
+  String get takeTurnsHint;
+
+  /// No description provided for @autoTurnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pages by itself'**
+  String get autoTurnLabel;
+
+  /// No description provided for @autoTurnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After a page is read aloud, the book turns to the next page.'**
+  String get autoTurnHint;
+
+  /// No description provided for @ambienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet background sound'**
+  String get ambienceTitle;
+
+  /// No description provided for @ambienceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get ambienceOff;
+
+  /// No description provided for @ambienceRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get ambienceRain;
+
+  /// No description provided for @ambienceWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Waves'**
+  String get ambienceWaves;
+
+  /// No description provided for @ambienceSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft music'**
+  String get ambienceSoft;
+
+  /// No description provided for @yourTurnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get yourTurnTitle;
+
+  /// No description provided for @yourTurnGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on'**
+  String get yourTurnGoOn;
+
+  /// No description provided for @yourTurnAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn to read this page. Press Go on when you are done.'**
+  String get yourTurnAnnouncement;
+
   /// No description provided for @kingdomStyleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Kingdom style'**
+  /// **'My look'**
   String get kingdomStyleTitle;
 
   /// No description provided for @kingdomStyleBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose the castle, photo frame, backdrop, and symbol of {name}\'s kingdom.'**
+  /// **'Pick the theme and favourite symbol for {name}. The theme changes the whole app, and finishing stories wins new ones.'**
   String kingdomStyleBody(String name);
 
   /// No description provided for @kingdomStyleSaved.
@@ -1995,7 +3591,7 @@ abstract class AppLocalizations {
   /// No description provided for @kingdomBackdrop.
   ///
   /// In en, this message translates to:
-  /// **'Backdrop'**
+  /// **'Theme'**
   String get kingdomBackdrop;
 
   /// No description provided for @backdropNightSky.
@@ -2021,6 +3617,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sunset'**
   String get backdropSunset;
+
+  /// No description provided for @backdropCandy.
+  ///
+  /// In en, this message translates to:
+  /// **'Candy'**
+  String get backdropCandy;
+
+  /// No description provided for @backdropDesert.
+  ///
+  /// In en, this message translates to:
+  /// **'Desert'**
+  String get backdropDesert;
+
+  /// No description provided for @backdropSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get backdropSnow;
+
+  /// No description provided for @backdropJungle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dino jungle'**
+  String get backdropJungle;
+
+  /// No description provided for @backdropVolcano.
+  ///
+  /// In en, this message translates to:
+  /// **'Volcano'**
+  String get backdropVolcano;
+
+  /// No description provided for @backdropSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Outer space'**
+  String get backdropSpace;
+
+  /// No description provided for @backdropCastle.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal castle'**
+  String get backdropCastle;
+
+  /// No description provided for @backdropRainbow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainbow'**
+  String get backdropRainbow;
+
+  /// No description provided for @themeStoriesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more story} other{{count} more stories}}'**
+  String themeStoriesLeft(int count);
+
+  /// No description provided for @themeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {stories} to win {theme}'**
+  String themeLocked(String stories, String theme);
+
+  /// No description provided for @themeWon.
+  ///
+  /// In en, this message translates to:
+  /// **'New theme won: {theme}'**
+  String themeWon(String theme);
 
   /// No description provided for @kingdomSymbol.
   ///
@@ -2172,6 +3834,30 @@ abstract class AppLocalizations {
   /// **'Turn off bedtime mode'**
   String get turnOffBedtimeMode;
 
+  /// No description provided for @hideReaderControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the buttons'**
+  String get hideReaderControls;
+
+  /// No description provided for @showReaderControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the buttons'**
+  String get showReaderControls;
+
+  /// No description provided for @zoomPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge the picture'**
+  String get zoomPicture;
+
+  /// No description provided for @choosePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a page'**
+  String get choosePage;
+
   /// No description provided for @bedtimeSleepTimerApplied.
   ///
   /// In en, this message translates to:
@@ -2238,6 +3924,72 @@ abstract class AppLocalizations {
   /// **'Every badge earned. Wonderful reading!'**
   String get allBadgesEarned;
 
+  /// No description provided for @sceneryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenery'**
+  String get sceneryTitle;
+
+  /// No description provided for @sceneryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No scenery'**
+  String get sceneryNone;
+
+  /// No description provided for @sceneryHills.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinosaur valley'**
+  String get sceneryHills;
+
+  /// No description provided for @sceneryClouds.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud castle'**
+  String get sceneryClouds;
+
+  /// No description provided for @sceneryLanterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern garden'**
+  String get sceneryLanterns;
+
+  /// No description provided for @sceneryAurora.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocket sky'**
+  String get sceneryAurora;
+
+  /// No description provided for @sceneryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next to win: {scenery}'**
+  String sceneryNext(String scenery);
+
+  /// No description provided for @sceneryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{scenery}, not won yet'**
+  String sceneryLocked(String scenery);
+
+  /// No description provided for @storyFinishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Story finished!'**
+  String get storyFinishedTitle;
+
+  /// No description provided for @sceneryWon.
+  ///
+  /// In en, this message translates to:
+  /// **'New scenery won: {scenery}'**
+  String sceneryWon(String scenery);
+
+  /// No description provided for @storiesToNextTrophy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One more story to your next trophy!} other{{count} more stories to your next trophy!}}'**
+  String storiesToNextTrophy(int count);
+
   /// No description provided for @shareStoryFile.
   ///
   /// In en, this message translates to:
@@ -2247,7 +3999,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyFileNotice.
   ///
   /// In en, this message translates to:
-  /// **'The story file is encrypted with this password. The child\'s photo is never included.'**
+  /// **'The story file is encrypted with this password. The book\'s pictures are included; the child\'s photo and hero portrait never are.'**
   String get storyFileNotice;
 
   /// No description provided for @createStoryPasswordTitle.
@@ -3204,6 +4956,162 @@ abstract class AppLocalizations {
   /// **'The heroes on this device, and the language the app speaks.'**
   String get settingsFamilyBody;
 
+  /// No description provided for @familyPeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People in stories'**
+  String get familyPeopleTitle;
+
+  /// No description provided for @familyPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody saved yet} one{1 person} other{{count} people}}'**
+  String familyPeopleCount(int count);
+
+  /// No description provided for @familyPeopleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mum, Dad, sisters, brothers, grandparents and friends who can join a story. Photos stay on this device.'**
+  String get familyPeopleBody;
+
+  /// No description provided for @familyPeopleEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody saved yet'**
+  String get familyPeopleEmptyTitle;
+
+  /// No description provided for @familyPeopleEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people a story can include.'**
+  String get familyPeopleEmptyBody;
+
+  /// No description provided for @addFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a person'**
+  String get addFamilyMember;
+
+  /// No description provided for @editFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit person'**
+  String get editFamilyMember;
+
+  /// No description provided for @familyMemberName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get familyMemberName;
+
+  /// No description provided for @familyMemberNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get familyMemberNameRequired;
+
+  /// No description provided for @familyMemberRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this?'**
+  String get familyMemberRole;
+
+  /// No description provided for @familyRoleMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get familyRoleMother;
+
+  /// No description provided for @familyRoleFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get familyRoleFather;
+
+  /// No description provided for @familyRoleSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get familyRoleSister;
+
+  /// No description provided for @familyRoleBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get familyRoleBrother;
+
+  /// No description provided for @familyRoleGrandmother.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandmother'**
+  String get familyRoleGrandmother;
+
+  /// No description provided for @familyRoleGrandfather.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather'**
+  String get familyRoleGrandfather;
+
+  /// No description provided for @familyRoleFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get familyRoleFriend;
+
+  /// No description provided for @familyRoleOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else'**
+  String get familyRoleOther;
+
+  /// No description provided for @familyMemberLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'What they look like (optional)'**
+  String get familyMemberLooks;
+
+  /// No description provided for @familyMemberLooksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair, glasses, a scarf'**
+  String get familyMemberLooksHint;
+
+  /// No description provided for @familyMemberPhotoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo stays on this device. It is sent to draw a story only after you agree each time.'**
+  String get familyMemberPhotoNote;
+
+  /// No description provided for @familyMemberSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get familyMemberSave;
+
+  /// No description provided for @familyMemberDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String familyMemberDeleteTitle(String name);
+
+  /// No description provided for @familyMemberDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their photo is removed from this device.'**
+  String get familyMemberDeleteBody;
+
+  /// No description provided for @familyMemberLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to {count} people.'**
+  String familyMemberLimit(int count);
+
+  /// No description provided for @familyMemberSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get familyMemberSaveFailed;
+
   /// No description provided for @settingsReadingTitle.
   ///
   /// In en, this message translates to:
@@ -3237,14 +5145,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSafetyBody.
   ///
   /// In en, this message translates to:
-  /// **'The parent PIN and the topics stories stay away from.'**
+  /// **'The parent PIN, and each child\'s story language, ideas and topics to avoid.'**
   String get settingsSafetyBody;
-
-  /// No description provided for @settingsSafetyTopicsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Chosen for each child in My Kingdom.'**
-  String get settingsSafetyTopicsBody;
 
   /// No description provided for @settingsDataTitle.
   ///
@@ -3263,6 +5165,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What this app is and what writes its stories'**
   String get settingsAboutSummary;
+
+  /// No description provided for @appsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get appsTitle;
+
+  /// No description provided for @appsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Iam - hero for Android and iPhone'**
+  String get appsSummary;
+
+  /// No description provided for @appsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Put Iam - hero on a phone or tablet.'**
+  String get appsBody;
+
+  /// No description provided for @appsAndroidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get appsAndroidTitle;
+
+  /// No description provided for @appsAndroidDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for Android (APK)'**
+  String get appsAndroidDownload;
+
+  /// No description provided for @appsAndroidOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the button on your phone, then open the downloaded file.'**
+  String get appsAndroidOpen;
+
+  /// No description provided for @appsAndroidAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'If Android asks, allow your browser to install apps, then press Install.'**
+  String get appsAndroidAllow;
+
+  /// No description provided for @appsAndroidUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'To update, download again and install the new version over the old one. Your books stay.'**
+  String get appsAndroidUpdate;
+
+  /// No description provided for @appsIphoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone and iPad'**
+  String get appsIphoneTitle;
+
+  /// No description provided for @appsIphoneHome.
+  ///
+  /// In en, this message translates to:
+  /// **'The easy way: open the website in Safari, press Share, then Add to Home Screen. No file is needed.'**
+  String get appsIphoneHome;
+
+  /// No description provided for @appsIphoneDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for iPhone (IPA)'**
+  String get appsIphoneDownload;
+
+  /// No description provided for @appsIphoneSideload.
+  ///
+  /// In en, this message translates to:
+  /// **'To use the app file instead, download it on a computer and install it with Sideloadly (sideloadly.io) and your family’s own Apple ID. The file is unsigned, so it cannot be opened directly on the iPhone.'**
+  String get appsIphoneSideload;
+
+  /// No description provided for @appsIphoneRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'With a free Apple ID, the app must be renewed from the computer every 7 days.'**
+  String get appsIphoneRenew;
+
+  /// No description provided for @appsThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'For this device'**
+  String get appsThisDevice;
+
+  /// No description provided for @appsGoodToKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get appsGoodToKnow;
+
+  /// No description provided for @appsBooksStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Books stay where they were made. An app and a browser each have their own shelf, even on the same phone. To move books, save a backup file in Settings > {page} and restore it in the other place.'**
+  String appsBooksStay(String page);
+
+  /// No description provided for @appsPasswordOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app, a parent enters the family password once.'**
+  String get appsPasswordOnce;
+
+  /// No description provided for @appsUpdateHere.
+  ///
+  /// In en, this message translates to:
+  /// **'To check for an update, open this page on the website and compare the version numbers.'**
+  String get appsUpdateHere;
+
+  /// No description provided for @appsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appsVersion(String version);
+
+  /// No description provided for @appsVersionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This version was built by hand and has no number.'**
+  String get appsVersionNone;
+
+  /// No description provided for @appsLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link: {link}'**
+  String appsLinkFailed(String link);
+
+  /// No description provided for @cloudPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family password'**
+  String get cloudPasswordTitle;
+
+  /// No description provided for @cloudPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password you use on the website. It is kept only in this device’s protected storage, sent only to your family’s own site, and is never part of a backup.'**
+  String get cloudPasswordBody;
+
+  /// No description provided for @cloudPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the password'**
+  String get cloudPasswordShow;
+
+  /// No description provided for @cloudPasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the password'**
+  String get cloudPasswordHide;
+
+  /// No description provided for @cloudPasswordCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and save'**
+  String get cloudPasswordCheck;
+
+  /// No description provided for @cloudPasswordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is right. You can make stories now.'**
+  String get cloudPasswordSaved;
+
+  /// No description provided for @cloudPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That password was not accepted. Check for capital letters and try again.'**
+  String get cloudPasswordWrong;
+
+  /// No description provided for @cloudPasswordUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The website did not answer. Check the internet connection, then try again.'**
+  String get cloudPasswordUnreachable;
+
+  /// No description provided for @cloudPasswordNotKept.
+  ///
+  /// In en, this message translates to:
+  /// **'This device could not keep the password. Try again.'**
+  String get cloudPasswordNotKept;
+
+  /// No description provided for @cloudPasswordForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the password from this device'**
+  String get cloudPasswordForget;
+
+  /// No description provided for @cloudPasswordEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the family password'**
+  String get cloudPasswordEnter;
+
+  /// No description provided for @cloudPasswordNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Before this device can make stories, a parent enters the family password once.'**
+  String get cloudPasswordNeeded;
+
+  /// No description provided for @cloudPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The family password was changed. Enter the new one to go on.'**
+  String get cloudPasswordChanged;
+
+  /// No description provided for @cloudPasswordWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the Android and iPhone apps need this. On the website, your browser asks for the password.'**
+  String get cloudPasswordWebsite;
+
+  /// No description provided for @cloudAccessReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered on this device'**
+  String get cloudAccessReady;
+
+  /// No description provided for @cloudAccessMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not entered yet'**
+  String get cloudAccessMissing;
+
+  /// No description provided for @cloudAccessRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer accepted'**
+  String get cloudAccessRefused;
+
+  /// No description provided for @cloudNoAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This app cannot make stories'**
+  String get cloudNoAddressTitle;
+
+  /// No description provided for @cloudNoAddressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of the app was built without the address of your family’s website, so it cannot make new stories. Everything else works.'**
+  String get cloudNoAddressBody;
+
+  /// No description provided for @cloudSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The family password is missing or was changed. Enter it, then continue. Finished pages are kept.'**
+  String get cloudSignedOut;
 
   /// No description provided for @settingsNoHeroes.
   ///
@@ -3425,6 +5573,702 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That is too long for a name.'**
   String get nameSpellingTooLong;
+
+  /// No description provided for @cloudConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the photo of {name}?'**
+  String cloudConsentTitle(String name);
+
+  /// No description provided for @cloudNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudflare AI receives a resized photo, a close-up of the face, a short description of how the hero looks, age, gender, story ideas, preferences and exclusions. The hero’s name stays on this device; the names and descriptions of family members you choose for a story are sent. Keep private details out of prompts. Books stay on this device.'**
+  String get cloudNotice;
+
+  /// No description provided for @cloudWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the words of this story?'**
+  String get cloudWordsTitle;
+
+  /// No description provided for @cloudWordsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the story’s words, the reading age and your content rules go to Cloudflare AI. No photo or picture is sent, and the hero’s name is replaced first.'**
+  String get cloudWordsNotice;
+
+  /// No description provided for @cloudAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow for this book'**
+  String get cloudAccept;
+
+  /// No description provided for @cloudConsentPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of these people are also sent, so they look like themselves in the pictures. Untick a person to draw them from words only.'**
+  String get cloudConsentPeople;
+
+  /// No description provided for @cloudQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI limit was reached. Retry the saved request later.'**
+  String get cloudQuota;
+
+  /// No description provided for @cloudFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish this book. Check your connection and retry the saved request.'**
+  String get cloudFailed;
+
+  /// No description provided for @cloudStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no room left for the pictures. Finished pages are kept. Free some space, then continue.'**
+  String get cloudStorageFull;
+
+  /// No description provided for @generationPicturesDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total, plural, =1{1 picture} other{{total} pictures}} drawn'**
+  String generationPicturesDrawn(int done, int total);
+
+  /// No description provided for @keepWithoutPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep without the missing pictures'**
+  String get keepWithoutPictures;
+
+  /// No description provided for @liveStageWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the story'**
+  String get liveStageWriting;
+
+  /// No description provided for @liveStageHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the hero ready'**
+  String get liveStageHero;
+
+  /// No description provided for @liveStageFinishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Putting the book together'**
+  String get liveStageFinishing;
+
+  /// No description provided for @liveKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this app open while the book is made. Closing it stops the work. Open the app again and tap the arrow on this book to pick up where it stopped.'**
+  String get liveKeepOpen;
+
+  /// No description provided for @liveDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft pictures, not approved yet. Only a parent can see them here.'**
+  String get liveDraftNotice;
+
+  /// No description provided for @liveEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'About {minutes, plural, =1{1 minute} other{{minutes} minutes}} left'**
+  String liveEstimate(int minutes);
+
+  /// No description provided for @liveBookInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'A book is being made'**
+  String get liveBookInProgress;
+
+  /// No description provided for @liveSeeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'See how far it is'**
+  String get liveSeeProgress;
+
+  /// No description provided for @cloudQuotaDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s free AI allowance is used up. It starts again at {time}. Finished pages are kept.'**
+  String cloudQuotaDaily(String time);
+
+  /// No description provided for @cloudQuotaShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is busy for a moment. Wait a few minutes, then continue.'**
+  String get cloudQuotaShort;
+
+  /// No description provided for @storyFlavors.
+  ///
+  /// In en, this message translates to:
+  /// **'Story flavors'**
+  String get storyFlavors;
+
+  /// No description provided for @islamicFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic'**
+  String get islamicFlavor;
+
+  /// No description provided for @funnyFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Funny'**
+  String get funnyFlavor;
+
+  /// No description provided for @learningFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get learningFlavor;
+
+  /// No description provided for @bedtimeFlavor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime'**
+  String get bedtimeFlavor;
+
+  /// No description provided for @surpriseBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get surpriseBook;
+
+  /// No description provided for @ramadanWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get ramadanWorld;
+
+  /// No description provided for @spaceWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get spaceWorld;
+
+  /// No description provided for @oceanWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get oceanWorld;
+
+  /// No description provided for @dinoWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinosaurs'**
+  String get dinoWorld;
+
+  /// No description provided for @castleWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Castle'**
+  String get castleWorld;
+
+  /// No description provided for @dreamWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Dreams'**
+  String get dreamWorld;
+
+  /// No description provided for @ramadanIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan nights in Egypt'**
+  String get ramadanIdea;
+
+  /// No description provided for @spaceIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A rocket trip to Saturn'**
+  String get spaceIdea;
+
+  /// No description provided for @oceanIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A hidden city under the sea'**
+  String get oceanIdea;
+
+  /// No description provided for @dinoIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'An adventure with a baby dinosaur'**
+  String get dinoIdea;
+
+  /// No description provided for @castleIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A castle above the clouds'**
+  String get castleIdea;
+
+  /// No description provided for @dreamIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'A sleepy fox on the moon'**
+  String get dreamIdea;
+
+  /// No description provided for @surpriseIdea01.
+  ///
+  /// In en, this message translates to:
+  /// **'A tiny star that lost its twinkle'**
+  String get surpriseIdea01;
+
+  /// No description provided for @surpriseIdea02.
+  ///
+  /// In en, this message translates to:
+  /// **'A picnic on a friendly comet'**
+  String get surpriseIdea02;
+
+  /// No description provided for @surpriseIdea03.
+  ///
+  /// In en, this message translates to:
+  /// **'A robot who wants to learn to dance'**
+  String get surpriseIdea03;
+
+  /// No description provided for @surpriseIdea04.
+  ///
+  /// In en, this message translates to:
+  /// **'A turtle who carries a lighthouse'**
+  String get surpriseIdea04;
+
+  /// No description provided for @surpriseIdea05.
+  ///
+  /// In en, this message translates to:
+  /// **'A seahorse race through the coral'**
+  String get surpriseIdea05;
+
+  /// No description provided for @surpriseIdea06.
+  ///
+  /// In en, this message translates to:
+  /// **'A message in a bottle from a faraway friend'**
+  String get surpriseIdea06;
+
+  /// No description provided for @surpriseIdea07.
+  ///
+  /// In en, this message translates to:
+  /// **'A baby dragon who is afraid of fire'**
+  String get surpriseIdea07;
+
+  /// No description provided for @surpriseIdea08.
+  ///
+  /// In en, this message translates to:
+  /// **'A little dinosaur who finds a giant egg'**
+  String get surpriseIdea08;
+
+  /// No description provided for @surpriseIdea09.
+  ///
+  /// In en, this message translates to:
+  /// **'A dinosaur who loves to paint'**
+  String get surpriseIdea09;
+
+  /// No description provided for @surpriseIdea10.
+  ///
+  /// In en, this message translates to:
+  /// **'A knight who is scared of the dark'**
+  String get surpriseIdea10;
+
+  /// No description provided for @surpriseIdea11.
+  ///
+  /// In en, this message translates to:
+  /// **'A castle where every room has a different season'**
+  String get surpriseIdea11;
+
+  /// No description provided for @surpriseIdea12.
+  ///
+  /// In en, this message translates to:
+  /// **'A cloud that wants to touch the mountains'**
+  String get surpriseIdea12;
+
+  /// No description provided for @surpriseIdea13.
+  ///
+  /// In en, this message translates to:
+  /// **'A bedtime lantern that visits sleepy animals'**
+  String get surpriseIdea13;
+
+  /// No description provided for @surpriseIdea14.
+  ///
+  /// In en, this message translates to:
+  /// **'A cat who sails on a pillow boat'**
+  String get surpriseIdea14;
+
+  /// No description provided for @surpriseIdea15.
+  ///
+  /// In en, this message translates to:
+  /// **'A rainbow slide into the dream forest'**
+  String get surpriseIdea15;
+
+  /// No description provided for @surpriseIdea16.
+  ///
+  /// In en, this message translates to:
+  /// **'A lantern parade through the old town'**
+  String get surpriseIdea16;
+
+  /// No description provided for @surpriseIdea17.
+  ///
+  /// In en, this message translates to:
+  /// **'A tiny garden that grew overnight'**
+  String get surpriseIdea17;
+
+  /// No description provided for @surpriseIdea18.
+  ///
+  /// In en, this message translates to:
+  /// **'A brave little snail on a big journey'**
+  String get surpriseIdea18;
+
+  /// No description provided for @surpriseIdea19.
+  ///
+  /// In en, this message translates to:
+  /// **'A treasure map drawn by a friendly bear'**
+  String get surpriseIdea19;
+
+  /// No description provided for @surpriseIdea20.
+  ///
+  /// In en, this message translates to:
+  /// **'A rainy day that turns into a parade'**
+  String get surpriseIdea20;
+
+  /// No description provided for @surpriseIdea21.
+  ///
+  /// In en, this message translates to:
+  /// **'A bakery where the bread tells jokes'**
+  String get surpriseIdea21;
+
+  /// No description provided for @surpriseIdea22.
+  ///
+  /// In en, this message translates to:
+  /// **'A train that rides through all four seasons'**
+  String get surpriseIdea22;
+
+  /// No description provided for @surpriseIdea23.
+  ///
+  /// In en, this message translates to:
+  /// **'Two friends who build a boat from boxes'**
+  String get surpriseIdea23;
+
+  /// No description provided for @surpriseIdea24.
+  ///
+  /// In en, this message translates to:
+  /// **'A lost kite that finds its way home'**
+  String get surpriseIdea24;
+
+  /// No description provided for @kindLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Kindness'**
+  String get kindLesson;
+
+  /// No description provided for @shareLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get shareLesson;
+
+  /// No description provided for @braveLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Courage'**
+  String get braveLesson;
+
+  /// No description provided for @patientLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Patience'**
+  String get patientLesson;
+
+  /// No description provided for @gratefulLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude'**
+  String get gratefulLesson;
+
+  /// No description provided for @yourBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book'**
+  String get yourBook;
+
+  /// No description provided for @heroReuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hero’s photo is used to write the story and create a reusable illustrated hero. The drawing stays on this device and guides every picture. A close-up of the face and a short description of how the hero looks go with every picture. A new photo creates a new hero on the next story.'**
+  String get heroReuse;
+
+  /// No description provided for @nameSpellingsBodyUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'How this child\'s name is written in each story language. Leave one empty to use the name exactly as you typed it.'**
+  String get nameSpellingsBodyUnnamed;
+
+  /// No description provided for @storyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {count}'**
+  String storyStep(int step, int count);
+
+  /// No description provided for @celebrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hooray!'**
+  String get celebrationTitle;
+
+  /// No description provided for @importStoryFileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a story another family shared with you.'**
+  String get importStoryFileBody;
+
+  /// No description provided for @iconCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation icons: Solar by 480 Design, CC BY 4.0. 3D pictures: Fluent Emoji by Microsoft, MIT.'**
+  String get iconCredits;
+
+  /// No description provided for @picturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get picturesTitle;
+
+  /// No description provided for @picturesDrawMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Draw the missing picture} other{Draw the {count} missing pictures}}'**
+  String picturesDrawMissing(int count);
+
+  /// No description provided for @picturesDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No pictures were drawn.} =1{One picture drawn.} other{{count} pictures drawn.}}'**
+  String picturesDrawn(int count);
+
+  /// No description provided for @picturesAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw another version'**
+  String get picturesAnother;
+
+  /// No description provided for @picturesDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the picture. This can take a minute.'**
+  String get picturesDrawing;
+
+  /// No description provided for @picturesAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture yet'**
+  String get picturesAbsent;
+
+  /// No description provided for @picturesCoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get picturesCoverTitle;
+
+  /// No description provided for @picturesCoverDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a cover'**
+  String get picturesCoverDraw;
+
+  /// No description provided for @picturesCoverAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw another cover'**
+  String get picturesCoverAnother;
+
+  /// No description provided for @picturesCoverAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'No cover yet. The shelf shows the first picture.'**
+  String get picturesCoverAbsent;
+
+  /// No description provided for @picturesCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get picturesCurrent;
+
+  /// No description provided for @picturesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get picturesNew;
+
+  /// No description provided for @picturesKeepNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the new one'**
+  String get picturesKeepNew;
+
+  /// No description provided for @picturesKeepCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the one I have'**
+  String get picturesKeepCurrent;
+
+  /// No description provided for @picturesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture was saved.'**
+  String get picturesSaved;
+
+  /// No description provided for @picturesQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The free drawing limit is used up for now. Nothing was changed. Try again later.'**
+  String get picturesQuota;
+
+  /// No description provided for @picturesNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no room for the picture. The current picture was kept.'**
+  String get picturesNoRoom;
+
+  /// No description provided for @picturesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be drawn. The current picture was kept.'**
+  String get picturesFailed;
+
+  /// No description provided for @faceFramerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame the face'**
+  String get faceFramerTitle;
+
+  /// No description provided for @faceFramerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag and pinch until the face fills the square.'**
+  String get faceFramerHint;
+
+  /// No description provided for @faceTipOnePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one person in the photo.'**
+  String get faceTipOnePerson;
+
+  /// No description provided for @faceTipFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Facing the camera, in good light.'**
+  String get faceTipFacing;
+
+  /// No description provided for @faceTipNoCovering.
+  ///
+  /// In en, this message translates to:
+  /// **'No hat or sunglasses.'**
+  String get faceTipNoCovering;
+
+  /// No description provided for @faceFramerUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this frame'**
+  String get faceFramerUse;
+
+  /// No description provided for @frameFaceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame the face'**
+  String get frameFaceButton;
+
+  /// No description provided for @heroLookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How the hero looks'**
+  String get heroLookTitle;
+
+  /// No description provided for @heroLookOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the hero'**
+  String get heroLookOpen;
+
+  /// No description provided for @heroLookSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the profile first, then check the hero.'**
+  String get heroLookSaveFirst;
+
+  /// No description provided for @heroLookPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get heroLookPhoto;
+
+  /// No description provided for @heroLookHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Hero'**
+  String get heroLookHero;
+
+  /// No description provided for @heroLookNoHero.
+  ///
+  /// In en, this message translates to:
+  /// **'No hero drawn yet. The first book draws one, or draw it now.'**
+  String get heroLookNoHero;
+
+  /// No description provided for @heroLookWordsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What can be seen: hair, eyes, skin, glasses'**
+  String get heroLookWordsLabel;
+
+  /// No description provided for @heroLookReadPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the photo'**
+  String get heroLookReadPhoto;
+
+  /// No description provided for @heroLookSaveWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the words'**
+  String get heroLookSaveWords;
+
+  /// No description provided for @heroLookWordsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Words saved. The next hero uses them.'**
+  String get heroLookWordsSaved;
+
+  /// No description provided for @heroLookDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the words and correct them if needed, then save.'**
+  String get heroLookDescribed;
+
+  /// No description provided for @heroLookDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the hero'**
+  String get heroLookDraw;
+
+  /// No description provided for @heroLookAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another version'**
+  String get heroLookAnother;
+
+  /// No description provided for @heroLookDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the hero. This can take a minute.'**
+  String get heroLookDrawing;
+
+  /// No description provided for @heroLookKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept. Every book uses this hero until the photo or words change.'**
+  String get heroLookKept;
+
+  /// No description provided for @picturesStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped. Nothing was changed.'**
+  String get picturesStopped;
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@ import 'package:miko_hero/core/models/app_language.dart';
 import 'package:miko_hero/core/models/app_state.dart';
 import 'package:miko_hero/core/models/child_profile.dart';
 import 'package:miko_hero/core/models/child_story_preferences.dart';
+import 'package:miko_hero/core/models/family_member.dart';
 import 'package:miko_hero/core/models/story_models.dart';
 import 'package:miko_hero/core/models/unknown_entity_exception.dart';
 import 'package:miko_hero/core/storage/library_store.dart';
@@ -46,6 +47,34 @@ void main() {
     expect(identical(after, before), isTrue, reason: 'nothing was published');
     expect(after.stories.single.id, 'story-moon');
     expect(store.savedStories, isNull, reason: 'the write did not complete');
+  });
+
+  test('two changes made at the same moment are both kept', () async {
+    final container = await _familyContainer(_RecordingStore());
+    final library = container.read(libraryTransactionProvider);
+
+    await Future.wait(<Future<AppState>>[
+      library.mutateStories(
+        (stories) => <StoryBook>[
+          _story('story-new', DateTime.utc(2026, 9, 1)),
+          ...stories,
+        ],
+      ),
+      library.mutateStories(
+        (stories) => <StoryBook>[
+          _story('story-other', DateTime.utc(2026, 8, 1)),
+          ...stories,
+        ],
+      ),
+      library.setUnreadStoryLimit(5),
+    ]);
+
+    final state = container.read(appControllerProvider).requireValue;
+    expect(state.stories.map((story) => story.id), <String>[
+      'story-new',
+      'story-other',
+    ]);
+    expect(state.unreadStoryLimit, 5);
   });
 
   test('a shelf handed back out of order is stored newest first', () async {
@@ -140,6 +169,11 @@ class _RecordingStore implements LibraryStore {
   }
 
   @override
+  Future<void> saveFamilyMembers(List<FamilyMember> members) async {
+    _refuseWhenFailing();
+  }
+
+  @override
   Future<void> saveProfiles(List<ChildProfile> profiles) async {
     _refuseWhenFailing();
     savedProfiles = profiles;
@@ -150,6 +184,9 @@ class _RecordingStore implements LibraryStore {
     _refuseWhenFailing();
     savedActiveProfileId = profileId;
   }
+
+  @override
+  Future<void> saveUnreadStoryLimit(int limit) async => _refuseWhenFailing();
 
   @override
   Future<void> saveLocale(Locale locale) async => _refuseWhenFailing();
